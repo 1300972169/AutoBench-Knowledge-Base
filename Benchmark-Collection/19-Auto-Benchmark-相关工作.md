@@ -25,6 +25,7 @@
 | 5 | 大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目 | - | - | https://x.com/JamesZhu1102/status/2126350662892138733 | - | - | 周雷竣 | 群内前期分享汇总 |
 | 6 | Soft-SVeRL: Self-Verified RL with Soft Rewards (Checklist Rewards) | https://arxiv.org/abs/2605.28561 | https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27 | https://x.com/Cohere_Labs/status/2125269188172464243 | - | - | 周雷竣 | 群内前期分享汇总 |
 | 7 | CameraLogBench (MediaStormBench 影视后期实战基准) | https://arxiv.org/abs/2611.32172 | https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw | - | https://huggingface.co/datasets/mediatech-tech/MediaStormBench | https://github.com/MediaStorm-Tech/MediaStormBench | 周雷竣 | 群内前期分享汇总 |
-| 8 | | | | | | | | |
+| 8 | BenchHarness: Benchmark Everything Everywhere All at Once | https://arxiv.org/abs/2606.06462 | - | - | - | https://github.com/Shiyun-x/Benchmark-Agent | 周雷竣 | 群内前期分享汇总 |
 | 9 | | | | | | | | |
 | 10 | | | | | | | | |
+| 11 | | | | | | | | |
