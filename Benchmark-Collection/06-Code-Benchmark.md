@@ -19,7 +19,7 @@
 | 序号 | Benchmark 名称 | 论文链接 | Tech blog 的链接 | X 上介绍工作的链接 | Hugging Face 链接 | benchmark 的 GitHub 仓库链接 | 认领人 | 备注 |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
 | 1 | SpecEngineeringBench | https://arxiv.org/abs/2611.32973 | https://tokenwave-ai.github.io/SpecEngineeringBench-Page/ | - | https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench | https://github.com/TokenWave-AI/SpecEngineeringBench | 周雷竣 | 群内前期分享汇总 |
-| 2 | | | | | | | | |
+| 2 | SWE-Gym: Training Software Engineering Agents and Verifiers with SWE-Gym | https://arxiv.org/abs/2412.21139 | - | - | https://huggingface.co/SWE-Gym | https://github.com/SWE-Gym/SWE-Gym | 周雷竣 | 群内前期分享汇总（ICML 2025） |
 | 3 | | | | | | | | |
 | 4 | | | | | | | | |
 | 5 | | | | | | | | |
