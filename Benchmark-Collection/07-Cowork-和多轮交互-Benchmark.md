@@ -20,6 +20,6 @@
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
 | 1 | | | | | | | | |
 | 2 | | | | | | | | |
-| 3 | | | | | | | | |
+| 3 | OmegaUse-OfficeVal | [论文](https://arxiv.org/abs/2607.27155) | [项目页与榜单](https://omegause-officeval.github.io/) | | [数据集](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal) | [评测代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) | ckd777 | 百度发布的长流程办公评测，包含 100 项经脱敏的真实办公需求，人工完成每项任务平均耗时 2.32 小时。评分程序按细则检查最终交付文件，同时报告按人工工时和任务估价加权的质量得分。 |
 | 4 | | | | | | | | |
 | 5 | | | | | | | | |
