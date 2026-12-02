@@ -25,6 +25,7 @@
 | 5 | 大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目 | - | - | https://x.com/JamesZhu1102/status/2126350662892138733 | - | - | 周雷竣 | 群内前期分享汇总 |
 | 6 | Soft-SVeRL: Self-Verified RL with Soft Rewards (Checklist Rewards) | https://arxiv.org/abs/2605.28561 | https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27 | https://x.com/Cohere_Labs/status/2125269188172464243 | - | - | 周雷竣 | 群内前期分享汇总 |
 | 7 | BenchHarness: Benchmark Everything Everywhere All at Once | https://arxiv.org/abs/2606.06462 | - | - | - | https://github.com/Shiyun-x/Benchmark-Agent | 周雷竣 | 群内前期分享汇总 |
-| 8 | | | | | | | | |
+| 8 | EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback (Microsoft AgentOpt) | https://arxiv.org/abs/2612.02431 | https://microsoft.github.io/EvalOpt/ | - | - | https://github.com/microsoft/EvalOpt | 周雷竣 | EnvOpt 同系列姊妹篇（基于人类偏好与分歧采样自动进化 Evaluator） |
 | 9 | | | | | | | | |
 | 10 | | | | | | | | |
+| 11 | | | | | | | | |
