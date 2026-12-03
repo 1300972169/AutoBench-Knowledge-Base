@@ -148,7 +148,7 @@ def main() -> int:
 
     # Link & orphan checks
     index_targets: set[Path] = set()
-    docs = [REPO_ROOT / "README.md", REPO_ROOT / "AGENTS.md"]
+    docs = [REPO_ROOT / "README.md", REPO_ROOT / "CONTRIBUTING.md", REPO_ROOT / "AGENTS.md"]
     for folder in ("Material-Collection", "builder-kb", "judge-kb"):
         p = REPO_ROOT / folder
         if p.exists():

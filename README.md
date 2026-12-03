@@ -18,6 +18,7 @@ AutoBench-Knowledge-Base/
 ├── scripts/
 │   ├── build_index.py             # 自动更新各级 README 索引
 │   └── lint_kb.py                 # 检查链接和格式规范
+├── CONTRIBUTING.md                # 贡献指南与 PR 提交流程
 └── AGENTS.md                      # 供 Agent 使用的查阅与维护说明
 ```
 
@@ -43,13 +44,15 @@ README.md（仓库总入口）
 
 ## 更新与贡献
 
-新增或修改笔记、经验总结后，运行以下命令更新各级 `README.md` 并检查格式与链接：
+仓库所有更新（包括补充原始材料、阅读笔记与实验经验）均通过 **Pull Request** 合并到 `main`，完整的 Fork 与提交流程见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。
+
+- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向的清单中添加链接（或按需新建方向文件）。
+- **补充阅读笔记**：按内容用途在 `builder-kb/notes/` 和/或 `judge-kb/notes/` 新增对应视角的笔记。
+- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，按日期和 4 位 UID 命名新增一篇经验（如 `infra-bench_2026-12-10_a3f9.md`）。
+
+提交 PR 前，在仓库根目录运行以下命令更新各级 `README.md` 索引并检查格式与链接：
 
 ```bash
 python3 scripts/build_index.py
 python3 scripts/lint_kb.py
 ```
-
-- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向的清单中添加链接（或按需新建方向文件）并提交 PR。
-- **补充阅读笔记**：按内容用途在 `builder-kb/notes/` 和/或 `judge-kb/notes/` 新增对应视角的笔记，随后运行 `build_index.py` 更新索引。
-- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，按日期和 4 位 UID 命名新增一篇经验（如 `infra-bench_2026-12-10_a3f9.md`）。
