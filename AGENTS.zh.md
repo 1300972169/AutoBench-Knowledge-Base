@@ -14,10 +14,15 @@
 当 `Material-Collection/` 新增论文、Benchmark、仓库或经验帖后（同一篇跨领域工作可按需要列在多个方向表中，对应笔记的 `category` 选最主要的一个方向即可）：
 
 1. **判断归属视角**：评估该材料对造题（Builder）、评价（Judge）是否有参考价值；若两侧都有价值，则在两个 KB 下分别建笔记，若只对一侧有用，则只放对应一侧。
-2. **撰写视角化阅读笔记**：
-   - 文件名统一用小写字母、数字与短横线（如 `frontiercode-2.md`），英文 `.md` 为主，可按需在同一目录附同名 `.zh.md` 中文版（保持 `category` 与 `year` 一致）：
-     - Builder 侧放 `builder-kb/notes/<paper_name>.md`：推荐 4 节结构（`1. Overview` / `1. 论文 / 工作总览`、`2. Task, Environment & Data Construction` / `2. 任务、环境与数据构造机制`、`3. Takeaways for Benchmark Construction (Builder)` / `3. 对建造数据集（Builder）的可借鉴经验`、`4. Primary Sources & Provenance` / `4. 原始资料与溯源`，回链 `../../Material-Collection/<category>.md`）。
-     - Judge 侧放 `judge-kb/notes/<paper_name>.md`：推荐 4 节结构（`1. Overview` / `1. 论文 / 工作总览`、`2. Evaluation & Verification Mechanisms` / `2. 评测与验证机制`、`3. Takeaways for Benchmark Evaluation (Judge)` / `3. 对评价数据集（Judge）的可借鉴经验`、`4. Primary Sources & Provenance` / `4. 原始资料与溯源`，回链 `../../Material-Collection/<category>.md`）。
+2. **撰写深度、视角化的阅读笔记**：
+   - 文件名统一用小写字母、数字与短横线（如 `frontiercode-2.md`），英文 `.md` 为主，可按需在同一目录附同名 `.zh.md` 中文版（保持 `category` 与 `year` 一致）。
+   - **深度与结构**（不拘泥于固定节数，按论文本身逻辑自然分节）：
+     - 先给一段高信息密度的核心提要，再完整讲透论文/工作的逻辑与工程细节（研究动机与问题定义、端到端方法/系统架构/数据或判分流程、公式与具体案例、实验配置与主结果/消融表、误差分析与局限边界）。
+     - 在论文完整总结之后，单设**面向我们自身任务的深度启发章节**：
+       - Builder 侧（`builder-kb/notes/<paper_name>.md`）：`## 对我们构建数据集与 Benchmark 的启发（Builder 视角）`（英文：`## Takeaways for Benchmark & Dataset Construction (Builder)`），围绕 4–6 个具体可落地的造题、造环境、真值与筛选要点展开，并指出避坑边界。
+       - Judge 侧（`judge-kb/notes/<paper_name>.md`）：`## 对我们评测数据集与 Judge 设计的启发（Judge 视角）`（英文：`## Takeaways for Evaluation & Auditing (Judge)`），围绕 4–6 个具体可落地的验证器、Rubric、防作弊、校准与指标要点展开，并指出避坑边界。
+     - 结尾附 `## 原始资料与溯源`（英文：`## References & Provenance`），列出一手链接并回链 `../../Material-Collection/<category>.md`。
+     - **不放方法图/结果图截图**（避免 `![...]` 图片导致仓库膨胀），用 Markdown 表格、LaTeX 公式与 `text` 纯文本图表达流程与数据。
    - 同时提供 `.zh.md` 时，在 `# 标题` 下方附一行语言切换条（`**English** | [中文](./<paper_name>.zh.md)` ↔ `[English](./<paper_name>.md) | **中文**`）。
    - 笔记头部 YAML 格式如下（严格 8 个字段）：
      ```yaml

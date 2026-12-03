@@ -14,11 +14,15 @@
 When adding a paper, benchmark, repository, or write-up to `Material-Collection/` (a cross-domain work may be listed in multiple domain tables; pick its primary table as `category` in notes):
 
 1. **Determine KB placement**: assess whether the work is useful for benchmark construction (**Builder**) and/or evaluation (**Judge**). Create notes in both KBs if relevant to both, or only in the applicable KB.
-2. **Write perspective-tailored reading notes**:
+2. **Write deep, perspective-tailored reading notes**:
    - Write notes in English as `<paper_name>.md` (lowercase letters, digits, hyphens, matching across both KBs); an optional Chinese copy `<paper_name>.zh.md` may be placed alongside it with matching `category` and `year`.
-   - Structure:
-     - **Builder side** (`builder-kb/notes/<paper_name>.md`): 4 sections (`1. Overview`, `2. Task, Environment & Data Construction`, `3. Takeaways for Benchmark Construction (Builder)`, `4. Primary Sources & Provenance`, linking back to `../../Material-Collection/<category>.md`).
-     - **Judge side** (`judge-kb/notes/<paper_name>.md`): 4 sections (`1. Overview`, `2. Evaluation & Verification Mechanisms`, `3. Takeaways for Benchmark Evaluation (Judge)`, `4. Primary Sources & Provenance`, linking back to `../../Material-Collection/<category>.md`).
+   - **Depth & structure** (not locked to a rigid heading count—organize sections naturally to follow the paper's full logic):
+     - Begin with a concise executive summary blockquote, then give a **comprehensive, self-contained walkthrough of the paper/work** (motivation and problem formulation, end-to-end methodology/architecture/data or grading pipeline with concrete details and formulas, experimental setup, main results and ablations, error/failure analysis, and limitations).
+     - Follow the paper walkthrough with a **dedicated, substantive takeaways section** tailored to the KB's perspective:
+       - **Builder KB** (`builder-kb/notes/<paper_name>.md`): `## Takeaways for Benchmark & Dataset Construction (Builder)` — 4–6 concrete, actionable engineering implications for dataset/task/environment construction, ground truth, difficulty control, and pitfalls to avoid.
+       - **Judge KB** (`judge-kb/notes/<paper_name>.md`): `## Takeaways for Evaluation & Auditing (Judge)` — 4–6 concrete, actionable engineering implications for dataset auditing, verifier/rubric design, anti-cheating, judge calibration, metrics, and pitfalls to avoid.
+     - End with a concise `## References & Provenance` section linking primary URLs and `../../Material-Collection/<category>.md`.
+     - **No screenshots or embedded images** (`![...]`) to keep the repository lightweight—use Markdown tables, LaTeX math, and `text` code-block diagrams instead.
    - When adding a `.zh.md` companion, place a language switch line right below `# <Title>` (`**English** | [中文](./<paper_name>.zh.md)` ↔ `[English](./<paper_name>.md) | **中文**`).
    - YAML frontmatter schema (strictly these 8 fields):
      ```yaml

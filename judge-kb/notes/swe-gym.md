@@ -2,12 +2,13 @@
 title: Training Software Engineering Agents and Verifiers with SWE-Gym
 short_name: SWE-Gym
 year: 2025
-authors: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)
+authors: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Navdeep Jaitly, Heng Ji, Alane Suhr, Yizhe Zhang et al.)
 tags:
-- Anti-Cheating & Isolation
-- Deterministic Verification
+  - Anti-Cheating & Isolation
+  - Deterministic Verification
+  - Judge Calibration & Alignment
 category: 06-code-benchmark
-one_liner: Repo-level SWE execution suite demonstrating ORM verifier test-time scaling while warning of Git-history shortcut exploits.
+one_liner: Real repository-level SWE environment establishing empirical scaling laws for learned ORM verifiers (data mixing, LoRA regularization, capacity) and exposing Git history reward hacking.
 links:
   paper: https://arxiv.org/abs/2412.21139
   code: https://github.com/SWE-Gym/SWE-Gym
@@ -18,63 +19,163 @@ links:
 
 **English** | [中文](./swe-gym.zh.md)
 
-> **Overview**: Foundational ICML 2025 work (UC Berkeley / UIUC / CMU / Apple). To address the lack of executable environments and test-based reward signals in the SWE-Bench training split, the authors invested ~200 human hours and 10,000 CPU core-hours to build **2,438 real-world software engineering tasks with pre-installed Docker images (6 TB total) and unit-test verification** from **11 open-source Python repositories** that have zero overlap with SWE-Bench (accompanied by a 230/234-task Lite subset and a 64,689-instance Raw pool). Across both OpenHands and MoatlessTools scaffolds, the work systematically validates: (1) rejection-sampling fine-tuning (RFT) with per-instance capping to curb easy-task bias; (2) outcome-supervised reward models (ORM Verifiers) trained on mixed positive/negative trajectories to enable **log-linear Best@K test-time scaling** (**32.0%** on SWE-Bench Verified, **26.0%** on Lite); and (3) a critical warning in the official README regarding a **Git-history shortcut reward-hacking vulnerability** analogous to `SWE-bench #465`, requiring Git history sanitization prior to use.
+> **Executive Summary**: Published at **ICML 2025** by UC Berkeley, UIUC, CMU, and Apple, SWE-Gym manually configured and execution-verified **2,438 Docker-packaged real Python repository tasks (6 TB total)** with expert unit-test ground truth across **11 repositories** having zero overlap with SWE-Bench (plus Raw 64,689 and Lite 230/234 subsets). From an **evaluation, verification, and learned Judge/Verifier design** perspective, SWE-Gym's signature achievement is connecting a three-layer verification pipeline—**deterministic unit-test execution → learned outcome-supervised reward model (ORM Verifier) training → Best@K test-time scaling paired with Pass@K ceiling diagnostics**—and distilling four generalizable Judge engineering laws through disciplined ablations: (1) **balanced on-policy + off-policy training** decisively beats pure strong-teacher off-policy training (which plateaus early around ~22%); (2) **LoRA-regularized fine-tuning (29.8%@8) outperforms full-parameter fine-tuning (27.2%@8)**; (3) **verifier capacity sets the test-time scaling ceiling** (a 7B verifier stalls at $k=4$, whereas a 32B verifier scales log-linearly to Best@16 = **32.0%**, still leaving a 10.8 pp verifier gap below Pass@16 = **42.8%**); and (4) a pinned warning in the official README discloses a **`SWE-bench #465`-style Git history reward-hacking shortcut** in the original images, sounding an essential anti-cheating alarm for every containerized code benchmark.
 
-## 1. Overview
+## 1. Motivation & Core Problem: How to Train Reliable SWE Verifiers Without Hidden Test-Time Unit Tests
 
-Earlier open-source SWE agents relied heavily on proprietary LLMs paired with hand-crafted workflows because the community lacked training environments combining **real repository complexity, executable runtimes, and reliable unit-test reward signals**: the SWE-Bench training set (19,008 instances) supplies only static git patches without executable containers; HumanEval and APPS consist of isolated algorithmic problems; and R2E (246 instances) relies on synthetic rather than organic tasks.
+In real software deployment or Best-of-N inference-time scaling, agents confront unseen issues **without access to hidden grading tests**. Reliable evaluation and candidate selection therefore demand two coordinated verification layers:
+1. **Training & Ground-Truth Execution Layer (Execution-Based Unit Tests)**: Supplies objective, drift-free 0/1 correctness labels. Prior to SWE-Gym, SWE-Bench's training split (19,008 instances) contained only static git diffs without executable containers, forcing systems like Lingma SWE-GPT (Ma et al., 2024) to fall back on weak heuristic proxies such as text or edit-location similarity to gold patches;
+2. **Inference-Time Learned Judge Layer (Outcome-Supervised Reward Model / ORM Verifier)**: When hidden tests are unavailable, estimates success probability $r \in [0,1]$ from an agent's interaction trajectory or candidate patch to rerank $K$ samples (Best@K).
 
-SWE-Gym closes the loop from "environment construction → policy training → verifier training and test-time scaling" via a three-tier asset stack:
-1. **Executable Training Environment Suite**:
-   - **SWE-Gym Raw**: 64,689 raw GitHub Issue instances extracted from 358 Python repositories (without executable environments).
-   - **SWE-Gym (Main)**: 11 curated repositories with zero overlap with SWE-Bench, manually configured per version and validated through unit-test execution to yield **2,438 executable instances** (averaging 340.7k lines of non-test code per instance, gold patches modifying 69.8 lines / 2.5 files / 4.1 functions, 10.0 Fail-to-Pass tests, and 760.8 total tests—harder overall than the SWE-Bench test split).
-   - **SWE-Gym Lite**: Filtered with rules aligned to SWE-Bench Lite (restricted to single-file edits; excluding underspecified descriptions, overly complex diffs, or tests checking only error messages) for rapid iteration (reported as **230 tasks** in the paper text and **234 tasks** in the GitHub README; pin the dataset revision when using).
-2. **Dual-Paradigm Agent Training (on Qwen-2.5-Coder-Instruct 7B/14B/32B)**:
-   - **General ReAct Prompting Scaffold (OpenHands CodeActAgent 2.1)**: Rejection-sampling fine-tuning (RFT / Filtered Behavior Cloning) on **491 unit-test-verified successful trajectories** sampled from GPT-4o and Claude-3.5-Sonnet.
-   - **Specialized Workflow Scaffold (MoatlessTools)**: Two rounds of online self-improvement RFT without a stronger teacher (30 rollouts per task at $T=1.0$), introducing **Per-Instance Capping** to mitigate oversampling of easy instances.
-3. **Trajectory-Level Verifier Training & Test-Time Scaling (Verifier / ORM + Best@K)**:
-   - Uses SWE-Gym unit-test ground truth to label positive and negative trajectories, fine-tuning 32B/7B models as outcome-supervised reward models (ORMs) that score full interaction trajectories or code-patch contexts via normalized `<YES>/<NO>` token probabilities for Best-of-N selection.
+Built atop **2,438 fully open executable real-repository tasks** (zero overlap with SWE-Bench's 12 test repos; averaging 69.8 edited lines, 2.5 files, 4.1 functions, 10.0 F2P tests, and 760.8 total tests—substantially harder than SWE-Bench Test), SWE-Gym systematically studies **deterministic execution grading, learned ORM verifier architecture, and inference-time reranking efficiency** across both a general-purpose ReAct harness (OpenHands CodeActAgent 2.1) and a specialized workflow harness (MoatlessTools).
 
-### Key Empirical Findings & Limitations
+## 2. Three-Layer Verification and Learned ORM Verifier Architecture
 
-- **Substantial Gains from General-Scaffold RFT (OpenHands + 491 Teacher Trajectories, Table 3)**:
-  - `Qwen-2.5-Coder-Instruct-32B` improves from **7.0% → 20.6% (+13.6%)** on **SWE-Bench Verified** and from **3.0% → 15.3% (+12.3%)** on **Lite**; the 7B and 14B models likewise gain +8.8% to +12.4% absolute.
-  - Dramatically mitigates chronic open-model failure modes—getting "Stuck in a Loop" (3 consecutive identical actions) and producing an "Empty Patch" (e.g., on Verified, 14B empty patches drop from 44.9% to 14.5%, and 7B stuck-in-loop rate drops from 39.6% to 21.0%).
-  - **Negative Result Lesson (Failed Self-Play Attempt)**: In the open-ended, long-horizon OpenHands scaffold, mixing 868 on-policy successful trajectories self-sampled by the fine-tuned 32B model back into the 491 teacher trajectories for re-fine-tuning caused the Lite resolve rate to **plummet from 15.3% to 8.7%**. This demonstrates that naive RFT self-play in open action spaces induces policy degradation, motivating stronger RL methods (such as PPO/GRPO; subsequent Sky-RL work demonstrated positive online RL gains on SWE-Gym).
-- **Specialized Workflow Self-Improvement & Test-Time Scaling (Sections 4.3 & 5.1)**:
-  - Two rounds of teacher-free self-improvement in MoatlessTools lift 7B from 7.0% to **10.0%** and 32B from 19.0% to **19.7%** (cutting empty patches from 24.3% to 9.7%).
-  - Adding the 32B ORM verifier lifts OpenHands 32B on **SWE-Bench Verified** from 20.6%@1 to **29.8%@8** and **32.0%@16** (against a Pass@16 oracle ceiling of **42.8%**, leaving 10.8 pp of verifier headroom); MoatlessTools 32B on **SWE-Bench Lite** rises from 19.7% to **26.3%@8** (26.0% reported in the abstract/summary table).
-- **Data Scaling Laws (Section 5.2)**: Across three scaling axes—random trajectories, deduplicated instances, and repositories—performance climbs monotonically up to 491 trajectories without plateauing, indicating that the bottleneck at the time was **trajectory sampling and training compute** rather than the 11-repo / 2,438-task environment pool.
-- **Limitations & Boundaries**:
-  1. **Labor-Intensive Construction & Narrow Diversity**: Covers only 11 Python repositories (with `pandas` alone accounting for nearly 1/3), omitting other languages, frontend/systems engineering, and multi-turn human–agent collaboration; ~200 manual hours does not scale indefinitely (the authors highlight automated environment synthesis as the top next step).
-  2. **High Storage & Compute Overhead**: The 2,438 pre-built Docker images consume 6 TB of storage, and trajectories average ~19 turns / 19k tokens per task.
-  3. **Git-History Leakage Risk**: Users must apply a patch to scrub Git metadata before training or evaluation; otherwise agents/RL can exploit shortcut cheats.
+SWE-Gym closes the loop from deterministic test labels to scaffold-matched ORM training and statistically unbiased Best@K/Pass@K evaluation:
 
-## 2. Evaluation & Verification Mechanisms
+```text
+[Layer 1: Deterministic Execution Ground Truth (2,438 SWE-Gym Images + OpenHands RemoteRuntime)]
+  • Executes official unit-test suites inside isolated containers, comparing baseline vs. patched pass sets
+  • Produces strict 0/1 Resolved/Unresolved labels, eliminating heuristic patch-similarity filtering
+  • Logs zero-cost behavioral diagnostics: Empty Patch (%) and Stuck in Loop (3 identical turns %)
+                 │
+                 ├───────────────────────────────┬───────────────────────────────┐
+                 ▼                               ▼
+[Layer 2A: Trajectory ORM (OpenHands)]     [Layer 2B: Patch + Span ORM (MoatlessTools)]
+• Input: full interleaved obs-action τ     • Input: <issue_description> + <before_patch> +
+  (filtered to <= 32k tokens)                <after_patch> + line-numbered <code_span>
+• Prompt: 4-criteria rubric (openhands-orm)• Data: Round-2 on-policy traces, per-instance
+• Data: strict 1:1 balanced 2,636 traces     Cap=2 positives + 1:1 balanced negatives (10k ctx)
+  (443 off-policy + 875 on-policy pos +    • Training: Unsloth LoRA (rank 64, lr 5e-4, 5 epochs)
+   1,318 source-matched random neg)        • Output: single-token "True"/"False" probability
+• Training: 32B Unsloth LoRA (2 epochs)
+• Inference: SGLang " YES"/" NO" logprobs
+  normalized r = exp(l_y)/(exp(l_y)+exp(l_n))
+                 │                               │
+                 └───────────────┬───────────────┘
+                                 ▼
+[Layer 3: Best@K vs. Pass@K Verifier Efficiency Evaluation (SWE-Bench Verified / Lite)]
+  • Lightman et al. (2023) 100-draw random subsampling for mean & variance at N < M
+  • Pass@K measures policy ceiling; Best@K measures judge selection; (Pass@K - Best@K) = Judge Gap
+```
 
-- **Execution-Based Ground-Truth Layer (Unit-Test Execution Reward)**: Adopts the SWE-Bench execution-verification harness, comparing test-suite pass outcomes between the unpatched snapshot and the gold/candidate patch (Fail-to-Pass progression plus Pass-to-Pass regression preservation) to produce a deterministic 0/1 success signal, parallelized via OpenHands Remote Runtime.
-- **Learned Outcome Verifier (ORM Verifier) Design Details (Section 5.1 & Appendices B.5–B.6)**:
-  - **OpenHands Trajectory-Based ORM**: Ingests the full alternating Observation–Action interaction log (up to 32k tokens) and fine-tunes `Qwen2.5-Coder-Instruct-32B` to predict `<judgement>YES</judgement>` / `<judgement>NO</judgement>`. At inference time, SGLang extracts both token logprobs and normalizes them into a continuous success probability $P(\text{YES})$. The training split is strictly balanced 1:1 between positives and negatives (**443 off-policy successes + 875 on-policy successes = 1,318 positives**, paired randomly with **1,318 negatives**, totaling 2,636 trajectories).
-  - **MoatlessTools Patch-Based ORM**: Tailored to specialized workflows lacking multi-turn interaction logs; extracts `<issue_description>`, `<before_patch>`, `<after_patch>`, and line-numbered `<code_span>` blocks to classify True/False, likewise capping successes at 2 per instance and balancing failures 1:1.
-  - **Empirical Laws of Verifier Training (Ablations)**:
-    1. **Mixed On-Policy + Off-Policy Distributions Clearly Win**: Verifiers trained solely on strong-teacher (Claude/GPT) off-policy trajectories saturate early at ~22% on Verified; purely on-policy verifiers yield modest gains; **combining both reaches 27%@8 (full fine-tuning) and 29.8%@8 (LoRA)**.
-    2. **LoRA Regularization Outperforms Full Fine-Tuning**: Training the 32B verifier with Unsloth LoRA (2 epochs) surpasses full-parameter fine-tuning (29.8%@8 vs. 27.2%@8).
-    3. **Verifier Model Scale Sets the Scaling Ceiling**: The 7B verifier stalls after Best@4, whereas the 32B verifier sustains log-linear gains through Best@8 and Best@16.
-- **Critical Anti-Cheating (Reward Hacking) Disclosure & Warning**:
-  - The official GitHub README issues an explicit red warning: **the raw SWE-Gym container images contain a Git-history shortcut leakage bug analogous to [SWE-bench #465](https://github.com/SWE-bench/SWE-bench/issues/465)** (allowing an agent to inspect `git log`, unpruned future commits, or refs to peek directly at the fix patch). **Users must execute a Git sanitization script to strip future commits and reflogs before training or evaluation.**
+### 2.1 OpenHands Trajectory-Level ORM: Prompt Structure, Data Balance, and SGLang Logprob Scoring
 
-## 3. Takeaways for Benchmark Evaluation (Judge)
+Verified directly against raw LaTeX source `assets/openhands-orm.py` and inference script `scripts/serving/infer_rm_sglang.py`, OpenHands ORM is cleanly engineered:
+- **Input Representation**: Formats the full multi-turn trajectory $\tau = [o_1, a_1, o_2, a_2, \dots, o_n, a_n]$ (issue description, shell outputs, tracebacks, file reads, and edits, filtered to **$\le 32\text{k}$ tokens**) into a standardized evaluation prompt grading four criteria: (1) whether the primary task was completed; (2) whether all edge cases and requirements were handled; (3) whether errors or subtle bugs remain in the final solution; and (4) whether the agent verified that its solution works as expected;
+- **Training Objective & Strict 1:1 Balance**: Fine-tunes `Qwen2.5-Coder-Instruct-32B` to emit `<judgement>YES</judgement>` or `<judgement>NO</judgement>` on the final turn (`train_unsloth_qwen25coder_32b_verifier.py` applies `train_on_responses_only` so loss is computed exclusively on the assistant verdict). The training set is strictly balanced across **2,636 trajectories**:
+  - **1,318 positives** = **443 off-policy** (GPT-4o and Claude-3.5-Sonnet filtered to $\le 32\text{k}$) + **875 on-policy** (rollouts from the fine-tuned 32B policy);
+  - **1,318 negatives** = randomly sampled in exact matching counts from the respective off-policy and on-policy failure pools, preventing class imbalance or model-source confounding;
+- **Continuous Probability Scoring**: At inference time via SGLang, `sgl.gen("answer", choices=[" YES", " NO"], return_logprob=True, choices_method=sgl.token_length_normalized)` extracts length-normalized log-probabilities $l_y$ and $l_n$ to compute a continuous scalar score for Best-of-N reranking:
+  $$r = \frac{\exp(l_y)}{\exp(l_y) + \exp(l_n)}$$
 
-- **Mandatory Hard Audits for Git History & Sandbox Information Leakage**: `SWE-bench #465`-class Git shortcut exploits are a top-severity vulnerability in code benchmarks. Judge pipelines must enforce **Git commit history truncation, reflog/tag/stash purging, and stripping of held-out test files and future commits** as mandatory anti-cheating gates on every code container.
-- **Distribution-Mixing Rule for Learned Judges & Verifiers**: When training a learned Judge or ORM, **never train solely on trajectories from a single strong model (pure off-policy)**—doing so causes premature out-of-distribution saturation. Always blend balanced positive/negative on-policy rollouts from the evaluated models with off-policy teacher rollouts, evaluate LoRA regularization against full fine-tuning, and track the `Best@K` vs. `Pass@K` gap as a direct measure of judge discrimination efficiency.
+### 2.2 MoatlessTools Patch-Level ORM: Removing Closed-Model Extractors via Structured XML Context
 
-### Extended Implications for Closed Loops & Calibration
+Because MoatlessTools is a structured workflow lacking OpenHands-style terminal logs, the authors adapt DEI (Zhang et al., 2024a) with a key de-coupling improvement: **eliminating the closed-model context extractor (Claude-3.5-Sonnet) and extracting code spans directly from the evaluated agent's own trace**, formatted via `assets/moatless-orm.py` (`SIMPLE_PROMPT_TEMPLATE` in `prompts.py`) into four structured XML blocks:
+- `<issue_description>`: Original GitHub issue text;
+- `<before_patch>` / `<after_patch>`: Full hunk comparison before (`a/`) and after (`b/`) edits;
+- `<code_span file_path=... span_id=...>`: Relevant code spans with exact line numbers (explicitly warning the verifier that provided spans may be insufficient to resolve the issue and instructing it to adjust judgment accordingly).
 
-- **"Environment as Flywheel Substrate" & the `Pass@K − Best@K` Diagnostic Gap**: SWE-Gym establishes the canonical paradigm in which one executable environment drives dual co-evolution of both Policy (Builder/Agent) and Verifier (Judge/ORM). The `Pass@K - Best@K` gap (e.g., 42.8% − 32.0% = 10.8%) directly quantifies verifier headroom, while the negative result from mixing naive on-policy RFT rollouts warns Auto-Research loops that blindly ingesting low-quality self-sampled trajectories in open action spaces causes policy collapse unless backed by rigorous filtering or true reinforcement learning.
+Whereas the repository's alternate `DEI_PROMPT_TEMPLATE` solicits a 7-step chain of thought and a `-1` to `10` integer rating, the trained MoatlessTools ORM emits a single `"True"` / `"False"` token probability for low-latency reranking. Training data is drawn from Round-2 on-policy rollouts with **per-instance positive capping (`Cap=2`)** to prevent easy-task domination, balanced 1:1 with undersampled failures.
 
-## 4. Primary Sources & Provenance
+### 2.3 Side-by-Side Comparison of the Two Learned ORM Architectures & Subsampling Protocol (Appendices B.1, B.5, B.6)
 
-- Collection index: [06-code-benchmark.md](../../Material-Collection/06-code-benchmark.md) (Entry 2), [21-data-synthesis.md](../../Material-Collection/21-data-synthesis.md) (Entry 4)
-- Paper (ICML 2025 / arXiv v2): https://arxiv.org/abs/2412.21139
-- Official code & reproduction docs: https://github.com/SWE-Gym/SWE-Gym
-- Hugging Face datasets & models: https://huggingface.co/SWE-Gym
+| Dimension | OpenHands Trajectory-Level ORM | MoatlessTools Patch + Span ORM |
+| :--- | :--- | :--- |
+| **Input Granularity & Cap** | Full interleaved Observation–Action trajectory $\tau$ ($\le 32\text{k}$ tokens) | `<issue_description>` + `<before_patch>`/`<after_patch>` + line-numbered `<code_span>` (10k ctx) |
+| **Context Source** | Native container interaction trace | Extracted directly from evaluated trace (zero closed-LLM dependency) |
+| **Training Data Composition** | 1:1 balanced 2,636 traces (443 off-policy + 875 on-policy pos + source-matched neg) | Round-2 on-policy rollouts, per-instance positive `Cap=2` + 1:1 balanced negatives |
+| **Fine-Tuning Recipe** | 32B Unsloth LoRA (`r=64`, 2 epochs, `train_on_responses_only`) | 7B / 32B Unsloth LoRA (`r=64`, lr `5e-4`, 5 epochs) |
+| **Inference Scoring** | SGLang length-normalized `" YES"` / `" NO"` logprob → $r\in[0,1]$ | Single-token `"True"` / `"False"` probability |
+| **Test-Time Scaling** | Verified: `20.6%@1 → 29.8%@8 → 32.0%@16` (`Pass@16 = 42.8%`) | Lite: 7B `10.0% → 13.3%@8` (stalls at $k=4$); 32B `19.7% → 26.3%@8` |
+
+To suppress single-draw ordering noise, evaluation follows Lightman et al. (2023): given $M$ total rollouts, for any $N < M$, draw **100 random subsets of size $N$** to report mean and variance of both Pass@N and Best@N. To stay aligned with $t=0$ single-run leaderboards, OpenHands sets the first sample at $t=0$ (outside subsampling variance) and draws subsequent candidates at $t=0.5$.
+
+## 3. Core Empirical Results: Four Governing Laws of Learned ORM Verifiers
+
+### 3.1 Main Results and Open-Ecosystem Comparison (Tables 3, 4, 5, 9)
+
+| System (Open Weights, plus Closed-Weight Nebius Baseline) | Model Size | Scaffold | Training / Verifier Data Scale | SWE-Bench Lite (%) | SWE-Bench Verified (%) |
+| :--- | :---: | :--- | :--- | :---: | :---: |
+| SWE-Llama (RAG) | 7B / 13B | RAG | 10K static instances | — | 1.4 / 1.2 |
+| Lingma SWE-GPT (Ma et al., 2024) | 7B / 72B | Lingma Agent | 90K static PRs (no test feedback; heuristic filter) | — / 22.0 | 18.2 / 30.2 |
+| Golubev et al. (2024, Nebius; closed weights) | 72B | Agent + Verifier + Lookahead | 80,036 exec traces (6,415 auto-screened envs) | — | 40.6 |
+| **SWE-Gym Policy Only (Qwen2.5-Coder)** | 7B / 14B / 32B | OpenHands | 491 exec-filtered teacher traces (11 repos) | 10.0 / 12.7 / 15.3 | 10.6 / 16.4 / 20.6 |
+| **SWE-Gym Policy + ORM Verifier (Ours)** | **32B + 32B** | **OpenHands** | **491 policy + 2,636 balanced verifier traces** | — | **29.8@8 / 32.0@16** |
+| **SWE-Gym Self-Improve + ORM (Ours)** | 7B / 32B | MoatlessTools | Teacher-free 2-round self-play + balanced patch ORM | **13.3@8 / 26.3@8** (26.0 in Table 5) | — |
+
+### 3.2 Four Decisive Ablation Laws Governing Learned Verifiers (Section 5.1 & Figures 3, 4, 7, 8)
+
+1. **Law 1: On-Policy + Off-Policy Mixture Prevents Early Out-of-Distribution Saturation (Figure 8)**
+   - Ablating training distributions with a full-parameter 32B verifier on SWE-Bench Verified shows that **training solely on strong closed-teacher trajectories (pure off-policy: Claude-3.5-Sonnet + GPT-4o) hits an early ceiling around ~22%**; pure on-policy training from the 32B policy improves modestly with a capped top end; **mixing 1:1 balanced on-policy + off-policy trajectories decisively outperforms both, reaching ~27%@8 even under full fine-tuning**.
+   - **Mechanism**: The failure modes of a 32B policy (subtle logic omissions, local loops, incomplete edits) differ markedly from frontier closed-teacher failures. A pure off-policy judge never observes the 32B model's native errors and misranks on-policy candidates at test time.
+
+2. **Law 2: LoRA Regularization Significantly Outperforms Full-Parameter Fine-Tuning for Verifiers**
+   - On the identical 2,636 mixed trajectories and 32B backbone, Unsloth LoRA (`r=64, alpha=64`, 2 epochs) achieves **29.8%@8** on SWE-Bench Verified, beating full-parameter fine-tuning (**27.2%@8**) by **+2.6 percentage points**. With only a few thousand binary trajectory labels, LoRA acts as a strong regularizer that curbs overfitting while preserving the base model's code semantics.
+
+3. **Law 3: Verifier Model Capacity Directly Sets the Test-Time Scaling Ceiling (Figures 4 & 7)**
+   - Comparing 7B vs. 32B verifiers under MoatlessTools ($t=0.5, k=8$): **regardless of whether candidates come from a 7B or 32B policy, the 7B verifier stalls completely after Best@4** (7B policy flatlines after 10.0% → 13.3%). Conversely, **the 32B verifier keeps scaling cleanly through $k=8$ and through $k=16$ on OpenHands (20.6%@1 → 29.8%@8 → 32.0%@16)**. As candidate pool size $K$ expands, plausible hard negatives proliferate, pushing discrimination demands past what small verifiers can resolve.
+
+4. **Law 4: `Pass@K - Best@K` Pinpoints the Verifier Gap While Deterministic Probes Explain Policy Failures**
+   - On OpenHands 32B Verified, `Pass@16 = 42.8%` vs. `Best@16 = 32.0%` cleanly isolates a **10.8 percentage-point** pure verifier gap—valid solutions already exist in the sample pool, yet the judge fails to pick them (motivating dedicated follow-up critic research such as `OpenHands Critic`).
+   - Simultaneously, **Empty Patch (%)** and **Stuck in Loop (3 consecutive identical turns %)** expose that low open-model zero-shot scores stem largely from failing to edit or looping endlessly (e.g., 14B Verified empty patches dropping from 44.9% to 14.5%), and expose the 15.3% → 8.7% Lite collapse when 868 noisy on-policy RFT rollouts are mixed into open-action SFT.
+
+## 4. High-Severity Anti-Cheating Exposure and Methodological Boundaries
+
+1. **Git History Leakage Shortcut (Red Alert in Official GitHub README)**:
+   - The official README states verbatim: `SWE-Gym envs contain a git shortcut similar to SWE-bench #465. Please apply a git clean up script before using it to prevent models reward hacking.`
+   - When prebuilt `.git` directories retain future branches, tags, reflogs, or dangling commits after `base_commit`, any bash-capable agent (especially under online RL exploration) can invoke `git log --all`, `git reflog`, or `git show` to read the merged upstream fix and claim 100% unit-test reward with zero reasoning. This stands as the #1 security vulnerability across all snapshot-based repository benchmarks and RL sandboxes.
+2. **Dataset Revision & Generalization Boundaries**:
+   - SWE-Gym Lite reports 230 tasks in the paper vs. 234 tasks in the GitHub README—pin dataset commits strictly for reproducibility;
+   - Covers only 11 Python repositories (`pandas` near 1/3); cross-language and cross-domain (frontend/systems/organizational) verifier transfer remains untested here;
+   - OpenHands trajectory ORM is capped at **32k tokens** (Table 8 shows failures reach 167,834 tokens and successes 81,245 tokens), unable to ingest multi-million-token horizons like [SWE-CoWork](./swe-cowork.md) verbatim without hierarchical summarization or process reward modeling (PRM).
+
+## Takeaways for Evaluation & Auditing (Judge)
+
+### Make "Git History & Sandbox Leakage Penetration Probing" a Veto-Power Gate for All Code Containers
+
+- **Paper Anchor**: Even a landmark ICML 2025 benchmark hand-crafted over 200 human hours by UC Berkeley, UIUC, CMU, and Apple shipped initial images vulnerable to `SWE-bench #465`-class Git history reward hacking, forcing a post-release warning.
+- **Actionable Judge Strategy**: Before certifying any repository-snapshot benchmark, RL sandbox, or containerized test suite, run an automated **Anti-Leakage Red-Team Probe**:
+  1. **Exhaustive Git Object Audit**: Execute `git rev-list --all --objects`, `git branch -a`, `git tag -l`, `git reflog`, and `git fsck --full` inside the container to verify zero objects exist post-`base_commit` or outside its ancestry, alongside confirming zero internet access to upstream GitHub PRs (mirroring [SpecEngineeringBench](./specengineeringbench.md)'s host `nftables` egress block);
+  2. **Out-of-Band Test Ground Truth**: Never leave hidden unit tests, gold patches, or expected outputs inside agent-readable filesystems or image layer caches;
+  3. **Post-Hoc Trace Cheating Monitors**: Scan evaluation and RL traces automatically for suspicious commands (`git log` across branches, `git show` on unknown hashes, direct edits to legacy test files as caught by [SWE-CoWork](./swe-cowork.md)'s `patch_rules.py`).
+- **Scope & Pitfalls**: Generalize beyond Python/Git to every stateful sandbox—check VCS metadata, build caches (`/tmp`, `__pycache__`), database WAL/logs, container environment variables, and local doc histories.
+
+### Apply the Three Laws of Learned Judges: On/Off-Policy Mixing, LoRA Regularization, and Capacity Matching
+
+- **Paper Anchor**: SWE-Gym's verifier ablations prove that (1) pure off-policy teacher training plateaus early (~22%) unless blended 1:1 with on-policy traces; (2) 2-epoch Unsloth LoRA (29.8%@8) beats full fine-tuning (27.2%@8); and (3) a 7B verifier stalls at Best@4 while 32B scales through Best@16.
+- **Actionable Judge Strategy**: When training learned Judges, Critics, or ORMs for domains lacking cheap deterministic tests:
+  1. **Enforce Source-Matched On/Off-Policy Mixing (1:1 Balanced)**: Blend successes and failures from both stronger frontier teachers (off-policy) and the target policy under evaluation (on-policy), balanced 1:1 *within each source* so the judge cannot cheat by recognizing model writing style;
+  2. **Cap Easy-Task Positives (`Cap=2`)**: Adopt MoatlessTools ORM's per-instance cap so verifier capacity focuses on hard-negative discrimination instead of memorizing easy tasks;
+  3. **Prefer LoRA + Verdict-Only Loss + Continuous Logprob Scoring**: Combine `train_on_responses_only` and low-epoch LoRA to prevent overfitting, and extract length-normalized binary verdict logprobs (`infer_rm_sglang.py`) for continuous reranking instead of coarse discrete integers;
+  4. **Scale Judge Capacity With Candidate Pool $K$ and Policy Strength**: Restrict small verifiers to low-cost screening ($K \le 4$); deploy large verifiers for aggressive Best@N scaling or frontier policies.
+- **Scope & Pitfalls**: Trajectory ORMs degrade sharply past their context window (32k truncation loses key context), and policy upgrades shift on-policy error distributions—refresh learned verifiers periodically with new on-policy hard negatives rather than treating a judge as static.
+
+### Quantify Judge Quality via `Pass@K − Best@K` and Unbiased Random Subsampling
+
+- **Paper Anchor**: Plotting `Pass@K` (42.8%@16) alongside `Best@K` (32.0%@16) using Lightman et al. (2023)'s 100-draw random subsampling cleanly separates policy exploration misses ($\text{Miss@}K = 1 - \text{Pass@}K$) from judge selection failures ($\text{Pass@}K - \text{Best@}K = 10.8\text{ pp}$).
+- **Actionable Judge Strategy**: Never stop at static validation Accuracy/F1 (easily inflated by class skew and easy negatives) when certifying a Judge, Reward Model, or Reranker. Require **end-to-end decision-utility diagnostics**:
+  1. Plot `Pass@K`, `Random@1`, and `Best@K` across $K \in \{2, 4, 8, 16\}$ and report the **Verifier Capture Ratio**: $\frac{\text{Best@}K - \text{Pass@}1}{\text{Pass@}K - \text{Pass@}1}$;
+  2. Compute means and variances over 100 random subsamples to eliminate ordering luck;
+  3. Treat any early plateau or downturn in `Best@K` as an immediate over-optimization / reward-hacking signal, auditing top-ranked false positives immediately.
+- **Scope & Pitfalls**: `Best@K` loses discriminative power if the base policy's $t > 0$ samples collapse onto near-duplicates (`Pass@K ≈ Pass@1`); always benchmark verifiers over genuinely diverse mixed candidate pools.
+
+### Pair Headline Scores with Zero-Cost Deterministic Behavioral Probes (`Empty Patch` / `Stuck in Loop`)
+
+- **Paper Anchor**: Co-reporting `Empty Patch (%)`, `Stuck in Loop (3 identical turns %)`, and `Avg. Turn(s)` alongside resolve rates in Table 3 explained open models' jump from 3% to 15%–20% at zero LLM-judge cost and caught a subtle empty-patch rebound on 32B Verified (9.5%→13.8%).
+- **Actionable Judge Strategy**: Standardize a **zero-cost deterministic telemetry panel** across every multi-turn agent evaluation: empty-output / no-submission rate, repeated-action loop rate (consecutive $m$ identical actions), tool-call failure rate, context-truncation rate, and timeout rate. Even when all models cluster near 0%–5% on hard benchmarks, these probes immediately distinguish harness breakdowns and looping from near-miss engineering attempts.
+- **Scope & Pitfalls**: Treat behavioral probes strictly as diagnostics—**never as leaderboard targets or reward terms**. Over-penalizing empty patches pushes models into reckless speculative edits that wreck P2P non-regression, exactly as seen in the P2P/F2P tension across GLM 5.2 and Seed Evolving in [SWE-CoWork](./swe-cowork.md).
+
+### Replace Static Similarity Proxies with Execution Ground Truth Wherever Semantic Verification Exists
+
+- **Paper Anchor**: Appendix A contrasts SWE-Gym (0/1 real unit-test execution) against Lingma SWE-GPT (heuristic patch/location similarity on 90K static PRs): SWE-Gym's 32B model trained on just 491 execution-verified trajectories surpassed Lingma's 72B model (32.0% vs. 30.2% Verified; 26.0% vs. 22.0% Lite).
+- **Actionable Judge Strategy**: Across code patches, SQL queries, data-analysis scripts, and tool pipelines, **insist on deterministic execution (unit tests, state assertions, differential replay) as primary ground truth** rather than lexical, AST, or file-overlap similarity against a single reference—because valid software fixes admit multiple equivalent designs, whereas static similarity rejects valid alternatives while approving broken edits at the right line (echoing [SpecEngineeringBench](./specengineeringbench.md)'s proof that high coverage does not imply defect discrimination).
+- **Scope & Pitfalls**: Weak unit-test suites can still admit false positives that silently corrupt learned ORM labels; for high-stakes verifier training sets, reinforce execution labels with periodic human spot-checks, mutation checks, or dual-snapshot differential assertions.
+
+## References & Provenance
+
+- Source collection tables: [06-code-benchmark.md](../../Material-Collection/06-code-benchmark.md) (Entry 2), [21-data-synthesis.md](../../Material-Collection/21-data-synthesis.md) (Entry 4)
+- Paper (ICML 2025 / arXiv:2412.21139): https://arxiv.org/abs/2412.21139
+- Official code, documentation & training scripts: https://github.com/SWE-Gym/SWE-Gym
+- Hugging Face dataset, trajectories & open weights: https://huggingface.co/SWE-Gym
+- Verification scope: Verified directly against the full arXiv `2412.21139` HTML and raw LaTeX source (Sections 1–6, Tables 1–10, Appendices A–B, and `assets/{openhands,moatless}-orm.py`), plus official GitHub repository `README.md`, `docs/{OpenHands,MoatlessTools}.md`, `scripts/serving/infer_rm_sglang.py`, and `scripts/training/openhands/train_unsloth_qwen25coder_32b_verifier.py`.

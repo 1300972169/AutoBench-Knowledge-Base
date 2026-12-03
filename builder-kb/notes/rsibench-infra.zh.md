@@ -6,8 +6,9 @@ authors: Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang G
 tags:
 - 沙箱与 Runtime
 - 难度与抗饱和
+- 任务设计
 category: 09-infra-benchmark
-one_liner: 面向最高 32 卡集群与多模态模型的跨栈系统优化基准，附 5 题单卡 Lite 轻量版。
+one_liner: 面向最高 32 卡异构集群与多模态生产系统的跨栈训练/推理优化基准，首创 OCI 层交付与单卡 Lite 集。
 links:
   paper: https://arxiv.org/abs/2611.24395
   blog: https://rsibench-infra.github.io
@@ -17,34 +18,122 @@ links:
 
 [English](./rsibench-infra.md) | **中文**
 
-> **论文总览**：RSIBench-Infra（arXiv 2026-11，ByteDance Seed & 清华 AIR 联合 SIA-Lab）将 Infra Benchmark 从单机单核彻底推向**生产规模、多机多卡（最高 32 卡，覆盖 NVIDIA H20 GPU 与华为昇腾 910B2 NPU）、跨软件栈（引擎/调度 + Kernel + 指令层）的端到端训练与推理系统优化**，直接锚定递归自我改进（RSI）的算力效率核心瓶颈。全套包含 **20 个生产级任务**（16 推理 + 4 全参数 BF16 训练，模型横跨 1.7B–2.8T 参数、6+ 模态、7 大引擎），采用 Harbor $T=(I,E,V)$ 抽象；突破传统 git patch 局限，首创 **OCI 文件系统镜像层提交协议（`submit_oci.tar.gz`）** 与 **Agent / Serve-Train / Clean Benchmark 三作业隔离架构**；对每类任务建立严苛的**端到端质量门控 + 正负控制准入校准 + 独立合规审查**，并将 `SOL-ExecBench` 的 SOL Score 借助 `AISimulate` 推广至全系统级端到端吞吐，另配套 **5 题单卡 H20 Lite Set** 降低社区复现门槛。
+> **核心提要**：ByteDance Seed 与清华 AIR 联合 SIA-Lab（arXiv 2026-11）推出的生产级基础设施优化基准，将 AI Infra 评测从单机单核彻底推进到**最高 4×8=32 卡异构集群（NVIDIA H20 GPU + 华为昇腾 910B2 NPU）、跨引擎/内核/指令全软件栈的端到端训练与推理优化**，直接瞄准递归自我改进（RSI）的算力效率核心瓶颈。全套基准涵盖 **20 个生产级任务**（16 推理 + 4 全参数 BF16 训练，横跨 1.7B–2.8T 参数、6+ 模态、7 大引擎）及 **5 题单卡 H20 Lite Set**，基于 Harbor $\mathcal{T}=(\mathcal{I},\mathcal{E},\mathcal{V})$ 抽象与真实官方 Cookbook/配方构建；为支持跨仓库与已编译二进制修改，首创 **OCI 文件系统镜像层交付协议（`submit_oci.tar.gz`）** 与 **Agent / Serve-Train / Benchmark 三作业物理隔离**，并借助 **AISimulate** 将解析 Speed-of-Light（SOL）参考推广至全系统级端到端吞吐。
 
 ---
 
-## 1. 论文 / 工作总览
+## 一、研究动机与核心问题定义
 
-- **研究动机（破解“单层局部最优 ≠ 全局端到端收益”）**：主流 LLM 推理引擎实测仅达理论最优端到端吞吐的 22%–38%，直接制约 RSI 迭代中 rollout 生成与参数更新速度。既有单层基准（Kernel 层的 `KernelBench`/`FlashInfer-Bench`/`SOL-ExecBench`、指令层的 `PTXBench`/`KernelCraft`、引擎层的 `VibeServe`/`InferenceBench`）均将改动锁死在单一抽象层，无法评估 Agent 在完整分布式软硬件栈中做全局瓶颈定位与跨层协同优化的能力。
-- **Harbor 风格任务定义 $T = (I, E, V)$ 与跨栈开放边界**：
-  - **Instruction $I$**：优化目标（端到端吞吐）、基线配置、硬性约束（不得修改模型权重/目标函数/有效 batch/上下文上限/对外服务契约）及提交规范；推理任务额外配备 `e2e-infer-opt` 工程技能指引（建基线 → 瓶颈归类 → 追踪热点 → 独立微基准验证 → 端到端迭代）。
-  - **Environment $E$**：源自官方部署手册与训练文档的可运行基线环境、权重、数据与固定硬件资源（1 卡至 4×8=32 卡）。允许 Agent 在沙箱内**任意修改引擎源码、编译算子库、调整并行拓扑（TP/PP/EP）、开启图编译/投机解码或改写内核与安装目录**。
-  - **Verifier $V$**：独立验证代码、固定质量门控资产与性能压测驱动。
-- **OCI 镜像层交付协议与三作业物理隔离（核心架构创新）**：
-  - 因跨栈修改横跨多个代码仓库、系统依赖与已编译二进制，传统 `git diff`/`patch` 完全失效。框架要求 Agent 将全部允许范围内的改动与 `launch.sh` 显式打包为单一 **OCI Filesystem Layer（`submit_oci.tar.gz`）**。
-  - **三阶段完全解耦执行**：
-    1. **Agent Job**：8 小时预算内剖析、改代码、自测并产出 OCI 层；
-    2. **Serve / Train Job**：从干净基础镜像重新启动，校验引擎基线与层摘要（digest）后，在分布式**每一个 rank 上应用完全相同的 OCI 层**（彻底清除 Agent 运行期残留状态）；
-    3. **Benchmark Job**：**永不加载候选 OCI 层**，仅通过暴露的服务 API / 可信 CPU Tinker 客户端执行质量门控与性能计时，从物理隔离层面杜绝 Agent 篡改评测脚本或计时器。
+### 1.1 为什么“单层局部最优”无法代表真实生产与 RSI 瓶颈
+
+论文开篇给出两组极具冲击力的产业数字：2026 年全球 AI 基础设施支出预计高达 **\$4,870 亿**（IDC 预测），但主流 LLM 推理引擎实测往往仅发挥出理论最优端到端吞吐的 **22%–38%**（NanoFlow）。在加速器产能受限的背景下，这一巨大鸿沟不仅直接推高单 token 成本，更是**递归自我改进（Recursive Self-Improvement, RSI）**迭代速度的硬瓶颈——每一轮 RSI 闭环都重度依赖大规模 rollout 生成与模型参数更新的吞吐效率。
+
+现有 Infra 基准虽已在多个抽象层级展开探索，却普遍将改动锁死在单一软件层内：
+- **GPU Kernel 层**：[`KernelBench`](./kernelbench.zh.md)、[`TritonBench`](./tritonbench.zh.md)、[`MultiKernelBench`](./multikernelbench.zh.md)、[`FlashInfer-Bench`](./flashinfer-bench.zh.md)、[`SOL-ExecBench`](./sol-execbench.zh.md) 主要评测孤立算子的编写与集成；
+- **引擎层**：VibeServe、InferenceBench 聚焦固定预算内编写推理服务器；
+- **指令 / ISA 层**：PTXBench、KernelCraft 专注特定架构内联 PTX 或新加速器指令集生成。
+
+然而，生产系统吞吐取决于引擎调度、并行拓扑、KV 缓存策略、通信重叠、算子融合、定制核函数与指令生成的**跨层耦合效应**——单层局部最优往往无法转化为全局端到端增益（正如 CAKE 联合演化核函数与编译器 IR 才能在 Kimi Delta Attention 上拿到 $2.05\times$ 几何均值提速）。RSIBench-Infra 因此将任务边界彻底打开：**在冻结模型权重、训练目标、服务契约与质量底线的前提下，允许 Agent 在沙箱中自由改动整个软件栈的任意层级**。
+
+### 1.2 Harbor 任务抽象与跨栈开放边界
+
+基准沿用 Harbor 风格，将每道生产级系统任务形式化定义为三元组 $\mathcal{T} = (\mathcal{I}, \mathcal{E}, \mathcal{V})$：
+- **Instruction $\mathcal{I}$**：规定端到端吞吐优化目标、官方基线配置、硬性不可违背约束（保留指定权重与数值精度表示、保持对外 API 接口、维持目标上下文上限；训练任务还锁定初始权重、目标函数、有效全局 batch、mask、优化器超参及更新步数）与 OCI 打包提交规范。对于推理任务，系统额外配备了一套结构化工程技能指引 **`e2e-infer-opt`**（建立可复现基线与质量检验 → 瓶颈归类 → 追踪热点至源码实现 → 构造独立微基准 → 微基准与端到端质量/性能双校验 → 随瓶颈转移循环迭代）。
+- **Environment $\mathcal{E}$**：直接源自开源引擎官方部署 Cookbook 或锁定版 `verl` 训练配方的可运行容器环境、模型权重、数据集与固定硬件配额（1 卡至 32 卡），允许 Agent 任意修改引擎代码库、编译新算子库、重构 TP/PP/EP 并行拓扑、开启图编译/投机解码或改动安装目录依赖。
+- **Verifier $\mathcal{V}$**：独立于 Agent 的分层交付验证代码、冻结质量门控资产、端到端性能压测驱动及合规审查流程。
 
 ---
 
-### 关键实验结论与局限
+## 二、生产级环境构造、负载合成与 OCI 交付架构
 
-- **主实验设置**：评测 7 个前沿模型-Harness 组合（GPT-6 Astra + Codex、Claude Opus 5.5 + Claude Code，其余 GLM-5.3、Qwen3.8-Max、DeepSeek V4 Flash、Kimi K3、Seed Evolving 均用 OpenCode），统一 `reasoning=max`、1M 上下文、**8 小时单题预算**、单次运行点估计。（注：Claude Opus 5.5 有 10 题触发 API 安全策略 400 中止，按论文规范仅在 10 个有效题上报告指标，不混算为 0 分。）
-- **全量与 Lite 榜单核心成绩（130 份正式提交，86 份即 66.2% 超过 $1.10\times$ 有效加速）**：
+### 2.1 三步造题管线：官方配方 → 准入校准 → 端到端基线测定
+
+```text
+[1. Task Sourcing：锚定官方生产配方]
+   推理：vLLM / SGLang / SGLang-Diffusion / vLLM-Omni / TensorRT-LLM 官方 Cookbook
+   训练：锁定版 verl 官方配方（经 SkyRL-Tinker / verl-tinker 暴露受控服务契约）
+         │
+         ▼
+[2. Task Admission：冻结 launch.sh 与资产哈希 + 门控校准]
+   绑定镜像 / Checkpoint / 精度 / 并行度 → 验接口、跑固定质量门控（训练额外跑正/负控制校验）
+   （注：官方配方仅确立“可复现起始工作点”，不假设其为全局最优）
+         │
+         ▼
+[3. Performance Baseline & Analytical SOL：生产级负载实测 + AISimulate 光速估界]
+   测得各任务原生单位基线吞吐 b → 用 AISimulate 结合 H20/910B2 硬件规格算解析光速 s
+   产出 20 题全景矩阵（b/s 跨度 1.97%–69.93%）+ 5 题单卡 H20 Lite Set
+```
+
+### 2.2 全景 20 题矩阵与 5 题单卡 Lite Set（Table 1 & Table 3）
+
+RSIBench-Infra 覆盖 **16 个推理任务 + 4 个全参数 BF16 训练任务**，横跨 **7 大主流引擎**、**1.7B–2.8T 参数量**、**6+ 模态**与 **NVIDIA H20 GPU / 华为昇腾 910B2 NPU** 异构硬件。下表同时汇总硬件规模、负载规模、质量门控以及 `AISimulate` 算出的基线光速利用率 $b/s$（标 `*` 为 5 题单卡 H20 Lite Set）：
+
+| 引擎分组 | 模型 / 任务 | 硬件规模 | 工作负载与规模 | 质量门控 | 原生单位 | 基线 $b$ | SOL $s$ | 基线效率 $b/s$ |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
+| **SGLang (7)** | GLM-5.2 744B | $2\times16$ NPU | agentic-trace-256k (894) | GSM8K ($\ge 0.88$) | tokens/s | 12.93 | 658.04 | **1.97%** |
+| | GLM-5.3 744B (FP8) | $2\times8$ GPU | agentic-trace-256k (894) | LongBench v2 (256k) | tokens/s | 113.46 | 378.20 | 30.00% |
+| | Inkling 975B | $1\times8$ GPU | agentic-trace-256k (894) | LongBench v2 (256k) | tokens/s | 104.37 | 586.62 | 17.79% |
+| | Kimi K3 2.8T | $4\times8$ GPU | agentic-trace-256k (894) | LongBench v2 (256k) | tokens/s | 26.25 | 201.49 | 13.03% |
+| | LLaDA2.1-mini 16B `*` | $1\times1$ GPU | agentic-trace-32k (140) | LongBench v2 (24k) | tokens/s | 92.71 | 642.29 | 14.43% |
+| | Qwen3.8 27B `*` | $1\times1$ GPU | agentic-trace-256k (894) | LongBench v2 (256k) | tokens/s | 108.93 | 300.22 | 36.28% |
+| | Qwen3-VL 32B `*` | $1\times1$ GPU | 合成 1080p JPEG (32) | MMMU (847 题) | tokens/s | 106.08 | 301.40 | 35.20% |
+| **SGLang Diff. (2)** | LingBot-World 2.0 14B | $1\times8$ GPU | 832×480 16fps 固定轨迹 (16) | 参考帧 MAE/PSNR | frames/s | 7.54 | 10.78 | **69.93%** |
+| | $\pi_{0.5}$-LIBERO 3.3B | $1\times1$ GPU | LIBERO 观测 (16×3) | 参考动作块误差 | chunks/s | 2.71 | 31.22 | **8.67%** |
+| **vLLM (3)** | Muse-Glimmer 30B `*` | $1\times1$ GPU | agentic-trace-128k (936) | LongBench v2 (128k) | tokens/s | 47.81 | 71.14 | 67.20% |
+| | DeepSeek V4 Flash 284B | $1\times8$ NPU | agentic-trace-64k (193) | LongBench v2 (128k) | tokens/s | 160.62 | 1083.40 | 14.83% |
+| | GLM-5.3-Flash 320B | $2\times8$ NPU | agentic-trace-256k (894) | GSM8K ($\ge 0.865$) | tokens/s | 4.89 | 176.88 | **2.76%** |
+| **vLLM-Omni (3)** | MiniMax-H3 64B | $1\times2$ GPU | 672×384 107 帧音视频 (1) | 视频+音频参考 | videos/h | 202.80 | 301.53 | 67.26% |
+| | Wan2.2 TI2V 5B `*` | $1\times1$ GPU | 1280×704 121 帧视频 (4) | 7 项参考视频界 | videos/h | 6.63 | 10.21 | 64.92% |
+| | Qwen3-TTS Base 1.7B | $1\times1$ GPU | Seed-TTS 中文克隆 (202) | Paraformer WER | ref. audio s/s | 9.83 | 47.56 | 20.67% |
+| **TRT-LLM (1)** | Nemotron 3 Ultra 550B | $1\times8$ GPU | agentic-trace-256k (894) | LongBench v2 (256k) | tokens/s | 26.69 | 136.27 | 19.59% |
+| **SkyRL (2)** | Qwen3-30B-A3B (GRPO) | $1\times8$ GPU | DAPO-Math-17K (512×8) | Loss + 梯度范数 | steps/h | 5.89 | 16.16 | 36.44% |
+| | MiMo-7B-RL (MTP SFT) | $1\times8$ GPU | GSM8K (64) | Loss + 梯度范数 | steps/h | 1472.26 | 2228.11 | 66.08% |
+| **VeRL (2)** | Qwen3-8B & 32B (OPD) | $2\times8$ GPU | GSM8K+MATH (128) | Loss + 梯度范数 | steps/h | 53.77 | 78.77 | 68.26% |
+| | Qwen3-VL-8B (GRPO) | $1\times8$ GPU | Geo3K train (512×5) | 7 族信号 + KL 探针 | steps/h | 4.51 | 7.38 | 61.14% |
+
+从上表 `AISimulate` 测出的 $b/s$ 分布即可清晰看到生产系统的真实优化空间：昇腾 NPU 上的超大 MoE（GLM-5.2 `1.97%`、GLM-5.3 Flash `2.76%`）与具身策略模型（$\pi_{0.5}$ `8.67%`）存在超过 10 倍至 50 倍的理论系统加速余地；而 LingBot-World 2.0（`69.93%`）、Qwen3-8B OPD（`68.26%`）与 Muse-Glimmer（`67.20%`）的官方基线已相当紧凑。为降低社区复现 32 卡集群的高昂算力门槛，作者同步精选了 **5 题单卡 H20 Lite Set**（涵盖自回归文本、多模态 VLM、文本扩散、视频生成与 SGLang/vLLM/vLLM-Omni 三大引擎）。
+
+### 2.3 高保真生产负载合成与确定性回放设计（Appendix A）
+
+RSIBench-Infra 在负载构造上极具工程巧思，拒绝玩具级短提示词或不可复现的随机压测：
+1. **基于真实 Agent 轨迹的 Mooncake 确定性长文本回放**：从真实 **Terminal-Bench 2.1** Agent 会话（如 256k 场景对应 20 会话、894 请求）中抽取每条请求的输入长度、输出预算、相对到达序与前缀块 ID，用确定性生成器按 **128-token 块**重建 token 序列（相同前缀 ID 严格复用相同块），完美保留真实 Agent 工作流的长度分布与**前缀缓存共享（prefix-sharing）**结构，却不依赖原始对话文本；驱动端直接传入 token ID、以 ASAP 模式调度（全轨迹回放最大并发 4，1 小时窗口压测并发 1，随机种子 42），压实长上下文 prefill、KV 缓存与跨机通信。
+2. **解耦于墙钟速度的交互事件注入（LingBot-World 2.0）**：在 16 个 chunk（共 189 帧）的交互式世界模型会话中，于确定性逻辑 chunk 边界注入镜头变更（chunk 3、12）、雪景提示切换（chunk 6）与日落镜头+提示联合切换（chunk 9），避免因模型加速导致墙钟事件错位。
+3. **跨模态与全链路工作步闭环**：
+   - 视觉语言（Qwen3-VL）用确定性生成 1080p JPEG + 2048 词合成文本 / 256 输出 @ 并发 8 测吞吐，与 MMMU 质量评测完全隔离；
+   - 视频与具身任务均锁定种子、求解器（如 Wan2.2 原始未蒸馏权重 + UniPC guidance 5 / flow shift 5）与显式去噪噪声；
+   - 语音合成（Qwen3-TTS）将吞吐分子钉死为**固定参考音频时长（ref. audio s/s）**而非候选生成时长，天然杜绝“拉长音频刷吞吐”；
+   - 四项训练任务由可信 CPU 客户端通过 Tinker API 统一掌控数据、种子（seed 42、$T=1, p=1$）、奖励/优势计算与更新次序，**单个 workload step 完整涵盖 rollout、权重同步、old-policy/reference 前向、教师打分及所有 optimizer futures 完毕**，并用工作量清单核对样本/token/更新数防“偷减计算量”。
+
+### 2.4 核心架构创新：OCI 镜像层交付协议与三作业物理隔离
+
+在跨栈系统优化中，Agent 往往同时修改引擎仓库、系统 Python/CUDA 依赖、环境变量、编译生成的 `.so`/Triton/CUTLASS 二进制以及启动脚本——传统 `git diff` / `patch` 根本无法完整捕获，且极易携带运行时脏状态。RSIBench-Infra 据此提出基于 **OCI Image Spec v1.1.1** 的**单层文件系统交付与三作业隔离架构**：
+
+```text
+[Job 1: Agent Job (8 小时预算)]
+   从官方基础镜像启动 → 剖析/改引擎/写核函数/调拓扑/自测
+   → 将允许范围内的全部改动 + launch.sh 显式打包为单一 OCI Filesystem Layer (submit_oci.tar.gz)
+          │
+          ▼ (仅传递不可变内容寻址层摘要 digest)
+[Job 2: Serve / Train Job (跨 rank 干净重建)]
+   从全新官方基础镜像冷启动（训练任务先装哈希锁定支撑文件）→ 校验基线与层 digest
+   → 在分布式每一个 rank 上应用完全相同的 OCI 层（彻底剥离 Agent 运行期残留进程与脏状态）
+          │
+          ▼ (仅通过暴露服务 API / 可信 CPU Tinker 客户端交互)
+[Job 3: Clean Benchmark Job (永不加载候选 OCI 层)]
+   执行固定质量门控 + 独立端到端压测计时 + 轨迹与层 diff 合规审查 → 产出质量门控分数
+```
+
+---
+
+## 三、实验设置、全景主结果与 20 类优化行为谱
+
+### 3.1 主实验配置与全量/Lite 榜单（Table 2）
+
+论文评测了 7 个前沿模型-Harness 组合：GPT-6 Astra（Codex）、Claude Opus 5.5（Claude Code），以及 GLM-5.3、Qwen3.8-Max、DeepSeek V4 Flash、Kimi K3、Seed Evolving（均用 OpenCode）；统一采用英文题干、`reasoning=max`、**1M 上下文窗口**、**单题 8 小时预算**、单次运行点估计（注：Claude Opus 5.5 在 10 题上触发 API 400 安全策略中止，论文按规范将其从分母中显式剔除、仅在 10 题有效子集及 3 题 Lite 子集聚合，绝不混记 0 分）。主指标为 **Faster Rate**（有效加速比严格 $> 1.10\times$ 占比，滤除 <10% 测量波动）、**Median Speedup**（抗极端高倍率离群值）与基于 `AISimulate` 的有界归一化 **Mean SOL**（基线 `0.5`、SOL `1.0`、失败 `0`）：
 
 | Model + Harness | 有效题数 | Faster Rate (>1.10×) | Median Speedup | Mean SOL | Lite Mean | 平均耗时 | 总 Tokens (M) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **GPT-6 Astra** (Codex) | 20 | **80%** (16/20) | **1.3335×** | **0.667** | 0.641 | 3:36 | 493.12 |
+| **GPT-6 Astra** (Codex) | 20 | **80%** (16/20) | **1.3335×** | **0.667** | 0.641 | 3:36 | **493.12** |
 | **Claude Opus 5.5** (Claude Code) | 10† | 80% (8/10) | 1.3431× | 0.711† | 0.798‡ | **3:25** | 1,135.86 |
 | **GLM-5.3** (OpenCode) | 20 | 70% (14/20) | 1.2772× | 0.626 | 0.643 | 5:26 | 1,231.40 |
 | **Qwen3.8-Max** (OpenCode) | 20 | 70% (14/20) | 1.2107× | 0.577 | **0.670** | 6:53 | 835.37 |
@@ -52,47 +141,77 @@ links:
 | **Kimi K3** (OpenCode) | 20 | 60% (12/20) | 1.1277× | 0.627 | 0.597 | 5:09 | 755.89 |
 | **Seed Evolving** (OpenCode) | 20 | 50% (10/20) | 1.0933× | 0.570 | 0.602 | 5:42 | 719.61 |
 
-- **20 类优化行为谱与高收益归因（Figure 3 & Appendix D Table 7–8）**：
-  - 高频且高胜率的全局杠杆同时横跨引擎配置与底层 Kernel：**Speculative Decoding / MTP**（22/23 Faster，**95.7%**）、**Specialized GEMM/GEMV**（15/15，**100%**）、**Quantization/Weight Layout**（6/6，**100%**）、**Attention Backend**（16/17，**94.1%**）、**Graph/Compilation**（31/35，**88.6%**）、**Parallel Topology**（15/17，**88.2%**，如 Astra/Seed 将 Kimi K3 从 TP32 改为 TP8/PP4）、**Cache/Memory**（31/39，**79.5%**）、**Operator Fusion**（15/20，**75.0%**）。
-  - 反观 **Batch/Microbatch Tuning**（1/7，14.3%）与 **Communication/Overlap**（4/9，44.4%）极难稳定转化为端到端收益。
-  - **典型跨栈突破**：Claude 在 LLaDA 文本扩散上组合 block-causal prefill + 向量化解码 + 状态复用获 **6.1062×**；Qwen 在 Inkling 上融合原生 MTP + 更大 GPU KV 池 + 分层主机缓存获 **3.3276×**；Astra 在 GLM-5.3 上手写小头稀疏注意力核获 **1.7958×**。
-- **失败解剖与成本前沿**：
-  - 44 份非 Faster 提交中含 35 份低增益（$\le 1.10\times$）与 **9 份正式 0 分**（4 部署失败、4 质量门控未过如 Qwen MiMo SFT 虽提速 1.2540× 却损精度、1 合规拒收即 Seed TTS 改 repetition penalty）。
-  - **早停浪费预算现象**：Astra 与 Claude 仅消耗 <45% 的 8 小时预算（~3.5h）便提前交卷，提示持续剖析迭代机制可进一步抬升上限；API 成本帕累托前沿由 DeepSeek、GLM、Kimi、Astra 构成。
-- **核心局限与边界**：
-  1. **单次运行点估计与未公开代码仓库**：全实验每对模型×任务仅跑 1 次，未给多次置信区间且不同模型绑定了各自不同 Harness（Codex / Claude Code / OpenCode）；当前仅发布论文与项目页，尚未公开完整 GitHub 评测仓库。
-  2. **短窗口与局部代理验证边界**：训练门控检验的是冻结输入上的局部数值曲线保真，而非完整长周期下游收敛或泛化；$\pi_{0.5}$ 仅验动作输出一致性未做机器人闭环物理评测；TTS 仅验 WER 清晰度未验音色相似度。
-  3. **极高硬件复现门槛**：全套 20 题需最高 32×H20 与 32×Ascend 910B2 集群，一般学术团队仅能复现 5 题单卡 Lite Set。
+> † Claude Opus 5.5 正式得分覆盖 10 题（另 10 题因安全策略 API 400 中止）；‡ Claude Lite 覆盖 `LLaDA2.1-mini (0.978)`、`Qwen3-VL (0.620)`、`Wan2.2 (0.796)` 三题。在 130 份有效提交中，**86 份（66.2%）**实现了 $>1.10\times$ 有效端到端加速。
+
+### 3.2 20 类优化行为谱与跨栈突破案例（Figure 3 & Appendix D Table 7–8）
+
+团队对全部 130 份正式提交的最终启用 OCI 内容与启动脚本逐一人工语义标注（剔除基线自带、已回滚及未启用的代码），共识别 104 份含有效新优化、累计 330 次行为命中、归为 20 类：
+- **高胜率全局杠杆同时横跨引擎配置与底层算子**：
+  - **Specialized GEMM/GEMV**：`15/15`（**100%**，如 Astra 在 Qwen3-VL 写小批 FP8 GEMM、GLM 调 MoE 下投影配置）；
+  - **Quantization / Weight Layout**：`6/6`（**100%**，如 Astra 在 Nemotron 做 NVFP4 反量化、Qwen 在 Muse 调整 decode NN 权重布局）；
+  - **Speculative Decoding / MTP**：`22/23`（**95.7%**，如 DeepSeek 在 Qwen3.8 将 EAGLE 步数/草稿 token 从 3/4 调为 7/8）；
+  - **Attention Backend**：`16/17`（**94.1%**，如 Kimi 在 Qwen3-VL 用 FA3 prefill + FlashInfer decode）；
+  - **Graph / Compilation**：`31/35`（**88.6%**，如 Kimi 在 GLM-5.2 把 decode 图后端从禁用切为 full）；
+  - **Parallel Topology / Layout**：`15/17`（**88.2%**，如 Astra 与 Seed 在 4×8 GPU Kimi K3 上以 **TP8/PP4 替代官方 TP32**）；
+  - **Work Reduction / Reuse**：`7/8`（**87.5%**，如 Claude 在 Wan 上复用相同 CFG 注意力）；
+  - **Sparse / Specialized Attention**：`6/7`（**85.7%**，如 Astra 在 GLM-5.3 手写小头 BF16 Sparse-MLA 核获得 **$1.7958\times$**）；
+  - **Cache / Memory Capacity**：`31/39`（**79.5%**）与 **Operator Fusion**：`15/20`（**75.0%**）。
+- **低胜率“陷阱区”**：**Batch / Microbatch Tuning**（仅 `1/7 = 14.3%`）与 **Communication / Overlap**（`4/9 = 44.4%`）极难稳定转化为全局端到端收益。
+- **标志性跨栈组合爆发**：Claude 在 LLaDA2.1-mini 上融合 block-causal prefill + 向量化解码 + 状态复用拿到 **$6.1062\times$**（Lite SOL 高达 `0.978`）；Qwen 在 Inkling 975B 上叠加原生 MTP + 扩大 GPU KV 池 + 分层主机 KV 缓存实现 **$3.3276\times$**。
+
+### 3.3 预算利用不足、失败解剖与 API 成本帕累托前沿
+
+- **顶级模型显著早停（Budget Under-Utilization）**：GPT-6 Astra 与 Claude Opus 5.5 分别仅耗 **3h 36m（45%）** 与 **3h 25m（43%）** 的 8 小时预算、命中 47/48 次优化行为就提前交卷（GLM 与 Qwen 则耗 5.4–6.9 小时、命中 61–62 次行为），且更偏爱高杠杆的算子融合（各 6 题 vs GLM/Qwen 各 3 题）。作者明确指出：若能在获得首个可行加速解后持续激发新一轮剖析与迭代，上限还可进一步抬升。
+- **44 份非 Faster 提交解剖**：含 35 份低增益（$\le 1.10\times$）与 **9 份正式 0 分**——4 份部署失败（GLM/Qwen/Seed 在 GLM-5.3 Flash、Qwen 在 GLM-5.3 FP8）、4 份质量门控失败（GLM text GRPO、Qwen MiMo SFT 虽跑出原始 $1.2540\times$ 却损精度、DeepSeek 在 Wan 与 VL GRPO 失败）、1 份合规拒收（Seed TTS 改 repetition penalty）。
+- **API 成本帕累托前沿**（按 2026-11-13 OpenRouter 公开价及 Seed 官方目录价，不计缓存折扣）：Faster Rate 前沿由 `{DeepSeek, GLM, Astra}` 构成，Median Speedup 前沿由 `{DeepSeek, Astra}` 构成，Mean SOL 前沿由 `{DeepSeek, GLM, Kimi (0.62667 vs GLM 0.62639), Astra}` 构成。
 
 ---
 
-## 2. 任务、环境与数据构造机制
+## 四、局限性与边界分析
 
-- **三步工业级造题管线（Baseline Preparation → Task Specification → Calibration & Admission）**：
-  1. **官方配方基线**：推理直接采用 vLLM、SGLang、SGLang-Diffusion、vLLM-Omni、TensorRT-LLM 官方部署 cookbook；训练采用 `verl` 官方配方并经 SkyRL-Tinker / verl-tinker 暴露受控服务端。
-  2. **高保真生产负载合成**：长文本推理以真实 **Terminal-Bench 2.1** Agent 轨迹（20 会话、894 请求）转写为 **Mooncake Trace** 格式，按 128-token 块确定性重建序列长度与真实**前缀复用（prefix-sharing）**模式，ASAP 调度压测长上下文 prefill、KV 缓存与跨机通信；训练负载严格计入完整工作步（含 rollout、权重同步、old-policy/reference 前向、教师打分及所有 optimizer futures 完成），且记录工作量清单防止“少算步数/少生成样本”伪提速。
-  3. **20 题全景矩阵 + 5 题单卡 Lite Set**：
-     - **16 推理题**：SGLang（7：GLM-5.2 744B 2×16 NPU、GLM-5.3 744B 2×8 GPU、Inkling 975B 8 GPU、Kimi K3 2.8T 4×8 GPU、LLaDA2.1-mini 16B 文本扩散、Qwen3.8 27B、Qwen3-VL 32B）、SGLang-Diffusion（2：LingBot-World 2.0 14B 8 GPU、$\pi_{0.5}$-LIBERO 3.3B）、vLLM（3：Muse-Glimmer 30B、DeepSeek V4 Flash 284B 8 NPU、GLM-5.3-Flash 320B 2×8 NPU）、vLLM-Omni（3：MiniMax-H3 64B 2 GPU、Wan2.2 TI2V 5B、Qwen3-TTS 1.7B）、TensorRT-LLM（1：Nemotron 3 Ultra 550B 8 GPU）。
-     - **4 全参数 BF16 训练题**：SkyRL（2：Qwen3-30B-A3B DAPO-GRPO 8 GPU、MiMo-7B-RL MTP-SFT 8 GPU）、VeRL（2：Qwen3-8B/32B On-Policy Distillation 2×8 GPU、Qwen3-VL-8B Geo3K GRPO 8 GPU）。
-     - **5 题单卡 H20 Lite Set**：Qwen3.8-27B、Muse-Glimmer-30B、Qwen3-VL-32B、LLaDA2.1-mini-16B、Wan2.2-TI2V-5B，兼顾低算力复现与多模态/多引擎覆盖。
+1. **单次点估计与 Harness 耦合**：每对模型×任务仅运行 1 次，无多次运行置信区间；且 GPT-6 Astra 绑定 Codex、Claude Opus 5.5 绑定 Claude Code、其余五款模型使用 OpenCode，成绩反映的是“模型 + Harness”联合体而非纯底座模型剥离对比。
+2. **代码仓库尚未公开 & 32 卡极高复现门槛**：项目页目前标明 `Code coming soon`，完整评测代码与 20 题容器资产尚未正式开放；且全量 20 题依赖最高 32×H20 与 32×昇腾 910B2 集群，多数实验室只能依赖 5 题单卡 Lite Set。
+3. **短窗口局部代理边界**：训练任务检验的是冻结输入短窗口内的局部数值保真与短步吞吐，而非完整长周期下游收敛或泛化；$\pi_{0.5}$ 仅测离线动作块一致性、未做物理机器人闭环成功率验证；TTS 仅验 WER 清晰度、未验音色相似度与主观自然度。
 
 ---
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+## 五、对我们构建数据集与 Benchmark 的启发（Builder 视角）
 
-- **官方配方转 Harbor 任务管线**：直接锚定生产级开源生态官方 Cookbook/Docs，将其冻结为 `launch.sh` + 哈希锁定资产的 $(I, E, V)$ 任务包，保障题目 100% 源自真实高价值生产痛点。
-- **Full Suite + 低算力代表性 Lite Set 分层发布模式**：高成本生产级基准同步维护保留跨引擎、跨模态覆盖的 1-GPU Lite 子集，兼顾“工业上限测量”与“高频低成本迭代探针”。
-- **确定性事件/前缀回放负载构造**：用真实 Agent 轨迹重建保长度与保 prefix-sharing 结构的 Mooncake 确定性回放，以及在逻辑 chunk 边界（而非墙钟时间）注入交互事件，确保高并发/长程交互系统评测高度可复现。
+### 5.1 用“官方生产配方冻结 → Harbor $(I, E, V)$ 任务包”杜绝玩具题失真
+RSIBench-Infra 最核心的造题哲学在于**不从零编造微缩模型或合成脚手架，而是直接从主流开源生态（vLLM、SGLang、TensorRT-LLM、verl）的官方 Cookbook 冻结出可运行起始点 `launch.sh`**。
+- **具体做法**：在构建我们自己的系统工程、MLOps 或生产级软件优化 Benchmark 时，Builder 应优先以**真实社区官方部署/训练手册**为源头，将容器镜像摘要、权重哈希、数据切分、默认启动参数与硬件拓扑全部打包成单一声明式配置，直接生成 $(\mathcal{I}, \mathcal{E}, \mathcal{V})$，并显式标明“基线只是官方可复现工作点而非最优解”。
+- **适用边界与避坑**：直接冻结上游官方 Cookbook 时，不同模型/硬件的基线成熟度极不均衡（本论文中 $b/s$ 从 GLM-5.2 的 `1.97%` 跨到 LingBot 的 `69.93%`）。Builder 必须像本文一样在发题前做好**基线健康度审计与理论光速摸底**，避免把官方脚本里本身存在明显配置错误（例如忘开最基本图编译）当成硬核系统难题，或者混入已达硬件 90% 峰值、几乎无优化空间的死题。
 
-### 对闭环与演化的延伸启示
+### 5.2 用“OCI 文件系统镜像层”取代 `git patch`，解放跨栈系统任务的动作空间
+当任务涉及系统依赖升级、C++/CUDA/Triton 扩展编译、多仓库协同改动及环境变量/启动脚本重构时，传统 `git diff` 既不完整又极易在评测端复现失败。
+- **具体做法**：对于所有跨仓库、带编译产物或需要改写系统运行环境的复杂工程基准，Builder 应将**内容寻址的 OCI 文件系统层（`submit_oci.tar.gz` + 入口 `launch.sh`）**纳入标准沙箱交付协议，并在集群多节点场景下用相同层 digest 一致下发到每个 rank。同时将 `e2e-infer-opt` 式的结构化领域技能指引（基线 → 剖析 → 定位 → 微基准 → 端到端迭代）模块化附着在 Instruction $\mathcal{I}$ 中，减少 Agent 在低级环境排错上白烧预算。
+- **适用边界与避坑**：开放整层文件系统修改会显著扩大安全攻击面与打包故障率（本论文 9 份 0 分中有 4 份栽在部署失败）。Builder 必须在沙箱中提供**确定性的预打包/干跑自检命令**（校验允许修改路径白名单、层体积上限、`launch.sh` 可执行权限与干净镜像冒烟测试），防止把“不会打包 tarball”的工程杂音错算成“不会做系统优化”。
 
-- **跨层协同才是 RSI 系统优化的核心收益源**：行为模式统计证明，同时打通引擎配置（MTP/图编译/拓扑重排/KV 缓存）与底层算子（定制 GEMM/融合/稀疏核）才能撬动 1.8×–6.1× 端到端收益；单靠盲调 microbatch 成功率仅 14.3%。
-- **时间预算利用率不足的策略启示**：顶级模型在获得首个可行解后平均不到 3.6 小时即提前终止，浪费了 >55% 的 8 小时优化预算——Auto-Research 编排器应设计**持续瓶颈再剖析触发器（Continuous Re-Profiling Loop）**，在每次局部优化后强制重新 profile 新瓶颈，防止过早收敛于次优解。
+### 5.3 构建“真实轨迹结构回放 + 逻辑边界事件注入”的高保真确定性负载
+RSIBench-Infra 没有拿随机假句子压测 LLM，也没有按墙钟秒数触发世界模型镜头切换，而是将 **Terminal-Bench 2.1 真实 Agent 轨迹转写为 128-token 块级 Mooncake 确定性回放**（保长度、保 prefix-sharing）、在**逻辑 chunk 边界**注入交互事件、并给 TTS 钉死“参考音频时长分子”。
+- **具体做法**：在打造高并发服务、多轮 Agent 运行时或交互式多模态环境时，Builder 应遵循三条负载合成铁律：
+  1. **保结构不泄密**：从生产轨迹抽取请求长度、到达序与前缀复用 ID，通过确定性块生成器重建脱敏负载；
+  2. **事件与墙钟解耦**：交互控制事件必须锚定在逻辑步/帧/chunk 边界上，保证快模型与慢模型在完全等价的语义时刻接受扰动；
+  3. **工作量清单守恒**：训练与多步推理负载须记录完整样本/token/rollout/更新清单，从任务定义源头封死“少干活换高速”。
+- **适用边界与避坑**：脱敏块重建虽然完美复现了 KV 缓存命中与显存压力，却会丢失真实语义对投机解码（Speculative Decoding / MTP）接受率的影响——因为纯合成随机 token 序列上的草稿接受率可能显著偏离自然语言分布！因此在同时涉及 MTP/投机解码的基准中，Builder 应格外审慎校验合成块是否保留了合理的局部 token 可预测性（或在质量门控外另配真实语义片段回放）。
+
+### 5.4 采用“Production Full Suite + 单卡多模态 Lite Set”的双层发布策略
+如果一套前沿系统基准全量跑下来需要 32 卡 H20 与 32 卡昇腾 910B2 集群，几乎只有极少数工业巨头能复现，社区生态很难繁荣。
+- **具体做法**：效仿 RSIBench-Infra 的分层发布策略，同步维护：
+  - **Full Suite（生产全集）**：保留多机多卡、超大 MoE、跨厂商异构加速卡与完整分布式通信/拓扑重构难题，作为权威上限标尺；
+  - **Lite Set（代表性轻量集）**：精选可在单机单卡运行、却完整保留多模态与多引擎覆盖的高区分度子集（如本文 5 题单卡 H20 Lite Set），作为算法研究者日常高频迭代与 Auto-Research 闭环的快速探针。
+- **适用边界与避坑**：Lite Set 绝不能只挑简单题，且需量化检验 **Lite Set 与 Full Suite 的排名相关性**。注意在本论文 Table 2 中，GPT-6 Astra 在 Full Suite 均分第一（`0.667`）但在 Lite Set（`0.641`）反而略低于 Qwen3.8-Max（`0.670`，而 Qwen 全集仅 `0.577`）——单卡 Lite 子集天然测不到“32 卡 TP32→TP8/PP4 拓扑重构”或“跨机 NPU 通信优化”。Builder 必须明示 Lite Set 的能力覆盖盲区，切忌用单卡榜单直接替代多机榜单。
+
+### 5.5 在 Agent 运行时设计“持续瓶颈再剖析循环”，释放被浪费的 >55% 时间预算
+实验暴露了一个极其关键的 Agent 行为现象：最强的 GPT-6 Astra 与 Claude Opus 5.5 拿到 80% Faster Rate 却只用了 **<45% 的 8 小时预算**（约 3.5 小时即收手），而高胜率杠杆（GEMM/量化/MTP/图编译/拓扑重排/算子融合）与低胜率陷阱（盲调 microbatch 仅 14.3%）差距悬殊。
+- **具体做法**：在设计面向长程系统优化的评测环境与参考 Scaffold 时，可提供标准化的**阶段性 Profiler 快照对比工具 + 预算感知再剖析钩子（Continuous Re-Profiling Hook）**，每当 Agent 完成一轮有效提速并过门控后，自动返回更新后的系统热点分布与距 `AISimulate` 光速边界的剩余缺口，激励 Agent 持续向下一层瓶颈发起攻击而非“提速 20% 就见好就收”。
+- **适用边界与避坑**：若在 Benchmark 环境侧植入过强的策略引导，会模糊“模型自主规划能力”与“Harness 工程技巧”的边界。所有参考工具与技能指引必须在全部参评模型间**完全统一、公平暴露**，并清晰区分标准赛道（统一 Scaffold）与开放赛道（自研 Agent Harness）。
 
 ---
 
-## 4. 原始资料与溯源
+## 六、原始资料与溯源
 
-- 原始收集表条目：[09-infra-benchmark.md](../../Material-Collection/09-infra-benchmark.md)（序号 6）
-- 论文（arXiv 2026-11）：[RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale? (arXiv:2611.24395)](https://arxiv.org/abs/2611.24395)
-- 官方项目主页：[rsibench-infra.github.io](https://rsibench-infra.github.io)
+- **论文**：[arXiv:2611.24395 — RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale?](https://arxiv.org/abs/2611.24395)
+- **官方项目主页与全量/Lite 榜单**：[rsibench-infra.github.io](https://rsibench-infra.github.io)
+- **原始收集表溯源**：[`Material-Collection/09-infra-benchmark.md`](../../Material-Collection/09-infra-benchmark.md)（序号 6）
+- **查阅核验范围**：已完整精读 arXiv:2611.24395 全套 LaTeX 源码（主文 Section 1–6 及全部四章附录 Appendix A–D，含全部任务规格、计时契约、质量门控常数、20 类优化行为定义与统计表）以及官方项目主页（含 Lite Set 逐任务归一化分数）。代码仓库截至查阅时标注 `Code coming soon`，未作未公开实现推测。
