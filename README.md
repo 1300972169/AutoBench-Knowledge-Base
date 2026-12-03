@@ -1,6 +1,6 @@
 # AutoBench Knowledge Base
 
-AutoBench 的评测与造题知识库。仓库由两个彼此独立的知识库（**Judge KB**、**Builder KB**）和底层原始材料目录（**Material Collection**）组成。
+AutoBench 的造题与评测知识库。仓库由两个彼此独立的知识库（**Builder KB**、**Judge KB**）和底层原始材料目录（**Material Collection**）组成。
 
 ## 知识库内容
 
