@@ -2,36 +2,28 @@
 object_type: ExperienceSummary
 id: exp-judge-<benchmark-slug>-YYYY-MM-DD
 kb_type: judge
-title: "<Benchmark 或评测主题> Judge 与核验实战经验总结"
+title: "<Benchmark 或评测主题> Judge 实战经验总结"
 benchmark_or_topic: "<benchmark-slug>"
 date: "YYYY-MM-DD"
 domains:
   - <domain>
-related_patterns:
-  - <jkb-pattern-id>
 sources: []
 status: active
 ---
 
-# <Benchmark 或评测主题> Judge 与核验实战经验总结（YYYY-MM-DD）
+# <Benchmark 或评测主题> Judge 实战经验总结（YYYY-MM-DD）
 
-> **文件命名规范**：放入 `judge-kb/experiences/`，文件名必须以日期为后缀，格式为 `<benchmark-or-topic>_YYYY-MM-DD.md`（同日多次提交可用 `_YYYY-MM-DD_HHMM.md`）。
+> 放入 `judge-kb/experiences/`，文件名以日期作为后缀：`<benchmark-or-topic>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）。
 
-## 1. 背景与本次评测范围
-- **目标 Benchmark / 任务规模**：
-- **判分机制**：（纯代码 / 沙箱单测 / Agent-as-a-Judge / Rubric / 混合路由）
-- **校准或验证样本量与指标**：（如人机一致率、双序一致率、变异通过率）
+## 1. 本次任务概况
+- **评测对象与规模**：
+- **判分方式与核心指标**：
 
-## 2. 本次验证有效的经验（What Worked）
-- 列出具体有效的判准、反作弊手段、Rubric 权重或校准策略（附可复现指标）。
+## 2. 有效做法（What Worked）
+- 记录本次实际跑通并带来收益的判分规则、验证方式或校准方法（附数据）。
 
-## 3. 踩坑记录与失效案例（What Failed / Reward Hacks）
-- 记录本次拦截到的 Reward Hack、误杀（False Negative）、漏判（False Positive）、量表饱和或回滚失败的改动及原因，避免后续重复踩坑。
+## 3. 踩坑与失败记录（What Failed / Reward Hacks）
+- 记录本次暴露的漏判、误杀、作弊手段或失败改动及原因。
 
-## 4. 对 `judge-kb/core/` 的修订与沉淀建议
-- 哪些跨任务复现的经验应合入 `judge-kb/core/` 对应专题卡片？哪些仅属当前任务特例？
-
-## 5. 下次同类任务前必查清单
-- [ ] 检查项 1
-- [ ] 检查项 2
-- [ ] 检查项 3
+## 4. 供后续参考的要点
+- 列出 3–5 条下次同类评测可直接复用的简短提示。
