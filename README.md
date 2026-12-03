@@ -29,7 +29,7 @@ AutoBench-Knowledge-Base/
 仓库同时维护 **Markdown 目录** 与 **JSON 索引**，全部由 [`scripts/build_index.py`](./scripts/build_index.py) 读取笔记头部 YAML 自动生成：
 
 - **按主题浏览**：点进 [`builder-kb/`](./builder-kb/) 或 [`judge-kb/`](./judge-kb/)，即可看到按主题分组的文献列表，每条直达阅读笔记与原始链接。
-- **按领域浏览**：点进各自 [`notes/`](./builder-kb/notes/) 目录，可按 `Material-Collection/` 的原始领域方向查看全部笔记。
+- **按领域浏览**：点进 [`builder-kb/notes/`](./builder-kb/notes/) 或 [`judge-kb/notes/`](./judge-kb/notes/)，可按 `Material-Collection/` 的原始领域方向查看全部笔记。
 - **程序化检索**：读取根目录 [`index.json`](./index.json)，可按 `index_by_primary_topic`、`index_by_all_topics`、`notes` 与 `auto_research` 直接筛选路径。
 
 ## 更新与贡献
