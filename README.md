@@ -46,7 +46,7 @@ README.md（仓库总入口）
 
 仓库所有更新（包括补充原始材料、阅读笔记与实验经验）均通过 **Pull Request** 合并到 `main`，完整的 Fork 与提交流程见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。
 
-- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向的清单中添加链接（或按需新建方向文件）。
+- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向的清单中添加链接。
 - **补充阅读笔记**：按内容用途在 `builder-kb/notes/` 和/或 `judge-kb/notes/` 新增对应视角的笔记。
 - **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，按日期和 4 位 UID 命名新增一篇经验（如 `infra-bench_2026-12-10_a3f9.md`）。
 

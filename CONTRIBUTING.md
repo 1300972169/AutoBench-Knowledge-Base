@@ -4,7 +4,7 @@
 
 ## 贡献方式
 
-- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向的表格中添加论文、Benchmark、仓库、博客或社媒链接（也可按需新建方向文件）。
+- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 中添加论文、Benchmark、仓库、博客或社媒链接（具体格式见该目录 README）。
 - **补充阅读笔记**：根据材料对造题或评测的参考价值，在 [`builder-kb/notes/`](./builder-kb/notes/README.md) 和/或 [`judge-kb/notes/`](./judge-kb/notes/README.md) 新增对应视角的阅读笔记（包含论文总览、相关机制与可借鉴经验）。
 - **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，按 `<benchmark>_YYYY-MM-DD_<4位UID>.md`（如 `infra-bench_2026-12-10_a3f9.md`）新增一篇实验经验总结。
 - **问题反馈与改进**：通过 Issue 提出错漏、断链或改进建议，或直接提 PR 修正。
