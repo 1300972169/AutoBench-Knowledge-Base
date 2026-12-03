@@ -13,16 +13,16 @@
 
 1. **判断归属视角**：评估该材料对造题（Builder）、评价（Judge）是否有参考价值；若两侧都有价值，则在两个 KB 下分别建笔记，若只对一侧有用，则只放对应一侧。
 2. **撰写视角化阅读笔记**：
-   - Builder 侧放 `builder-kb/notes/<slug>.md`：包含完整的论文/工作总览 + 任务/环境与数据构造机制 + 对建造数据集的借鉴经验 + 原始资料链接（回链 `../../Material-Collection/<方向>.md`）。
-   - Judge 侧放 `judge-kb/notes/<slug>.md`：包含完整的论文/工作总览 + 评测与验证机制 + 对评价数据集的借鉴经验 + 原始资料链接（回链 `../../Material-Collection/<方向>.md`）。
+   - Builder 侧放 `builder-kb/notes/<paper_name>.md`：包含完整的论文/工作总览 + 任务/环境与数据构造机制 + 对建造数据集的借鉴经验 + 原始资料链接（回链 `../../Material-Collection/<方向>.md`）。
+   - Judge 侧放 `judge-kb/notes/<paper_name>.md`：包含完整的论文/工作总览 + 评测与验证机制 + 对评价数据集的借鉴经验 + 原始资料链接（回链 `../../Material-Collection/<方向>.md`）。
    - 参考同目录已有笔记填写头部 YAML：`id`、`source_id`、`title`、`short_name`、`one_liner`（简短一句，约 30–45 字）、`primary_topic`（主题名，可按需要新建）与 `primary_urls`。
 3. **两库独立维护**：`builder-kb/` 与 `judge-kb/` 之间不互相做相对路径引用。
 4. **更新索引并检查**：运行下方脚本更新各级 `README.md`。
 
 ### 2. 完成一次 Benchmark 构建或评测后记录实验经验
 
-- 每次完成一次 Benchmark 构建流程后，在 `builder-kb/experiences/` 新增 `<benchmark-slug>_YYYY-MM-DD_<uid4>.md`（模板见 [`builder-kb/experiences/TEMPLATE.md`](builder-kb/experiences/TEMPLATE.md)）。
-- 每次完成一次 Benchmark 评测或 Judge 校准流程后，在 `judge-kb/experiences/` 新增 `<benchmark-slug>_YYYY-MM-DD_<uid4>.md`（模板见 [`judge-kb/experiences/TEMPLATE.md`](judge-kb/experiences/TEMPLATE.md)）。
+- 每次完成一次 Benchmark 构建流程后，在 `builder-kb/experiences/` 新增 `<benchmark>_YYYY-MM-DD_<uid4>.md`（模板见 [`builder-kb/experiences/TEMPLATE.md`](builder-kb/experiences/TEMPLATE.md)）。
+- 每次完成一次 Benchmark 评测或 Judge 校准流程后，在 `judge-kb/experiences/` 新增 `<benchmark>_YYYY-MM-DD_<uid4>.md`（模板见 [`judge-kb/experiences/TEMPLATE.md`](judge-kb/experiences/TEMPLATE.md)）。
 - `<uid4>` 为 4 位随机小写字母或数字（如 `a3f9`），避免同日或并行提交发生文件名冲突；如实记录有效做法与失败踩坑。
 
 ### 3. 索引同步与检查

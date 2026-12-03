@@ -1,9 +1,9 @@
 ---
 object_type: ExperienceNote
-id: exp-builder-<benchmark-slug>-YYYY-MM-DD-<uid4>
+id: exp-builder-<benchmark>-YYYY-MM-DD-<uid4>
 kb_type: builder
 title: "<Benchmark 名称> 造题与环境合成经验总结"
-benchmark_or_topic: "<benchmark-slug>"
+benchmark_or_topic: "<benchmark>"
 date: "YYYY-MM-DD"
 domains:
   - <domain>
@@ -20,7 +20,7 @@ status: active
 - **产出规模与各阶段留存率**：
 
 ## 2. 有效做法（What Worked）
-- 记录本次明显提升任务真实性、可解率或区分度的造题/环境构造策略（附数据与对应 `../notes/<slug>.md` 参考）。
+- 记录本次明显提升任务真实性、可解率或区分度的造题/环境构造策略（附数据与对应 `../notes/<paper_name>.md` 参考）。
 
 ## 3. 踩坑与失败记录（What Failed）
 - 记录废题高发原因、环境缺陷、提示泄漏或跨任务退化等失败尝试。

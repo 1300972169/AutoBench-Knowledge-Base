@@ -33,12 +33,12 @@ README.md（仓库总入口）
   │
   ├──► builder-kb/README.md（造题知识库入口）
   │      ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md（历次造题经验）
-  │      ├──► 按主题分组的文献列表   ──►  notes/<slug>.md + 论文 / 代码 / 博客外链
+  │      ├──► 按主题分组的文献列表   ──►  notes/<paper_name>.md + 论文 / 代码 / 博客外链
   │      └──► notes/README.md（按调研方向浏览）──► Material-Collection/
   │
   └──► judge-kb/README.md（评测知识库入口）
          ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md（历次评测经验）
-         ├──► 按主题分组的文献列表   ──►  notes/<slug>.md + 论文 / 代码 / 博客外链
+         ├──► 按主题分组的文献列表   ──►  notes/<paper_name>.md + 论文 / 代码 / 博客外链
          └──► notes/README.md（按调研方向浏览）──► Material-Collection/
 ```
 
