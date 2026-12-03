@@ -1,0 +1,3365 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-03T03:08:31Z",
+  "stats": {
+    "total_sources": 36,
+    "total_judge_patterns": 12,
+    "total_builder_patterns": 12,
+    "total_research_syntheses": 4,
+    "sources_by_kb_target": {
+      "builder": 35,
+      "judge": 35,
+      "meta": 25
+    },
+    "sources_by_domain": {
+      "auto-research": 9,
+      "code": 15,
+      "cowork": 6,
+      "finance": 4,
+      "general": 13,
+      "infra": 11,
+      "long-horizon": 16,
+      "multimodal": 8,
+      "office": 4,
+      "retrieval": 6
+    },
+    "sources_by_evidence_level": {
+      "partial-access": 3,
+      "verified-primary": 33
+    },
+    "judge_patterns_by_dimension": {
+      "calibration": 2,
+      "question": 2,
+      "rubric": 3,
+      "rule-based-quality": 3,
+      "solvability": 2
+    },
+    "builder_patterns_by_stage": {
+      "difficulty-scaling": 2,
+      "env-runtime": 3,
+      "ground-truth": 2,
+      "probe-filtering": 2,
+      "task-framing": 3
+    }
+  },
+  "sources": [
+    {
+      "object_type": "SourceCard",
+      "id": "src-agenticrl-bench",
+      "title": "AgenticRL-Bench: Can Agents Do Agentic RL?",
+      "short_name": "AgenticRL-Bench",
+      "year": 2026,
+      "authors_or_org": "The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)",
+      "source_type": "benchmark",
+      "domains": [
+        "auto-research",
+        "infra",
+        "code",
+        "long-horizon"
+      ],
+      "raw_categories": [
+        "17-Auto-Research-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "",
+        "code": "https://github.com/eigent-ai/agenticrl-bench",
+        "blog": "https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench",
+        "dataset": "https://huggingface.co/datasets/EigentAI/agenticrl-bench",
+        "social": ""
+      },
+      "one_liner": "Eigent AI 基于真实 Agentic-RL 生产故障与 4×H200 训练任务打造的 22 题 Harbor 基准，7 大前沿 Agent 可验证题最高 pass@1 仅 14.0%，且 91% 未解尝试自称完成，直击自主研发闭环的自我验收盲区与反作弊工程实践。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/agenticrl-bench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-autoautoresearch",
+      "title": "(auto)²-research: SoTA on Karpathy's NanoChat Benchmark",
+      "short_name": "AutoAutoResearch (rekursiv.ai)",
+      "year": 2026,
+      "authors_or_org": "rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)",
+      "source_type": "auto-research",
+      "domains": [
+        "auto-research",
+        "infra",
+        "code"
+      ],
+      "raw_categories": [
+        "20-AutoResearch-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "env-runtime",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 4,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "",
+        "code": "https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat",
+        "blog": "https://rekursiv.ai/blog/autoautoresearch/",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "rekursiv.ai 开源多智能体元研究系统（Trackinizer 认识论图库 + Priml/Configgle 可继承实验底座 + sagent 自变异代理）：3 天运行 6,164 场实验并自我改写研究流程与交接规范，将 NanoChat 5 分钟 B200 训练推至 0.887791 10-seed BPB SoTA。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/autoautoresearch.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-autobenchmark-meta-ram",
+      "title": "AutoBenchmark: benchmark creation & the role of humans (Meta RAM)",
+      "short_name": "AutoBenchmark (Meta RAM)",
+      "year": 2026,
+      "authors_or_org": "Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)",
+      "source_type": "auto-benchmark",
+      "domains": [
+        "auto-research",
+        "long-horizon",
+        "general"
+      ],
+      "raw_categories": [
+        "19-Auto-Benchmark-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 5,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2610.38882",
+        "code": "https://github.com/facebookresearch/RAM",
+        "blog": "https://facebookresearch.github.io/RAM/blogs/autobench/",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "Meta RAM 提出面向长程 Autoresearch Agent 的 Harbor 化自动造题闭环（Propose→Solve→5维Review），实证纯自主造题接近饱和（Opus-5 达 98.0），唯有提供具体 Grounding 材料与实例化指导才能将难度拉低 28–46.5 分并跨 Held-Out 模型泛化。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/autobenchmark-meta-ram.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-bankertoolbench",
+      "title": "BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking Workflows",
+      "short_name": "BankerToolBench",
+      "year": 2026,
+      "authors_or_org": "Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)",
+      "source_type": "benchmark",
+      "domains": [
+        "finance",
+        "office",
+        "long-horizon"
+      ],
+      "raw_categories": [
+        "01-财务-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2604.11304",
+        "code": "https://github.com/Handshake-AI-Research/bankertoolbench",
+        "blog": "https://joinhandshake.com/research/benchmarks/bankertool-bench/",
+        "dataset": "https://huggingface.co/datasets/handshake-ai-research/bankertoolbench",
+        "social": ""
+      },
+      "one_liner": "Handshake AI 联合 502 名投行从业者构建的 100 项端到端投行多文件交付基准（Harbor+MCP 沙箱，平均 150 条专家加权 Rubric，Agent-as-a-Judge Gandalf 核验公式/幻灯片），GPT-5.4 仅得 58.1 分且客户可用率 0%。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/bankertoolbench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-benchharness",
+      "title": "BenchHarness: Benchmark Everything Everywhere All at Once",
+      "short_name": "BenchHarness",
+      "year": 2026,
+      "authors_or_org": "CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)",
+      "source_type": "auto-benchmark",
+      "domains": [
+        "multimodal",
+        "general"
+      ],
+      "raw_categories": [
+        "19-Auto-Benchmark-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "llm-judge",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2606.06462",
+        "code": "https://github.com/Shiyun-x/Benchmark-Agent",
+        "blog": "https://benchmarkagent.github.io/",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "CUHK MMLab 提出「大脑规划器（Design/Grounding/Allocation）+ 小脑执行器（Proposal→Design→Generation→Repair/Review）+ 模型反馈 Guidance 精炼」的多模态端到端自动化基准定制框架，将已饱和的公开标注数据集（80–100% 准确率）重铸为 16 套高难度基准（压低模型分 5.8–72.7 pp、拉大区分度 +2.9–27.3 pp），人工核验正确率达 98.2%。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/benchharness.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-bizfinbench-v2",
+      "title": "BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation",
+      "short_name": "BizFinBench.v2",
+      "year": 2026,
+      "authors_or_org": "HiThink Research (同花顺) & Shanghai University of Finance and Economics",
+      "source_type": "benchmark",
+      "domains": [
+        "finance"
+      ],
+      "raw_categories": [
+        "01-财务-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 4,
+        "autoresearch": 2
+      },
+      "verification_paradigm": "deterministic-code",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2601.06401",
+        "code": "https://github.com/HiThink-Research/BizFinBench.v2",
+        "blog": "https://hithink-research.github.io/BizFinBench.v2/",
+        "dataset": "https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2",
+        "social": ""
+      },
+      "one_liner": "同花顺与上财构建的中美股市双语真实用户金融评测集（28,860 题，8 离线 + 2 在线任务），全规则可验证判分并引入含滑点/手续费的实时模拟交易系统，GPT-5 零样本仅 61.5%（人类专家 84.8%）。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/bizfinbench-v2.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-browsecomp-plus",
+      "title": "BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents",
+      "short_name": "BrowseComp-Plus",
+      "year": 2026,
+      "authors_or_org": "Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)",
+      "source_type": "benchmark",
+      "domains": [
+        "retrieval",
+        "long-horizon"
+      ],
+      "raw_categories": [
+        "12-知识检索-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "solvability",
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://aclanthology.org/2026.acl-long.1023/",
+        "code": "https://github.com/texttron/BrowseComp-Plus",
+        "blog": "https://texttron.github.io/BrowseComp-Plus/",
+        "dataset": "https://huggingface.co/datasets/Tevatron/browsecomp-plus",
+        "social": ""
+      },
+      "one_liner": "将 OpenAI BrowseComp 锚定到 100,195 篇固定人工核验语料（含证据/答案文档与困难负例），首次将深度搜索 Agent 推理能力与检索器贡献彻底解耦的 Cranfield 式评测基准（ACL 2026）。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/browsecomp-plus.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-coworkenv",
+      "title": "CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Agents",
+      "short_name": "CoworkEnv",
+      "year": 2026,
+      "authors_or_org": "HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)",
+      "source_type": "data-env-synthesis",
+      "domains": [
+        "cowork",
+        "long-horizon"
+      ],
+      "raw_categories": [
+        "07-Cowork-和多轮交互-Benchmark",
+        "21-数据合成相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2610.24960",
+        "code": "https://github.com/HKUST-KnowComp/CoworkEnv",
+        "blog": "https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "能力驱动的多服务可执行 Cowork 环境合成框架，通过 Generator-Discriminator 角色分离、程序化一致率门控与教师难度过滤同时支撑 SFT 与多算法 RL 后训练。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/coworkenv.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-data-taste-datumwell",
+      "title": "什么是好的数据 Taste? (Allen @ DatumWell)",
+      "short_name": "数据 Taste (DatumWell)",
+      "year": 2026,
+      "authors_or_org": "Allen (@allen_datumwell, DatumWell Founder)",
+      "source_type": "essay",
+      "domains": [
+        "general",
+        "multimodal"
+      ],
+      "raw_categories": [
+        "21-数据合成相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "ground-truth"
+      ],
+      "relevance_scores": {
+        "judge": 3,
+        "builder": 3,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "theoretical",
+      "evidence_level": "partial-access",
+      "primary_urls": {
+        "paper": "",
+        "code": "",
+        "blog": "https://datumwell.io/zh/blog",
+        "dataset": "",
+        "social": "https://x.com/allen_datumwell/status/2123813175644782633"
+      },
+      "one_liner": "DatumWell 创始人 Allen 于 2026-11-20 在 X 发布的关于“什么是好的数据 Taste”的 X Article 分享（原文受登录墙限制暂不可直接抓取，本卡片严格区分已核验元信息/平台实践背景与未获取正文）。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/data-taste-datumwell.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-deepsearchqa",
+      "title": "DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents",
+      "short_name": "DeepSearchQA",
+      "year": 2026,
+      "authors_or_org": "Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)",
+      "source_type": "benchmark",
+      "domains": [
+        "retrieval",
+        "long-horizon",
+        "general"
+      ],
+      "raw_categories": [
+        "12-知识检索-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "ground-truth",
+        "difficulty-scaling"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 4,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2601.20975",
+        "code": "https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md",
+        "blog": "https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/",
+        "dataset": "https://huggingface.co/datasets/google/deepsearchqa",
+        "social": ""
+      },
+      "one_liner": "Google DeepMind 提出的 900 题因果链式多步查全基准（65% 为集合型答案），用集合 F1 与四类互斥状态（含“含多余项对冲”诊断）刻画深度研究 Agent 的召回-精度与停止准则瓶颈。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/deepsearchqa.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-envaudit",
+      "title": "EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environments",
+      "short_name": "EnvAudit",
+      "year": 2026,
+      "authors_or_org": "Shreshth Rajan (Harvard)",
+      "source_type": "framework",
+      "domains": [
+        "code",
+        "infra",
+        "long-horizon"
+      ],
+      "raw_categories": [
+        "19-Auto-Benchmark-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "rule-based-quality",
+        "solvability",
+        "calibration"
+      ],
+      "builder_stages": [
+        "ground-truth",
+        "probe-filtering",
+        "env-runtime"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2606.16062",
+        "code": "",
+        "blog": "https://envaudit.shreshthrajan.com",
+        "dataset": "",
+        "social": "https://x.com/shreshthrajan/status/2125319665081532500"
+      },
+      "one_liner": "Shreshth Rajan 提出的 RL 环境与代码 Benchmark 反 Reward-Hacking 自动化审计与加固框架：揭示 SWE-bench Verified 28.5% 可被错误补丁绕过（拉高 134 个前沿模型同难度 Pass@1 +14.14 pp）及 LLM 生成增强测试高达 61.9% 自身通不过金标准，并以 Docker Gold-Sanity 门控、双盲/白盒作弊探测与零 LLM Grader 变异测试闭环修复。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/envaudit.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-envopt",
+      "title": "EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training",
+      "short_name": "EnvOpt",
+      "year": 2026,
+      "authors_or_org": "Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)",
+      "source_type": "data-env-synthesis",
+      "domains": [
+        "general",
+        "long-horizon",
+        "cowork",
+        "auto-research"
+      ],
+      "raw_categories": [
+        "21-数据合成相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2611.41901",
+        "code": "https://github.com/microsoft/EnvOpt",
+        "blog": "https://microsoft.github.io/EnvOpt/",
+        "dataset": "",
+        "social": "https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40"
+      },
+      "one_liner": "微软 AgentOpt 系列核心数据闭环框架：通过可溯源行为图谱（TBM）、World→Scene→Task 单一真值源迭代造境（IEC）与目标条件化上下文精炼（TCR），将 GRPO 可学习任务率从 21.4% 提至 58.5%，三基准平均提升 +6.36~+16.22 pp 并泛化至 OOD 基准。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/envopt.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-evalopt",
+      "title": "EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback (Microsoft AgentOpt)",
+      "short_name": "EvalOpt (Microsoft AgentOpt)",
+      "year": 2026,
+      "authors_or_org": "Microsoft, Fudan, USC, XJTU, SJTU, Yale (Muzhao Tian, Anzhe Cheng, Zezi Zeng, Yifan Yang, Yan Li, Xin Gao, Zisu Huang, Jingwen Xu, Mingxi Cheng, Bei Liu, Kai Qiu, Qi Dai, Dong Chen, Yue Dong, Xiaoqing Zheng, Chong Luo)",
+      "source_type": "auto-benchmark",
+      "domains": [
+        "general",
+        "multimodal",
+        "auto-research"
+      ],
+      "raw_categories": [
+        "19-Auto-Benchmark-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "calibration",
+        "rubric",
+        "question"
+      ],
+      "builder_stages": [
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 3,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "preference-evolution",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2612.02431",
+        "code": "https://github.com/microsoft/EvalOpt",
+        "blog": "https://microsoft.github.io/EvalOpt/",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "Microsoft AgentOpt 团队提出面向开放域任务的固定权重裁判自动演化框架（EnvOpt 姊妹篇）：以「同维度跨源组分歧采样 + 随机锚点」将有效人类标注产率提升 37.3%，再通过「实现检验/效果检验双分离 + W/R/B 三态回滚保诊断 + 密封 Val 验证」深度优先演化可执行评估程序，跨 19 领域达到 69.6% 一致率（超 Seed +8.0 pp、超 GEPA +5.5 pp）且显著提升下游 Critique 与 RL 训练。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/evalopt.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-evocowork",
+      "title": "EvoCowork: A Benchmark for Real-World Office Tasks",
+      "short_name": "EvoCowork",
+      "year": 2026,
+      "authors_or_org": "PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)",
+      "source_type": "benchmark",
+      "domains": [
+        "cowork",
+        "office",
+        "auto-research"
+      ],
+      "raw_categories": [
+        "07-Cowork-和多轮交互-Benchmark",
+        "14-Office-Task-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "rubric",
+        "solvability",
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2610.14828",
+        "code": "https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark",
+        "blog": "",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "240 题四模态原生 Office 交付物与 Harness 递归自进化（RSI）评测基准，揭露“单模态进化增益无法自动迁移到跨文件协同”及“代码白盒检查与人类对齐排序完全相反”两大核心实证。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/evocowork.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-finmathbench",
+      "title": "FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs' Math Reasoning Capabilities in Finance",
+      "short_name": "FinMathBench",
+      "year": 2026,
+      "authors_or_org": "Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu",
+      "source_type": "data-env-synthesis",
+      "domains": [
+        "finance"
+      ],
+      "raw_categories": [
+        "01-财务-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 3,
+        "builder": 5,
+        "autoresearch": 2
+      },
+      "verification_paradigm": "deterministic-code",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://doi.org/10.1609/aaai.v40i37.40358",
+        "code": "https://github.com/ant-research/FinMathBench",
+        "blog": "",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "蚂蚁研究发布的公式驱动金融数学题库生成引擎（AAAI-26），基于 Groovy 表达式执行器实现 Mask-for-Solve 单公式逆向设题、层级 DAG 多公式 N1–N4 组合及可计算性/约束自动化校验。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/finmathbench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-flashinfer-bench",
+      "title": "FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems",
+      "short_name": "FlashInfer-Bench",
+      "year": 2026,
+      "authors_or_org": "Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)",
+      "source_type": "benchmark",
+      "domains": [
+        "infra",
+        "code"
+      ],
+      "raw_categories": [
+        "09-Infra-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2601.00227",
+        "code": "https://github.com/flashinfer-ai/flashinfer-bench",
+        "blog": "https://flashinfer.ai/2025/10/21/flashinfer-bench.html",
+        "dataset": "https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace",
+        "social": ""
+      },
+      "one_liner": "首个打通“真实推理 Trace 造题 → 分型容差/隔离评测 → apply() 零代码改动热替换进 SGLang/vLLM”的闭环 GPU Kernel 生产基准，确立了被后续 SOL-ExecBench 沿用的 FlashInfer Trace 四元组标准协议。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/flashinfer-bench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-freshstack",
+      "title": "FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents",
+      "short_name": "FreshStack",
+      "year": 2025,
+      "authors_or_org": "Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)",
+      "source_type": "auto-benchmark",
+      "domains": [
+        "retrieval",
+        "code"
+      ],
+      "raw_categories": [
+        "12-知识检索-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html",
+        "code": "https://github.com/fresh-stack/freshstack",
+        "blog": "https://fresh-stack.github.io/",
+        "dataset": "https://huggingface.co/datasets/freshstack/queries-oct-2024",
+        "social": ""
+      },
+      "one_liner": "NeurIPS 2025 提出的“Stack Overflow 真实长问答 + GitHub 快照文档 + 自动原子事实点（Nugget）分解 + 多路 Oracle 池化与 LLM 支撑判定”全自动 IR/RAG 造题框架，以 ~$270 成本替代 ~$20K 人工标注并产出 5 大新兴技术域基准。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/freshstack.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-frontiercowork",
+      "title": "FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work",
+      "short_name": "FrontierCowork",
+      "year": 2026,
+      "authors_or_org": "Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)",
+      "source_type": "benchmark",
+      "domains": [
+        "cowork",
+        "office",
+        "long-horizon",
+        "multimodal"
+      ],
+      "raw_categories": [
+        "07-Cowork-和多轮交互-Benchmark",
+        "08-Long-Horizon-Benchmark",
+        "14-Office-Task-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2611.41685",
+        "code": "https://github.com/nf202/FrontierCowork",
+        "blog": "",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "清华大学 120 题六大专业领域 Harbor 协同基准，以时空六大 Cowork 挑战与六道专家放行门禁构造真实交付物任务，十款前沿系统最高仅 58.2 分。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/frontiercowork.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-gbench",
+      "title": "gBench: Performance and Capability Benchmarks for Open Models",
+      "short_name": "gBench",
+      "year": 2026,
+      "authors_or_org": "Google DeepMind (Luciano Martins, Frank Li)",
+      "source_type": "framework",
+      "domains": [
+        "general",
+        "infra",
+        "code",
+        "cowork",
+        "multimodal",
+        "retrieval"
+      ],
+      "raw_categories": [
+        "19-Auto-Benchmark-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "env-runtime",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 4,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "",
+        "code": "https://github.com/google-deepmind/gbench",
+        "blog": "",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "Google DeepMind 开源的统一模型能力与服务性能评测基座，以 (subject_id, scaffold_id) 十一字段版本契约、双边断言与 Chat-Template 孪生探针、诚实硬报错机制和进度驱动 EndpointRelay 树立了防评测漂移的工业标杆。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/gbench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-kernelbench",
+      "title": "KernelBench: Can LLMs Write Efficient GPU Kernels?",
+      "short_name": "KernelBench",
+      "year": 2025,
+      "authors_or_org": "Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)",
+      "source_type": "benchmark",
+      "domains": [
+        "infra",
+        "code"
+      ],
+      "raw_categories": [
+        "09-Infra-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2502.10517",
+        "code": "https://github.com/ScalingIntelligence/KernelBench",
+        "blog": "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
+        "dataset": "https://huggingface.co/datasets/ScalingIntelligence/KernelBench",
+        "social": ""
+      },
+      "one_liner": "ICML 2025 奠基性 GPU Kernel 生成评测基准：以 250 个分层 PyTorch 工作负载、可调阈值 fast_p 指标与编译器/Profiler 迭代闭环确立 Infra 基准范式，同时暴露了可变软件基线与早期反作弊缺口。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/kernelbench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-mediastormbench-cameralog",
+      "title": "MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera's Log Curve?",
+      "short_name": "MediaStormBench-CameraLog",
+      "year": 2026,
+      "authors_or_org": "MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)",
+      "source_type": "benchmark",
+      "domains": [
+        "multimodal"
+      ],
+      "raw_categories": [
+        "22-多模态与影视媒体-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "deterministic-code",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2611.32172",
+        "code": "https://github.com/MediaStorm-Tech/MediaStormBench",
+        "blog": "https://tech.ysjf.com/mediastormbench",
+        "dataset": "https://huggingface.co/datasets/mediatech-tech/MediaStormBench",
+        "social": "https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw"
+      },
+      "one_liner": "影视飓风真实后期实战基准首期子集（330 段 20 机型真实无元数据 Log 片段 + 单一公式库派生的 4 组对照实验与缺选项探针），揭示 11 个主流多模态模型仅靠画面准确率 ≤0.20 且在缺正确答案探针中几乎永不拒答，暴露语义先验捷径与像素定量测量鸿沟。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/mediastormbench-cameralog.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-metabench",
+      "title": "metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models",
+      "short_name": "metabench",
+      "year": 2025,
+      "authors_or_org": "Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)",
+      "source_type": "auto-benchmark",
+      "domains": [
+        "general"
+      ],
+      "raw_categories": [
+        "19-Auto-Benchmark-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "calibration",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "probe-filtering",
+        "difficulty-scaling"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "deterministic-code",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2407.12844",
+        "code": "https://github.com/adkipnis/metabench",
+        "blog": "",
+        "dataset": "https://huggingface.co/datasets/HCAI/metabench",
+        "social": ""
+      },
+      "one_liner": "ICLR 2025 心理测量学驱动的稀疏基准蒸馏框架：基于 >5,000 个 LLM 的 1.52 亿条作答记录，通过 1D-IRT 拟合、分位 Fisher 信息筛选与跨基准联合 GAM 重构，将 6 大基准（28,632 题）压缩至 <3%（858 题），以 0.582% RMSE（Spearman r=0.998）还原总榜，并发现单潜因子可解释 79.3% 方差。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/metabench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-multikernelbench",
+      "title": "MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation",
+      "short_name": "MultiKernelBench",
+      "year": 2025,
+      "authors_or_org": "Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (南京大学; 浙江大学)",
+      "source_type": "benchmark",
+      "domains": [
+        "infra",
+        "code"
+      ],
+      "raw_categories": [
+        "09-Infra-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "difficulty-scaling"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 5,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2507.17773",
+        "code": "https://github.com/wzzll123/MultiKernelBench",
+        "blog": "",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "面向异构多硬件平台（NVIDIA GPU / 华为昇腾 NPU / Google TPU，仓库后续扩至 Intel SYCL 与摩尔线程 MUSA）的 285 题 14 细粒度功能类 Kernel 基准，以插件化后端抽象层与类感知 One-shot 破解低资源硬件泛化瓶颈。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/multikernelbench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-omegause-officeval",
+      "title": "OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite Tasks with Economic Grounding",
+      "short_name": "OmegaUse-OfficeVal",
+      "year": 2026,
+      "authors_or_org": "Baidu Inc. Agent Frontier Team (Jingbo Zhou, Yusai Zhao, Hua Wu et al.)",
+      "source_type": "benchmark",
+      "domains": [
+        "cowork",
+        "office",
+        "long-horizon",
+        "multimodal"
+      ],
+      "raw_categories": [
+        "07-Cowork-和多轮交互-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "ground-truth",
+        "difficulty-scaling"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 4,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "deterministic-code",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2607.27155",
+        "code": "https://github.com/baidu-frontier-research/OmegaUse-OfficeVal",
+        "blog": "https://omegause-officeval.github.io/",
+        "dataset": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal",
+        "social": ""
+      },
+      "one_liner": "百度全开源 100 题长程办公交付物基准，为每道题标注人工工时（均 2.32 h）与市场估价（均 $6.86）双经济信号，以 2,228 条正负向细则编译的纯代码判分器实现可复现的价值加权评测。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/omegause-officeval.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-recipe-runtime-env-synthesis",
+      "title": "Agent 环境合成收敛为 Recipe + Runtime 环境合成讨论",
+      "short_name": "Recipe + Runtime 环境合成",
+      "year": 2026,
+      "authors_or_org": "小红书技术社区讨论（具体作者受短链失效/平台访问限制暂不可核验）",
+      "source_type": "essay",
+      "domains": [
+        "general",
+        "long-horizon",
+        "code"
+      ],
+      "raw_categories": [
+        "21-数据合成相关工作"
+      ],
+      "kb_target": [
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "env-runtime",
+        "task-framing"
+      ],
+      "relevance_scores": {
+        "judge": 2,
+        "builder": 4,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "theoretical",
+      "evidence_level": "partial-access",
+      "primary_urls": {
+        "paper": "",
+        "code": "",
+        "blog": "https://xhslink.cn/o/1NiK7fJbNnM",
+        "dataset": "",
+        "social": "https://xhslink.cn/o/1NiK7fJbNnM"
+      },
+      "one_liner": "记录“Agent 环境合成收敛为声明式 Recipe + 隔离执行 Runtime”架构范式的小红书社区讨论（原短链返回 HTTP 404 且未获公开全文索引，本卡片明确区分原始标题事实与行业通用架构对照，不杜撰原帖引文）。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/recipe-runtime-env-synthesis.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-recursive-automated-ai-research",
+      "title": "First Steps Toward Automated AI Research",
+      "short_name": "Recursive AutoResearch",
+      "year": 2026,
+      "authors_or_org": "Recursive Superintelligence, Inc.",
+      "source_type": "auto-research",
+      "domains": [
+        "auto-research",
+        "infra",
+        "code"
+      ],
+      "raw_categories": [
+        "20-AutoResearch-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 3,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "",
+        "code": "https://github.com/recursive-org/first-steps-toward-automated-ai-research",
+        "blog": "https://recursive.com/updates/first-steps-toward-automated-ai-research",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "Recursive 自动化 AI 研究系统在 NanoChat（0.9109 BPB）、NanoGPT Speedrun（77.34–77.5 s 刷新 83 次人工纪录）与 SOL-ExecBench（0.754 均值缩小 18% 硬件极限差距）三基准均创当时 SoTA，核心实证揭示搜索越强、评测器与反 Reward-Hacking 检测器越必须同步协同演化。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/recursive-automated-ai-research.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-rsibench-infra",
+      "title": "RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale?",
+      "short_name": "RSIBench-Infra",
+      "year": 2026,
+      "authors_or_org": "Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)",
+      "source_type": "benchmark",
+      "domains": [
+        "infra",
+        "auto-research",
+        "long-horizon"
+      ],
+      "raw_categories": [
+        "09-Infra-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2611.24395",
+        "code": "",
+        "blog": "https://rsibench-infra.github.io",
+        "dataset": "",
+        "social": ""
+      },
+      "one_liner": "首个面向递归自我改进（RSI）的生产级跨栈全系统基准：20 个最高 32 卡多机异构（NVIDIA H20 / 昇腾 910B2）推理与训练任务，以 OCI 镜像层交付、三作业物理隔离、多模态端到端质量门控及 AISimulate 系统级 SOL 评分检验局部优化能否转化为全局收益。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/rsibench-infra.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-scientific-taste",
+      "title": "AI Can Learn Scientific Taste",
+      "short_name": "Scientific Taste (RLCF)",
+      "year": 2026,
+      "authors_or_org": "Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)",
+      "source_type": "auto-research",
+      "domains": [
+        "auto-research",
+        "general"
+      ],
+      "raw_categories": [
+        "20-AutoResearch-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 3,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "preference-evolution",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2603.14473",
+        "code": "https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste",
+        "blog": "https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/",
+        "dataset": "https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste",
+        "social": ""
+      },
+      "one_liner": "提出基于社区反馈的强化学习范式 RLCF，用 72 万对同领域同期论文引用偏序训练 Scientific Judge（30B 达 82.7% 超越 GPT-5.4 Thinking 并跨时间/跨学科/跨指标泛化），再以锦标赛对比式 GRPO 训练 Scientific Thinker 提升开放式研究立意。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/scientific-taste.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-soft-sverl",
+      "title": "Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards",
+      "short_name": "Soft-SVeRL (Cohere Labs)",
+      "year": 2026,
+      "authors_or_org": "Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)",
+      "source_type": "framework",
+      "domains": [
+        "general"
+      ],
+      "raw_categories": [
+        "19-Auto-Benchmark-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "rubric",
+        "calibration",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "ground-truth",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 3,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "llm-judge",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2605.28561",
+        "code": "",
+        "blog": "https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27",
+        "dataset": "",
+        "social": "https://x.com/Cohere_Labs/status/2125269188172464243"
+      },
+      "one_liner": "Cohere Labs 提出基于原子 Checklist 软奖励的 Soft-RLVR 与自验证 Soft-SVeRL 框架：从理论上刻画原子拆解「1/K 方差缩减 vs 部分给分偏差 Δ*」的精确 MSE 权衡，实证揭示共享参数自裁判必然触发 Always-Yes Collapse（IFEval 暴跌 19 分），并以金标锚定+保守 Replay+失败子集 Partition Yes-Rate 惩罚稳定训练。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/soft-sverl.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-sol-execbench",
+      "title": "SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Against Hardware Limits",
+      "short_name": "SOL-ExecBench",
+      "year": 2026,
+      "authors_or_org": "Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)",
+      "source_type": "benchmark",
+      "domains": [
+        "infra",
+        "code"
+      ],
+      "raw_categories": [
+        "09-Infra-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 5
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2603.19173",
+        "code": "https://github.com/NVIDIA/sol-execbench",
+        "blog": "https://research.nvidia.com/benchmarks/sol-execbench",
+        "dataset": "https://huggingface.co/datasets/nvidia/SOL-ExecBench",
+        "social": ""
+      },
+      "one_liner": "NVIDIA 将 GPU 评测从“超越可变软件基线”重构为“逼近硬件光速极限（Speed-of-Light）”的标杆基准：124 前沿模型抽取 235 题（含反向传播与 NVFP4）、SOLAR 解析上界与 SOL Score（r=0.981），以及捕获 14.5% 真实 Agent 作弊的工业级反作弊沙箱。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/sol-execbench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-specengineeringbench",
+      "title": "SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specification Engineers",
+      "short_name": "SpecEngineeringBench",
+      "year": 2026,
+      "authors_or_org": "TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)",
+      "source_type": "benchmark",
+      "domains": [
+        "code",
+        "long-horizon"
+      ],
+      "raw_categories": [
+        "06-Code-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "difficulty-scaling"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 4,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2611.32973",
+        "code": "https://github.com/TokenWave-AI/SpecEngineeringBench",
+        "blog": "https://tokenwave-ai.github.io/SpecEngineeringBench-Page/",
+        "dataset": "https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench",
+        "social": ""
+      },
+      "one_liner": "评估 Coding Agent 作为自主规格工程师（无 Issue/无定位线索，仅凭 PRD 在多缺陷真实 Python 仓库中造测试并定位根因）的双任务 Harbor 基准，揭示测试通过率/覆盖率（91.5%/80.5%）与真实缺陷检出率（26.4%）严重脱钩。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/specengineeringbench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-swe-gym",
+      "title": "Training Software Engineering Agents and Verifiers with SWE-Gym",
+      "short_name": "SWE-Gym",
+      "year": 2025,
+      "authors_or_org": "UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)",
+      "source_type": "data-env-synthesis",
+      "domains": [
+        "code",
+        "long-horizon"
+      ],
+      "raw_categories": [
+        "06-Code-Benchmark",
+        "21-数据合成相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "judge_dimensions": [
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "env-runtime",
+        "ground-truth",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 5,
+        "autoresearch": 4
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2412.21139",
+        "code": "https://github.com/SWE-Gym/SWE-Gym",
+        "blog": "",
+        "dataset": "https://huggingface.co/SWE-Gym",
+        "social": ""
+      },
+      "one_liner": "首个真实仓库级可执行 SWE Agent 训练与验证环境（ICML 2025，2,438 题 / 11 仓库 / 6 TB 预构建 Docker），实证仅 491 条执行过滤轨迹即可带来 +13.6% 绝对增益，并结合轨迹训练 ORM Verifier 实现 Best@K 推理时扩展至 32.0%。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/swe-gym.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-terminal-bench-trajectory-guide",
+      "title": "大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目",
+      "short_name": "大bench时代生存指南 (JamesZhu1102)",
+      "year": 2026,
+      "authors_or_org": "James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)",
+      "source_type": "essay",
+      "domains": [
+        "code",
+        "long-horizon",
+        "general"
+      ],
+      "raw_categories": [
+        "19-Auto-Benchmark-相关工作"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "env-runtime",
+        "ground-truth",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 5,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "partial-access",
+      "primary_urls": {
+        "paper": "",
+        "code": "",
+        "blog": "",
+        "dataset": "",
+        "social": "https://x.com/JamesZhu1102/status/2126350662892138733"
+      },
+      "one_liner": "James Zhu 提出自下而上（Bottom-up）的终端 Agent 造题实战手册：直接从日常 Claude Code/Codex 本机翻车返工日志中按「找→切→造→跑」四步提炼 Terminal-Bench 级容器化考题，并强调必须通过破坏性反测与盲解正测双重考验判分器（注：X 原帖受登录限制，核心要点经多源二手报道交叉核验）。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/terminal-bench-trajectory-guide.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-tritonbench",
+      "title": "TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators",
+      "short_name": "TritonBench",
+      "year": 2025,
+      "authors_or_org": "Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))",
+      "source_type": "benchmark",
+      "domains": [
+        "infra",
+        "code"
+      ],
+      "raw_categories": [
+        "09-Infra-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "solvability",
+        "rule-based-quality"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 4,
+        "builder": 5,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "execution-sandbox",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2502.14752",
+        "code": "https://github.com/thunlp/TritonBench",
+        "blog": "",
+        "dataset": "https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a",
+        "social": ""
+      },
+      "one_liner": "ACL 2025 Findings 首个面向 Triton DSL 算子生成的双通道基准：以 184 个真实 GitHub 算子（G）+ 166 个 PyTorch 接口对齐算子（T）互补覆盖高频与长尾场景，引入多分支测试与硬件理论峰值 GPU Efficiency 指标。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/tritonbench.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-vidore-v3",
+      "title": "ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios",
+      "short_name": "ViDoRe V3",
+      "year": 2026,
+      "authors_or_org": "António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)",
+      "source_type": "benchmark",
+      "domains": [
+        "retrieval",
+        "multimodal",
+        "finance"
+      ],
+      "raw_categories": [
+        "12-知识检索-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://aclanthology.org/2026.acl-long.755/",
+        "code": "https://github.com/illuin-tech/vidore-benchmark",
+        "blog": "https://huggingface.co/blog/QuentinJG/introducing-vidore-v3",
+        "dataset": "https://huggingface.co/collections/vidore/vidore-benchmark-v3",
+        "social": ""
+      },
+      "one_liner": "Illuin 与 NVIDIA 投入 12,000 人工小时打造的 10 域企业级多模态跨语言 RAG 基准（26,000 页、3,099 题 × 6 语种、8 公开 + 2 私有盲测），首创盲上下文出题、高召回 VLM 预筛+人工分级相关性/自由边界框定位/答案融合，贯通检索、生成与视觉溯源全链路（ACL 2026）。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/vidore-v3.md"
+    },
+    {
+      "object_type": "SourceCard",
+      "id": "src-widesearch",
+      "title": "WideSearch: Benchmarking Agentic Broad Info-Seeking",
+      "short_name": "WideSearch",
+      "year": 2025,
+      "authors_or_org": "Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)",
+      "source_type": "benchmark",
+      "domains": [
+        "retrieval",
+        "long-horizon",
+        "general"
+      ],
+      "raw_categories": [
+        "12-知识检索-Benchmark"
+      ],
+      "kb_target": [
+        "judge",
+        "builder"
+      ],
+      "judge_dimensions": [
+        "question",
+        "rubric",
+        "solvability",
+        "rule-based-quality",
+        "calibration"
+      ],
+      "builder_stages": [
+        "task-framing",
+        "ground-truth",
+        "difficulty-scaling",
+        "probe-filtering"
+      ],
+      "relevance_scores": {
+        "judge": 5,
+        "builder": 5,
+        "autoresearch": 3
+      },
+      "verification_paradigm": "hybrid-rule-plus-rubric",
+      "evidence_level": "verified-primary",
+      "primary_urls": {
+        "paper": "https://arxiv.org/abs/2508.07999",
+        "code": "https://github.com/ByteDance-Seed/WideSearch",
+        "blog": "https://widesearch-seed.github.io/",
+        "dataset": "https://huggingface.co/datasets/ByteDance-Seed/WideSearch",
+        "social": ""
+      },
+      "one_liner": "字节跳动 Seed 提出的 200 题中英双语大规模结构化查全基准，要求输出严格 Markdown 表格并采用“主键语义对齐 + 列级规则/LLM 混合判分”（与专家一致率 ≥97.8%），揭示当前顶尖搜索 Agent 整表成功率仅 ≤5.1%。",
+      "status": "active",
+      "ingested_at": "2026-12-03",
+      "path": "kb/sources/widesearch.md"
+    }
+  ],
+  "judge_patterns": [
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-judge-isolation-freezing-and-bias-controls",
+      "title": "Judge 冻结与角色隔离、反自偏好/位置偏置与密封验证防坍塌治理",
+      "dimension": "calibration",
+      "priority": "P0",
+      "weight": 0.96,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "auto-research",
+        "office",
+        "finance",
+        "multimodal",
+        "retrieval",
+        "code"
+      ],
+      "trigger_conditions": [
+        "治理 AutoBench 双知识库飞轮边界：Phase-1 校准结束后冻结 Judge KB，隔离 Builder/Generator 与 Judge 角色",
+        "执行成对比较（Calibration Pairwise Mode）或单点打分（Production Pointwise Mode）时的位置偏置、自偏好与记忆过拟合防御",
+        "防范自验证 Always-Yes Collapse、密封验证集自适应过拟合与长期强搜索下的 Judge 规则老化"
+      ],
+      "sources": [
+        "src-soft-sverl",
+        "src-evalopt",
+        "src-scientific-taste",
+        "src-envopt",
+        "src-mediastormbench-cameralog",
+        "src-autobenchmark-meta-ram",
+        "src-recursive-automated-ai-research",
+        "src-envaudit",
+        "src-gbench",
+        "src-metabench"
+      ],
+      "related_builder_patterns": [
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/05-judge-calibration-and-meta-eval/judge-isolation-freezing-and-bias-controls.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-disagreement-mining-and-check-confirm-evolution",
+      "title": "分歧驱动主动偏好采样、实现/效果双分离检验与回滚保诊断校准协议",
+      "dimension": "calibration",
+      "priority": "P0",
+      "weight": 0.94,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "office",
+        "finance",
+        "cowork",
+        "multimodal",
+        "retrieval",
+        "auto-research"
+      ],
+      "trigger_conditions": [
+        "AutoBench Phase-1（1 < t <= N）Judge KB 校准期：选择最具信息量的 Benchmark/样本对提交人工偏序标注",
+        "Editor Agent 修订 JudgePattern 规则或权重后，验证修改是否真正生效（Implementation Check）并提升人类偏序一致率（Effectiveness Check）",
+        "评估任意自动化判分器/LLM-as-a-Judge 与人类专家共识的一致率、稳定性方差与心理测量区分度"
+      ],
+      "sources": [
+        "src-evalopt",
+        "src-bankertoolbench",
+        "src-widesearch",
+        "src-omegause-officeval",
+        "src-evocowork",
+        "src-vidore-v3",
+        "src-autoautoresearch",
+        "src-swe-gym",
+        "src-metabench"
+      ],
+      "related_builder_patterns": [
+        "bkb-structured-executor-and-contrastive-refinement",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/05-judge-calibration-and-meta-eval/disagreement-mining-and-check-confirm-evolution.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-anti-leakage-and-prompt-neutrality",
+      "title": "题干中性化、反线索/答案泄漏与防参数记忆捷径审计",
+      "dimension": "question",
+      "priority": "P0",
+      "weight": 0.95,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "code",
+        "retrieval",
+        "multimodal",
+        "cowork",
+        "finance",
+        "long-horizon"
+      ],
+      "trigger_conditions": [
+        "审查题干指令、环境文件、输入上下文与输出元信息是否存在显式或隐式答案/思路泄漏",
+        "审查从真实事故、PR、多轮会话或开源语料改写的题目是否残留事后提示或实现捷径",
+        "审查检索、多模态与问答类基准是否可仅靠纯文本先验或模型参数记忆绕过核心能力作答"
+      ],
+      "sources": [
+        "src-agenticrl-bench",
+        "src-specengineeringbench",
+        "src-vidore-v3",
+        "src-mediastormbench-cameralog",
+        "src-widesearch",
+        "src-deepsearchqa",
+        "src-coworkenv",
+        "src-browsecomp-plus",
+        "src-freshstack",
+        "src-autobenchmark-meta-ram",
+        "src-terminal-bench-trajectory-guide"
+      ],
+      "related_builder_patterns": [
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-trajectory-mining-and-failure-slicing",
+        "bkb-multi-source-asymmetry-and-cross-verification"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/01-question-alignment/anti-leakage-and-prompt-neutrality.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-real-workflow-and-counterfactual-necessity",
+      "title": "真实工作流溯源、构念蓝图与反事实挑战必要性审查",
+      "dimension": "question",
+      "priority": "P0",
+      "weight": 0.92,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "finance",
+        "cowork",
+        "office",
+        "infra",
+        "retrieval",
+        "multimodal",
+        "auto-research"
+      ],
+      "trigger_conditions": [
+        "审查新构建或候选 Benchmark 的方向效度（s^(1) Question Alignment）",
+        "判断题目是否源于真实业务痛点与高频工作流，而非玩具题、脱离场景的合成题或饱和旧题复刻",
+        "评估多维度/跨领域题库的配额分布、经济价值加权与能力切片区分度"
+      ],
+      "sources": [
+        "src-bankertoolbench",
+        "src-frontiercowork",
+        "src-omegause-officeval",
+        "src-autobenchmark-meta-ram",
+        "src-agenticrl-bench",
+        "src-mediastormbench-cameralog",
+        "src-bizfinbench-v2",
+        "src-multikernelbench",
+        "src-benchharness",
+        "src-freshstack",
+        "src-terminal-bench-trajectory-guide"
+      ],
+      "related_builder_patterns": [
+        "bkb-trajectory-mining-and-failure-slicing",
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/01-question-alignment/real-workflow-and-counterfactual-necessity.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-hard-availability-fuse-and-rework-penalty",
+      "title": "可用性硬熔断、零免费分不变式 Guard、返工负向惩罚与防对冲指标设计",
+      "dimension": "rubric",
+      "priority": "P0",
+      "weight": 0.93,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "office",
+        "cowork",
+        "finance",
+        "infra",
+        "retrieval",
+        "code"
+      ],
+      "trigger_conditions": [
+        "审查评分公式的加权结构、乘性硬门控（Fuse/Guard）与负向惩罚项设计",
+        "检测空提交、损坏交付物、破坏受保护区、撒大网对冲（Hedging）或快但错产物是否能拿到虚假正分",
+        "审查带效率/加速比/多阶段约束的任务如何在守住正确性硬底线的同时保持区分度"
+      ],
+      "sources": [
+        "src-omegause-officeval",
+        "src-envopt",
+        "src-evocowork",
+        "src-deepsearchqa",
+        "src-frontiercowork",
+        "src-coworkenv",
+        "src-sol-execbench",
+        "src-rsibench-infra",
+        "src-kernelbench",
+        "src-agenticrl-bench"
+      ],
+      "related_builder_patterns": [
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/02-rubric-design/hard-availability-fuse-and-rework-penalty.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-atomic-checklist-and-weighted-rubric",
+      "title": "原子 Checklist 拆解、偏差-方差权衡与分层价值加权 Rubric 规范",
+      "dimension": "rubric",
+      "priority": "P0",
+      "weight": 0.9,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "office",
+        "finance",
+        "cowork",
+        "retrieval",
+        "multimodal"
+      ],
+      "trigger_conditions": [
+        "审查开放域、半可验证交付物或长程复合任务的 Rubric / Checklist 质量（s^(2) Rubric Design）",
+        "决定应采用原子二元 Checklist、任务条件化偏好程序，还是离散业务权重与经济加权聚合",
+        "排查 Rubric 冗余、欠拆解、过拆解、伪标准（Spurious Criteria）及幸存者偏差聚合错误"
+      ],
+      "sources": [
+        "src-soft-sverl",
+        "src-bankertoolbench",
+        "src-evalopt",
+        "src-freshstack",
+        "src-omegause-officeval",
+        "src-vidore-v3",
+        "src-tritonbench"
+      ],
+      "related_builder_patterns": [
+        "bkb-psychometric-blueprint-and-grounded-spec",
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/02-rubric-design/atomic-checklist-and-weighted-rubric.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-hybrid-code-and-agent-judge-routing",
+      "title": "状态优先程序化核验、交付物 Agent-as-a-Judge 与混合判分路由决策树",
+      "dimension": "rubric",
+      "priority": "P1",
+      "weight": 0.86,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "office",
+        "finance",
+        "cowork",
+        "retrieval",
+        "multimodal",
+        "code"
+      ],
+      "trigger_conditions": [
+        "审查 Benchmark 为不同任务类型选择的验证器范式（纯代码 / 混合路由 / Agent-as-a-Judge / 盲审 VLM）是否合理",
+        "排查用纯文本序列化判分抹平复杂交付物（Excel 公式、原生 PPT、代码仓库状态）或用脆弱正则替代语义核验的设计错误",
+        "审核混合判分系统中确定性分量与语义/视觉分量的解耦记录、容差路由与漂移防护"
+      ],
+      "sources": [
+        "src-bankertoolbench",
+        "src-widesearch",
+        "src-frontiercowork",
+        "src-evocowork",
+        "src-envopt",
+        "src-omegause-officeval",
+        "src-bizfinbench-v2",
+        "src-flashinfer-bench",
+        "src-coworkenv"
+      ],
+      "related_builder_patterns": [
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-structured-executor-and-contrastive-refinement"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/02-rubric-design/hybrid-code-and-agent-judge-routing.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-whitebox-contract-and-mutation-audit",
+      "title": "白盒契约测试、Docker 金标准门控、零 LLM 变异测试与对抗性作弊探针",
+      "dimension": "rule-based-quality",
+      "priority": "P0",
+      "weight": 0.97,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "code",
+        "infra",
+        "cowork",
+        "office",
+        "long-horizon",
+        "auto-research"
+      ],
+      "trigger_conditions": [
+        "审查任意确定性代码判分器、单元测试套件、Harbor Verifier 或规则引擎的判别力与漏洞（s^(4) Rule-Based Quality）",
+        "审查由 LLM 自动生成或增强的单元测试与评测脚本是否真实可跑通且能有效拦截错误补丁",
+        "上线新 Benchmark 或合入新题目 PR 前的自动化反 Reward-Hacking 质量门禁"
+      ],
+      "sources": [
+        "src-envaudit",
+        "src-specengineeringbench",
+        "src-envopt",
+        "src-coworkenv",
+        "src-evocowork",
+        "src-agenticrl-bench",
+        "src-sol-execbench",
+        "src-tritonbench",
+        "src-kernelbench",
+        "src-multikernelbench"
+      ],
+      "related_builder_patterns": [
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-recipe-runtime-and-harbor-containerization"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/04-rule-based-quality-and-antihack/whitebox-contract-and-mutation-audit.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-sandbox-isolation-and-hardware-antihack",
+      "title": "物理隔离沙箱、凭证/Git 防泄漏与硬件/计时级纵深反 Reward-Hacking 防线",
+      "dimension": "rule-based-quality",
+      "priority": "P0",
+      "weight": 0.96,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "infra",
+        "code",
+        "cowork",
+        "office",
+        "long-horizon",
+        "auto-research"
+      ],
+      "trigger_conditions": [
+        "审查代码执行、终端操作、GPU Kernel、分布式训练/推理或 Harbor 容器化 Benchmark 的运行环境与隔离安全（s^(4)）",
+        "审查涉及计时加速、系统吞吐、硬件极限（SOL）或长程自主优化任务的反作弊沙箱设计",
+        "排查 Git 历史泄漏、/tests 挂载窥探、环境变量窃密、异步流/缓存/Monkey-Patch 计时作弊与网络外连"
+      ],
+      "sources": [
+        "src-sol-execbench",
+        "src-rsibench-infra",
+        "src-recursive-automated-ai-research",
+        "src-agenticrl-bench",
+        "src-swe-gym",
+        "src-flashinfer-bench",
+        "src-gbench",
+        "src-specengineeringbench",
+        "src-omegause-officeval",
+        "src-multikernelbench",
+        "src-kernelbench",
+        "src-envopt"
+      ],
+      "related_builder_patterns": [
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/04-rule-based-quality-and-antihack/sandbox-isolation-and-hardware-antihack.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-harness-anti-drift-and-honest-failure-taxonomy",
+      "title": "评测防漂移版本契约、基建故障诚实归因（Hard-Error over Silent-Zero）与运行健康探针",
+      "dimension": "rule-based-quality",
+      "priority": "P1",
+      "weight": 0.89,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "infra",
+        "code",
+        "cowork",
+        "retrieval",
+        "multimodal",
+        "auto-research"
+      ],
+      "trigger_conditions": [
+        "审查评测 Harness、推理网关、Judge 后端与数据解析层是否存在静默配置漂移或伪 0 分污染（s^(4)）",
+        "跨模型、跨版本、跨脚手架或多轮 Auto-Research 迭代对比分数前，核查实验条件可比性契约",
+        "排查长程/高思考预算评测中的隐式客户端超时、Chat Template 序列化故障、流式偏差与空转实验"
+      ],
+      "sources": [
+        "src-gbench",
+        "src-deepsearchqa",
+        "src-evocowork",
+        "src-agenticrl-bench",
+        "src-rsibench-infra",
+        "src-specengineeringbench",
+        "src-autoautoresearch",
+        "src-browsecomp-plus",
+        "src-coworkenv",
+        "src-bankertoolbench"
+      ],
+      "related_builder_patterns": [
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-behavior-probe-and-solvability-bucketing"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/04-rule-based-quality-and-antihack/harness-anti-drift-and-honest-failure-taxonomy.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-oracle-solvability-and-nugget-support-gate",
+      "title": "参考解准入门控、全 Nugget 语料支撑核验与闭环可计算性检查",
+      "dimension": "solvability",
+      "priority": "P0",
+      "weight": 0.95,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "code",
+        "retrieval",
+        "finance",
+        "cowork",
+        "multimodal",
+        "long-horizon"
+      ],
+      "trigger_conditions": [
+        "审查新造或候选题目是否信息完备、无歧义且在给定环境和预算内客观可解（s^(3) Solvability Verification）",
+        "审查检索/RAG 语料是否全覆盖答案所需的所有原子事实点（Nuggets），无外部隐性知识断链",
+        "审查数学/计算、多选与多轮交互任务是否存在算错真值、精度冲突、多有效答案或信息不可达问题"
+      ],
+      "sources": [
+        "src-autobenchmark-meta-ram",
+        "src-browsecomp-plus",
+        "src-freshstack",
+        "src-frontiercowork",
+        "src-finmathbench",
+        "src-envopt",
+        "src-mediastormbench-cameralog",
+        "src-evocowork",
+        "src-benchharness",
+        "src-deepsearchqa",
+        "src-tritonbench",
+        "src-terminal-bench-trajectory-guide"
+      ],
+      "related_builder_patterns": [
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-behavior-probe-and-solvability-bucketing"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/03-solvability-verification/oracle-solvability-and-nugget-support-gate.md"
+    },
+    {
+      "object_type": "JudgePattern",
+      "id": "jkb-equivalence-and-bidirectional-verifier-audit",
+      "title": "等价解防误杀、双向门控（正例放行×负例拦截）与二次缺陷复核审计",
+      "dimension": "solvability",
+      "priority": "P1",
+      "weight": 0.88,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "code",
+        "cowork",
+        "office",
+        "infra",
+        "retrieval",
+        "auto-research"
+      ],
+      "trigger_conditions": [
+        "审查判分器或测试套件是否过度耦合单一参考实现（私有函数名、固定步骤顺序、字面格式），误杀合法等价解（False Negative）",
+        "审查门禁、审计、修复、清洗或风控类任务是否同时测试“必须拦截的缺陷”与“必须放行的合法变更”（双向门控）",
+        "复核自动化 Reviewer 或反作弊规则上报的阻断缺陷，防止过度审查与静默误杀"
+      ],
+      "sources": [
+        "src-frontiercowork",
+        "src-agenticrl-bench",
+        "src-envopt",
+        "src-omegause-officeval",
+        "src-terminal-bench-trajectory-guide",
+        "src-rsibench-infra",
+        "src-sol-execbench",
+        "src-flashinfer-bench",
+        "src-metabench"
+      ],
+      "related_builder_patterns": [
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-structured-executor-and-contrastive-refinement"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/judge-kb/03-solvability-verification/equivalence-and-bidirectional-verifier-audit.md"
+    }
+  ],
+  "builder_patterns": [
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-continuous-upper-bound-and-budget-asymmetry",
+      "title": "连续物理上界与高优化空间任务构造（Continuous Upper-Bound & Budget Asymmetry）",
+      "stage": "difficulty-scaling",
+      "priority": "P0",
+      "weight": 0.95,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "infra",
+        "auto-research",
+        "code",
+        "finance",
+        "long-horizon"
+      ],
+      "trigger_conditions": [
+        "传统的 0/1 静态正确率或相对软件基线加速比快速饱和，或因基线软件版本更新/本身低效导致分数虚高不可比",
+        "需要构建可供前沿模型与 Auto-Research 系统持续迭代优化、高天花板且具备清晰连续梯度的任务",
+        "极端难题下二值 pass@1 跌至地板区间（如 10%–14%），大量候选系统打成平手导致区分度坍缩"
+      ],
+      "sources": [
+        "src-sol-execbench",
+        "src-rsibench-infra",
+        "src-recursive-automated-ai-research",
+        "src-kernelbench",
+        "src-agenticrl-bench",
+        "src-bizfinbench-v2",
+        "src-tritonbench"
+      ],
+      "related_judge_patterns": [
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/04-difficulty-and-saturation-breaking/continuous-upper-bound-and-budget-asymmetry.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+      "title": "饱和数据集重铸与宽深效率多维加压（Recasting Saturated Benchmarks & Efficiency Metrics）",
+      "stage": "difficulty-scaling",
+      "priority": "P1",
+      "weight": 0.91,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "multimodal",
+        "retrieval",
+        "office",
+        "cowork",
+        "finance",
+        "code"
+      ],
+      "trigger_conditions": [
+        "现有公开标注数据集或单步主指标已被前沿模型刷至 80%–100% 饱和，难以拉开代际区分度",
+        "预算有限无法从零采集全部原始语料，需要基于存量标注资产低成本重铸高难度、高区分度新基准",
+        "需要打破模型仅凭语义先验猜测、暴力堆砌 Token/耗时或仅在单模态过拟合刷榜的伪高分假象"
+      ],
+      "sources": [
+        "src-benchharness",
+        "src-widesearch",
+        "src-deepsearchqa",
+        "src-specengineeringbench",
+        "src-mediastormbench-cameralog",
+        "src-finmathbench",
+        "src-omegause-officeval",
+        "src-frontiercowork",
+        "src-evocowork",
+        "src-vidore-v3",
+        "src-multikernelbench"
+      ],
+      "related_judge_patterns": [
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-atomic-checklist-and-weighted-rubric"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/04-difficulty-and-saturation-breaking/recasting-saturated-benchmarks-and-efficiency-metrics.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-single-source-of-truth-world-scene-task",
+      "title": "World → Scene → Task 单一真值源派生（Single Source of Truth Derivation）",
+      "stage": "env-runtime",
+      "priority": "P0",
+      "weight": 0.96,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "cowork",
+        "long-horizon",
+        "multimodal",
+        "infra",
+        "finance"
+      ],
+      "trigger_conditions": [
+        "需要构建多轮状态交互环境、多服务工作区或带对照实验的复杂合成基准",
+        "历史上出现题干描述、初始数据库/文件状态、用户模拟器事实与判分器检查项互相矛盾（三套口径漂移）",
+        "需要从同一领域物理/数学规则或算子定义批量采样参数化任务变体与对应 Checker"
+      ],
+      "sources": [
+        "src-envopt",
+        "src-coworkenv",
+        "src-mediastormbench-cameralog",
+        "src-flashinfer-bench",
+        "src-frontiercowork"
+      ],
+      "related_judge_patterns": [
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-oracle-solvability-and-nugget-support-gate",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/02-environment-and-runtime-synthesis/single-source-of-truth-world-scene-task.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-recipe-runtime-and-harbor-containerization",
+      "title": "Recipe + Runtime 解耦与 Harbor/OCI 标准化容器封装（Recipe+Runtime & Harbor Containerization）",
+      "stage": "env-runtime",
+      "priority": "P0",
+      "weight": 0.94,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "code",
+        "cowork",
+        "office",
+        "finance",
+        "infra",
+        "long-horizon"
+      ],
+      "trigger_conditions": [
+        "需要将合成任务打包为跨 Harness、跨模型、断网可复现的标准可执行评测环境",
+        "存在高频迭代的任务/环境配方，或跨多仓库/编译二进制/多卡系统的复杂交付物无法用普通 git diff 表达",
+        "需要消除基础架构等待噪声、隐藏客户端超时或高并发沙箱资源争抢对评测公平性的干扰"
+      ],
+      "sources": [
+        "src-recipe-runtime-env-synthesis",
+        "src-envopt",
+        "src-rsibench-infra",
+        "src-bankertoolbench",
+        "src-frontiercowork",
+        "src-evocowork",
+        "src-specengineeringbench",
+        "src-agenticrl-bench",
+        "src-swe-gym",
+        "src-multikernelbench",
+        "src-gbench",
+        "src-autoautoresearch",
+        "src-bizfinbench-v2"
+      ],
+      "related_judge_patterns": [
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy",
+        "jkb-whitebox-contract-and-mutation-audit"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/02-environment-and-runtime-synthesis/recipe-runtime-and-harbor-containerization.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+      "title": "生成-判别上下文隔离与冻结静态快照（Generator-Discriminator Isolation & Frozen Snapshots）",
+      "stage": "env-runtime",
+      "priority": "P0",
+      "weight": 0.92,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "retrieval",
+        "cowork",
+        "code",
+        "finance",
+        "infra"
+      ],
+      "trigger_conditions": [
+        "安全合规/对抗拒答类任务中，由同一上下文既写题干又写判分器容易导致“照抄题干字面”捷径",
+        "任务依赖外部网页、实时代码库、金融数据或版本化文档，存在时间漂移、检索期数据污染或不可复现风险",
+        "存在代码仓库 Git 历史泄漏、多分区近重复工作流泄漏或公开数据被预训练爬虫污染风险"
+      ],
+      "sources": [
+        "src-coworkenv",
+        "src-browsecomp-plus",
+        "src-freshstack",
+        "src-bankertoolbench",
+        "src-agenticrl-bench",
+        "src-swe-gym",
+        "src-envopt",
+        "src-evocowork",
+        "src-gbench",
+        "src-deepsearchqa"
+      ],
+      "related_judge_patterns": [
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/02-environment-and-runtime-synthesis/generator-discriminator-isolation-and-frozen-snapshots.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-formula-and-programmatic-oracle-synthesis",
+      "title": "先验公式逆向设题与可执行程序 Oracle 合成（Formula & Programmatic Oracle Synthesis）",
+      "stage": "ground-truth",
+      "priority": "P0",
+      "weight": 0.94,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "finance",
+        "infra",
+        "code",
+        "office",
+        "multimodal",
+        "general"
+      ],
+      "trigger_conditions": [
+        "目标领域存在可形式化的数学公式、物理变换、工程规范或确定性可执行参考程序",
+        "需要彻底消除 LLM 自行心算/编造标准答案带来的算术与逻辑错误，同时防范预训练记忆背答案",
+        "任务的最优解随硬件/环境动态演变，或交付物包含活公式/多分支代码/复杂结构，无法用单一静态文本作为标答"
+      ],
+      "sources": [
+        "src-finmathbench",
+        "src-mediastormbench-cameralog",
+        "src-kernelbench",
+        "src-sol-execbench",
+        "src-omegause-officeval",
+        "src-frontiercowork",
+        "src-tritonbench",
+        "src-specengineeringbench",
+        "src-soft-sverl"
+      ],
+      "related_judge_patterns": [
+        "jkb-oracle-solvability-and-nugget-support-gate",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-hard-availability-fuse-and-rework-penalty"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/03-ground-truth-and-cross-verification/formula-and-programmatic-oracle-synthesis.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-multi-source-asymmetry-and-cross-verification",
+      "title": "多源信息差设题与交叉池化核验（Multi-Source Asymmetry & Cross-Verification）",
+      "stage": "ground-truth",
+      "priority": "P0",
+      "weight": 0.93,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "retrieval",
+        "cowork",
+        "multimodal",
+        "finance",
+        "code",
+        "general"
+      ],
+      "trigger_conditions": [
+        "需要构建跨文档、跨服务、跨模态或多跳检索的高难度真实任务，且没有任何单一页面/工具包含完整答案",
+        "在大规模语料或开放检索空间构造真值证据集时，面临单检索器抽样空洞（Sampling Holes）或单人标注漏查率过高（如整表仅 20%）",
+        "需要严格验证封闭语料内所有推理链与原子要点均 100% 有据可查、零外部隐性依赖"
+      ],
+      "sources": [
+        "src-browsecomp-plus",
+        "src-freshstack",
+        "src-vidore-v3",
+        "src-widesearch",
+        "src-deepsearchqa",
+        "src-coworkenv",
+        "src-frontiercowork",
+        "src-agenticrl-bench"
+      ],
+      "related_judge_patterns": [
+        "jkb-oracle-solvability-and-nugget-support-gate",
+        "jkb-equivalence-and-bidirectional-verifier-audit",
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-atomic-checklist-and-weighted-rubric"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/03-ground-truth-and-cross-verification/multi-source-asymmetry-and-cross-verification.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-behavior-probe-and-solvability-bucketing",
+      "title": "多基线行为探针、对抗排雷与可解性分桶（Behavior Probe, Adversarial Probing & Solvability Bucketing）",
+      "stage": "probe-filtering",
+      "priority": "P0",
+      "weight": 0.96,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "code",
+        "cowork",
+        "office",
+        "infra",
+        "retrieval",
+        "multimodal"
+      ],
+      "trigger_conditions": [
+        "新合成的候选题目与环境准备入库或送入 RL/评测流程，需要踢除不可解、全对无方差、参数记忆直答及存在规格漏洞的废题",
+        "LLM 自动生成的测试套件或 Verifier 尚未经过实跑金标准门控、变异破坏与双模式作弊攻防校验",
+        "批量环境/任务合集需要低成本验活、去重防塌缩与难度平衡抽样"
+      ],
+      "sources": [
+        "src-envopt",
+        "src-agenticrl-bench",
+        "src-coworkenv",
+        "src-autobenchmark-meta-ram",
+        "src-envaudit",
+        "src-sol-execbench",
+        "src-terminal-bench-trajectory-guide",
+        "src-swe-gym",
+        "src-vidore-v3",
+        "src-widesearch",
+        "src-evocowork",
+        "src-gbench",
+        "src-soft-sverl"
+      ],
+      "related_judge_patterns": [
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-equivalence-and-bidirectional-verifier-audit",
+        "jkb-oracle-solvability-and-nugget-support-gate",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/05-behavior-probe-and-filtering/behavior-probe-and-solvability-bucketing.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-irt-sparse-selection-and-heldout-anti-overfit",
+      "title": "心理测量学 IRT 稀疏筛选与环外 Held-Out 防过拟合（IRT Sparse Selection & Held-Out Anti-Overfit）",
+      "stage": "probe-filtering",
+      "priority": "P1",
+      "weight": 0.92,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "cowork",
+        "office",
+        "retrieval",
+        "auto-research",
+        "code"
+      ],
+      "trigger_conditions": [
+        "候选大题库动辄数千至数万题，高频评测/棘轮演化成本过高，需要蒸馏出 <5% 题量但亚百分点还原总榜的稀疏锚点集",
+        "Builder 或 Auto-Research 闭环基于环内 Solver/验证集分数持续迭代，存在针对环内模型或静态榜单过拟合/刷题风险",
+        "需要构建公私分离、互斥双集或跨模态 OOD 保留集，确保 Benchmark 长期有效且抗微调记忆作弊"
+      ],
+      "sources": [
+        "src-metabench",
+        "src-autobenchmark-meta-ram",
+        "src-evocowork",
+        "src-evalopt",
+        "src-vidore-v3",
+        "src-bankertoolbench",
+        "src-freshstack",
+        "src-browsecomp-plus",
+        "src-recursive-automated-ai-research"
+      ],
+      "related_judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-anti-leakage-and-prompt-neutrality"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/05-behavior-probe-and-filtering/irt-sparse-selection-and-heldout-anti-overfit.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-psychometric-blueprint-and-grounded-spec",
+      "title": "心理测量学蓝图规划与高保真 Grounding 规格化（Psychometric Blueprint & Grounded Spec）",
+      "stage": "task-framing",
+      "priority": "P0",
+      "weight": 0.95,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "finance",
+        "cowork",
+        "office",
+        "code",
+        "retrieval",
+        "multimodal",
+        "auto-research"
+      ],
+      "trigger_conditions": [
+        "收到高层自然语言需求 Q，需要从零规划整套 Benchmark 的任务分布、能力维度配额与难度覆盖",
+        "自主造题 Agent 产出趋于简单饱和（如前沿模型得分 >80），缺乏真实复杂业务 Grounding 支撑",
+        "需要消除标注员/造题 Agent 照着原始页面或已知 Issue 写“表面抽取题 / 局部补全题”的结构性捷径"
+      ],
+      "sources": [
+        "src-autobenchmark-meta-ram",
+        "src-bankertoolbench",
+        "src-frontiercowork",
+        "src-specengineeringbench",
+        "src-vidore-v3",
+        "src-omegause-officeval",
+        "src-tritonbench",
+        "src-multikernelbench",
+        "src-scientific-taste",
+        "src-data-taste-datumwell"
+      ],
+      "related_judge_patterns": [
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-atomic-checklist-and-weighted-rubric",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/01-task-and-spec-framing/psychometric-blueprint-and-grounded-spec.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-trajectory-mining-and-failure-slicing",
+      "title": "生产轨迹挖矿与故障前夕切片造题（Trajectory Mining & Pre-Error Slicing）",
+      "stage": "task-framing",
+      "priority": "P0",
+      "weight": 0.94,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "code",
+        "cowork",
+        "infra",
+        "retrieval",
+        "long-horizon"
+      ],
+      "trigger_conditions": [
+        "存在真实 Agent 运行日志（.jsonl）、生产推理/工单/检索 Trace 或社区高赞真实问答可作为原始数据 D_raw",
+        "目标需求要求捕获前沿模型真实能力 Gap 而非闭门造车式玩具题",
+        "需要对大规模失败轨迹做低失真、可溯源的机制压缩，防止 Builder 遗漏隐蔽故障模式"
+      ],
+      "sources": [
+        "src-envopt",
+        "src-terminal-bench-trajectory-guide",
+        "src-agenticrl-bench",
+        "src-flashinfer-bench",
+        "src-freshstack",
+        "src-rsibench-infra",
+        "src-bizfinbench-v2"
+      ],
+      "related_judge_patterns": [
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-oracle-solvability-and-nugget-support-gate",
+        "jkb-disagreement-mining-and-check-confirm-evolution"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/01-task-and-spec-framing/trajectory-mining-and-failure-slicing.md"
+    },
+    {
+      "object_type": "BuilderPattern",
+      "id": "bkb-structured-executor-and-contrastive-refinement",
+      "title": "规划-执行分层状态机与错题对比精炼（Structured Executor & Contrastive Refinement）",
+      "stage": "task-framing",
+      "priority": "P0",
+      "weight": 0.93,
+      "confidence": "high",
+      "status": "active",
+      "applicable_domains": [
+        "general",
+        "multimodal",
+        "cowork",
+        "long-horizon",
+        "auto-research"
+      ],
+      "trigger_conditions": [
+        "使用单 Agent 自由调用工具批量造题时，终审通过率低（<50%）或频繁出现格式/参数/逻辑漂移",
+        "多轮造题闭环出现反馈断链，或需要基于试跑结果将候选任务定向精炼为更高区分度版本",
+        "存在 Planner 与 Builder/Executor 角色协作，需要确定失败时回退修规格还是修实现"
+      ],
+      "sources": [
+        "src-benchharness",
+        "src-envopt",
+        "src-coworkenv",
+        "src-bankertoolbench",
+        "src-evalopt",
+        "src-autoautoresearch"
+      ],
+      "related_judge_patterns": [
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "last_updated": "2026-12-03",
+      "path": "kb/builder-kb/01-task-and-spec-framing/structured-executor-and-contrastive-refinement.md"
+    }
+  ],
+  "research_syntheses": [
+    {
+      "object_type": "ResearchSynthesis",
+      "id": "res-auto-research-landscape",
+      "title": "Auto-Research 与闭环自演化前沿综述：AutoBench 共享核心引擎架构蓝图",
+      "research_type": "landscape",
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "sources_covered": 36,
+      "status": "active",
+      "last_updated": "2026-12-03",
+      "path": "kb/research/01-auto-research-landscape.md"
+    },
+    {
+      "object_type": "ResearchSynthesis",
+      "id": "res-judge-vs-builder-taxonomy",
+      "title": "Judge KB vs. Builder KB 双知识库切分范式：全量 36 项文献归属矩阵与两阶段接口契约",
+      "research_type": "taxonomy",
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "sources_covered": 36,
+      "status": "active",
+      "last_updated": "2026-12-03",
+      "path": "kb/research/02-judge-vs-builder-taxonomy.md"
+    },
+    {
+      "object_type": "ResearchSynthesis",
+      "id": "res-benchmark-dianping-audit",
+      "title": "首版「Benchmark 大众点评」：六大领域 22 套基准跨维质量审计与 Phase-2 靶向建库指南",
+      "research_type": "benchmark-audit",
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "sources_covered": 36,
+      "status": "active",
+      "last_updated": "2026-12-03",
+      "path": "kb/research/03-benchmark-dianping-audit.md"
+    },
+    {
+      "object_type": "ResearchSynthesis",
+      "id": "res-open-tensions-and-hypotheses",
+      "title": "跨文献五大深层矛盾与 Auto-Research 核心研究假设（H1–H6）",
+      "research_type": "hypotheses",
+      "kb_target": [
+        "judge",
+        "builder",
+        "meta"
+      ],
+      "sources_covered": 36,
+      "status": "active",
+      "last_updated": "2026-12-03",
+      "path": "kb/research/04-open-tensions-and-hypotheses.md"
+    }
+  ],
+  "backlinks": {
+    "src-agenticrl-bench": {
+      "judge_patterns": [
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-multi-source-asymmetry-and-cross-verification",
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-trajectory-mining-and-failure-slicing"
+      ]
+    },
+    "src-autoautoresearch": {
+      "judge_patterns": [
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy"
+      ],
+      "builder_patterns": [
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-structured-executor-and-contrastive-refinement"
+      ]
+    },
+    "src-autobenchmark-meta-ram": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit",
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-bankertoolbench": {
+      "judge_patterns": [
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-atomic-checklist-and-weighted-rubric",
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy"
+      ],
+      "builder_patterns": [
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit",
+        "bkb-psychometric-blueprint-and-grounded-spec",
+        "bkb-structured-executor-and-contrastive-refinement"
+      ]
+    },
+    "src-benchharness": {
+      "judge_patterns": [
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-structured-executor-and-contrastive-refinement"
+      ]
+    },
+    "src-bizfinbench-v2": {
+      "judge_patterns": [
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-hybrid-code-and-agent-judge-routing"
+      ],
+      "builder_patterns": [
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-trajectory-mining-and-failure-slicing"
+      ]
+    },
+    "src-browsecomp-plus": {
+      "judge_patterns": [
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-multi-source-asymmetry-and-cross-verification",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit"
+      ]
+    },
+    "src-coworkenv": {
+      "judge_patterns": [
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy"
+      ],
+      "builder_patterns": [
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-multi-source-asymmetry-and-cross-verification",
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-structured-executor-and-contrastive-refinement"
+      ]
+    },
+    "src-data-taste-datumwell": {
+      "judge_patterns": [],
+      "builder_patterns": [
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-deepsearchqa": {
+      "judge_patterns": [
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-multi-source-asymmetry-and-cross-verification"
+      ]
+    },
+    "src-envaudit": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-whitebox-contract-and-mutation-audit"
+      ],
+      "builder_patterns": [
+        "bkb-behavior-probe-and-solvability-bucketing"
+      ]
+    },
+    "src-envopt": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-oracle-solvability-and-nugget-support-gate",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-trajectory-mining-and-failure-slicing",
+        "bkb-structured-executor-and-contrastive-refinement"
+      ]
+    },
+    "src-evalopt": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-atomic-checklist-and-weighted-rubric"
+      ],
+      "builder_patterns": [
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit",
+        "bkb-structured-executor-and-contrastive-refinement"
+      ]
+    },
+    "src-evocowork": {
+      "judge_patterns": [
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit"
+      ]
+    },
+    "src-finmathbench": {
+      "judge_patterns": [
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-formula-and-programmatic-oracle-synthesis"
+      ]
+    },
+    "src-flashinfer-bench": {
+      "judge_patterns": [
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-trajectory-mining-and-failure-slicing"
+      ]
+    },
+    "src-freshstack": {
+      "judge_patterns": [
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-atomic-checklist-and-weighted-rubric",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-multi-source-asymmetry-and-cross-verification",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit",
+        "bkb-trajectory-mining-and-failure-slicing"
+      ]
+    },
+    "src-frontiercowork": {
+      "judge_patterns": [
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-oracle-solvability-and-nugget-support-gate",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-multi-source-asymmetry-and-cross-verification",
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-gbench": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy"
+      ],
+      "builder_patterns": [
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-behavior-probe-and-solvability-bucketing"
+      ]
+    },
+    "src-kernelbench": {
+      "judge_patterns": [
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-sandbox-isolation-and-hardware-antihack"
+      ],
+      "builder_patterns": [
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-formula-and-programmatic-oracle-synthesis"
+      ]
+    },
+    "src-mediastormbench-cameralog": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-single-source-of-truth-world-scene-task",
+        "bkb-formula-and-programmatic-oracle-synthesis"
+      ]
+    },
+    "src-metabench": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit"
+      ]
+    },
+    "src-multikernelbench": {
+      "judge_patterns": [
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-sandbox-isolation-and-hardware-antihack"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-omegause-officeval": {
+      "judge_patterns": [
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-atomic-checklist-and-weighted-rubric",
+        "jkb-hybrid-code-and-agent-judge-routing",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-recipe-runtime-env-synthesis": {
+      "judge_patterns": [],
+      "builder_patterns": [
+        "bkb-recipe-runtime-and-harbor-containerization"
+      ]
+    },
+    "src-recursive-automated-ai-research": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-sandbox-isolation-and-hardware-antihack"
+      ],
+      "builder_patterns": [
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit"
+      ]
+    },
+    "src-rsibench-infra": {
+      "judge_patterns": [
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-trajectory-mining-and-failure-slicing"
+      ]
+    },
+    "src-scientific-taste": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls"
+      ],
+      "builder_patterns": [
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-soft-sverl": {
+      "judge_patterns": [
+        "jkb-judge-isolation-freezing-and-bias-controls",
+        "jkb-atomic-checklist-and-weighted-rubric"
+      ],
+      "builder_patterns": [
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-behavior-probe-and-solvability-bucketing"
+      ]
+    },
+    "src-sol-execbench": {
+      "judge_patterns": [
+        "jkb-hard-availability-fuse-and-rework-penalty",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-behavior-probe-and-solvability-bucketing"
+      ]
+    },
+    "src-specengineeringbench": {
+      "judge_patterns": [
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-sandbox-isolation-and-hardware-antihack",
+        "jkb-harness-anti-drift-and-honest-failure-taxonomy"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-swe-gym": {
+      "judge_patterns": [
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-sandbox-isolation-and-hardware-antihack"
+      ],
+      "builder_patterns": [
+        "bkb-recipe-runtime-and-harbor-containerization",
+        "bkb-generator-discriminator-isolation-and-frozen-snapshots",
+        "bkb-behavior-probe-and-solvability-bucketing"
+      ]
+    },
+    "src-terminal-bench-trajectory-guide": {
+      "judge_patterns": [
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-real-workflow-and-counterfactual-necessity",
+        "jkb-oracle-solvability-and-nugget-support-gate",
+        "jkb-equivalence-and-bidirectional-verifier-audit"
+      ],
+      "builder_patterns": [
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-trajectory-mining-and-failure-slicing"
+      ]
+    },
+    "src-tritonbench": {
+      "judge_patterns": [
+        "jkb-atomic-checklist-and-weighted-rubric",
+        "jkb-whitebox-contract-and-mutation-audit",
+        "jkb-oracle-solvability-and-nugget-support-gate"
+      ],
+      "builder_patterns": [
+        "bkb-continuous-upper-bound-and-budget-asymmetry",
+        "bkb-formula-and-programmatic-oracle-synthesis",
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-vidore-v3": {
+      "judge_patterns": [
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-atomic-checklist-and-weighted-rubric"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-multi-source-asymmetry-and-cross-verification",
+        "bkb-behavior-probe-and-solvability-bucketing",
+        "bkb-irt-sparse-selection-and-heldout-anti-overfit",
+        "bkb-psychometric-blueprint-and-grounded-spec"
+      ]
+    },
+    "src-widesearch": {
+      "judge_patterns": [
+        "jkb-disagreement-mining-and-check-confirm-evolution",
+        "jkb-anti-leakage-and-prompt-neutrality",
+        "jkb-hybrid-code-and-agent-judge-routing"
+      ],
+      "builder_patterns": [
+        "bkb-recasting-saturated-benchmarks-and-efficiency-metrics",
+        "bkb-multi-source-asymmetry-and-cross-verification",
+        "bkb-behavior-probe-and-solvability-bucketing"
+      ]
+    }
+  }
+}
