@@ -1,16 +1,16 @@
 # AutoBench Knowledge Base
 
-`AutoBench-Knowledge-Base` 是 **AutoBench（A System for Synthesizing High-Quality Benchmarks）** 的分级知识库，围绕**原始材料链接 → 逐篇阅读笔记 → 分主题索引与实战经验总结**三层结构组织，并区分 `Judge KB` 与 `Builder KB`。
+`AutoBench-Knowledge-Base` 是 **AutoBench（A System for Synthesizing High-Quality Benchmarks）** 的分级知识库，按**分主题索引与实战经验总结（L3）→ 逐篇阅读笔记（L2）→ 原始材料链接（L1）**三层结构组织，并区分 `Judge KB` 与 `Builder KB`。
 
 ## 目录功能
 
 | 层级 | 目录 | 功能说明 |
 | :---: | :--- | :--- |
-| **第 1 层 · 原始材料** | [`Material-Collection/`](./Material-Collection/README.md) | 22 个方向的原始调研汇总表，收录 Benchmark、论文、开源仓库、技术博客、Twitter/X 与小红书原始链接。 |
-| **第 2 层 · 阅读笔记** | [`notes/`](./notes/_index.md) | 全部 **36 项**工作的逐篇结构化阅读笔记，直接索引回原始材料与外链，并拆解对 Judge 与 Builder 的参考价值。 |
 | **第 3 层 · 分级索引与经验库** | [`judge-kb/`](./judge-kb/_index.md) | **Judge 知识库**：按 5 个评判主题直接索引到对应阅读笔记与原始链接，并在 `experiences/` 下按时间后缀持续追加评测/校准实战总结。 |
 | | [`builder-kb/`](./builder-kb/_index.md) | **Builder 知识库**：按 5 个造题阶段直接索引到对应阅读笔记与原始链接，并在 `experiences/` 下按时间后缀持续追加 Benchmark 构造总结。 |
 | | [`auto-research/`](./auto-research/_index.md) | **Auto-Research 笔记**：存放阶段性跨文献综合笔记（带时间后缀）与 Auto-Research 高相关文献索引。 |
+| **第 2 层 · 阅读笔记** | [`notes/`](./notes/_index.md) | 全部 **36 项**工作的逐篇结构化阅读笔记，直接索引回原始材料与外链，并拆解对 Judge 与 Builder 的参考价值。 |
+| **第 1 层 · 原始材料** | [`Material-Collection/`](./Material-Collection/README.md) | 22 个方向的原始调研汇总表，收录 Benchmark、论文、开源仓库、技术博客、Twitter/X 与小红书原始链接。 |
 
 ## 目录结构
 
@@ -20,11 +20,11 @@ AutoBench-Knowledge-Base/
 ├── INDEX.md                   # 全库总目录
 ├── index.json                 # 自动生成的机器可查索引
 ├── AGENTS.md                  # 分级检索与追加经验总结规范
-├── Material-Collection/       # [L1] 22 个方向的原始材料收集表
-├── notes/                     # [L2] 36 篇逐篇阅读笔记 + _index.md
 ├── judge-kb/                  # [L3] Judge 分主题索引 (_index.md) + 时间后缀实战经验 (experiences/)
 ├── builder-kb/                # [L3] Builder 分主题索引 (_index.md) + 时间后缀实战经验 (experiences/)
 ├── auto-research/             # [L3] 阶段性 Auto-Research 笔记 + 高相关文献索引
+├── notes/                     # [L2] 36 篇逐篇阅读笔记 + _index.md
+├── Material-Collection/       # [L1] 22 个方向的原始材料收集表
 └── scripts/
     ├── build_index.py         # 自动编译 index.json 与全部各级 _index.md
     └── lint_kb.py             # 校验 YAML 字段、时间后缀命名、覆盖率与相对链接

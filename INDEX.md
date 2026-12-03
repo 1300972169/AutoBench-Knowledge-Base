@@ -8,11 +8,11 @@
 
 | 层级 | 入口 | 内容规模 | 说明 |
 | :---: | :--- | :--- | :--- |
-| **L1 原始材料** | [`Material-Collection/README.md`](./Material-Collection/README.md) | 22 个方向（36 项独立工作 / 41 行） | Benchmark、论文、仓库、博客、Twitter/X 与小红书原始链接 |
-| **L2 阅读笔记** | [`notes/_index.md`](./notes/_index.md) | 36 篇阅读笔记 | 逐篇精读摘要，直接链接至原始材料与外链 |
 | **L3 Judge KB** | [`judge-kb/_index.md`](./judge-kb/_index.md) | 5 个评判主题索引 + `experiences/` | 按主题直达相关论文笔记，并沉淀每次评测后的时间后缀经验总结 |
 | **L3 Builder KB** | [`builder-kb/_index.md`](./builder-kb/_index.md) | 5 个造题阶段索引 + `experiences/` | 按阶段直达相关论文笔记，并沉淀每次造题后的时间后缀经验总结 |
 | **L3 Auto-Research** | [`auto-research/_index.md`](./auto-research/_index.md) | 1 篇冷启动综合笔记 + 高相关文献索引 | 阶段性跨文献笔记与开放问题，随实验持续追加 |
+| **L2 阅读笔记** | [`notes/_index.md`](./notes/_index.md) | 36 篇阅读笔记 | 逐篇精读摘要，直接链接至原始材料与外链 |
+| **L1 原始材料** | [`Material-Collection/README.md`](./Material-Collection/README.md) | 22 个方向（36 项独立工作 / 41 行） | Benchmark、论文、仓库、博客、Twitter/X 与小红书原始链接 |
 | **机器索引** | [`index.json`](./index.json) | 全库自动编译 | 包含 `judge_index`、`builder_index`、`notes`、`experiences` 与 `auto_research` |
 
 ---
