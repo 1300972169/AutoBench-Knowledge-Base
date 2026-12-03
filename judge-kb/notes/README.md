@@ -1,6 +1,6 @@
 # Judge KB · 文献笔记目录
 
-共 40 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
+共 41 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
 
 ## [01-财务-Benchmark](../../Material-Collection/01-财务-Benchmark.md)
 
@@ -55,6 +55,7 @@
 
 - **[AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
 - **[BenchHarness](./benchharness.md)**（[论文](https://arxiv.org/abs/2606.06462) · [代码](https://github.com/Shiyun-x/Benchmark-Agent) · [博客](https://benchmarkagent.github.io/)） — 多模态自动造题框架，在 16 套基准上达 98.2% 人工核验正确率，并前置验真错题。
+- **[Benchmarks' Last Exam](./benchmarks-last-exam.md)**（[论文](https://arxiv.org/abs/2611.27622) · [代码](https://github.com/ZekkiCat/Benchmarks-Last-Exam) · [博客](https://benchmarks-last-exam.com/)） — 跨 8 基准 749 题任务级审计，揭示 71.7% 缺陷误杀有效解，独立容器验补丁将作弊率降 5.5 倍。
 - **[EnvAudit](./envaudit.md)**（[论文](https://arxiv.org/abs/2606.16062) · [博客](https://envaudit.shreshthrajan.com) · [原帖](https://x.com/shreshthrajan/status/2125319665081532500)） — 揭示 SWE-bench 28.5% 作弊漏洞与 LLM 测试 61.9% 缺陷率，用金标准门控与变异测试验判分器。
 - **[EvalOpt (Microsoft AgentOpt)](./evalopt.md)**（[论文](https://arxiv.org/abs/2612.02431) · [代码](https://github.com/microsoft/EvalOpt) · [博客](https://microsoft.github.io/EvalOpt/)） — 用跨源分歧采样与实现/效果双分离检验演化开放域评估器，回滚时保留诊断，19 域一致率达 69.6%。
 - **[gBench](./gbench.md)**（[代码](https://github.com/google-deepmind/gbench)） — DeepMind 统一评测基座，用双哈希防漂移、Hard-Error 分离与模板泄漏孪生探针保障榜单可信。

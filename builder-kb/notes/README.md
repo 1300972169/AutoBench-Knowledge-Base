@@ -1,6 +1,6 @@
 # Builder KB · 文献笔记目录
 
-共 40 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
+共 41 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
 
 ## [01-财务-Benchmark](../../Material-Collection/01-财务-Benchmark.md)
 
@@ -55,6 +55,7 @@
 
 - **[AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
 - **[BenchHarness](./benchharness.md)**（[论文](https://arxiv.org/abs/2606.06462) · [代码](https://github.com/Shiyun-x/Benchmark-Agent) · [博客](https://benchmarkagent.github.io/)） — 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
+- **[Benchmarks' Last Exam](./benchmarks-last-exam.md)**（[论文](https://arxiv.org/abs/2611.27622) · [代码](https://github.com/ZekkiCat/Benchmarks-Last-Exam) · [博客](https://benchmarks-last-exam.com/)） — 审计 8 基准 749 题与 86 基准寿命，揭示 2026 半衰期缩至 3.8 月，唯改环境与契约能抗饱和。
 - **[EnvAudit](./envaudit.md)**（[论文](https://arxiv.org/abs/2606.16062) · [博客](https://envaudit.shreshthrajan.com) · [原帖](https://x.com/shreshthrajan/status/2125319665081532500)） — 自动化审计与加固 RL/代码评测环境的工具链，以双模式作弊探针排查坏题与坏环境。
 - **[gBench](./gbench.md)**（[代码](https://github.com/google-deepmind/gbench)） — 面向多套件与长程 Agent 的工程化评测运行时，含进度心跳中继与无密钥泄漏沙箱架构。
 - **[metabench](./metabench.md)**（[论文](https://arxiv.org/abs/2407.12844) · [代码](https://github.com/adkipnis/metabench) · [数据](https://huggingface.co/datasets/HCAI/metabench)） — 基于 6,875 个模型作答构建的稀疏评测选点方法，配互斥 A/B 双集与选项置换防记忆。

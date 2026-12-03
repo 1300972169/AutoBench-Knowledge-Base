@@ -14,6 +14,6 @@
 | 6 | Soft-SVeRL: Self-Verified RL with Soft Rewards (Checklist Rewards) | https://arxiv.org/abs/2605.28561 | https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27 | https://x.com/Cohere_Labs/status/2125269188172464243 | - | - | 周雷竣 | 群内前期分享汇总 |
 | 7 | BenchHarness: Benchmark Everything Everywhere All at Once | https://arxiv.org/abs/2606.06462 | - | - | - | https://github.com/Shiyun-x/Benchmark-Agent | 周雷竣 | 群内前期分享汇总 |
 | 8 | EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback (Microsoft AgentOpt) | https://arxiv.org/abs/2612.02431 | https://microsoft.github.io/EvalOpt/ | - | - | https://github.com/microsoft/EvalOpt | 周雷竣 | EnvOpt 同系列姊妹篇（基于人类偏好与分歧采样自动进化 Evaluator） |
-| 9 | | | | | | | | |
+| 9 | Benchmarks' Last Exam | https://arxiv.org/abs/2611.27622 | https://benchmarks-last-exam.com/ | - | - | https://github.com/ZekkiCat/Benchmarks-Last-Exam | 周雷竣 | 对 8 个前沿基准 749 题与 767 条公开模型评测进行任务级质量审计（C1–C5 缺陷分类与独立容器隔离验证），并附 86 基准寿命/半衰期分析、SkillsBench 隐藏评分规则拆解、TBS 覆盖稀疏性与 FrontierPhysics 评审机制专题报告。 |
 | 10 | | | | | | | | |
 | 11 | | | | | | | | |

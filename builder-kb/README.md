@@ -12,14 +12,15 @@
 
 ## 文献笔记索引（按标签）
 
-共 40 篇（同一篇笔记可挂多个标签）；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
+共 41 篇（同一篇笔记可挂多个标签）；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
 
-**标签导航**：[难度与抗饱和](#难度与抗饱和) (20) · [沙箱与 Runtime](#沙箱与-runtime) (19) · [任务设计](#任务设计) (12) · [真值与参考解](#真值与参考解) (9) · [行为探针与筛选](#行为探针与筛选) (9) · [真实轨迹挖矿](#真实轨迹挖矿) (6) · [自动造题闭环](#自动造题闭环) (6) · [检索语料构建](#检索语料构建) (5) · [多智能体与实验编排](#多智能体与实验编排) (3)
+**标签导航**：[难度与抗饱和](#难度与抗饱和) (21) · [沙箱与 Runtime](#沙箱与-runtime) (20) · [任务设计](#任务设计) (13) · [真值与参考解](#真值与参考解) (9) · [行为探针与筛选](#行为探针与筛选) (9) · [真实轨迹挖矿](#真实轨迹挖矿) (6) · [自动造题闭环](#自动造题闭环) (6) · [检索语料构建](#检索语料构建) (5) · [多智能体与实验编排](#多智能体与实验编排) (3)
 
 ### 难度与抗饱和
 
 - **[AutoBenchmark (Meta RAM)](./notes/autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
 - **[BenchHarness](./notes/benchharness.md)**（[论文](https://arxiv.org/abs/2606.06462) · [代码](https://github.com/Shiyun-x/Benchmark-Agent) · [博客](https://benchmarkagent.github.io/)） — 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
+- **[Benchmarks' Last Exam](./notes/benchmarks-last-exam.md)**（[论文](https://arxiv.org/abs/2611.27622) · [代码](https://github.com/ZekkiCat/Benchmarks-Last-Exam) · [博客](https://benchmarks-last-exam.com/)） — 审计 8 基准 749 题与 86 基准寿命，揭示 2026 半衰期缩至 3.8 月，唯改环境与契约能抗饱和。
 - **[DeepSearchQA](./notes/deepsearchqa.md)**（[论文](https://arxiv.org/abs/2601.20975) · [代码](https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md) · [博客](https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/) · [数据](https://huggingface.co/datasets/google/deepsearchqa)） — Google DeepMind 构造的 17 域时间锚定因果链查全题集，65% 为多元素集合答案。
 - **[Embodied First Exam](./notes/embodied-first-exam.md)**（[论文](https://arxiv.org/abs/2611.12177) · [代码](https://github.com/mll-lab-nu/embodied-first-exam) · [博客](https://www.embodied-first-exam.ai/) · [数据](https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public)） — 覆盖 35 套件 47 机器人 1,156 题的 Harbor 具身统一框架，以三档物理约束评测编码智能体控制边界。
 - **[EvoCowork](./notes/evocowork.md)**（[论文](https://arxiv.org/abs/2610.14828) · [代码](https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark)） — 240 题四模态 Harbor 办公基准，揭示单模态进化增益难以直接迁移到跨文件协同任务。
@@ -43,6 +44,7 @@
 
 - **[AgenticRL-Bench](./notes/agenticrl-bench.md)**（[代码](https://github.com/eigent-ai/agenticrl-bench) · [博客](https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench) · [数据](https://huggingface.co/datasets/EigentAI/agenticrl-bench)） — 基于真实 Agentic-RL 故障与训练任务构建的 22 题 Harbor 基准，含难度校准与去等待噪声方法。
 - **[BankerToolBench](./notes/bankertoolbench.md)**（[论文](https://arxiv.org/abs/2604.11304) · [代码](https://github.com/Handshake-AI-Research/bankertoolbench) · [博客](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [数据](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench)） — 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
+- **[Benchmarks' Last Exam](./notes/benchmarks-last-exam.md)**（[论文](https://arxiv.org/abs/2611.27622) · [代码](https://github.com/ZekkiCat/Benchmarks-Last-Exam) · [博客](https://benchmarks-last-exam.com/)） — 审计 8 基准 749 题与 86 基准寿命，揭示 2026 半衰期缩至 3.8 月，唯改环境与契约能抗饱和。
 - **[BizFinBench.v2](./notes/bizfinbench-v2.md)**（[论文](https://arxiv.org/abs/2601.06401) · [代码](https://github.com/HiThink-Research/BizFinBench.v2) · [博客](https://hithink-research.github.io/BizFinBench.v2/) · [数据](https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2)） — 源自真实中美股市查询的双语金融评测集，覆盖 8 类离线问答与 2 类在线决策任务。
 - **[CoworkEnv](./notes/coworkenv.md)**（[论文](https://arxiv.org/abs/2610.24960) · [代码](https://github.com/HKUST-KnowComp/CoworkEnv) · [博客](https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1)） — 能力驱动的 12 服务 Harbor 环境合成框架，同一套环境同时支撑 SFT 与在线 RL 训练。
 - **[Embodied First Exam](./notes/embodied-first-exam.md)**（[论文](https://arxiv.org/abs/2611.12177) · [代码](https://github.com/mll-lab-nu/embodied-first-exam) · [博客](https://www.embodied-first-exam.ai/) · [数据](https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public)） — 覆盖 35 套件 47 机器人 1,156 题的 Harbor 具身统一框架，以三档物理约束评测编码智能体控制边界。
@@ -66,6 +68,7 @@
 - **[AutoBenchmark (Meta RAM)](./notes/autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
 - **[BankerToolBench](./notes/bankertoolbench.md)**（[论文](https://arxiv.org/abs/2604.11304) · [代码](https://github.com/Handshake-AI-Research/bankertoolbench) · [博客](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [数据](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench)） — 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
 - **[BenchHarness](./notes/benchharness.md)**（[论文](https://arxiv.org/abs/2606.06462) · [代码](https://github.com/Shiyun-x/Benchmark-Agent) · [博客](https://benchmarkagent.github.io/)） — 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
+- **[Benchmarks' Last Exam](./notes/benchmarks-last-exam.md)**（[论文](https://arxiv.org/abs/2611.27622) · [代码](https://github.com/ZekkiCat/Benchmarks-Last-Exam) · [博客](https://benchmarks-last-exam.com/)） — 审计 8 基准 749 题与 86 基准寿命，揭示 2026 半衰期缩至 3.8 月，唯改环境与契约能抗饱和。
 - **[FrontierCode 2.0](./notes/frontiercode-2.md)**（[博客](https://cognition.com/blog/frontier-code-2.0)） — 20+ 开源维护者构建的 132 题生产代码可合并性基准，以精简欠规格指令与 80% 改写参考解防饱和。
 - **[FrontierCowork](./notes/frontiercowork.md)**（[论文](https://arxiv.org/abs/2611.41685) · [代码](https://github.com/nf202/FrontierCowork)） — 涵盖 6 大专业领域 21 种任务形态的 Harbor 基准，用六道专家门禁确保挑战真实性。
 - **[FrontierPhysics](./notes/frontierphysics.md)**（[论文](https://arxiv.org/abs/2611.06910) · [代码](https://github.com/benchflow-ai/benchflow) · [博客](https://www.benchflow.ai/frontierphysics)） — 42 位物理研究者基于本人原研项目构建的 56 题端到端科研基准，经 182→56 专家双审漏斗筛选。
