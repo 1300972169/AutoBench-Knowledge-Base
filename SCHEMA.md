@@ -1,12 +1,6 @@
-# SCHEMA.md — AutoBench Dual Knowledge Base Specification
+# SCHEMA.md — AutoBench Knowledge Base Specification
 
-本规范定义了 `AutoBench-Knowledge-Base` 的分层结构、对象类型（Object Types）、YAML Frontmatter 协议、`Judge KB` 与 `Builder KB` 的切分边界，以及面向 Auto-Research 流程的标准操作（Ingest / Query / Synthesize / Evolve / Lint）。
-
-本架构综合吸收了四类最佳实践：
-1. **Karpathy LLM Wiki 模式**：区分不可变原始层（`Benchmark-Collection/`）、Agent 编译维护层（`kb/`）与操作契约层（`AGENTS.md` + `SCHEMA.md`），辅以 `INDEX.md`、`log.md` 与定期 `Lint`，让知识跨会话复利增长而不是每次 RAG 重新拼凑。
-2. **Karpathy `autoresearch` 演进范式**：以 Git 历史和结构化日志作为研究记忆，用客观指标 / 人工偏序作为棘轮（Ratchet）决定保留或回滚知识更新。
-3. **Capacities 对象化图谱模式**：每篇知识文档都是带强类型 YAML 属性的显式 Object（`SourceCard` / `JudgePattern` / `BuilderPattern` / `ResearchSynthesis`），通过可校验相对链接构成知识图谱。
-4. **AutoBench 双知识库 + 渐进式披露（L0 → L1 → L2 → L3）**：严格分离评价知识（`Judge KB`）与造题知识（`Builder KB`），支持按角色、维度、阶段与权重按需加载，避免上下文污染。
+本规范定义了 `AutoBench-Knowledge-Base` 的四层目录结构、四类知识对象（`SourceCard` / `JudgePattern` / `BuilderPattern` / `ResearchSynthesis`）的 YAML Frontmatter 字段协议、`Judge KB` 与 `Builder KB` 的切分边界，以及标准维护操作（`Ingest` / `Query` / `Evolve` / `Lint`）。
 
 ---
 
@@ -167,7 +161,7 @@ last_updated: "2026-12-03"
 
 ---
 
-## 4. 标准工作流（Karpathy Operations × AutoBench Flywheel）
+## 4. 标准维护工作流
 
 1. **`Ingest`（新文献入库 — `Creator Agent`）**
    - 当 `Benchmark-Collection/` 合并新 PR 后，识别尚未生成 `SourceCard` 的新工作。

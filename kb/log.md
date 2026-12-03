@@ -1,17 +1,16 @@
 # AutoBench Knowledge Base Evolution Log
 
-> 追加式时间线日志（遵循 Karpathy `LLM Wiki` 的 `log.md` 约定）。每条记录统一使用 `## [YYYY-MM-DD] <op> | <title>` 前缀，便于 Agent 通过 `grep "^## \[" kb/log.md` 快速回溯近期演化与失败回滚诊断。
+> 追加式时间线日志。每条记录统一使用 `## [YYYY-MM-DD] <op> | <title>` 前缀，便于通过 `grep "^## \[" kb/log.md` 检索近期更新与回滚诊断。
 
 ---
 
-## [2026-12-03] architecture | 初始化分层动态双知识库骨架（v1.0）
+## [2026-12-03] architecture | 初始化分层双知识库结构（v1.0）
 - **Branch**: `feat/layered-dual-kb-architecture`
-- **Design Basis**: 综合 Karpathy `LLM Wiki`（不可变原始层 + 编译知识层 + Schema/Index/Log + Lint）、Karpathy `autoresearch`（Git 演化记忆 + 棘轮机制）、Capacities 对象化图谱（四类强类型 Object Frontmatter + 显式引用）与渐进式披露（L0 → L1 → L2 → L3）。
 - **Artifacts Created**:
-  - L0 契约：`AGENTS.md`、`SCHEMA.md`、`README.md`
-  - L1 导航：`kb/INDEX.md`、`kb/log.md`、`kb/index.json`（自动编译）
-  - 确定性工具：`scripts/build_index.py`、`scripts/lint_kb.py`
-  - 保留 `Benchmark-Collection/` 原样作为 L3 不可变人类 PR 收集层，确保团队后续 PR 零破坏兼容。
+  - 顶层说明与规范：`README.md`、`AGENTS.md`、`SCHEMA.md`
+  - 索引与日志：`kb/INDEX.md`、`kb/log.md`、`kb/index.json`（自动编译）
+  - 校验与构建工具：`scripts/build_index.py`、`scripts/lint_kb.py`
+  - 保留 `Benchmark-Collection/` 原样作为原始调研收集层，兼容已有 PR 提交流程。
 
 ## [2026-12-03] ingest | 全量精读并编译第一阶段全部 36 项独立工作（SourceCard × 36）
 - **Execution**: 派出 6 个并行 `paper-researcher` sub-agent，逐篇精读 `Benchmark-Collection/` 中去重后的全部 36 项工作（41 行跨类记录）。

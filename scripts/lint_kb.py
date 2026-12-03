@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic Lint for AutoBench Knowledge Base (Karpathy LLM Wiki Lint Pass).
+"""Deterministic Lint for AutoBench Knowledge Base.
 
 Checks:
 1. Valid YAML frontmatter & required fields/enums for all L2 objects.
