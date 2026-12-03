@@ -23,7 +23,7 @@ primary_urls:
   blog: https://rsibench-infra.github.io
   dataset: ''
   social: ''
-one_liner: 首个面向递归自我改进（RSI）的生产级跨栈全系统基准：20 个最高 32 卡多机异构（NVIDIA H20 / 昇腾 910B2）推理与训练任务，以 OCI 镜像层交付、三作业物理隔离、多模态端到端质量门控及 AISimulate 系统级 SOL 评分检验局部优化能否转化为全局收益。
+one_liner: 面向最高 32 卡集群与多模态模型的跨栈系统优化基准，附 5 题单卡 Lite 轻量版。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: env-runtime

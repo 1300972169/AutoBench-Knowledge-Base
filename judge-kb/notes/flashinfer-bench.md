@@ -22,7 +22,7 @@ primary_urls:
   blog: https://flashinfer.ai/2025/10/21/flashinfer-bench.html
   dataset: https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace
   social: ''
-one_liner: 首个打通“真实推理 Trace 造题 → 分型容差/隔离评测 → apply() 零代码改动热替换进 SGLang/vLLM”的闭环 GPU Kernel 生产基准，确立了被后续 SOL-ExecBench 沿用的 FlashInfer Trace 四元组标准协议。
+one_liner: 基于真实 LLM 推理 Trace 的 Kernel 基准，提供三态数值校验与双模 CUDA 进程隔离。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rule-based-quality

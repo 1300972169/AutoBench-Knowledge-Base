@@ -22,7 +22,7 @@ primary_urls:
   blog: https://research.nvidia.com/benchmarks/sol-execbench
   dataset: https://huggingface.co/datasets/nvidia/SOL-ExecBench
   social: ''
-one_liner: NVIDIA 将 GPU 评测从“超越可变软件基线”重构为“逼近硬件光速极限（Speed-of-Light）”的标杆基准：124 前沿模型抽取 235 题（含反向传播与 NVFP4）、SOLAR 解析上界与 SOL Score（r=0.981），以及捕获 14.5% 真实 Agent 作弊的工业级反作弊沙箱。
+one_liner: 用硬件光速上界 SOL Score 替代相对加速比，并基于 589 例真实作弊构建工业级防作弊沙箱。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rule-based-quality

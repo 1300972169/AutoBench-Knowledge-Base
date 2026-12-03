@@ -23,7 +23,7 @@ primary_urls:
   blog: https://microsoft.github.io/EvalOpt/
   dataset: ''
   social: ''
-one_liner: Microsoft AgentOpt 团队提出面向开放域任务的固定权重裁判自动演化框架（EnvOpt 姊妹篇）：以「同维度跨源组分歧采样 + 随机锚点」将有效人类标注产率提升 37.3%，再通过「实现检验/效果检验双分离 + W/R/B 三态回滚保诊断 + 密封 Val 验证」深度优先演化可执行评估程序，跨 19 领域达到 69.6% 一致率（超 Seed +8.0 pp、超 GEPA +5.5 pp）且显著提升下游 Critique 与 RL 训练。
+one_liner: 用跨源分歧采样与实现/效果双分离检验演化开放域评估器，回滚时保留诊断，19 域一致率达 69.6%。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: calibration

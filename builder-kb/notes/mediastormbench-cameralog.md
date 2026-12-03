@@ -21,7 +21,7 @@ primary_urls:
   blog: https://tech.ysjf.com/mediastormbench
   dataset: https://huggingface.co/datasets/mediatech-tech/MediaStormBench
   social: https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw
-one_liner: 影视飓风真实后期实战基准首期子集（330 段 20 机型真实无元数据 Log 片段 + 单一公式库派生的 4 组对照实验与缺选项探针），揭示 11 个主流多模态模型仅靠画面准确率 ≤0.20 且在缺正确答案探针中几乎永不拒答，暴露语义先验捷径与像素定量测量鸿沟。
+one_liner: 影视飓风实战基准，由单一厂商公式代码库同步派生正负样本、合成色卡与解析基线。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: ground-truth

@@ -24,7 +24,7 @@ primary_urls:
   blog: ''
   dataset: ''
   social: ''
-one_liner: 240 题四模态原生 Office 交付物与 Harness 递归自进化（RSI）评测基准，揭露“单模态进化增益无法自动迁移到跨文件协同”及“代码白盒检查与人类对齐排序完全相反”两大核心实证。
+one_liner: 240 题 Office 交付物基准，发现白盒代码检查与盲审人工误差在四模态上排序完全相反。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rubric

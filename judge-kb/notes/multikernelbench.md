@@ -22,7 +22,7 @@ primary_urls:
   blog: ''
   dataset: ''
   social: ''
-one_liner: 面向异构多硬件平台（NVIDIA GPU / 华为昇腾 NPU / Google TPU，仓库后续扩至 Intel SYCL 与摩尔线程 MUSA）的 285 题 14 细粒度功能类 Kernel 基准，以插件化后端抽象层与类感知 One-shot 破解低资源硬件泛化瓶颈。
+one_liner: 覆盖 GPU/NPU/TPU 的 285 题跨平台算子基准，结合 AST 白黑名单检测防调包作弊。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rule-based-quality

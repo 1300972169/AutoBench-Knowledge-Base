@@ -26,7 +26,7 @@ primary_urls:
   blog: ''
   dataset: ''
   social: ''
-one_liner: 清华大学 120 题六大专业领域 Harbor 协同基准，以时空六大 Cowork 挑战与六道专家放行门禁构造真实交付物任务，十款前沿系统最高仅 58.2 分。
+one_liner: 涵盖 6 大专业领域 21 种任务形态的 Harbor 基准，用六道专家门禁确保挑战真实性。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: task-framing

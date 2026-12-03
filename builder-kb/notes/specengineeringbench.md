@@ -22,7 +22,7 @@ primary_urls:
   blog: https://tokenwave-ai.github.io/SpecEngineeringBench-Page/
   dataset: https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench
   social: ''
-one_liner: 评估 Coding Agent 作为自主规格工程师（无 Issue/无定位线索，仅凭 PRD 在多缺陷真实 Python 仓库中造测试并定位根因）的双任务 Harbor 基准，揭示测试通过率/覆盖率（91.5%/80.5%）与真实缺陷检出率（26.4%）严重脱钩。
+one_liner: 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: task-framing

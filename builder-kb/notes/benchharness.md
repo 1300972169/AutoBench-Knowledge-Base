@@ -22,7 +22,7 @@ primary_urls:
   blog: https://benchmarkagent.github.io/
   dataset: ''
   social: ''
-one_liner: CUHK MMLab 提出「大脑规划器（Design/Grounding/Allocation）+ 小脑执行器（Proposal→Design→Generation→Repair/Review）+ 模型反馈 Guidance 精炼」的多模态端到端自动化基准定制框架，将已饱和的公开标注数据集（80–100% 准确率）重铸为 16 套高难度基准（压低模型分 5.8–72.7 pp、拉大区分度 +2.9–27.3 pp），人工核验正确率达 98.2%。
+one_liner: 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: task-framing

@@ -23,7 +23,7 @@ primary_urls:
   blog: ''
   dataset: https://huggingface.co/SWE-Gym
   social: ''
-one_liner: 首个真实仓库级可执行 SWE Agent 训练与验证环境（ICML 2025，2,438 题 / 11 仓库 / 6 TB 预构建 Docker），实证仅 491 条执行过滤轨迹即可带来 +13.6% 绝对增益，并结合轨迹训练 ORM Verifier 实现 Best@K 推理时扩展至 32.0%。
+one_liner: 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: env-runtime

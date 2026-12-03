@@ -21,7 +21,7 @@ primary_urls:
   blog: ''
   dataset: https://huggingface.co/datasets/HCAI/metabench
   social: ''
-one_liner: ICLR 2025 心理测量学驱动的稀疏基准蒸馏框架：基于 >5,000 个 LLM 的 1.52 亿条作答记录，通过 1D-IRT 拟合、分位 Fisher 信息筛选与跨基准联合 GAM 重构，将 6 大基准（28,632 题）压缩至 <3%（858 题），以 0.582% RMSE（Spearman r=0.998）还原总榜，并发现单潜因子可解释 79.3% 方差。
+one_liner: 用 1D-IRT 与 Fisher 信息把 2.8 万题压至 <3%（858 题），以 0.58% RMSE 高保真还原总榜。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: calibration

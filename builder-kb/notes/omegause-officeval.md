@@ -24,7 +24,7 @@ primary_urls:
   blog: https://omegause-officeval.github.io/
   dataset: https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal
   social: ''
-one_liner: 百度全开源 100 题长程办公交付物基准，为每道题标注人工工时（均 2.32 h）与市场估价（均 $6.86）双经济信号，以 2,228 条正负向细则编译的纯代码判分器实现可复现的价值加权评测。
+one_liner: 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: task-framing

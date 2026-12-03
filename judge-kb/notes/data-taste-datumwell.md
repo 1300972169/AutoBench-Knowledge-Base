@@ -22,7 +22,7 @@ primary_urls:
   blog: https://datumwell.io/zh/blog
   dataset: ''
   social: https://x.com/allen_datumwell/status/2123813175644782633
-one_liner: DatumWell 创始人 Allen 于 2026-11-20 在 X 发布的关于“什么是好的数据 Taste”的 X Article 分享（原文受登录墙限制暂不可直接抓取，本卡片严格区分已核验元信息/平台实践背景与未获取正文）。
+one_liner: DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开元信息）。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: question

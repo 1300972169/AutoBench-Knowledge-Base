@@ -21,7 +21,7 @@ primary_urls:
   blog: https://hithink-research.github.io/BizFinBench.v2/
   dataset: https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2
   social: ''
-one_liner: 同花顺与上财构建的中美股市双语真实用户金融评测集（28,860 题，8 离线 + 2 在线任务），全规则可验证判分并引入含滑点/手续费的实时模拟交易系统，GPT-5 零样本仅 61.5%（人类专家 84.8%）。
+one_liner: 源自真实中美股市查询的双语金融评测集，覆盖 8 类离线问答与 2 类在线决策任务。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: ground-truth

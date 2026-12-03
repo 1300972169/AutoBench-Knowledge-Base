@@ -24,7 +24,7 @@ primary_urls:
   blog: https://microsoft.github.io/EnvOpt/
   dataset: ''
   social: https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40
-one_liner: 微软 AgentOpt 系列核心数据闭环框架：通过可溯源行为图谱（TBM）、World→Scene→Task 单一真值源迭代造境（IEC）与目标条件化上下文精炼（TCR），将 GRPO 可学习任务率从 21.4% 提至 58.5%，三基准平均提升 +6.36~+16.22 pp 并泛化至 OOD 基准。
+one_liner: 用 World→Scene→Task 单一真值源与行为探针闭环造境，将有效任务率从 21.4% 提至 58.5%。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: env-runtime

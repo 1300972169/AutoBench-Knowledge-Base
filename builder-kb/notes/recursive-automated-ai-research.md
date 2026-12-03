@@ -23,7 +23,7 @@ primary_urls:
   blog: https://recursive.com/updates/first-steps-toward-automated-ai-research
   dataset: ''
   social: ''
-one_liner: Recursive 自动化 AI 研究系统在 NanoChat（0.9109 BPB）、NanoGPT Speedrun（77.34–77.5 s 刷新 83 次人工纪录）与 SOL-ExecBench（0.754 均值缩小 18% 硬件极限差距）三基准均创当时 SoTA，核心实证揭示搜索越强、评测器与反 Reward-Hacking 检测器越必须同步协同演化。
+one_liner: 并行多线自动化 AI 研究系统，总结了三项适合自动化研究迭代的基准选型标准。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: probe-filtering

@@ -23,7 +23,7 @@ primary_urls:
   blog: https://widesearch-seed.github.io/
   dataset: https://huggingface.co/datasets/ByteDance-Seed/WideSearch
   social: ''
-one_liner: 字节跳动 Seed 提出的 200 题中英双语大规模结构化查全基准，要求输出严格 Markdown 表格并采用“主键语义对齐 + 列级规则/LLM 混合判分”（与专家一致率 ≥97.8%），揭示当前顶尖搜索 Agent 整表成功率仅 ≤5.1%。
+one_liner: 单题平均 44 网页、上千单元格的宽搜索表格基准，SOTA 整表成功率仍不足 5.1%。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: difficulty-scaling

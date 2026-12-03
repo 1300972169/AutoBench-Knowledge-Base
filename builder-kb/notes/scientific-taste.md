@@ -22,7 +22,7 @@ primary_urls:
   blog: https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/
   dataset: https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste
   social: ''
-one_liner: 提出基于社区反馈的强化学习范式 RLCF，用 72 万对同领域同期论文引用偏序训练 Scientific Judge（30B 达 82.7% 超越 GPT-5.4 Thinking 并跨时间/跨学科/跨指标泛化），再以锦标赛对比式 GRPO 训练 Scientific Thinker 提升开放式研究立意。
+one_liner: 以同领域同期引用偏序与同作者去混淆筛选偏好数据，并用对比式 GRPO 提升研究立意。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: probe-filtering

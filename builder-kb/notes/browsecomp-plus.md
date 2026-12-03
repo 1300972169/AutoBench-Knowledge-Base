@@ -22,7 +22,7 @@ primary_urls:
   blog: https://texttron.github.io/BrowseComp-Plus/
   dataset: https://huggingface.co/datasets/Tevatron/browsecomp-plus
   social: ''
-one_liner: 将 OpenAI BrowseComp 锚定到 100,195 篇固定人工核验语料（含证据/答案文档与困难负例），首次将深度搜索 Agent 推理能力与检索器贡献彻底解耦的 Cranfield 式评测基准（ACL 2026）。
+one_liner: 10 万篇固定网页快照 + 困难负例语料构造范式，保障深度搜索基准长期可复现。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: ground-truth

@@ -21,7 +21,7 @@ primary_urls:
   blog: https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27
   dataset: ''
   social: https://x.com/Cohere_Labs/status/2125269188172464243
-one_liner: Cohere Labs 提出基于原子 Checklist 软奖励的 Soft-RLVR 与自验证 Soft-SVeRL 框架：从理论上刻画原子拆解「1/K 方差缩减 vs 部分给分偏差 Δ*」的精确 MSE 权衡，实证揭示共享参数自裁判必然触发 Always-Yes Collapse（IFEval 暴跌 19 分），并以金标锚定+保守 Replay+失败子集 Partition Yes-Rate 惩罚稳定训练。
+one_liner: 理论刻画原子 Checklist 的偏差-方差权衡，揭示同源自裁判必然触发 Always-Yes 坍塌。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rubric

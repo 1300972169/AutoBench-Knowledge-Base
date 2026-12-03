@@ -21,7 +21,7 @@ primary_urls:
   blog: ''
   dataset: ''
   social: ''
-one_liner: 蚂蚁研究发布的公式驱动金融数学题库生成引擎（AAAI-26），基于 Groovy 表达式执行器实现 Mask-for-Solve 单公式逆向设题、层级 DAG 多公式 N1–N4 组合及可计算性/约束自动化校验。
+one_liner: 蚂蚁研究开源的金融数学题生成引擎，用 148 条公式库与反向遮蔽构造零误差算术题。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: ground-truth

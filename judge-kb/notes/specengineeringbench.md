@@ -22,7 +22,7 @@ primary_urls:
   blog: https://tokenwave-ai.github.io/SpecEngineeringBench-Page/
   dataset: https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench
   social: ''
-one_liner: 评估 Coding Agent 作为自主规格工程师（无 Issue/无定位线索，仅凭 PRD 在多缺陷真实 Python 仓库中造测试并定位根因）的双任务 Harbor 基准，揭示测试通过率/覆盖率（91.5%/80.5%）与真实缺陷检出率（26.4%）严重脱钩。
+one_liner: 揭示高测试通过率/覆盖率与真实缺陷检出率严重脱钩（67.4% 测试直接把错代码当真值）。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: question

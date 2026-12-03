@@ -22,7 +22,7 @@ primary_urls:
   blog: https://fresh-stack.github.io/
   dataset: https://huggingface.co/datasets/freshstack/queries-oct-2024
   social: ''
-one_liner: NeurIPS 2025 提出的“Stack Overflow 真实长问答 + GitHub 快照文档 + 自动原子事实点（Nugget）分解 + 多路 Oracle 池化与 LLM 支撑判定”全自动 IR/RAG 造题框架，以 ~$270 成本替代 ~$20K 人工标注并产出 5 大新兴技术域基准。
+one_liner: 面向新兴技术域的自动 RAG 造题方案，用 GitHub 固定快照与多检索器池化将成本压至约 270 美元。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: ground-truth

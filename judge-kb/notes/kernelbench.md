@@ -22,7 +22,7 @@ primary_urls:
   blog: https://scalingintelligence.stanford.edu/blogs/kernelbench/
   dataset: https://huggingface.co/datasets/ScalingIntelligence/KernelBench
   social: ''
-one_liner: ICML 2025 奠基性 GPU Kernel 生成评测基准：以 250 个分层 PyTorch 工作负载、可调阈值 fast_p 指标与编译器/Profiler 迭代闭环确立 Infra 基准范式，同时暴露了可变软件基线与早期反作弊缺口。
+one_liner: 250 题 GPU Kernel 基准，确立可执行 Oracle、可调加速阈值 fast_p 与静态防作弊检查。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rule-based-quality

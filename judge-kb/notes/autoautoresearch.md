@@ -23,7 +23,7 @@ primary_urls:
   blog: https://rekursiv.ai/blog/autoautoresearch/
   dataset: ''
   social: ''
-one_liner: rekursiv.ai 开源多智能体元研究系统（Trackinizer 认识论图库 + Priml/Configgle 可继承实验底座 + sagent 自变异代理）：3 天运行 6,164 场实验并自我改写研究流程与交接规范，将 NanoChat 5 分钟 B200 训练推至 0.887791 10-seed BPB SoTA。
+one_liner: 多智能体自主研究系统，用认识论图库留存负结果，并警示继承配方会混淆真实增益。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: calibration

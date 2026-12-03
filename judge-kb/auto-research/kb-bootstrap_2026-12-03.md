@@ -2,7 +2,7 @@
 object_type: AutoResearchNote
 id: ar-judge-kb-bootstrap-2026-12-03
 kb_type: judge
-title: "冷启动 Auto-Research 总结：35 篇文献中的 Judge 与校准核心观察"
+title: "冷启动总结：35 篇文献中的 Judge 观察"
 benchmark_or_topic: kb-bootstrap
 date: "2026-12-03"
 domains:
@@ -31,9 +31,9 @@ sources:
 status: active
 ---
 
-# 冷启动 Auto-Research 总结：35 篇文献中的 Judge 与校准核心观察（2026-12-03）
+# 冷启动总结：35 篇文献中的 Judge 观察（2026-12-03）
 
-> 本篇为 `judge-kb/auto-research/` 的第一篇带时间后缀记录，汇总建库阶段精读 35 篇 Judge 相关文献后的核心实证观察与开放问题，供后续实验自主探索。按主题查找全部论文笔记请见 [`../_index.md`](../_index.md)。
+整理自首批 35 篇 Judge 相关论文与开源项目，按主题查阅完整笔记见 [Judge KB 索引](../_index.md)。
 
 ## 1. 实证中最反复出现的有效机制
 

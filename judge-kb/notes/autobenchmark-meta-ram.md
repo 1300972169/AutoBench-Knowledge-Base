@@ -23,7 +23,7 @@ primary_urls:
   blog: https://facebookresearch.github.io/RAM/blogs/autobench/
   dataset: ''
   social: ''
-one_liner: Meta RAM 提出面向长程 Autoresearch Agent 的 Harbor 化自动造题闭环（Propose→Solve→5维Review），实证纯自主造题接近饱和（Opus-5 达 98.0），唯有提供具体 Grounding 材料与实例化指导才能将难度拉低 28–46.5 分并跨 Held-Out 模型泛化。
+one_liner: Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: question

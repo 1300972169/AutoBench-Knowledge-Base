@@ -23,7 +23,7 @@ primary_urls:
   blog: https://envaudit.shreshthrajan.com
   dataset: ''
   social: https://x.com/shreshthrajan/status/2125319665081532500
-one_liner: Shreshth Rajan 提出的 RL 环境与代码 Benchmark 反 Reward-Hacking 自动化审计与加固框架：揭示 SWE-bench Verified 28.5% 可被错误补丁绕过（拉高 134 个前沿模型同难度 Pass@1 +14.14 pp）及 LLM 生成增强测试高达 61.9% 自身通不过金标准，并以 Docker Gold-Sanity 门控、双盲/白盒作弊探测与零 LLM Grader 变异测试闭环修复。
+one_liner: 揭示 SWE-bench 28.5% 作弊漏洞与 LLM 测试 61.9% 缺陷率，用金标准门控与变异测试验判分器。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rule-based-quality

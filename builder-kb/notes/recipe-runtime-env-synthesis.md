@@ -23,7 +23,7 @@ primary_urls:
   blog: https://xhslink.cn/o/1NiK7fJbNnM
   dataset: ''
   social: https://xhslink.cn/o/1NiK7fJbNnM
-one_liner: 记录“Agent 环境合成收敛为声明式 Recipe + 隔离执行 Runtime”架构范式的小红书社区讨论（原短链返回 HTTP 404 且未获公开全文索引，本卡片明确区分原始标题事实与行业通用架构对照，不杜撰原帖引文）。
+one_liner: 关于“Recipe + Runtime”环境合成范式的小红书讨论（原短链 404，仅保留背景整理）。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: env-runtime

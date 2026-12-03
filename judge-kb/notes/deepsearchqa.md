@@ -23,7 +23,7 @@ primary_urls:
   blog: https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/
   dataset: https://huggingface.co/datasets/google/deepsearchqa
   social: ''
-one_liner: Google DeepMind 提出的 900 题因果链式多步查全基准（65% 为集合型答案），用集合 F1 与四类互斥状态（含“含多余项对冲”诊断）刻画深度研究 Agent 的召回-精度与停止准则瓶颈。
+one_liner: 900 题多步查全基准，用集合 F1 与独立“多余答案”状态识别模型撒大网对冲行为。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rubric

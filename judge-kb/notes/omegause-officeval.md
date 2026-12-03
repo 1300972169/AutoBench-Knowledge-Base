@@ -24,7 +24,7 @@ primary_urls:
   blog: https://omegause-officeval.github.io/
   dataset: https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal
   social: ''
-one_liner: 百度全开源 100 题长程办公交付物基准，为每道题标注人工工时（均 2.32 h）与市场估价（均 $6.86）双经济信号，以 2,228 条正负向细则编译的纯代码判分器实现可复现的价值加权评测。
+one_liner: 100 题办公基准，以可用性硬熔断、对称返工负权与工时/市场价加权构建纯代码判分器。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rubric

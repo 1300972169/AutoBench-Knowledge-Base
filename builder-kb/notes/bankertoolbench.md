@@ -23,7 +23,7 @@ primary_urls:
   blog: https://joinhandshake.com/research/benchmarks/bankertool-bench/
   dataset: https://huggingface.co/datasets/handshake-ai-research/bankertoolbench
   social: ''
-one_liner: Handshake AI 联合 502 名投行从业者构建的 100 项端到端投行多文件交付基准（Harbor+MCP 沙箱，平均 150 条专家加权 Rubric，Agent-as-a-Judge Gandalf 核验公式/幻灯片），GPT-5.4 仅得 58.1 分且客户可用率 0%。
+one_liner: 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: task-framing

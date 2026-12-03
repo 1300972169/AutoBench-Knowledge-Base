@@ -23,7 +23,7 @@ primary_urls:
   blog: https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1
   dataset: ''
   social: ''
-one_liner: 能力驱动的多服务可执行 Cowork 环境合成框架，通过 Generator-Discriminator 角色分离、程序化一致率门控与教师难度过滤同时支撑 SFT 与多算法 RL 后训练。
+one_liner: 多服务 Cowork 合成环境，用三联判分门控与教师三桶过滤保证任务可解与判准一致。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: solvability

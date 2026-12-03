@@ -26,7 +26,7 @@ primary_urls:
   blog: ''
   dataset: ''
   social: ''
-one_liner: Google DeepMind 开源的统一模型能力与服务性能评测基座，以 (subject_id, scaffold_id) 十一字段版本契约、双边断言与 Chat-Template 孪生探针、诚实硬报错机制和进度驱动 EndpointRelay 树立了防评测漂移的工业标杆。
+one_liner: DeepMind 统一评测基座，用双哈希防漂移、Hard-Error 分离与模板泄漏孪生探针保障榜单可信。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rule-based-quality

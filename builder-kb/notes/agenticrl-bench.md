@@ -24,7 +24,7 @@ primary_urls:
   blog: https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench
   dataset: https://huggingface.co/datasets/EigentAI/agenticrl-bench
   social: ''
-one_liner: Eigent AI 基于真实 Agentic-RL 生产故障与 4×H200 训练任务打造的 22 题 Harbor 基准，7 大前沿 Agent 可验证题最高 pass@1 仅 14.0%，且 91% 未解尝试自称完成，直击自主研发闭环的自我验收盲区与反作弊工程实践。
+one_liner: 基于真实 Agentic-RL 故障与训练任务构建的 22 题 Harbor 基准，含难度校准与去等待噪声方法。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: probe-filtering

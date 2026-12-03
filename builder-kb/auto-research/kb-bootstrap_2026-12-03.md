@@ -2,7 +2,7 @@
 object_type: AutoResearchNote
 id: ar-builder-kb-bootstrap-2026-12-03
 kb_type: builder
-title: "冷启动 Auto-Research 总结：35 篇文献中的 Builder 造题与环境合成观察"
+title: "冷启动总结：35 篇文献中的 Builder 观察"
 benchmark_or_topic: kb-bootstrap
 date: "2026-12-03"
 domains:
@@ -32,9 +32,9 @@ sources:
 status: active
 ---
 
-# 冷启动 Auto-Research 总结：35 篇文献中的 Builder 造题与环境合成观察（2026-12-03）
+# 冷启动总结：35 篇文献中的 Builder 观察（2026-12-03）
 
-> 本篇为 `builder-kb/auto-research/` 的第一篇带时间后缀记录，汇总建库阶段精读 35 篇 Builder 相关文献后的核心造题观察、各领域标杆速览与开放问题，供后续实验自主探索。按阶段查找全部论文笔记请见 [`../_index.md`](../_index.md)。
+整理自首批 35 篇 Builder 相关论文与开源项目，按主题查阅完整笔记见 [Builder KB 索引](../_index.md)。
 
 ## 1. 实证中最反复出现的有效机制
 

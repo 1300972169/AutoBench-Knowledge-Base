@@ -23,7 +23,7 @@ primary_urls:
   blog: ''
   dataset: ''
   social: https://x.com/JamesZhu1102/status/2126350662892138733
-one_liner: James Zhu 提出自下而上（Bottom-up）的终端 Agent 造题实战手册：直接从日常 Claude Code/Codex 本机翻车返工日志中按「找→切→造→跑」四步提炼 Terminal-Bench 级容器化考题，并强调必须通过破坏性反测与盲解正测双重考验判分器（注：X 原帖受登录限制，核心要点经多源二手报道交叉核验）。
+one_liner: 强调判分器须过“破坏参考解防漏判 + 盲解防误判”双向体检（原 X 帖受限，二手交叉整理）。
 status: active
 ingested_at: '2026-12-03'
 primary_dimension: rule-based-quality

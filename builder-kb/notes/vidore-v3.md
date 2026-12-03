@@ -23,7 +23,7 @@ primary_urls:
   blog: https://huggingface.co/blog/QuentinJG/introducing-vidore-v3
   dataset: https://huggingface.co/collections/vidore/vidore-benchmark-v3
   social: ''
-one_liner: Illuin 与 NVIDIA 投入 12,000 人工小时打造的 10 域企业级多模态跨语言 RAG 基准（26,000 页、3,099 题 × 6 语种、8 公开 + 2 私有盲测），首创盲上下文出题、高召回 VLM 预筛+人工分级相关性/自由边界框定位/答案融合，贯通检索、生成与视觉溯源全链路（ACL 2026）。
+one_liner: 10 域 2.6 万页 6 语种多模态 RAG 基准，首创盲上下文摘要出题以消除抽取偏置。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: difficulty-scaling
