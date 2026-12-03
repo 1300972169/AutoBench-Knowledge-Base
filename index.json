@@ -1,2190 +1,3194 @@
 {
-  "schema_version": "3.0.0",
-  "generated_at": "2026-12-03T03:36:09Z",
+  "schema_version": "4.0.0",
+  "generated_at": "2026-12-03T03:45:55Z",
   "stats": {
-    "total_notes": 36,
-    "total_judge_experiences": 1,
-    "total_builder_experiences": 1,
-    "total_auto_research_notes": 1,
-    "notes_by_kb_target": {
-      "builder": 35,
-      "judge": 35,
-      "meta": 25
+    "unique_works_covered": 36,
+    "judge_notes": 35,
+    "judge_auto_research": 1,
+    "builder_notes": 35,
+    "builder_auto_research": 1,
+    "judge_by_primary_dimension": {
+      "question": 7,
+      "rubric": 6,
+      "solvability": 6,
+      "rule-based-quality": 10,
+      "calibration": 6
     },
-    "notes_by_domain": {
-      "auto-research": 9,
-      "code": 15,
-      "cowork": 6,
-      "finance": 4,
-      "general": 13,
-      "infra": 11,
-      "long-horizon": 16,
-      "multimodal": 8,
-      "office": 4,
-      "retrieval": 6
-    },
-    "notes_by_evidence_level": {
-      "partial-access": 3,
-      "verified-primary": 33
-    },
-    "judge_index_counts": {
-      "question": 24,
-      "rubric": 15,
-      "solvability": 25,
-      "rule-based-quality": 29,
-      "calibration": 20
-    },
-    "builder_index_counts": {
-      "task-framing": 26,
-      "env-runtime": 22,
-      "ground-truth": 27,
-      "difficulty-scaling": 21,
-      "probe-filtering": 27
+    "builder_by_primary_stage": {
+      "task-framing": 8,
+      "env-runtime": 8,
+      "ground-truth": 7,
+      "difficulty-scaling": 6,
+      "probe-filtering": 6
     }
   },
-  "judge_index": {
-    "question": [
-      "src-agenticrl-bench",
-      "src-autobenchmark-meta-ram",
-      "src-bankertoolbench",
-      "src-benchharness",
-      "src-bizfinbench-v2",
-      "src-data-taste-datumwell",
-      "src-deepsearchqa",
-      "src-envopt",
-      "src-evalopt",
-      "src-flashinfer-bench",
-      "src-freshstack",
-      "src-frontiercowork",
-      "src-kernelbench",
-      "src-mediastormbench-cameralog",
-      "src-multikernelbench",
-      "src-omegause-officeval",
-      "src-rsibench-infra",
-      "src-scientific-taste",
-      "src-sol-execbench",
-      "src-specengineeringbench",
-      "src-terminal-bench-trajectory-guide",
-      "src-tritonbench",
-      "src-vidore-v3",
-      "src-widesearch"
+  "judge_kb": {
+    "notes": [
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-agenticrl-bench",
+        "source_id": "src-agenticrl-bench",
+        "title": "AgenticRL-Bench: Can Agents Do Agentic RL?",
+        "short_name": "AgenticRL-Bench",
+        "year": 2026,
+        "authors_or_org": "The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "auto-research",
+          "infra",
+          "code",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "17-Auto-Research-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "",
+          "code": "https://github.com/eigent-ai/agenticrl-bench",
+          "blog": "https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench",
+          "dataset": "https://huggingface.co/datasets/EigentAI/agenticrl-bench",
+          "social": ""
+        },
+        "one_liner": "Eigent AI 基于真实 Agentic-RL 生产故障与 4×H200 训练任务打造的 22 题 Harbor 基准，7 大前沿 Agent 可验证题最高 pass@1 仅 14.0%，且 91% 未解尝试自称完成，直击自主研发闭环的自我验收盲区与反作弊工程实践。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/agenticrl-bench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-autoautoresearch",
+        "source_id": "src-autoautoresearch",
+        "title": "(auto)²-research: SoTA on Karpathy's NanoChat Benchmark",
+        "short_name": "AutoAutoResearch (rekursiv.ai)",
+        "year": 2026,
+        "authors_or_org": "rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)",
+        "source_type": "auto-research",
+        "domains": [
+          "auto-research",
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "20-AutoResearch-相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "",
+          "code": "https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat",
+          "blog": "https://rekursiv.ai/blog/autoautoresearch/",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "rekursiv.ai 开源多智能体元研究系统（Trackinizer 认识论图库 + Priml/Configgle 可继承实验底座 + sagent 自变异代理）：3 天运行 6,164 场实验并自我改写研究流程与交接规范，将 NanoChat 5 分钟 B200 训练推至 0.887791 10-seed BPB SoTA。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "calibration",
+        "judge_dimensions": [
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/autoautoresearch.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-autobenchmark-meta-ram",
+        "source_id": "src-autobenchmark-meta-ram",
+        "title": "AutoBenchmark: benchmark creation & the role of humans (Meta RAM)",
+        "short_name": "AutoBenchmark (Meta RAM)",
+        "year": 2026,
+        "authors_or_org": "Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "auto-research",
+          "long-horizon",
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2610.38882",
+          "code": "https://github.com/facebookresearch/RAM",
+          "blog": "https://facebookresearch.github.io/RAM/blogs/autobench/",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "Meta RAM 提出面向长程 Autoresearch Agent 的 Harbor 化自动造题闭环（Propose→Solve→5维Review），实证纯自主造题接近饱和（Opus-5 达 98.0），唯有提供具体 Grounding 材料与实例化指导才能将难度拉低 28–46.5 分并跨 Held-Out 模型泛化。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "question",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/autobenchmark-meta-ram.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-bankertoolbench",
+        "source_id": "src-bankertoolbench",
+        "title": "BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking Workflows",
+        "short_name": "BankerToolBench",
+        "year": 2026,
+        "authors_or_org": "Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "finance",
+          "office",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "01-财务-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2604.11304",
+          "code": "https://github.com/Handshake-AI-Research/bankertoolbench",
+          "blog": "https://joinhandshake.com/research/benchmarks/bankertool-bench/",
+          "dataset": "https://huggingface.co/datasets/handshake-ai-research/bankertoolbench",
+          "social": ""
+        },
+        "one_liner": "Handshake AI 联合 502 名投行从业者构建的 100 项端到端投行多文件交付基准（Harbor+MCP 沙箱，平均 150 条专家加权 Rubric，Agent-as-a-Judge Gandalf 核验公式/幻灯片），GPT-5.4 仅得 58.1 分且客户可用率 0%。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rubric",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/bankertoolbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-benchharness",
+        "source_id": "src-benchharness",
+        "title": "BenchHarness: Benchmark Everything Everywhere All at Once",
+        "short_name": "BenchHarness",
+        "year": 2026,
+        "authors_or_org": "CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "multimodal",
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "llm-judge",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2606.06462",
+          "code": "https://github.com/Shiyun-x/Benchmark-Agent",
+          "blog": "https://benchmarkagent.github.io/",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "CUHK MMLab 提出「大脑规划器（Design/Grounding/Allocation）+ 小脑执行器（Proposal→Design→Generation→Repair/Review）+ 模型反馈 Guidance 精炼」的多模态端到端自动化基准定制框架，将已饱和的公开标注数据集（80–100% 准确率）重铸为 16 套高难度基准（压低模型分 5.8–72.7 pp、拉大区分度 +2.9–27.3 pp），人工核验正确率达 98.2%。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "solvability",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability"
+        ],
+        "path": "judge-kb/notes/benchharness.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-bizfinbench-v2",
+        "source_id": "src-bizfinbench-v2",
+        "title": "BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation",
+        "short_name": "BizFinBench.v2",
+        "year": 2026,
+        "authors_or_org": "HiThink Research (同花顺) & Shanghai University of Finance and Economics",
+        "source_type": "benchmark",
+        "domains": [
+          "finance"
+        ],
+        "raw_categories": [
+          "01-财务-Benchmark"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2601.06401",
+          "code": "https://github.com/HiThink-Research/BizFinBench.v2",
+          "blog": "https://hithink-research.github.io/BizFinBench.v2/",
+          "dataset": "https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2",
+          "social": ""
+        },
+        "one_liner": "同花顺与上财构建的中美股市双语真实用户金融评测集（28,860 题，8 离线 + 2 在线任务），全规则可验证判分并引入含滑点/手续费的实时模拟交易系统，GPT-5 零样本仅 61.5%（人类专家 84.8%）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "question",
+        "judge_dimensions": [
+          "question",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/bizfinbench-v2.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-browsecomp-plus",
+        "source_id": "src-browsecomp-plus",
+        "title": "BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents",
+        "short_name": "BrowseComp-Plus",
+        "year": 2026,
+        "authors_or_org": "Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)",
+        "source_type": "benchmark",
+        "domains": [
+          "retrieval",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://aclanthology.org/2026.acl-long.1023/",
+          "code": "https://github.com/texttron/BrowseComp-Plus",
+          "blog": "https://texttron.github.io/BrowseComp-Plus/",
+          "dataset": "https://huggingface.co/datasets/Tevatron/browsecomp-plus",
+          "social": ""
+        },
+        "one_liner": "将 OpenAI BrowseComp 锚定到 100,195 篇固定人工核验语料（含证据/答案文档与困难负例），首次将深度搜索 Agent 推理能力与检索器贡献彻底解耦的 Cranfield 式评测基准（ACL 2026）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "solvability",
+        "judge_dimensions": [
+          "solvability",
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/browsecomp-plus.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-coworkenv",
+        "source_id": "src-coworkenv",
+        "title": "CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Agents",
+        "short_name": "CoworkEnv",
+        "year": 2026,
+        "authors_or_org": "HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)",
+        "source_type": "data-env-synthesis",
+        "domains": [
+          "cowork",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "07-Cowork-和多轮交互-Benchmark",
+          "21-数据合成相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2610.24960",
+          "code": "https://github.com/HKUST-KnowComp/CoworkEnv",
+          "blog": "https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "能力驱动的多服务可执行 Cowork 环境合成框架，通过 Generator-Discriminator 角色分离、程序化一致率门控与教师难度过滤同时支撑 SFT 与多算法 RL 后训练。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "solvability",
+        "judge_dimensions": [
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/coworkenv.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-data-taste-datumwell",
+        "source_id": "src-data-taste-datumwell",
+        "title": "什么是好的数据 Taste? (Allen @ DatumWell)",
+        "short_name": "数据 Taste (DatumWell)",
+        "year": 2026,
+        "authors_or_org": "Allen (@allen_datumwell, DatumWell Founder)",
+        "source_type": "essay",
+        "domains": [
+          "general",
+          "multimodal"
+        ],
+        "raw_categories": [
+          "21-数据合成相关工作"
+        ],
+        "relevance": 3,
+        "verification_paradigm": "theoretical",
+        "evidence_level": "partial-access",
+        "primary_urls": {
+          "paper": "",
+          "code": "",
+          "blog": "https://datumwell.io/zh/blog",
+          "dataset": "",
+          "social": "https://x.com/allen_datumwell/status/2123813175644782633"
+        },
+        "one_liner": "DatumWell 创始人 Allen 于 2026-11-20 在 X 发布的关于“什么是好的数据 Taste”的 X Article 分享（原文受登录墙限制暂不可直接抓取，本卡片严格区分已核验元信息/平台实践背景与未获取正文）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "question",
+        "judge_dimensions": [
+          "question",
+          "rubric"
+        ],
+        "path": "judge-kb/notes/data-taste-datumwell.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-deepsearchqa",
+        "source_id": "src-deepsearchqa",
+        "title": "DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents",
+        "short_name": "DeepSearchQA",
+        "year": 2026,
+        "authors_or_org": "Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)",
+        "source_type": "benchmark",
+        "domains": [
+          "retrieval",
+          "long-horizon",
+          "general"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2601.20975",
+          "code": "https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md",
+          "blog": "https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/",
+          "dataset": "https://huggingface.co/datasets/google/deepsearchqa",
+          "social": ""
+        },
+        "one_liner": "Google DeepMind 提出的 900 题因果链式多步查全基准（65% 为集合型答案），用集合 F1 与四类互斥状态（含“含多余项对冲”诊断）刻画深度研究 Agent 的召回-精度与停止准则瓶颈。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rubric",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/deepsearchqa.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-envaudit",
+        "source_id": "src-envaudit",
+        "title": "EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environments",
+        "short_name": "EnvAudit",
+        "year": 2026,
+        "authors_or_org": "Shreshth Rajan (Harvard)",
+        "source_type": "framework",
+        "domains": [
+          "code",
+          "infra",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2606.16062",
+          "code": "",
+          "blog": "https://envaudit.shreshthrajan.com",
+          "dataset": "",
+          "social": "https://x.com/shreshthrajan/status/2125319665081532500"
+        },
+        "one_liner": "Shreshth Rajan 提出的 RL 环境与代码 Benchmark 反 Reward-Hacking 自动化审计与加固框架：揭示 SWE-bench Verified 28.5% 可被错误补丁绕过（拉高 134 个前沿模型同难度 Pass@1 +14.14 pp）及 LLM 生成增强测试高达 61.9% 自身通不过金标准，并以 Docker Gold-Sanity 门控、双盲/白盒作弊探测与零 LLM Grader 变异测试闭环修复。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "rule-based-quality",
+          "solvability",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/envaudit.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-envopt",
+        "source_id": "src-envopt",
+        "title": "EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training",
+        "short_name": "EnvOpt",
+        "year": 2026,
+        "authors_or_org": "Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)",
+        "source_type": "data-env-synthesis",
+        "domains": [
+          "general",
+          "long-horizon",
+          "cowork",
+          "auto-research"
+        ],
+        "raw_categories": [
+          "21-数据合成相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.41901",
+          "code": "https://github.com/microsoft/EnvOpt",
+          "blog": "https://microsoft.github.io/EnvOpt/",
+          "dataset": "",
+          "social": "https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40"
+        },
+        "one_liner": "微软 AgentOpt 系列核心数据闭环框架：通过可溯源行为图谱（TBM）、World→Scene→Task 单一真值源迭代造境（IEC）与目标条件化上下文精炼（TCR），将 GRPO 可学习任务率从 21.4% 提至 58.5%，三基准平均提升 +6.36~+16.22 pp 并泛化至 OOD 基准。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "calibration",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/envopt.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-evalopt",
+        "source_id": "src-evalopt",
+        "title": "EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback (Microsoft AgentOpt)",
+        "short_name": "EvalOpt (Microsoft AgentOpt)",
+        "year": 2026,
+        "authors_or_org": "Microsoft, Fudan, USC, XJTU, SJTU, Yale (Muzhao Tian, Anzhe Cheng, Zezi Zeng, Yifan Yang, Yan Li, Xin Gao, Zisu Huang, Jingwen Xu, Mingxi Cheng, Bei Liu, Kai Qiu, Qi Dai, Dong Chen, Yue Dong, Xiaoqing Zheng, Chong Luo)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "general",
+          "multimodal",
+          "auto-research"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "preference-evolution",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2612.02431",
+          "code": "https://github.com/microsoft/EvalOpt",
+          "blog": "https://microsoft.github.io/EvalOpt/",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "Microsoft AgentOpt 团队提出面向开放域任务的固定权重裁判自动演化框架（EnvOpt 姊妹篇）：以「同维度跨源组分歧采样 + 随机锚点」将有效人类标注产率提升 37.3%，再通过「实现检验/效果检验双分离 + W/R/B 三态回滚保诊断 + 密封 Val 验证」深度优先演化可执行评估程序，跨 19 领域达到 69.6% 一致率（超 Seed +8.0 pp、超 GEPA +5.5 pp）且显著提升下游 Critique 与 RL 训练。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "calibration",
+        "judge_dimensions": [
+          "calibration",
+          "rubric",
+          "question"
+        ],
+        "path": "judge-kb/notes/evalopt.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-evocowork",
+        "source_id": "src-evocowork",
+        "title": "EvoCowork: A Benchmark for Real-World Office Tasks",
+        "short_name": "EvoCowork",
+        "year": 2026,
+        "authors_or_org": "PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "cowork",
+          "office",
+          "auto-research"
+        ],
+        "raw_categories": [
+          "07-Cowork-和多轮交互-Benchmark",
+          "14-Office-Task-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2610.14828",
+          "code": "https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "240 题四模态原生 Office 交付物与 Harness 递归自进化（RSI）评测基准，揭露“单模态进化增益无法自动迁移到跨文件协同”及“代码白盒检查与人类对齐排序完全相反”两大核心实证。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rubric",
+        "judge_dimensions": [
+          "rubric",
+          "solvability",
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/evocowork.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-finmathbench",
+        "source_id": "src-finmathbench",
+        "title": "FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs' Math Reasoning Capabilities in Finance",
+        "short_name": "FinMathBench",
+        "year": 2026,
+        "authors_or_org": "Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu",
+        "source_type": "data-env-synthesis",
+        "domains": [
+          "finance"
+        ],
+        "raw_categories": [
+          "01-财务-Benchmark"
+        ],
+        "relevance": 3,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://doi.org/10.1609/aaai.v40i37.40358",
+          "code": "https://github.com/ant-research/FinMathBench",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "蚂蚁研究发布的公式驱动金融数学题库生成引擎（AAAI-26），基于 Groovy 表达式执行器实现 Mask-for-Solve 单公式逆向设题、层级 DAG 多公式 N1–N4 组合及可计算性/约束自动化校验。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "solvability",
+        "judge_dimensions": [
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/finmathbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-flashinfer-bench",
+        "source_id": "src-flashinfer-bench",
+        "title": "FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems",
+        "short_name": "FlashInfer-Bench",
+        "year": 2026,
+        "authors_or_org": "Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2601.00227",
+          "code": "https://github.com/flashinfer-ai/flashinfer-bench",
+          "blog": "https://flashinfer.ai/2025/10/21/flashinfer-bench.html",
+          "dataset": "https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace",
+          "social": ""
+        },
+        "one_liner": "首个打通“真实推理 Trace 造题 → 分型容差/隔离评测 → apply() 零代码改动热替换进 SGLang/vLLM”的闭环 GPU Kernel 生产基准，确立了被后续 SOL-ExecBench 沿用的 FlashInfer Trace 四元组标准协议。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/flashinfer-bench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-freshstack",
+        "source_id": "src-freshstack",
+        "title": "FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents",
+        "short_name": "FreshStack",
+        "year": 2025,
+        "authors_or_org": "Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "retrieval",
+          "code"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html",
+          "code": "https://github.com/fresh-stack/freshstack",
+          "blog": "https://fresh-stack.github.io/",
+          "dataset": "https://huggingface.co/datasets/freshstack/queries-oct-2024",
+          "social": ""
+        },
+        "one_liner": "NeurIPS 2025 提出的“Stack Overflow 真实长问答 + GitHub 快照文档 + 自动原子事实点（Nugget）分解 + 多路 Oracle 池化与 LLM 支撑判定”全自动 IR/RAG 造题框架，以 ~$270 成本替代 ~$20K 人工标注并产出 5 大新兴技术域基准。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "solvability",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/freshstack.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-frontiercowork",
+        "source_id": "src-frontiercowork",
+        "title": "FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work",
+        "short_name": "FrontierCowork",
+        "year": 2026,
+        "authors_or_org": "Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "cowork",
+          "office",
+          "long-horizon",
+          "multimodal"
+        ],
+        "raw_categories": [
+          "07-Cowork-和多轮交互-Benchmark",
+          "08-Long-Horizon-Benchmark",
+          "14-Office-Task-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.41685",
+          "code": "https://github.com/nf202/FrontierCowork",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "清华大学 120 题六大专业领域 Harbor 协同基准，以时空六大 Cowork 挑战与六道专家放行门禁构造真实交付物任务，十款前沿系统最高仅 58.2 分。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "question",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/frontiercowork.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-gbench",
+        "source_id": "src-gbench",
+        "title": "gBench: Performance and Capability Benchmarks for Open Models",
+        "short_name": "gBench",
+        "year": 2026,
+        "authors_or_org": "Google DeepMind (Luciano Martins, Frank Li)",
+        "source_type": "framework",
+        "domains": [
+          "general",
+          "infra",
+          "code",
+          "cowork",
+          "multimodal",
+          "retrieval"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "",
+          "code": "https://github.com/google-deepmind/gbench",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "Google DeepMind 开源的统一模型能力与服务性能评测基座，以 (subject_id, scaffold_id) 十一字段版本契约、双边断言与 Chat-Template 孪生探针、诚实硬报错机制和进度驱动 EndpointRelay 树立了防评测漂移的工业标杆。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/gbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-kernelbench",
+        "source_id": "src-kernelbench",
+        "title": "KernelBench: Can LLMs Write Efficient GPU Kernels?",
+        "short_name": "KernelBench",
+        "year": 2025,
+        "authors_or_org": "Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2502.10517",
+          "code": "https://github.com/ScalingIntelligence/KernelBench",
+          "blog": "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
+          "dataset": "https://huggingface.co/datasets/ScalingIntelligence/KernelBench",
+          "social": ""
+        },
+        "one_liner": "ICML 2025 奠基性 GPU Kernel 生成评测基准：以 250 个分层 PyTorch 工作负载、可调阈值 fast_p 指标与编译器/Profiler 迭代闭环确立 Infra 基准范式，同时暴露了可变软件基线与早期反作弊缺口。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/kernelbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-mediastormbench-cameralog",
+        "source_id": "src-mediastormbench-cameralog",
+        "title": "MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera's Log Curve?",
+        "short_name": "MediaStormBench-CameraLog",
+        "year": 2026,
+        "authors_or_org": "MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "multimodal"
+        ],
+        "raw_categories": [
+          "22-多模态与影视媒体-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.32172",
+          "code": "https://github.com/MediaStorm-Tech/MediaStormBench",
+          "blog": "https://tech.ysjf.com/mediastormbench",
+          "dataset": "https://huggingface.co/datasets/mediatech-tech/MediaStormBench",
+          "social": "https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw"
+        },
+        "one_liner": "影视飓风真实后期实战基准首期子集（330 段 20 机型真实无元数据 Log 片段 + 单一公式库派生的 4 组对照实验与缺选项探针），揭示 11 个主流多模态模型仅靠画面准确率 ≤0.20 且在缺正确答案探针中几乎永不拒答，暴露语义先验捷径与像素定量测量鸿沟。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "question",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/mediastormbench-cameralog.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-metabench",
+        "source_id": "src-metabench",
+        "title": "metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models",
+        "short_name": "metabench",
+        "year": 2025,
+        "authors_or_org": "Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2407.12844",
+          "code": "https://github.com/adkipnis/metabench",
+          "blog": "",
+          "dataset": "https://huggingface.co/datasets/HCAI/metabench",
+          "social": ""
+        },
+        "one_liner": "ICLR 2025 心理测量学驱动的稀疏基准蒸馏框架：基于 >5,000 个 LLM 的 1.52 亿条作答记录，通过 1D-IRT 拟合、分位 Fisher 信息筛选与跨基准联合 GAM 重构，将 6 大基准（28,632 题）压缩至 <3%（858 题），以 0.582% RMSE（Spearman r=0.998）还原总榜，并发现单潜因子可解释 79.3% 方差。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "calibration",
+        "judge_dimensions": [
+          "calibration",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/metabench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-multikernelbench",
+        "source_id": "src-multikernelbench",
+        "title": "MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation",
+        "short_name": "MultiKernelBench",
+        "year": 2025,
+        "authors_or_org": "Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (南京大学; 浙江大学)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2507.17773",
+          "code": "https://github.com/wzzll123/MultiKernelBench",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "面向异构多硬件平台（NVIDIA GPU / 华为昇腾 NPU / Google TPU，仓库后续扩至 Intel SYCL 与摩尔线程 MUSA）的 285 题 14 细粒度功能类 Kernel 基准，以插件化后端抽象层与类感知 One-shot 破解低资源硬件泛化瓶颈。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/multikernelbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-omegause-officeval",
+        "source_id": "src-omegause-officeval",
+        "title": "OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite Tasks with Economic Grounding",
+        "short_name": "OmegaUse-OfficeVal",
+        "year": 2026,
+        "authors_or_org": "Baidu Inc. Agent Frontier Team (Jingbo Zhou, Yusai Zhao, Hua Wu et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "cowork",
+          "office",
+          "long-horizon",
+          "multimodal"
+        ],
+        "raw_categories": [
+          "07-Cowork-和多轮交互-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2607.27155",
+          "code": "https://github.com/baidu-frontier-research/OmegaUse-OfficeVal",
+          "blog": "https://omegause-officeval.github.io/",
+          "dataset": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal",
+          "social": ""
+        },
+        "one_liner": "百度全开源 100 题长程办公交付物基准，为每道题标注人工工时（均 2.32 h）与市场估价（均 $6.86）双经济信号，以 2,228 条正负向细则编译的纯代码判分器实现可复现的价值加权评测。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rubric",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/omegause-officeval.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-recursive-automated-ai-research",
+        "source_id": "src-recursive-automated-ai-research",
+        "title": "First Steps Toward Automated AI Research",
+        "short_name": "Recursive AutoResearch",
+        "year": 2026,
+        "authors_or_org": "Recursive Superintelligence, Inc.",
+        "source_type": "auto-research",
+        "domains": [
+          "auto-research",
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "20-AutoResearch-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "",
+          "code": "https://github.com/recursive-org/first-steps-toward-automated-ai-research",
+          "blog": "https://recursive.com/updates/first-steps-toward-automated-ai-research",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "Recursive 自动化 AI 研究系统在 NanoChat（0.9109 BPB）、NanoGPT Speedrun（77.34–77.5 s 刷新 83 次人工纪录）与 SOL-ExecBench（0.754 均值缩小 18% 硬件极限差距）三基准均创当时 SoTA，核心实证揭示搜索越强、评测器与反 Reward-Hacking 检测器越必须同步协同演化。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "calibration",
+        "judge_dimensions": [
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/recursive-automated-ai-research.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-rsibench-infra",
+        "source_id": "src-rsibench-infra",
+        "title": "RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale?",
+        "short_name": "RSIBench-Infra",
+        "year": 2026,
+        "authors_or_org": "Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "auto-research",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.24395",
+          "code": "",
+          "blog": "https://rsibench-infra.github.io",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "首个面向递归自我改进（RSI）的生产级跨栈全系统基准：20 个最高 32 卡多机异构（NVIDIA H20 / 昇腾 910B2）推理与训练任务，以 OCI 镜像层交付、三作业物理隔离、多模态端到端质量门控及 AISimulate 系统级 SOL 评分检验局部优化能否转化为全局收益。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/rsibench-infra.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-scientific-taste",
+        "source_id": "src-scientific-taste",
+        "title": "AI Can Learn Scientific Taste",
+        "short_name": "Scientific Taste (RLCF)",
+        "year": 2026,
+        "authors_or_org": "Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)",
+        "source_type": "auto-research",
+        "domains": [
+          "auto-research",
+          "general"
+        ],
+        "raw_categories": [
+          "20-AutoResearch-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "preference-evolution",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2603.14473",
+          "code": "https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste",
+          "blog": "https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/",
+          "dataset": "https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste",
+          "social": ""
+        },
+        "one_liner": "提出基于社区反馈的强化学习范式 RLCF，用 72 万对同领域同期论文引用偏序训练 Scientific Judge（30B 达 82.7% 超越 GPT-5.4 Thinking 并跨时间/跨学科/跨指标泛化），再以锦标赛对比式 GRPO 训练 Scientific Thinker 提升开放式研究立意。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "calibration",
+        "judge_dimensions": [
+          "question",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/scientific-taste.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-soft-sverl",
+        "source_id": "src-soft-sverl",
+        "title": "Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards",
+        "short_name": "Soft-SVeRL (Cohere Labs)",
+        "year": 2026,
+        "authors_or_org": "Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)",
+        "source_type": "framework",
+        "domains": [
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "llm-judge",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2605.28561",
+          "code": "",
+          "blog": "https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27",
+          "dataset": "",
+          "social": "https://x.com/Cohere_Labs/status/2125269188172464243"
+        },
+        "one_liner": "Cohere Labs 提出基于原子 Checklist 软奖励的 Soft-RLVR 与自验证 Soft-SVeRL 框架：从理论上刻画原子拆解「1/K 方差缩减 vs 部分给分偏差 Δ*」的精确 MSE 权衡，实证揭示共享参数自裁判必然触发 Always-Yes Collapse（IFEval 暴跌 19 分），并以金标锚定+保守 Replay+失败子集 Partition Yes-Rate 惩罚稳定训练。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rubric",
+        "judge_dimensions": [
+          "rubric",
+          "calibration",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/soft-sverl.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-sol-execbench",
+        "source_id": "src-sol-execbench",
+        "title": "SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Against Hardware Limits",
+        "short_name": "SOL-ExecBench",
+        "year": 2026,
+        "authors_or_org": "Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2603.19173",
+          "code": "https://github.com/NVIDIA/sol-execbench",
+          "blog": "https://research.nvidia.com/benchmarks/sol-execbench",
+          "dataset": "https://huggingface.co/datasets/nvidia/SOL-ExecBench",
+          "social": ""
+        },
+        "one_liner": "NVIDIA 将 GPU 评测从“超越可变软件基线”重构为“逼近硬件光速极限（Speed-of-Light）”的标杆基准：124 前沿模型抽取 235 题（含反向传播与 NVFP4）、SOLAR 解析上界与 SOL Score（r=0.981），以及捕获 14.5% 真实 Agent 作弊的工业级反作弊沙箱。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/sol-execbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-specengineeringbench",
+        "source_id": "src-specengineeringbench",
+        "title": "SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specification Engineers",
+        "short_name": "SpecEngineeringBench",
+        "year": 2026,
+        "authors_or_org": "TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "code",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "06-Code-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.32973",
+          "code": "https://github.com/TokenWave-AI/SpecEngineeringBench",
+          "blog": "https://tokenwave-ai.github.io/SpecEngineeringBench-Page/",
+          "dataset": "https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench",
+          "social": ""
+        },
+        "one_liner": "评估 Coding Agent 作为自主规格工程师（无 Issue/无定位线索，仅凭 PRD 在多缺陷真实 Python 仓库中造测试并定位根因）的双任务 Harbor 基准，揭示测试通过率/覆盖率（91.5%/80.5%）与真实缺陷检出率（26.4%）严重脱钩。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "question",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/specengineeringbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-swe-gym",
+        "source_id": "src-swe-gym",
+        "title": "Training Software Engineering Agents and Verifiers with SWE-Gym",
+        "short_name": "SWE-Gym",
+        "year": 2025,
+        "authors_or_org": "UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)",
+        "source_type": "data-env-synthesis",
+        "domains": [
+          "code",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "06-Code-Benchmark",
+          "21-数据合成相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2412.21139",
+          "code": "https://github.com/SWE-Gym/SWE-Gym",
+          "blog": "",
+          "dataset": "https://huggingface.co/SWE-Gym",
+          "social": ""
+        },
+        "one_liner": "首个真实仓库级可执行 SWE Agent 训练与验证环境（ICML 2025，2,438 题 / 11 仓库 / 6 TB 预构建 Docker），实证仅 491 条执行过滤轨迹即可带来 +13.6% 绝对增益，并结合轨迹训练 ORM Verifier 实现 Best@K 推理时扩展至 32.0%。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/swe-gym.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-terminal-bench-trajectory-guide",
+        "source_id": "src-terminal-bench-trajectory-guide",
+        "title": "大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目",
+        "short_name": "大bench时代生存指南 (JamesZhu1102)",
+        "year": 2026,
+        "authors_or_org": "James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)",
+        "source_type": "essay",
+        "domains": [
+          "code",
+          "long-horizon",
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "partial-access",
+        "primary_urls": {
+          "paper": "",
+          "code": "",
+          "blog": "",
+          "dataset": "",
+          "social": "https://x.com/JamesZhu1102/status/2126350662892138733"
+        },
+        "one_liner": "James Zhu 提出自下而上（Bottom-up）的终端 Agent 造题实战手册：直接从日常 Claude Code/Codex 本机翻车返工日志中按「找→切→造→跑」四步提炼 Terminal-Bench 级容器化考题，并强调必须通过破坏性反测与盲解正测双重考验判分器（注：X 原帖受登录限制，核心要点经多源二手报道交叉核验）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rule-based-quality",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/terminal-bench-trajectory-guide.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-tritonbench",
+        "source_id": "src-tritonbench",
+        "title": "TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators",
+        "short_name": "TritonBench",
+        "year": 2025,
+        "authors_or_org": "Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2502.14752",
+          "code": "https://github.com/thunlp/TritonBench",
+          "blog": "",
+          "dataset": "https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a",
+          "social": ""
+        },
+        "one_liner": "ACL 2025 Findings 首个面向 Triton DSL 算子生成的双通道基准：以 184 个真实 GitHub 算子（G）+ 166 个 PyTorch 接口对齐算子（T）互补覆盖高频与长尾场景，引入多分支测试与硬件理论峰值 GPU Efficiency 指标。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "solvability",
+        "judge_dimensions": [
+          "question",
+          "solvability",
+          "rule-based-quality"
+        ],
+        "path": "judge-kb/notes/tritonbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-vidore-v3",
+        "source_id": "src-vidore-v3",
+        "title": "ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios",
+        "short_name": "ViDoRe V3",
+        "year": 2026,
+        "authors_or_org": "António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)",
+        "source_type": "benchmark",
+        "domains": [
+          "retrieval",
+          "multimodal",
+          "finance"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://aclanthology.org/2026.acl-long.755/",
+          "code": "https://github.com/illuin-tech/vidore-benchmark",
+          "blog": "https://huggingface.co/blog/QuentinJG/introducing-vidore-v3",
+          "dataset": "https://huggingface.co/collections/vidore/vidore-benchmark-v3",
+          "social": ""
+        },
+        "one_liner": "Illuin 与 NVIDIA 投入 12,000 人工小时打造的 10 域企业级多模态跨语言 RAG 基准（26,000 页、3,099 题 × 6 语种、8 公开 + 2 私有盲测），首创盲上下文出题、高召回 VLM 预筛+人工分级相关性/自由边界框定位/答案融合，贯通检索、生成与视觉溯源全链路（ACL 2026）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "question",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/vidore-v3.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "judge",
+        "id": "jnote-widesearch",
+        "source_id": "src-widesearch",
+        "title": "WideSearch: Benchmarking Agentic Broad Info-Seeking",
+        "short_name": "WideSearch",
+        "year": 2025,
+        "authors_or_org": "Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)",
+        "source_type": "benchmark",
+        "domains": [
+          "retrieval",
+          "long-horizon",
+          "general"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2508.07999",
+          "code": "https://github.com/ByteDance-Seed/WideSearch",
+          "blog": "https://widesearch-seed.github.io/",
+          "dataset": "https://huggingface.co/datasets/ByteDance-Seed/WideSearch",
+          "social": ""
+        },
+        "one_liner": "字节跳动 Seed 提出的 200 题中英双语大规模结构化查全基准，要求输出严格 Markdown 表格并采用“主键语义对齐 + 列级规则/LLM 混合判分”（与专家一致率 ≥97.8%），揭示当前顶尖搜索 Agent 整表成功率仅 ≤5.1%。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_dimension": "rubric",
+        "judge_dimensions": [
+          "question",
+          "rubric",
+          "solvability",
+          "rule-based-quality",
+          "calibration"
+        ],
+        "path": "judge-kb/notes/widesearch.md"
+      }
     ],
-    "rubric": [
-      "src-bankertoolbench",
-      "src-benchharness",
-      "src-data-taste-datumwell",
-      "src-deepsearchqa",
-      "src-envopt",
-      "src-evalopt",
-      "src-evocowork",
-      "src-freshstack",
-      "src-frontiercowork",
-      "src-omegause-officeval",
-      "src-rsibench-infra",
-      "src-soft-sverl",
-      "src-sol-execbench",
-      "src-vidore-v3",
-      "src-widesearch"
+    "auto_research": [
+      {
+        "object_type": "AutoResearchNote",
+        "id": "ar-judge-kb-bootstrap-2026-12-03",
+        "kb_type": "judge",
+        "title": "冷启动 Auto-Research 总结：35 篇文献中的 Judge 与校准核心观察",
+        "benchmark_or_topic": "kb-bootstrap",
+        "date": "2026-12-03",
+        "domains": [
+          "general",
+          "infra",
+          "finance",
+          "code",
+          "cowork",
+          "office",
+          "retrieval",
+          "multimodal"
+        ],
+        "sources": [
+          "jnote-evalopt",
+          "jnote-envaudit",
+          "jnote-soft-sverl",
+          "jnote-sol-execbench",
+          "jnote-rsibench-infra",
+          "jnote-evocowork",
+          "jnote-omegause-officeval",
+          "jnote-bankertoolbench",
+          "jnote-specengineeringbench",
+          "jnote-agenticrl-bench",
+          "jnote-gbench",
+          "jnote-scientific-taste",
+          "jnote-recursive-automated-ai-research"
+        ],
+        "status": "active",
+        "path": "judge-kb/auto-research/kb-bootstrap_2026-12-03.md"
+      }
     ],
-    "solvability": [
-      "src-agenticrl-bench",
-      "src-autobenchmark-meta-ram",
-      "src-bankertoolbench",
-      "src-benchharness",
-      "src-browsecomp-plus",
-      "src-coworkenv",
-      "src-deepsearchqa",
-      "src-envaudit",
-      "src-envopt",
-      "src-evocowork",
-      "src-finmathbench",
-      "src-flashinfer-bench",
-      "src-freshstack",
-      "src-frontiercowork",
-      "src-kernelbench",
-      "src-mediastormbench-cameralog",
-      "src-metabench",
-      "src-multikernelbench",
-      "src-rsibench-infra",
-      "src-sol-execbench",
-      "src-specengineeringbench",
-      "src-terminal-bench-trajectory-guide",
-      "src-tritonbench",
-      "src-vidore-v3",
-      "src-widesearch"
-    ],
-    "rule-based-quality": [
-      "src-agenticrl-bench",
-      "src-autoautoresearch",
-      "src-autobenchmark-meta-ram",
-      "src-bizfinbench-v2",
-      "src-browsecomp-plus",
-      "src-coworkenv",
-      "src-deepsearchqa",
-      "src-envaudit",
-      "src-envopt",
-      "src-evocowork",
-      "src-finmathbench",
-      "src-flashinfer-bench",
-      "src-frontiercowork",
-      "src-gbench",
-      "src-kernelbench",
-      "src-mediastormbench-cameralog",
-      "src-metabench",
-      "src-multikernelbench",
-      "src-omegause-officeval",
-      "src-recipe-runtime-env-synthesis",
-      "src-recursive-automated-ai-research",
-      "src-rsibench-infra",
-      "src-soft-sverl",
-      "src-sol-execbench",
-      "src-specengineeringbench",
-      "src-swe-gym",
-      "src-terminal-bench-trajectory-guide",
-      "src-tritonbench",
-      "src-widesearch"
-    ],
-    "calibration": [
-      "src-agenticrl-bench",
-      "src-autoautoresearch",
-      "src-bankertoolbench",
-      "src-browsecomp-plus",
-      "src-envaudit",
-      "src-envopt",
-      "src-evalopt",
-      "src-evocowork",
-      "src-freshstack",
-      "src-gbench",
-      "src-metabench",
-      "src-omegause-officeval",
-      "src-recursive-automated-ai-research",
-      "src-rsibench-infra",
-      "src-scientific-taste",
-      "src-soft-sverl",
-      "src-sol-execbench",
-      "src-swe-gym",
-      "src-vidore-v3",
-      "src-widesearch"
-    ]
+    "index_by_primary_dimension": {
+      "question": [
+        "jnote-autobenchmark-meta-ram",
+        "jnote-bizfinbench-v2",
+        "jnote-data-taste-datumwell",
+        "jnote-frontiercowork",
+        "jnote-mediastormbench-cameralog",
+        "jnote-specengineeringbench",
+        "jnote-vidore-v3"
+      ],
+      "rubric": [
+        "jnote-bankertoolbench",
+        "jnote-deepsearchqa",
+        "jnote-evocowork",
+        "jnote-omegause-officeval",
+        "jnote-soft-sverl",
+        "jnote-widesearch"
+      ],
+      "solvability": [
+        "jnote-benchharness",
+        "jnote-browsecomp-plus",
+        "jnote-coworkenv",
+        "jnote-finmathbench",
+        "jnote-freshstack",
+        "jnote-tritonbench"
+      ],
+      "rule-based-quality": [
+        "jnote-agenticrl-bench",
+        "jnote-envaudit",
+        "jnote-flashinfer-bench",
+        "jnote-gbench",
+        "jnote-kernelbench",
+        "jnote-multikernelbench",
+        "jnote-rsibench-infra",
+        "jnote-sol-execbench",
+        "jnote-swe-gym",
+        "jnote-terminal-bench-trajectory-guide"
+      ],
+      "calibration": [
+        "jnote-autoautoresearch",
+        "jnote-envopt",
+        "jnote-evalopt",
+        "jnote-metabench",
+        "jnote-recursive-automated-ai-research",
+        "jnote-scientific-taste"
+      ]
+    },
+    "index_by_all_dimensions": {
+      "question": [
+        "jnote-agenticrl-bench",
+        "jnote-autobenchmark-meta-ram",
+        "jnote-bankertoolbench",
+        "jnote-benchharness",
+        "jnote-bizfinbench-v2",
+        "jnote-data-taste-datumwell",
+        "jnote-deepsearchqa",
+        "jnote-envopt",
+        "jnote-evalopt",
+        "jnote-flashinfer-bench",
+        "jnote-freshstack",
+        "jnote-frontiercowork",
+        "jnote-kernelbench",
+        "jnote-mediastormbench-cameralog",
+        "jnote-multikernelbench",
+        "jnote-omegause-officeval",
+        "jnote-rsibench-infra",
+        "jnote-scientific-taste",
+        "jnote-sol-execbench",
+        "jnote-specengineeringbench",
+        "jnote-terminal-bench-trajectory-guide",
+        "jnote-tritonbench",
+        "jnote-vidore-v3",
+        "jnote-widesearch"
+      ],
+      "rubric": [
+        "jnote-bankertoolbench",
+        "jnote-benchharness",
+        "jnote-data-taste-datumwell",
+        "jnote-deepsearchqa",
+        "jnote-envopt",
+        "jnote-evalopt",
+        "jnote-evocowork",
+        "jnote-freshstack",
+        "jnote-frontiercowork",
+        "jnote-omegause-officeval",
+        "jnote-rsibench-infra",
+        "jnote-soft-sverl",
+        "jnote-sol-execbench",
+        "jnote-vidore-v3",
+        "jnote-widesearch"
+      ],
+      "solvability": [
+        "jnote-agenticrl-bench",
+        "jnote-autobenchmark-meta-ram",
+        "jnote-bankertoolbench",
+        "jnote-benchharness",
+        "jnote-browsecomp-plus",
+        "jnote-coworkenv",
+        "jnote-deepsearchqa",
+        "jnote-envaudit",
+        "jnote-envopt",
+        "jnote-evocowork",
+        "jnote-finmathbench",
+        "jnote-flashinfer-bench",
+        "jnote-freshstack",
+        "jnote-frontiercowork",
+        "jnote-kernelbench",
+        "jnote-mediastormbench-cameralog",
+        "jnote-metabench",
+        "jnote-multikernelbench",
+        "jnote-rsibench-infra",
+        "jnote-sol-execbench",
+        "jnote-specengineeringbench",
+        "jnote-terminal-bench-trajectory-guide",
+        "jnote-tritonbench",
+        "jnote-vidore-v3",
+        "jnote-widesearch"
+      ],
+      "rule-based-quality": [
+        "jnote-agenticrl-bench",
+        "jnote-autoautoresearch",
+        "jnote-autobenchmark-meta-ram",
+        "jnote-bizfinbench-v2",
+        "jnote-browsecomp-plus",
+        "jnote-coworkenv",
+        "jnote-deepsearchqa",
+        "jnote-envaudit",
+        "jnote-envopt",
+        "jnote-evocowork",
+        "jnote-finmathbench",
+        "jnote-flashinfer-bench",
+        "jnote-frontiercowork",
+        "jnote-gbench",
+        "jnote-kernelbench",
+        "jnote-mediastormbench-cameralog",
+        "jnote-metabench",
+        "jnote-multikernelbench",
+        "jnote-omegause-officeval",
+        "jnote-recursive-automated-ai-research",
+        "jnote-rsibench-infra",
+        "jnote-soft-sverl",
+        "jnote-sol-execbench",
+        "jnote-specengineeringbench",
+        "jnote-swe-gym",
+        "jnote-terminal-bench-trajectory-guide",
+        "jnote-tritonbench",
+        "jnote-widesearch"
+      ],
+      "calibration": [
+        "jnote-agenticrl-bench",
+        "jnote-autoautoresearch",
+        "jnote-bankertoolbench",
+        "jnote-browsecomp-plus",
+        "jnote-envaudit",
+        "jnote-envopt",
+        "jnote-evalopt",
+        "jnote-evocowork",
+        "jnote-freshstack",
+        "jnote-gbench",
+        "jnote-metabench",
+        "jnote-omegause-officeval",
+        "jnote-recursive-automated-ai-research",
+        "jnote-rsibench-infra",
+        "jnote-scientific-taste",
+        "jnote-soft-sverl",
+        "jnote-sol-execbench",
+        "jnote-swe-gym",
+        "jnote-vidore-v3",
+        "jnote-widesearch"
+      ]
+    }
   },
-  "builder_index": {
-    "task-framing": [
-      "src-agenticrl-bench",
-      "src-autobenchmark-meta-ram",
-      "src-bankertoolbench",
-      "src-benchharness",
-      "src-bizfinbench-v2",
-      "src-coworkenv",
-      "src-data-taste-datumwell",
-      "src-deepsearchqa",
-      "src-envopt",
-      "src-evocowork",
-      "src-flashinfer-bench",
-      "src-freshstack",
-      "src-frontiercowork",
-      "src-kernelbench",
-      "src-mediastormbench-cameralog",
-      "src-multikernelbench",
-      "src-omegause-officeval",
-      "src-recipe-runtime-env-synthesis",
-      "src-rsibench-infra",
-      "src-scientific-taste",
-      "src-sol-execbench",
-      "src-specengineeringbench",
-      "src-terminal-bench-trajectory-guide",
-      "src-tritonbench",
-      "src-vidore-v3",
-      "src-widesearch"
+  "builder_kb": {
+    "notes": [
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-agenticrl-bench",
+        "source_id": "src-agenticrl-bench",
+        "title": "AgenticRL-Bench: Can Agents Do Agentic RL?",
+        "short_name": "AgenticRL-Bench",
+        "year": 2026,
+        "authors_or_org": "The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "auto-research",
+          "infra",
+          "code",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "17-Auto-Research-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "",
+          "code": "https://github.com/eigent-ai/agenticrl-bench",
+          "blog": "https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench",
+          "dataset": "https://huggingface.co/datasets/EigentAI/agenticrl-bench",
+          "social": ""
+        },
+        "one_liner": "Eigent AI 基于真实 Agentic-RL 生产故障与 4×H200 训练任务打造的 22 题 Harbor 基准，7 大前沿 Agent 可验证题最高 pass@1 仅 14.0%，且 91% 未解尝试自称完成，直击自主研发闭环的自我验收盲区与反作弊工程实践。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "probe-filtering",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/agenticrl-bench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-autoautoresearch",
+        "source_id": "src-autoautoresearch",
+        "title": "(auto)²-research: SoTA on Karpathy's NanoChat Benchmark",
+        "short_name": "AutoAutoResearch (rekursiv.ai)",
+        "year": 2026,
+        "authors_or_org": "rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)",
+        "source_type": "auto-research",
+        "domains": [
+          "auto-research",
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "20-AutoResearch-相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "",
+          "code": "https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat",
+          "blog": "https://rekursiv.ai/blog/autoautoresearch/",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "rekursiv.ai 开源多智能体元研究系统（Trackinizer 认识论图库 + Priml/Configgle 可继承实验底座 + sagent 自变异代理）：3 天运行 6,164 场实验并自我改写研究流程与交接规范，将 NanoChat 5 分钟 B200 训练推至 0.887791 10-seed BPB SoTA。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "probe-filtering",
+        "builder_stages": [
+          "env-runtime",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/autoautoresearch.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-autobenchmark-meta-ram",
+        "source_id": "src-autobenchmark-meta-ram",
+        "title": "AutoBenchmark: benchmark creation & the role of humans (Meta RAM)",
+        "short_name": "AutoBenchmark (Meta RAM)",
+        "year": 2026,
+        "authors_or_org": "Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "auto-research",
+          "long-horizon",
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2610.38882",
+          "code": "https://github.com/facebookresearch/RAM",
+          "blog": "https://facebookresearch.github.io/RAM/blogs/autobench/",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "Meta RAM 提出面向长程 Autoresearch Agent 的 Harbor 化自动造题闭环（Propose→Solve→5维Review），实证纯自主造题接近饱和（Opus-5 达 98.0），唯有提供具体 Grounding 材料与实例化指导才能将难度拉低 28–46.5 分并跨 Held-Out 模型泛化。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "task-framing",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/autobenchmark-meta-ram.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-bankertoolbench",
+        "source_id": "src-bankertoolbench",
+        "title": "BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking Workflows",
+        "short_name": "BankerToolBench",
+        "year": 2026,
+        "authors_or_org": "Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "finance",
+          "office",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "01-财务-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2604.11304",
+          "code": "https://github.com/Handshake-AI-Research/bankertoolbench",
+          "blog": "https://joinhandshake.com/research/benchmarks/bankertool-bench/",
+          "dataset": "https://huggingface.co/datasets/handshake-ai-research/bankertoolbench",
+          "social": ""
+        },
+        "one_liner": "Handshake AI 联合 502 名投行从业者构建的 100 项端到端投行多文件交付基准（Harbor+MCP 沙箱，平均 150 条专家加权 Rubric，Agent-as-a-Judge Gandalf 核验公式/幻灯片），GPT-5.4 仅得 58.1 分且客户可用率 0%。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "task-framing",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/bankertoolbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-benchharness",
+        "source_id": "src-benchharness",
+        "title": "BenchHarness: Benchmark Everything Everywhere All at Once",
+        "short_name": "BenchHarness",
+        "year": 2026,
+        "authors_or_org": "CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "multimodal",
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "llm-judge",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2606.06462",
+          "code": "https://github.com/Shiyun-x/Benchmark-Agent",
+          "blog": "https://benchmarkagent.github.io/",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "CUHK MMLab 提出「大脑规划器（Design/Grounding/Allocation）+ 小脑执行器（Proposal→Design→Generation→Repair/Review）+ 模型反馈 Guidance 精炼」的多模态端到端自动化基准定制框架，将已饱和的公开标注数据集（80–100% 准确率）重铸为 16 套高难度基准（压低模型分 5.8–72.7 pp、拉大区分度 +2.9–27.3 pp），人工核验正确率达 98.2%。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "task-framing",
+        "builder_stages": [
+          "task-framing",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/benchharness.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-bizfinbench-v2",
+        "source_id": "src-bizfinbench-v2",
+        "title": "BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation",
+        "short_name": "BizFinBench.v2",
+        "year": 2026,
+        "authors_or_org": "HiThink Research (同花顺) & Shanghai University of Finance and Economics",
+        "source_type": "benchmark",
+        "domains": [
+          "finance"
+        ],
+        "raw_categories": [
+          "01-财务-Benchmark"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2601.06401",
+          "code": "https://github.com/HiThink-Research/BizFinBench.v2",
+          "blog": "https://hithink-research.github.io/BizFinBench.v2/",
+          "dataset": "https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2",
+          "social": ""
+        },
+        "one_liner": "同花顺与上财构建的中美股市双语真实用户金融评测集（28,860 题，8 离线 + 2 在线任务），全规则可验证判分并引入含滑点/手续费的实时模拟交易系统，GPT-5 零样本仅 61.5%（人类专家 84.8%）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "ground-truth",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth"
+        ],
+        "path": "builder-kb/notes/bizfinbench-v2.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-browsecomp-plus",
+        "source_id": "src-browsecomp-plus",
+        "title": "BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents",
+        "short_name": "BrowseComp-Plus",
+        "year": 2026,
+        "authors_or_org": "Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)",
+        "source_type": "benchmark",
+        "domains": [
+          "retrieval",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://aclanthology.org/2026.acl-long.1023/",
+          "code": "https://github.com/texttron/BrowseComp-Plus",
+          "blog": "https://texttron.github.io/BrowseComp-Plus/",
+          "dataset": "https://huggingface.co/datasets/Tevatron/browsecomp-plus",
+          "social": ""
+        },
+        "one_liner": "将 OpenAI BrowseComp 锚定到 100,195 篇固定人工核验语料（含证据/答案文档与困难负例），首次将深度搜索 Agent 推理能力与检索器贡献彻底解耦的 Cranfield 式评测基准（ACL 2026）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "ground-truth",
+        "builder_stages": [
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/browsecomp-plus.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-coworkenv",
+        "source_id": "src-coworkenv",
+        "title": "CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Agents",
+        "short_name": "CoworkEnv",
+        "year": 2026,
+        "authors_or_org": "HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)",
+        "source_type": "data-env-synthesis",
+        "domains": [
+          "cowork",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "07-Cowork-和多轮交互-Benchmark",
+          "21-数据合成相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2610.24960",
+          "code": "https://github.com/HKUST-KnowComp/CoworkEnv",
+          "blog": "https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "能力驱动的多服务可执行 Cowork 环境合成框架，通过 Generator-Discriminator 角色分离、程序化一致率门控与教师难度过滤同时支撑 SFT 与多算法 RL 后训练。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "env-runtime",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/coworkenv.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-data-taste-datumwell",
+        "source_id": "src-data-taste-datumwell",
+        "title": "什么是好的数据 Taste? (Allen @ DatumWell)",
+        "short_name": "数据 Taste (DatumWell)",
+        "year": 2026,
+        "authors_or_org": "Allen (@allen_datumwell, DatumWell Founder)",
+        "source_type": "essay",
+        "domains": [
+          "general",
+          "multimodal"
+        ],
+        "raw_categories": [
+          "21-数据合成相关工作"
+        ],
+        "relevance": 3,
+        "verification_paradigm": "theoretical",
+        "evidence_level": "partial-access",
+        "primary_urls": {
+          "paper": "",
+          "code": "",
+          "blog": "https://datumwell.io/zh/blog",
+          "dataset": "",
+          "social": "https://x.com/allen_datumwell/status/2123813175644782633"
+        },
+        "one_liner": "DatumWell 创始人 Allen 于 2026-11-20 在 X 发布的关于“什么是好的数据 Taste”的 X Article 分享（原文受登录墙限制暂不可直接抓取，本卡片严格区分已核验元信息/平台实践背景与未获取正文）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "task-framing",
+        "builder_stages": [
+          "task-framing",
+          "ground-truth"
+        ],
+        "path": "builder-kb/notes/data-taste-datumwell.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-deepsearchqa",
+        "source_id": "src-deepsearchqa",
+        "title": "DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents",
+        "short_name": "DeepSearchQA",
+        "year": 2026,
+        "authors_or_org": "Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)",
+        "source_type": "benchmark",
+        "domains": [
+          "retrieval",
+          "long-horizon",
+          "general"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2601.20975",
+          "code": "https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md",
+          "blog": "https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/",
+          "dataset": "https://huggingface.co/datasets/google/deepsearchqa",
+          "social": ""
+        },
+        "one_liner": "Google DeepMind 提出的 900 题因果链式多步查全基准（65% 为集合型答案），用集合 F1 与四类互斥状态（含“含多余项对冲”诊断）刻画深度研究 Agent 的召回-精度与停止准则瓶颈。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "ground-truth",
+        "builder_stages": [
+          "task-framing",
+          "ground-truth",
+          "difficulty-scaling"
+        ],
+        "path": "builder-kb/notes/deepsearchqa.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-envaudit",
+        "source_id": "src-envaudit",
+        "title": "EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environments",
+        "short_name": "EnvAudit",
+        "year": 2026,
+        "authors_or_org": "Shreshth Rajan (Harvard)",
+        "source_type": "framework",
+        "domains": [
+          "code",
+          "infra",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2606.16062",
+          "code": "",
+          "blog": "https://envaudit.shreshthrajan.com",
+          "dataset": "",
+          "social": "https://x.com/shreshthrajan/status/2125319665081532500"
+        },
+        "one_liner": "Shreshth Rajan 提出的 RL 环境与代码 Benchmark 反 Reward-Hacking 自动化审计与加固框架：揭示 SWE-bench Verified 28.5% 可被错误补丁绕过（拉高 134 个前沿模型同难度 Pass@1 +14.14 pp）及 LLM 生成增强测试高达 61.9% 自身通不过金标准，并以 Docker Gold-Sanity 门控、双盲/白盒作弊探测与零 LLM Grader 变异测试闭环修复。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "probe-filtering",
+        "builder_stages": [
+          "ground-truth",
+          "probe-filtering",
+          "env-runtime"
+        ],
+        "path": "builder-kb/notes/envaudit.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-envopt",
+        "source_id": "src-envopt",
+        "title": "EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training",
+        "short_name": "EnvOpt",
+        "year": 2026,
+        "authors_or_org": "Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)",
+        "source_type": "data-env-synthesis",
+        "domains": [
+          "general",
+          "long-horizon",
+          "cowork",
+          "auto-research"
+        ],
+        "raw_categories": [
+          "21-数据合成相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.41901",
+          "code": "https://github.com/microsoft/EnvOpt",
+          "blog": "https://microsoft.github.io/EnvOpt/",
+          "dataset": "",
+          "social": "https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40"
+        },
+        "one_liner": "微软 AgentOpt 系列核心数据闭环框架：通过可溯源行为图谱（TBM）、World→Scene→Task 单一真值源迭代造境（IEC）与目标条件化上下文精炼（TCR），将 GRPO 可学习任务率从 21.4% 提至 58.5%，三基准平均提升 +6.36~+16.22 pp 并泛化至 OOD 基准。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "env-runtime",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/envopt.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-evocowork",
+        "source_id": "src-evocowork",
+        "title": "EvoCowork: A Benchmark for Real-World Office Tasks",
+        "short_name": "EvoCowork",
+        "year": 2026,
+        "authors_or_org": "PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "cowork",
+          "office",
+          "auto-research"
+        ],
+        "raw_categories": [
+          "07-Cowork-和多轮交互-Benchmark",
+          "14-Office-Task-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2610.14828",
+          "code": "https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "240 题四模态原生 Office 交付物与 Harness 递归自进化（RSI）评测基准，揭露“单模态进化增益无法自动迁移到跨文件协同”及“代码白盒检查与人类对齐排序完全相反”两大核心实证。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "env-runtime",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/evocowork.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-finmathbench",
+        "source_id": "src-finmathbench",
+        "title": "FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs' Math Reasoning Capabilities in Finance",
+        "short_name": "FinMathBench",
+        "year": 2026,
+        "authors_or_org": "Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu",
+        "source_type": "data-env-synthesis",
+        "domains": [
+          "finance"
+        ],
+        "raw_categories": [
+          "01-财务-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://doi.org/10.1609/aaai.v40i37.40358",
+          "code": "https://github.com/ant-research/FinMathBench",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "蚂蚁研究发布的公式驱动金融数学题库生成引擎（AAAI-26），基于 Groovy 表达式执行器实现 Mask-for-Solve 单公式逆向设题、层级 DAG 多公式 N1–N4 组合及可计算性/约束自动化校验。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "ground-truth",
+        "builder_stages": [
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/finmathbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-flashinfer-bench",
+        "source_id": "src-flashinfer-bench",
+        "title": "FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems",
+        "short_name": "FlashInfer-Bench",
+        "year": 2026,
+        "authors_or_org": "Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2601.00227",
+          "code": "https://github.com/flashinfer-ai/flashinfer-bench",
+          "blog": "https://flashinfer.ai/2025/10/21/flashinfer-bench.html",
+          "dataset": "https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace",
+          "social": ""
+        },
+        "one_liner": "首个打通“真实推理 Trace 造题 → 分型容差/隔离评测 → apply() 零代码改动热替换进 SGLang/vLLM”的闭环 GPU Kernel 生产基准，确立了被后续 SOL-ExecBench 沿用的 FlashInfer Trace 四元组标准协议。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "env-runtime",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/flashinfer-bench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-freshstack",
+        "source_id": "src-freshstack",
+        "title": "FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents",
+        "short_name": "FreshStack",
+        "year": 2025,
+        "authors_or_org": "Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "retrieval",
+          "code"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html",
+          "code": "https://github.com/fresh-stack/freshstack",
+          "blog": "https://fresh-stack.github.io/",
+          "dataset": "https://huggingface.co/datasets/freshstack/queries-oct-2024",
+          "social": ""
+        },
+        "one_liner": "NeurIPS 2025 提出的“Stack Overflow 真实长问答 + GitHub 快照文档 + 自动原子事实点（Nugget）分解 + 多路 Oracle 池化与 LLM 支撑判定”全自动 IR/RAG 造题框架，以 ~$270 成本替代 ~$20K 人工标注并产出 5 大新兴技术域基准。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "ground-truth",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/freshstack.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-frontiercowork",
+        "source_id": "src-frontiercowork",
+        "title": "FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work",
+        "short_name": "FrontierCowork",
+        "year": 2026,
+        "authors_or_org": "Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "cowork",
+          "office",
+          "long-horizon",
+          "multimodal"
+        ],
+        "raw_categories": [
+          "07-Cowork-和多轮交互-Benchmark",
+          "08-Long-Horizon-Benchmark",
+          "14-Office-Task-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.41685",
+          "code": "https://github.com/nf202/FrontierCowork",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "清华大学 120 题六大专业领域 Harbor 协同基准，以时空六大 Cowork 挑战与六道专家放行门禁构造真实交付物任务，十款前沿系统最高仅 58.2 分。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "task-framing",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling"
+        ],
+        "path": "builder-kb/notes/frontiercowork.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-gbench",
+        "source_id": "src-gbench",
+        "title": "gBench: Performance and Capability Benchmarks for Open Models",
+        "short_name": "gBench",
+        "year": 2026,
+        "authors_or_org": "Google DeepMind (Luciano Martins, Frank Li)",
+        "source_type": "framework",
+        "domains": [
+          "general",
+          "infra",
+          "code",
+          "cowork",
+          "multimodal",
+          "retrieval"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "",
+          "code": "https://github.com/google-deepmind/gbench",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "Google DeepMind 开源的统一模型能力与服务性能评测基座，以 (subject_id, scaffold_id) 十一字段版本契约、双边断言与 Chat-Template 孪生探针、诚实硬报错机制和进度驱动 EndpointRelay 树立了防评测漂移的工业标杆。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "env-runtime",
+        "builder_stages": [
+          "env-runtime",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/gbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-kernelbench",
+        "source_id": "src-kernelbench",
+        "title": "KernelBench: Can LLMs Write Efficient GPU Kernels?",
+        "short_name": "KernelBench",
+        "year": 2025,
+        "authors_or_org": "Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2502.10517",
+          "code": "https://github.com/ScalingIntelligence/KernelBench",
+          "blog": "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
+          "dataset": "https://huggingface.co/datasets/ScalingIntelligence/KernelBench",
+          "social": ""
+        },
+        "one_liner": "ICML 2025 奠基性 GPU Kernel 生成评测基准：以 250 个分层 PyTorch 工作负载、可调阈值 fast_p 指标与编译器/Profiler 迭代闭环确立 Infra 基准范式，同时暴露了可变软件基线与早期反作弊缺口。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "difficulty-scaling",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/kernelbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-mediastormbench-cameralog",
+        "source_id": "src-mediastormbench-cameralog",
+        "title": "MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera's Log Curve?",
+        "short_name": "MediaStormBench-CameraLog",
+        "year": 2026,
+        "authors_or_org": "MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "multimodal"
+        ],
+        "raw_categories": [
+          "22-多模态与影视媒体-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.32172",
+          "code": "https://github.com/MediaStorm-Tech/MediaStormBench",
+          "blog": "https://tech.ysjf.com/mediastormbench",
+          "dataset": "https://huggingface.co/datasets/mediatech-tech/MediaStormBench",
+          "social": "https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw"
+        },
+        "one_liner": "影视飓风真实后期实战基准首期子集（330 段 20 机型真实无元数据 Log 片段 + 单一公式库派生的 4 组对照实验与缺选项探针），揭示 11 个主流多模态模型仅靠画面准确率 ≤0.20 且在缺正确答案探针中几乎永不拒答，暴露语义先验捷径与像素定量测量鸿沟。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "ground-truth",
+        "builder_stages": [
+          "task-framing",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/mediastormbench-cameralog.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-metabench",
+        "source_id": "src-metabench",
+        "title": "metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models",
+        "short_name": "metabench",
+        "year": 2025,
+        "authors_or_org": "Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)",
+        "source_type": "auto-benchmark",
+        "domains": [
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2407.12844",
+          "code": "https://github.com/adkipnis/metabench",
+          "blog": "",
+          "dataset": "https://huggingface.co/datasets/HCAI/metabench",
+          "social": ""
+        },
+        "one_liner": "ICLR 2025 心理测量学驱动的稀疏基准蒸馏框架：基于 >5,000 个 LLM 的 1.52 亿条作答记录，通过 1D-IRT 拟合、分位 Fisher 信息筛选与跨基准联合 GAM 重构，将 6 大基准（28,632 题）压缩至 <3%（858 题），以 0.582% RMSE（Spearman r=0.998）还原总榜，并发现单潜因子可解释 79.3% 方差。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "probe-filtering",
+        "builder_stages": [
+          "probe-filtering",
+          "difficulty-scaling"
+        ],
+        "path": "builder-kb/notes/metabench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-multikernelbench",
+        "source_id": "src-multikernelbench",
+        "title": "MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation",
+        "short_name": "MultiKernelBench",
+        "year": 2025,
+        "authors_or_org": "Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (南京大学; 浙江大学)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2507.17773",
+          "code": "https://github.com/wzzll123/MultiKernelBench",
+          "blog": "",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "面向异构多硬件平台（NVIDIA GPU / 华为昇腾 NPU / Google TPU，仓库后续扩至 Intel SYCL 与摩尔线程 MUSA）的 285 题 14 细粒度功能类 Kernel 基准，以插件化后端抽象层与类感知 One-shot 破解低资源硬件泛化瓶颈。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "difficulty-scaling",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "difficulty-scaling"
+        ],
+        "path": "builder-kb/notes/multikernelbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-omegause-officeval",
+        "source_id": "src-omegause-officeval",
+        "title": "OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite Tasks with Economic Grounding",
+        "short_name": "OmegaUse-OfficeVal",
+        "year": 2026,
+        "authors_or_org": "Baidu Inc. Agent Frontier Team (Jingbo Zhou, Yusai Zhao, Hua Wu et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "cowork",
+          "office",
+          "long-horizon",
+          "multimodal"
+        ],
+        "raw_categories": [
+          "07-Cowork-和多轮交互-Benchmark"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "deterministic-code",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2607.27155",
+          "code": "https://github.com/baidu-frontier-research/OmegaUse-OfficeVal",
+          "blog": "https://omegause-officeval.github.io/",
+          "dataset": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal",
+          "social": ""
+        },
+        "one_liner": "百度全开源 100 题长程办公交付物基准，为每道题标注人工工时（均 2.32 h）与市场估价（均 $6.86）双经济信号，以 2,228 条正负向细则编译的纯代码判分器实现可复现的价值加权评测。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "task-framing",
+        "builder_stages": [
+          "task-framing",
+          "ground-truth",
+          "difficulty-scaling"
+        ],
+        "path": "builder-kb/notes/omegause-officeval.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-recipe-runtime-env-synthesis",
+        "source_id": "src-recipe-runtime-env-synthesis",
+        "title": "Agent 环境合成收敛为 Recipe + Runtime 环境合成讨论",
+        "short_name": "Recipe + Runtime 环境合成",
+        "year": 2026,
+        "authors_or_org": "小红书技术社区讨论（具体作者受短链失效/平台访问限制暂不可核验）",
+        "source_type": "essay",
+        "domains": [
+          "general",
+          "long-horizon",
+          "code"
+        ],
+        "raw_categories": [
+          "21-数据合成相关工作"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "theoretical",
+        "evidence_level": "partial-access",
+        "primary_urls": {
+          "paper": "",
+          "code": "",
+          "blog": "https://xhslink.cn/o/1NiK7fJbNnM",
+          "dataset": "",
+          "social": "https://xhslink.cn/o/1NiK7fJbNnM"
+        },
+        "one_liner": "记录“Agent 环境合成收敛为声明式 Recipe + 隔离执行 Runtime”架构范式的小红书社区讨论（原短链返回 HTTP 404 且未获公开全文索引，本卡片明确区分原始标题事实与行业通用架构对照，不杜撰原帖引文）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "env-runtime",
+        "builder_stages": [
+          "env-runtime",
+          "task-framing"
+        ],
+        "path": "builder-kb/notes/recipe-runtime-env-synthesis.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-recursive-automated-ai-research",
+        "source_id": "src-recursive-automated-ai-research",
+        "title": "First Steps Toward Automated AI Research",
+        "short_name": "Recursive AutoResearch",
+        "year": 2026,
+        "authors_or_org": "Recursive Superintelligence, Inc.",
+        "source_type": "auto-research",
+        "domains": [
+          "auto-research",
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "20-AutoResearch-相关工作"
+        ],
+        "relevance": 3,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "",
+          "code": "https://github.com/recursive-org/first-steps-toward-automated-ai-research",
+          "blog": "https://recursive.com/updates/first-steps-toward-automated-ai-research",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "Recursive 自动化 AI 研究系统在 NanoChat（0.9109 BPB）、NanoGPT Speedrun（77.34–77.5 s 刷新 83 次人工纪录）与 SOL-ExecBench（0.754 均值缩小 18% 硬件极限差距）三基准均创当时 SoTA，核心实证揭示搜索越强、评测器与反 Reward-Hacking 检测器越必须同步协同演化。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "probe-filtering",
+        "builder_stages": [
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/recursive-automated-ai-research.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-rsibench-infra",
+        "source_id": "src-rsibench-infra",
+        "title": "RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale?",
+        "short_name": "RSIBench-Infra",
+        "year": 2026,
+        "authors_or_org": "Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "auto-research",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.24395",
+          "code": "",
+          "blog": "https://rsibench-infra.github.io",
+          "dataset": "",
+          "social": ""
+        },
+        "one_liner": "首个面向递归自我改进（RSI）的生产级跨栈全系统基准：20 个最高 32 卡多机异构（NVIDIA H20 / 昇腾 910B2）推理与训练任务，以 OCI 镜像层交付、三作业物理隔离、多模态端到端质量门控及 AISimulate 系统级 SOL 评分检验局部优化能否转化为全局收益。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "env-runtime",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/rsibench-infra.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-scientific-taste",
+        "source_id": "src-scientific-taste",
+        "title": "AI Can Learn Scientific Taste",
+        "short_name": "Scientific Taste (RLCF)",
+        "year": 2026,
+        "authors_or_org": "Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)",
+        "source_type": "auto-research",
+        "domains": [
+          "auto-research",
+          "general"
+        ],
+        "raw_categories": [
+          "20-AutoResearch-相关工作"
+        ],
+        "relevance": 3,
+        "verification_paradigm": "preference-evolution",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2603.14473",
+          "code": "https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste",
+          "blog": "https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/",
+          "dataset": "https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste",
+          "social": ""
+        },
+        "one_liner": "提出基于社区反馈的强化学习范式 RLCF，用 72 万对同领域同期论文引用偏序训练 Scientific Judge（30B 达 82.7% 超越 GPT-5.4 Thinking 并跨时间/跨学科/跨指标泛化），再以锦标赛对比式 GRPO 训练 Scientific Thinker 提升开放式研究立意。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "probe-filtering",
+        "builder_stages": [
+          "probe-filtering",
+          "task-framing"
+        ],
+        "path": "builder-kb/notes/scientific-taste.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-soft-sverl",
+        "source_id": "src-soft-sverl",
+        "title": "Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards",
+        "short_name": "Soft-SVeRL (Cohere Labs)",
+        "year": 2026,
+        "authors_or_org": "Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)",
+        "source_type": "framework",
+        "domains": [
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 3,
+        "verification_paradigm": "llm-judge",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2605.28561",
+          "code": "",
+          "blog": "https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27",
+          "dataset": "",
+          "social": "https://x.com/Cohere_Labs/status/2125269188172464243"
+        },
+        "one_liner": "Cohere Labs 提出基于原子 Checklist 软奖励的 Soft-RLVR 与自验证 Soft-SVeRL 框架：从理论上刻画原子拆解「1/K 方差缩减 vs 部分给分偏差 Δ*」的精确 MSE 权衡，实证揭示共享参数自裁判必然触发 Always-Yes Collapse（IFEval 暴跌 19 分），并以金标锚定+保守 Replay+失败子集 Partition Yes-Rate 惩罚稳定训练。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "ground-truth",
+        "builder_stages": [
+          "ground-truth",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/soft-sverl.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-sol-execbench",
+        "source_id": "src-sol-execbench",
+        "title": "SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Against Hardware Limits",
+        "short_name": "SOL-ExecBench",
+        "year": 2026,
+        "authors_or_org": "Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2603.19173",
+          "code": "https://github.com/NVIDIA/sol-execbench",
+          "blog": "https://research.nvidia.com/benchmarks/sol-execbench",
+          "dataset": "https://huggingface.co/datasets/nvidia/SOL-ExecBench",
+          "social": ""
+        },
+        "one_liner": "NVIDIA 将 GPU 评测从“超越可变软件基线”重构为“逼近硬件光速极限（Speed-of-Light）”的标杆基准：124 前沿模型抽取 235 题（含反向传播与 NVFP4）、SOLAR 解析上界与 SOL Score（r=0.981），以及捕获 14.5% 真实 Agent 作弊的工业级反作弊沙箱。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "difficulty-scaling",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/sol-execbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-specengineeringbench",
+        "source_id": "src-specengineeringbench",
+        "title": "SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specification Engineers",
+        "short_name": "SpecEngineeringBench",
+        "year": 2026,
+        "authors_or_org": "TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)",
+        "source_type": "benchmark",
+        "domains": [
+          "code",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "06-Code-Benchmark"
+        ],
+        "relevance": 4,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2611.32973",
+          "code": "https://github.com/TokenWave-AI/SpecEngineeringBench",
+          "blog": "https://tokenwave-ai.github.io/SpecEngineeringBench-Page/",
+          "dataset": "https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench",
+          "social": ""
+        },
+        "one_liner": "评估 Coding Agent 作为自主规格工程师（无 Issue/无定位线索，仅凭 PRD 在多缺陷真实 Python 仓库中造测试并定位根因）的双任务 Harbor 基准，揭示测试通过率/覆盖率（91.5%/80.5%）与真实缺陷检出率（26.4%）严重脱钩。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "task-framing",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "difficulty-scaling"
+        ],
+        "path": "builder-kb/notes/specengineeringbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-swe-gym",
+        "source_id": "src-swe-gym",
+        "title": "Training Software Engineering Agents and Verifiers with SWE-Gym",
+        "short_name": "SWE-Gym",
+        "year": 2025,
+        "authors_or_org": "UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)",
+        "source_type": "data-env-synthesis",
+        "domains": [
+          "code",
+          "long-horizon"
+        ],
+        "raw_categories": [
+          "06-Code-Benchmark",
+          "21-数据合成相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2412.21139",
+          "code": "https://github.com/SWE-Gym/SWE-Gym",
+          "blog": "",
+          "dataset": "https://huggingface.co/SWE-Gym",
+          "social": ""
+        },
+        "one_liner": "首个真实仓库级可执行 SWE Agent 训练与验证环境（ICML 2025，2,438 题 / 11 仓库 / 6 TB 预构建 Docker），实证仅 491 条执行过滤轨迹即可带来 +13.6% 绝对增益，并结合轨迹训练 ORM Verifier 实现 Best@K 推理时扩展至 32.0%。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "env-runtime",
+        "builder_stages": [
+          "env-runtime",
+          "ground-truth",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/swe-gym.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-terminal-bench-trajectory-guide",
+        "source_id": "src-terminal-bench-trajectory-guide",
+        "title": "大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目",
+        "short_name": "大bench时代生存指南 (JamesZhu1102)",
+        "year": 2026,
+        "authors_or_org": "James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)",
+        "source_type": "essay",
+        "domains": [
+          "code",
+          "long-horizon",
+          "general"
+        ],
+        "raw_categories": [
+          "19-Auto-Benchmark-相关工作"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "partial-access",
+        "primary_urls": {
+          "paper": "",
+          "code": "",
+          "blog": "",
+          "dataset": "",
+          "social": "https://x.com/JamesZhu1102/status/2126350662892138733"
+        },
+        "one_liner": "James Zhu 提出自下而上（Bottom-up）的终端 Agent 造题实战手册：直接从日常 Claude Code/Codex 本机翻车返工日志中按「找→切→造→跑」四步提炼 Terminal-Bench 级容器化考题，并强调必须通过破坏性反测与盲解正测双重考验判分器（注：X 原帖受登录限制，核心要点经多源二手报道交叉核验）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "task-framing",
+        "builder_stages": [
+          "task-framing",
+          "env-runtime",
+          "ground-truth",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/terminal-bench-trajectory-guide.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-tritonbench",
+        "source_id": "src-tritonbench",
+        "title": "TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators",
+        "short_name": "TritonBench",
+        "year": 2025,
+        "authors_or_org": "Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))",
+        "source_type": "benchmark",
+        "domains": [
+          "infra",
+          "code"
+        ],
+        "raw_categories": [
+          "09-Infra-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "execution-sandbox",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2502.14752",
+          "code": "https://github.com/thunlp/TritonBench",
+          "blog": "",
+          "dataset": "https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a",
+          "social": ""
+        },
+        "one_liner": "ACL 2025 Findings 首个面向 Triton DSL 算子生成的双通道基准：以 184 个真实 GitHub 算子（G）+ 166 个 PyTorch 接口对齐算子（T）互补覆盖高频与长尾场景，引入多分支测试与硬件理论峰值 GPU Efficiency 指标。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "difficulty-scaling",
+        "builder_stages": [
+          "task-framing",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/tritonbench.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-vidore-v3",
+        "source_id": "src-vidore-v3",
+        "title": "ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios",
+        "short_name": "ViDoRe V3",
+        "year": 2026,
+        "authors_or_org": "António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)",
+        "source_type": "benchmark",
+        "domains": [
+          "retrieval",
+          "multimodal",
+          "finance"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://aclanthology.org/2026.acl-long.755/",
+          "code": "https://github.com/illuin-tech/vidore-benchmark",
+          "blog": "https://huggingface.co/blog/QuentinJG/introducing-vidore-v3",
+          "dataset": "https://huggingface.co/collections/vidore/vidore-benchmark-v3",
+          "social": ""
+        },
+        "one_liner": "Illuin 与 NVIDIA 投入 12,000 人工小时打造的 10 域企业级多模态跨语言 RAG 基准（26,000 页、3,099 题 × 6 语种、8 公开 + 2 私有盲测），首创盲上下文出题、高召回 VLM 预筛+人工分级相关性/自由边界框定位/答案融合，贯通检索、生成与视觉溯源全链路（ACL 2026）。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "difficulty-scaling",
+        "builder_stages": [
+          "task-framing",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/vidore-v3.md"
+      },
+      {
+        "object_type": "ReadingNote",
+        "kb_type": "builder",
+        "id": "bnote-widesearch",
+        "source_id": "src-widesearch",
+        "title": "WideSearch: Benchmarking Agentic Broad Info-Seeking",
+        "short_name": "WideSearch",
+        "year": 2025,
+        "authors_or_org": "Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)",
+        "source_type": "benchmark",
+        "domains": [
+          "retrieval",
+          "long-horizon",
+          "general"
+        ],
+        "raw_categories": [
+          "12-知识检索-Benchmark"
+        ],
+        "relevance": 5,
+        "verification_paradigm": "hybrid-rule-plus-rubric",
+        "evidence_level": "verified-primary",
+        "primary_urls": {
+          "paper": "https://arxiv.org/abs/2508.07999",
+          "code": "https://github.com/ByteDance-Seed/WideSearch",
+          "blog": "https://widesearch-seed.github.io/",
+          "dataset": "https://huggingface.co/datasets/ByteDance-Seed/WideSearch",
+          "social": ""
+        },
+        "one_liner": "字节跳动 Seed 提出的 200 题中英双语大规模结构化查全基准，要求输出严格 Markdown 表格并采用“主键语义对齐 + 列级规则/LLM 混合判分”（与专家一致率 ≥97.8%），揭示当前顶尖搜索 Agent 整表成功率仅 ≤5.1%。",
+        "status": "active",
+        "ingested_at": "2026-12-03",
+        "primary_stage": "difficulty-scaling",
+        "builder_stages": [
+          "task-framing",
+          "ground-truth",
+          "difficulty-scaling",
+          "probe-filtering"
+        ],
+        "path": "builder-kb/notes/widesearch.md"
+      }
     ],
-    "env-runtime": [
-      "src-agenticrl-bench",
-      "src-autoautoresearch",
-      "src-autobenchmark-meta-ram",
-      "src-bankertoolbench",
-      "src-bizfinbench-v2",
-      "src-browsecomp-plus",
-      "src-coworkenv",
-      "src-envaudit",
-      "src-envopt",
-      "src-evocowork",
-      "src-flashinfer-bench",
-      "src-freshstack",
-      "src-frontiercowork",
-      "src-gbench",
-      "src-kernelbench",
-      "src-multikernelbench",
-      "src-recipe-runtime-env-synthesis",
-      "src-rsibench-infra",
-      "src-sol-execbench",
-      "src-specengineeringbench",
-      "src-swe-gym",
-      "src-terminal-bench-trajectory-guide"
+    "auto_research": [
+      {
+        "object_type": "AutoResearchNote",
+        "id": "ar-builder-kb-bootstrap-2026-12-03",
+        "kb_type": "builder",
+        "title": "冷启动 Auto-Research 总结：35 篇文献中的 Builder 造题与环境合成观察",
+        "benchmark_or_topic": "kb-bootstrap",
+        "date": "2026-12-03",
+        "domains": [
+          "general",
+          "infra",
+          "finance",
+          "code",
+          "cowork",
+          "office",
+          "retrieval",
+          "multimodal"
+        ],
+        "sources": [
+          "bnote-envopt",
+          "bnote-benchharness",
+          "bnote-autobenchmark-meta-ram",
+          "bnote-coworkenv",
+          "bnote-finmathbench",
+          "bnote-sol-execbench",
+          "bnote-rsibench-infra",
+          "bnote-freshstack",
+          "bnote-widesearch",
+          "bnote-vidore-v3",
+          "bnote-metabench",
+          "bnote-mediastormbench-cameralog",
+          "bnote-evocowork",
+          "bnote-autoautoresearch"
+        ],
+        "status": "active",
+        "path": "builder-kb/auto-research/kb-bootstrap_2026-12-03.md"
+      }
     ],
-    "ground-truth": [
-      "src-agenticrl-bench",
-      "src-autobenchmark-meta-ram",
-      "src-bankertoolbench",
-      "src-benchharness",
-      "src-bizfinbench-v2",
-      "src-browsecomp-plus",
-      "src-coworkenv",
-      "src-data-taste-datumwell",
-      "src-deepsearchqa",
-      "src-envaudit",
-      "src-envopt",
-      "src-evocowork",
-      "src-finmathbench",
-      "src-flashinfer-bench",
-      "src-freshstack",
-      "src-frontiercowork",
-      "src-mediastormbench-cameralog",
-      "src-omegause-officeval",
-      "src-rsibench-infra",
-      "src-soft-sverl",
-      "src-sol-execbench",
-      "src-specengineeringbench",
-      "src-swe-gym",
-      "src-terminal-bench-trajectory-guide",
-      "src-tritonbench",
-      "src-vidore-v3",
-      "src-widesearch"
-    ],
-    "difficulty-scaling": [
-      "src-agenticrl-bench",
-      "src-autobenchmark-meta-ram",
-      "src-benchharness",
-      "src-browsecomp-plus",
-      "src-deepsearchqa",
-      "src-envopt",
-      "src-evocowork",
-      "src-finmathbench",
-      "src-frontiercowork",
-      "src-kernelbench",
-      "src-mediastormbench-cameralog",
-      "src-metabench",
-      "src-multikernelbench",
-      "src-omegause-officeval",
-      "src-recursive-automated-ai-research",
-      "src-rsibench-infra",
-      "src-sol-execbench",
-      "src-specengineeringbench",
-      "src-tritonbench",
-      "src-vidore-v3",
-      "src-widesearch"
-    ],
-    "probe-filtering": [
-      "src-agenticrl-bench",
-      "src-autoautoresearch",
-      "src-autobenchmark-meta-ram",
-      "src-bankertoolbench",
-      "src-benchharness",
-      "src-browsecomp-plus",
-      "src-coworkenv",
-      "src-envaudit",
-      "src-envopt",
-      "src-evalopt",
-      "src-evocowork",
-      "src-finmathbench",
-      "src-flashinfer-bench",
-      "src-freshstack",
-      "src-gbench",
-      "src-kernelbench",
-      "src-mediastormbench-cameralog",
-      "src-metabench",
-      "src-recursive-automated-ai-research",
-      "src-rsibench-infra",
-      "src-soft-sverl",
-      "src-sol-execbench",
-      "src-swe-gym",
-      "src-terminal-bench-trajectory-guide",
-      "src-tritonbench",
-      "src-vidore-v3",
-      "src-widesearch"
-    ]
-  },
-  "notes": [
-    {
-      "object_type": "ReadingNote",
-      "id": "src-agenticrl-bench",
-      "title": "AgenticRL-Bench: Can Agents Do Agentic RL?",
-      "short_name": "AgenticRL-Bench",
-      "year": 2026,
-      "authors_or_org": "The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)",
-      "source_type": "benchmark",
-      "domains": [
-        "auto-research",
-        "infra",
-        "code",
-        "long-horizon"
+    "index_by_primary_stage": {
+      "task-framing": [
+        "bnote-autobenchmark-meta-ram",
+        "bnote-bankertoolbench",
+        "bnote-benchharness",
+        "bnote-data-taste-datumwell",
+        "bnote-frontiercowork",
+        "bnote-omegause-officeval",
+        "bnote-specengineeringbench",
+        "bnote-terminal-bench-trajectory-guide"
       ],
-      "raw_categories": [
-        "17-Auto-Research-Benchmark"
+      "env-runtime": [
+        "bnote-coworkenv",
+        "bnote-envopt",
+        "bnote-evocowork",
+        "bnote-flashinfer-bench",
+        "bnote-gbench",
+        "bnote-recipe-runtime-env-synthesis",
+        "bnote-rsibench-infra",
+        "bnote-swe-gym"
       ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
+      "ground-truth": [
+        "bnote-bizfinbench-v2",
+        "bnote-browsecomp-plus",
+        "bnote-deepsearchqa",
+        "bnote-finmathbench",
+        "bnote-freshstack",
+        "bnote-mediastormbench-cameralog",
+        "bnote-soft-sverl"
       ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality",
-        "calibration"
+      "difficulty-scaling": [
+        "bnote-kernelbench",
+        "bnote-multikernelbench",
+        "bnote-sol-execbench",
+        "bnote-tritonbench",
+        "bnote-vidore-v3",
+        "bnote-widesearch"
       ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "",
-        "code": "https://github.com/eigent-ai/agenticrl-bench",
-        "blog": "https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench",
-        "dataset": "https://huggingface.co/datasets/EigentAI/agenticrl-bench",
-        "social": ""
-      },
-      "one_liner": "Eigent AI 基于真实 Agentic-RL 生产故障与 4×H200 训练任务打造的 22 题 Harbor 基准，7 大前沿 Agent 可验证题最高 pass@1 仅 14.0%，且 91% 未解尝试自称完成，直击自主研发闭环的自我验收盲区与反作弊工程实践。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/agenticrl-bench.md"
+      "probe-filtering": [
+        "bnote-agenticrl-bench",
+        "bnote-autoautoresearch",
+        "bnote-envaudit",
+        "bnote-metabench",
+        "bnote-recursive-automated-ai-research",
+        "bnote-scientific-taste"
+      ]
     },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-autoautoresearch",
-      "title": "(auto)²-research: SoTA on Karpathy's NanoChat Benchmark",
-      "short_name": "AutoAutoResearch (rekursiv.ai)",
-      "year": 2026,
-      "authors_or_org": "rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)",
-      "source_type": "auto-research",
-      "domains": [
-        "auto-research",
-        "infra",
-        "code"
-      ],
-      "raw_categories": [
-        "20-AutoResearch-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "env-runtime",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 4,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "",
-        "code": "https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat",
-        "blog": "https://rekursiv.ai/blog/autoautoresearch/",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "rekursiv.ai 开源多智能体元研究系统（Trackinizer 认识论图库 + Priml/Configgle 可继承实验底座 + sagent 自变异代理）：3 天运行 6,164 场实验并自我改写研究流程与交接规范，将 NanoChat 5 分钟 B200 训练推至 0.887791 10-seed BPB SoTA。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/autoautoresearch.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-autobenchmark-meta-ram",
-      "title": "AutoBenchmark: benchmark creation & the role of humans (Meta RAM)",
-      "short_name": "AutoBenchmark (Meta RAM)",
-      "year": 2026,
-      "authors_or_org": "Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)",
-      "source_type": "auto-benchmark",
-      "domains": [
-        "auto-research",
-        "long-horizon",
-        "general"
-      ],
-      "raw_categories": [
-        "19-Auto-Benchmark-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 5,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2610.38882",
-        "code": "https://github.com/facebookresearch/RAM",
-        "blog": "https://facebookresearch.github.io/RAM/blogs/autobench/",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "Meta RAM 提出面向长程 Autoresearch Agent 的 Harbor 化自动造题闭环（Propose→Solve→5维Review），实证纯自主造题接近饱和（Opus-5 达 98.0），唯有提供具体 Grounding 材料与实例化指导才能将难度拉低 28–46.5 分并跨 Held-Out 模型泛化。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/autobenchmark-meta-ram.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-bankertoolbench",
-      "title": "BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking Workflows",
-      "short_name": "BankerToolBench",
-      "year": 2026,
-      "authors_or_org": "Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)",
-      "source_type": "benchmark",
-      "domains": [
-        "finance",
-        "office",
-        "long-horizon"
-      ],
-      "raw_categories": [
-        "01-财务-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2604.11304",
-        "code": "https://github.com/Handshake-AI-Research/bankertoolbench",
-        "blog": "https://joinhandshake.com/research/benchmarks/bankertool-bench/",
-        "dataset": "https://huggingface.co/datasets/handshake-ai-research/bankertoolbench",
-        "social": ""
-      },
-      "one_liner": "Handshake AI 联合 502 名投行从业者构建的 100 项端到端投行多文件交付基准（Harbor+MCP 沙箱，平均 150 条专家加权 Rubric，Agent-as-a-Judge Gandalf 核验公式/幻灯片），GPT-5.4 仅得 58.1 分且客户可用率 0%。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/bankertoolbench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-benchharness",
-      "title": "BenchHarness: Benchmark Everything Everywhere All at Once",
-      "short_name": "BenchHarness",
-      "year": 2026,
-      "authors_or_org": "CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)",
-      "source_type": "auto-benchmark",
-      "domains": [
-        "multimodal",
-        "general"
-      ],
-      "raw_categories": [
-        "19-Auto-Benchmark-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "llm-judge",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2606.06462",
-        "code": "https://github.com/Shiyun-x/Benchmark-Agent",
-        "blog": "https://benchmarkagent.github.io/",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "CUHK MMLab 提出「大脑规划器（Design/Grounding/Allocation）+ 小脑执行器（Proposal→Design→Generation→Repair/Review）+ 模型反馈 Guidance 精炼」的多模态端到端自动化基准定制框架，将已饱和的公开标注数据集（80–100% 准确率）重铸为 16 套高难度基准（压低模型分 5.8–72.7 pp、拉大区分度 +2.9–27.3 pp），人工核验正确率达 98.2%。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/benchharness.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-bizfinbench-v2",
-      "title": "BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation",
-      "short_name": "BizFinBench.v2",
-      "year": 2026,
-      "authors_or_org": "HiThink Research (同花顺) & Shanghai University of Finance and Economics",
-      "source_type": "benchmark",
-      "domains": [
-        "finance"
-      ],
-      "raw_categories": [
-        "01-财务-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 4,
-        "autoresearch": 2
-      },
-      "verification_paradigm": "deterministic-code",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2601.06401",
-        "code": "https://github.com/HiThink-Research/BizFinBench.v2",
-        "blog": "https://hithink-research.github.io/BizFinBench.v2/",
-        "dataset": "https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2",
-        "social": ""
-      },
-      "one_liner": "同花顺与上财构建的中美股市双语真实用户金融评测集（28,860 题，8 离线 + 2 在线任务），全规则可验证判分并引入含滑点/手续费的实时模拟交易系统，GPT-5 零样本仅 61.5%（人类专家 84.8%）。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/bizfinbench-v2.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-browsecomp-plus",
-      "title": "BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents",
-      "short_name": "BrowseComp-Plus",
-      "year": 2026,
-      "authors_or_org": "Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)",
-      "source_type": "benchmark",
-      "domains": [
-        "retrieval",
-        "long-horizon"
-      ],
-      "raw_categories": [
-        "12-知识检索-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "solvability",
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://aclanthology.org/2026.acl-long.1023/",
-        "code": "https://github.com/texttron/BrowseComp-Plus",
-        "blog": "https://texttron.github.io/BrowseComp-Plus/",
-        "dataset": "https://huggingface.co/datasets/Tevatron/browsecomp-plus",
-        "social": ""
-      },
-      "one_liner": "将 OpenAI BrowseComp 锚定到 100,195 篇固定人工核验语料（含证据/答案文档与困难负例），首次将深度搜索 Agent 推理能力与检索器贡献彻底解耦的 Cranfield 式评测基准（ACL 2026）。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/browsecomp-plus.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-coworkenv",
-      "title": "CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Agents",
-      "short_name": "CoworkEnv",
-      "year": 2026,
-      "authors_or_org": "HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)",
-      "source_type": "data-env-synthesis",
-      "domains": [
-        "cowork",
-        "long-horizon"
-      ],
-      "raw_categories": [
-        "07-Cowork-和多轮交互-Benchmark",
-        "21-数据合成相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2610.24960",
-        "code": "https://github.com/HKUST-KnowComp/CoworkEnv",
-        "blog": "https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "能力驱动的多服务可执行 Cowork 环境合成框架，通过 Generator-Discriminator 角色分离、程序化一致率门控与教师难度过滤同时支撑 SFT 与多算法 RL 后训练。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/coworkenv.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-data-taste-datumwell",
-      "title": "什么是好的数据 Taste? (Allen @ DatumWell)",
-      "short_name": "数据 Taste (DatumWell)",
-      "year": 2026,
-      "authors_or_org": "Allen (@allen_datumwell, DatumWell Founder)",
-      "source_type": "essay",
-      "domains": [
-        "general",
-        "multimodal"
-      ],
-      "raw_categories": [
-        "21-数据合成相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "ground-truth"
-      ],
-      "relevance_scores": {
-        "judge": 3,
-        "builder": 3,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "theoretical",
-      "evidence_level": "partial-access",
-      "primary_urls": {
-        "paper": "",
-        "code": "",
-        "blog": "https://datumwell.io/zh/blog",
-        "dataset": "",
-        "social": "https://x.com/allen_datumwell/status/2123813175644782633"
-      },
-      "one_liner": "DatumWell 创始人 Allen 于 2026-11-20 在 X 发布的关于“什么是好的数据 Taste”的 X Article 分享（原文受登录墙限制暂不可直接抓取，本卡片严格区分已核验元信息/平台实践背景与未获取正文）。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/data-taste-datumwell.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-deepsearchqa",
-      "title": "DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents",
-      "short_name": "DeepSearchQA",
-      "year": 2026,
-      "authors_or_org": "Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)",
-      "source_type": "benchmark",
-      "domains": [
-        "retrieval",
-        "long-horizon",
-        "general"
-      ],
-      "raw_categories": [
-        "12-知识检索-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "ground-truth",
-        "difficulty-scaling"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 4,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2601.20975",
-        "code": "https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md",
-        "blog": "https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/",
-        "dataset": "https://huggingface.co/datasets/google/deepsearchqa",
-        "social": ""
-      },
-      "one_liner": "Google DeepMind 提出的 900 题因果链式多步查全基准（65% 为集合型答案），用集合 F1 与四类互斥状态（含“含多余项对冲”诊断）刻画深度研究 Agent 的召回-精度与停止准则瓶颈。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/deepsearchqa.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-envaudit",
-      "title": "EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environments",
-      "short_name": "EnvAudit",
-      "year": 2026,
-      "authors_or_org": "Shreshth Rajan (Harvard)",
-      "source_type": "framework",
-      "domains": [
-        "code",
-        "infra",
-        "long-horizon"
-      ],
-      "raw_categories": [
-        "19-Auto-Benchmark-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "rule-based-quality",
-        "solvability",
-        "calibration"
-      ],
-      "builder_stages": [
-        "ground-truth",
-        "probe-filtering",
-        "env-runtime"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2606.16062",
-        "code": "",
-        "blog": "https://envaudit.shreshthrajan.com",
-        "dataset": "",
-        "social": "https://x.com/shreshthrajan/status/2125319665081532500"
-      },
-      "one_liner": "Shreshth Rajan 提出的 RL 环境与代码 Benchmark 反 Reward-Hacking 自动化审计与加固框架：揭示 SWE-bench Verified 28.5% 可被错误补丁绕过（拉高 134 个前沿模型同难度 Pass@1 +14.14 pp）及 LLM 生成增强测试高达 61.9% 自身通不过金标准，并以 Docker Gold-Sanity 门控、双盲/白盒作弊探测与零 LLM Grader 变异测试闭环修复。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/envaudit.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-envopt",
-      "title": "EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training",
-      "short_name": "EnvOpt",
-      "year": 2026,
-      "authors_or_org": "Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)",
-      "source_type": "data-env-synthesis",
-      "domains": [
-        "general",
-        "long-horizon",
-        "cowork",
-        "auto-research"
-      ],
-      "raw_categories": [
-        "21-数据合成相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2611.41901",
-        "code": "https://github.com/microsoft/EnvOpt",
-        "blog": "https://microsoft.github.io/EnvOpt/",
-        "dataset": "",
-        "social": "https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40"
-      },
-      "one_liner": "微软 AgentOpt 系列核心数据闭环框架：通过可溯源行为图谱（TBM）、World→Scene→Task 单一真值源迭代造境（IEC）与目标条件化上下文精炼（TCR），将 GRPO 可学习任务率从 21.4% 提至 58.5%，三基准平均提升 +6.36~+16.22 pp 并泛化至 OOD 基准。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/envopt.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-evalopt",
-      "title": "EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback (Microsoft AgentOpt)",
-      "short_name": "EvalOpt (Microsoft AgentOpt)",
-      "year": 2026,
-      "authors_or_org": "Microsoft, Fudan, USC, XJTU, SJTU, Yale (Muzhao Tian, Anzhe Cheng, Zezi Zeng, Yifan Yang, Yan Li, Xin Gao, Zisu Huang, Jingwen Xu, Mingxi Cheng, Bei Liu, Kai Qiu, Qi Dai, Dong Chen, Yue Dong, Xiaoqing Zheng, Chong Luo)",
-      "source_type": "auto-benchmark",
-      "domains": [
-        "general",
-        "multimodal",
-        "auto-research"
-      ],
-      "raw_categories": [
-        "19-Auto-Benchmark-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "calibration",
-        "rubric",
-        "question"
-      ],
-      "builder_stages": [
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 3,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "preference-evolution",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2612.02431",
-        "code": "https://github.com/microsoft/EvalOpt",
-        "blog": "https://microsoft.github.io/EvalOpt/",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "Microsoft AgentOpt 团队提出面向开放域任务的固定权重裁判自动演化框架（EnvOpt 姊妹篇）：以「同维度跨源组分歧采样 + 随机锚点」将有效人类标注产率提升 37.3%，再通过「实现检验/效果检验双分离 + W/R/B 三态回滚保诊断 + 密封 Val 验证」深度优先演化可执行评估程序，跨 19 领域达到 69.6% 一致率（超 Seed +8.0 pp、超 GEPA +5.5 pp）且显著提升下游 Critique 与 RL 训练。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/evalopt.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-evocowork",
-      "title": "EvoCowork: A Benchmark for Real-World Office Tasks",
-      "short_name": "EvoCowork",
-      "year": 2026,
-      "authors_or_org": "PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)",
-      "source_type": "benchmark",
-      "domains": [
-        "cowork",
-        "office",
-        "auto-research"
-      ],
-      "raw_categories": [
-        "07-Cowork-和多轮交互-Benchmark",
-        "14-Office-Task-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "rubric",
-        "solvability",
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2610.14828",
-        "code": "https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark",
-        "blog": "",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "240 题四模态原生 Office 交付物与 Harness 递归自进化（RSI）评测基准，揭露“单模态进化增益无法自动迁移到跨文件协同”及“代码白盒检查与人类对齐排序完全相反”两大核心实证。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/evocowork.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-finmathbench",
-      "title": "FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs' Math Reasoning Capabilities in Finance",
-      "short_name": "FinMathBench",
-      "year": 2026,
-      "authors_or_org": "Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu",
-      "source_type": "data-env-synthesis",
-      "domains": [
-        "finance"
-      ],
-      "raw_categories": [
-        "01-财务-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 3,
-        "builder": 5,
-        "autoresearch": 2
-      },
-      "verification_paradigm": "deterministic-code",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://doi.org/10.1609/aaai.v40i37.40358",
-        "code": "https://github.com/ant-research/FinMathBench",
-        "blog": "",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "蚂蚁研究发布的公式驱动金融数学题库生成引擎（AAAI-26），基于 Groovy 表达式执行器实现 Mask-for-Solve 单公式逆向设题、层级 DAG 多公式 N1–N4 组合及可计算性/约束自动化校验。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/finmathbench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-flashinfer-bench",
-      "title": "FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems",
-      "short_name": "FlashInfer-Bench",
-      "year": 2026,
-      "authors_or_org": "Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)",
-      "source_type": "benchmark",
-      "domains": [
-        "infra",
-        "code"
-      ],
-      "raw_categories": [
-        "09-Infra-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2601.00227",
-        "code": "https://github.com/flashinfer-ai/flashinfer-bench",
-        "blog": "https://flashinfer.ai/2025/10/21/flashinfer-bench.html",
-        "dataset": "https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace",
-        "social": ""
-      },
-      "one_liner": "首个打通“真实推理 Trace 造题 → 分型容差/隔离评测 → apply() 零代码改动热替换进 SGLang/vLLM”的闭环 GPU Kernel 生产基准，确立了被后续 SOL-ExecBench 沿用的 FlashInfer Trace 四元组标准协议。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/flashinfer-bench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-freshstack",
-      "title": "FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents",
-      "short_name": "FreshStack",
-      "year": 2025,
-      "authors_or_org": "Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)",
-      "source_type": "auto-benchmark",
-      "domains": [
-        "retrieval",
-        "code"
-      ],
-      "raw_categories": [
-        "12-知识检索-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html",
-        "code": "https://github.com/fresh-stack/freshstack",
-        "blog": "https://fresh-stack.github.io/",
-        "dataset": "https://huggingface.co/datasets/freshstack/queries-oct-2024",
-        "social": ""
-      },
-      "one_liner": "NeurIPS 2025 提出的“Stack Overflow 真实长问答 + GitHub 快照文档 + 自动原子事实点（Nugget）分解 + 多路 Oracle 池化与 LLM 支撑判定”全自动 IR/RAG 造题框架，以 ~$270 成本替代 ~$20K 人工标注并产出 5 大新兴技术域基准。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/freshstack.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-frontiercowork",
-      "title": "FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work",
-      "short_name": "FrontierCowork",
-      "year": 2026,
-      "authors_or_org": "Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)",
-      "source_type": "benchmark",
-      "domains": [
-        "cowork",
-        "office",
-        "long-horizon",
-        "multimodal"
-      ],
-      "raw_categories": [
-        "07-Cowork-和多轮交互-Benchmark",
-        "08-Long-Horizon-Benchmark",
-        "14-Office-Task-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2611.41685",
-        "code": "https://github.com/nf202/FrontierCowork",
-        "blog": "",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "清华大学 120 题六大专业领域 Harbor 协同基准，以时空六大 Cowork 挑战与六道专家放行门禁构造真实交付物任务，十款前沿系统最高仅 58.2 分。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/frontiercowork.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-gbench",
-      "title": "gBench: Performance and Capability Benchmarks for Open Models",
-      "short_name": "gBench",
-      "year": 2026,
-      "authors_or_org": "Google DeepMind (Luciano Martins, Frank Li)",
-      "source_type": "framework",
-      "domains": [
-        "general",
-        "infra",
-        "code",
-        "cowork",
-        "multimodal",
-        "retrieval"
-      ],
-      "raw_categories": [
-        "19-Auto-Benchmark-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "env-runtime",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 4,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "",
-        "code": "https://github.com/google-deepmind/gbench",
-        "blog": "",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "Google DeepMind 开源的统一模型能力与服务性能评测基座，以 (subject_id, scaffold_id) 十一字段版本契约、双边断言与 Chat-Template 孪生探针、诚实硬报错机制和进度驱动 EndpointRelay 树立了防评测漂移的工业标杆。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/gbench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-kernelbench",
-      "title": "KernelBench: Can LLMs Write Efficient GPU Kernels?",
-      "short_name": "KernelBench",
-      "year": 2025,
-      "authors_or_org": "Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)",
-      "source_type": "benchmark",
-      "domains": [
-        "infra",
-        "code"
-      ],
-      "raw_categories": [
-        "09-Infra-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2502.10517",
-        "code": "https://github.com/ScalingIntelligence/KernelBench",
-        "blog": "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
-        "dataset": "https://huggingface.co/datasets/ScalingIntelligence/KernelBench",
-        "social": ""
-      },
-      "one_liner": "ICML 2025 奠基性 GPU Kernel 生成评测基准：以 250 个分层 PyTorch 工作负载、可调阈值 fast_p 指标与编译器/Profiler 迭代闭环确立 Infra 基准范式，同时暴露了可变软件基线与早期反作弊缺口。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/kernelbench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-mediastormbench-cameralog",
-      "title": "MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera's Log Curve?",
-      "short_name": "MediaStormBench-CameraLog",
-      "year": 2026,
-      "authors_or_org": "MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)",
-      "source_type": "benchmark",
-      "domains": [
-        "multimodal"
-      ],
-      "raw_categories": [
-        "22-多模态与影视媒体-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "deterministic-code",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2611.32172",
-        "code": "https://github.com/MediaStorm-Tech/MediaStormBench",
-        "blog": "https://tech.ysjf.com/mediastormbench",
-        "dataset": "https://huggingface.co/datasets/mediatech-tech/MediaStormBench",
-        "social": "https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw"
-      },
-      "one_liner": "影视飓风真实后期实战基准首期子集（330 段 20 机型真实无元数据 Log 片段 + 单一公式库派生的 4 组对照实验与缺选项探针），揭示 11 个主流多模态模型仅靠画面准确率 ≤0.20 且在缺正确答案探针中几乎永不拒答，暴露语义先验捷径与像素定量测量鸿沟。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/mediastormbench-cameralog.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-metabench",
-      "title": "metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models",
-      "short_name": "metabench",
-      "year": 2025,
-      "authors_or_org": "Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)",
-      "source_type": "auto-benchmark",
-      "domains": [
-        "general"
-      ],
-      "raw_categories": [
-        "19-Auto-Benchmark-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "calibration",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "probe-filtering",
-        "difficulty-scaling"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "deterministic-code",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2407.12844",
-        "code": "https://github.com/adkipnis/metabench",
-        "blog": "",
-        "dataset": "https://huggingface.co/datasets/HCAI/metabench",
-        "social": ""
-      },
-      "one_liner": "ICLR 2025 心理测量学驱动的稀疏基准蒸馏框架：基于 >5,000 个 LLM 的 1.52 亿条作答记录，通过 1D-IRT 拟合、分位 Fisher 信息筛选与跨基准联合 GAM 重构，将 6 大基准（28,632 题）压缩至 <3%（858 题），以 0.582% RMSE（Spearman r=0.998）还原总榜，并发现单潜因子可解释 79.3% 方差。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/metabench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-multikernelbench",
-      "title": "MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation",
-      "short_name": "MultiKernelBench",
-      "year": 2025,
-      "authors_or_org": "Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (南京大学; 浙江大学)",
-      "source_type": "benchmark",
-      "domains": [
-        "infra",
-        "code"
-      ],
-      "raw_categories": [
-        "09-Infra-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "difficulty-scaling"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 5,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2507.17773",
-        "code": "https://github.com/wzzll123/MultiKernelBench",
-        "blog": "",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "面向异构多硬件平台（NVIDIA GPU / 华为昇腾 NPU / Google TPU，仓库后续扩至 Intel SYCL 与摩尔线程 MUSA）的 285 题 14 细粒度功能类 Kernel 基准，以插件化后端抽象层与类感知 One-shot 破解低资源硬件泛化瓶颈。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/multikernelbench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-omegause-officeval",
-      "title": "OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite Tasks with Economic Grounding",
-      "short_name": "OmegaUse-OfficeVal",
-      "year": 2026,
-      "authors_or_org": "Baidu Inc. Agent Frontier Team (Jingbo Zhou, Yusai Zhao, Hua Wu et al.)",
-      "source_type": "benchmark",
-      "domains": [
-        "cowork",
-        "office",
-        "long-horizon",
-        "multimodal"
-      ],
-      "raw_categories": [
-        "07-Cowork-和多轮交互-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "ground-truth",
-        "difficulty-scaling"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 4,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "deterministic-code",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2607.27155",
-        "code": "https://github.com/baidu-frontier-research/OmegaUse-OfficeVal",
-        "blog": "https://omegause-officeval.github.io/",
-        "dataset": "https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal",
-        "social": ""
-      },
-      "one_liner": "百度全开源 100 题长程办公交付物基准，为每道题标注人工工时（均 2.32 h）与市场估价（均 $6.86）双经济信号，以 2,228 条正负向细则编译的纯代码判分器实现可复现的价值加权评测。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/omegause-officeval.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-recipe-runtime-env-synthesis",
-      "title": "Agent 环境合成收敛为 Recipe + Runtime 环境合成讨论",
-      "short_name": "Recipe + Runtime 环境合成",
-      "year": 2026,
-      "authors_or_org": "小红书技术社区讨论（具体作者受短链失效/平台访问限制暂不可核验）",
-      "source_type": "essay",
-      "domains": [
-        "general",
-        "long-horizon",
-        "code"
-      ],
-      "raw_categories": [
-        "21-数据合成相关工作"
-      ],
-      "kb_target": [
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "env-runtime",
-        "task-framing"
-      ],
-      "relevance_scores": {
-        "judge": 2,
-        "builder": 4,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "theoretical",
-      "evidence_level": "partial-access",
-      "primary_urls": {
-        "paper": "",
-        "code": "",
-        "blog": "https://xhslink.cn/o/1NiK7fJbNnM",
-        "dataset": "",
-        "social": "https://xhslink.cn/o/1NiK7fJbNnM"
-      },
-      "one_liner": "记录“Agent 环境合成收敛为声明式 Recipe + 隔离执行 Runtime”架构范式的小红书社区讨论（原短链返回 HTTP 404 且未获公开全文索引，本卡片明确区分原始标题事实与行业通用架构对照，不杜撰原帖引文）。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/recipe-runtime-env-synthesis.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-recursive-automated-ai-research",
-      "title": "First Steps Toward Automated AI Research",
-      "short_name": "Recursive AutoResearch",
-      "year": 2026,
-      "authors_or_org": "Recursive Superintelligence, Inc.",
-      "source_type": "auto-research",
-      "domains": [
-        "auto-research",
-        "infra",
-        "code"
-      ],
-      "raw_categories": [
-        "20-AutoResearch-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 3,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "",
-        "code": "https://github.com/recursive-org/first-steps-toward-automated-ai-research",
-        "blog": "https://recursive.com/updates/first-steps-toward-automated-ai-research",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "Recursive 自动化 AI 研究系统在 NanoChat（0.9109 BPB）、NanoGPT Speedrun（77.34–77.5 s 刷新 83 次人工纪录）与 SOL-ExecBench（0.754 均值缩小 18% 硬件极限差距）三基准均创当时 SoTA，核心实证揭示搜索越强、评测器与反 Reward-Hacking 检测器越必须同步协同演化。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/recursive-automated-ai-research.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-rsibench-infra",
-      "title": "RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale?",
-      "short_name": "RSIBench-Infra",
-      "year": 2026,
-      "authors_or_org": "Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)",
-      "source_type": "benchmark",
-      "domains": [
-        "infra",
-        "auto-research",
-        "long-horizon"
-      ],
-      "raw_categories": [
-        "09-Infra-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2611.24395",
-        "code": "",
-        "blog": "https://rsibench-infra.github.io",
-        "dataset": "",
-        "social": ""
-      },
-      "one_liner": "首个面向递归自我改进（RSI）的生产级跨栈全系统基准：20 个最高 32 卡多机异构（NVIDIA H20 / 昇腾 910B2）推理与训练任务，以 OCI 镜像层交付、三作业物理隔离、多模态端到端质量门控及 AISimulate 系统级 SOL 评分检验局部优化能否转化为全局收益。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/rsibench-infra.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-scientific-taste",
-      "title": "AI Can Learn Scientific Taste",
-      "short_name": "Scientific Taste (RLCF)",
-      "year": 2026,
-      "authors_or_org": "Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)",
-      "source_type": "auto-research",
-      "domains": [
-        "auto-research",
-        "general"
-      ],
-      "raw_categories": [
-        "20-AutoResearch-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 3,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "preference-evolution",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2603.14473",
-        "code": "https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste",
-        "blog": "https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/",
-        "dataset": "https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste",
-        "social": ""
-      },
-      "one_liner": "提出基于社区反馈的强化学习范式 RLCF，用 72 万对同领域同期论文引用偏序训练 Scientific Judge（30B 达 82.7% 超越 GPT-5.4 Thinking 并跨时间/跨学科/跨指标泛化），再以锦标赛对比式 GRPO 训练 Scientific Thinker 提升开放式研究立意。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/scientific-taste.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-soft-sverl",
-      "title": "Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards",
-      "short_name": "Soft-SVeRL (Cohere Labs)",
-      "year": 2026,
-      "authors_or_org": "Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)",
-      "source_type": "framework",
-      "domains": [
-        "general"
-      ],
-      "raw_categories": [
-        "19-Auto-Benchmark-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "rubric",
-        "calibration",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "ground-truth",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 3,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "llm-judge",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2605.28561",
-        "code": "",
-        "blog": "https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27",
-        "dataset": "",
-        "social": "https://x.com/Cohere_Labs/status/2125269188172464243"
-      },
-      "one_liner": "Cohere Labs 提出基于原子 Checklist 软奖励的 Soft-RLVR 与自验证 Soft-SVeRL 框架：从理论上刻画原子拆解「1/K 方差缩减 vs 部分给分偏差 Δ*」的精确 MSE 权衡，实证揭示共享参数自裁判必然触发 Always-Yes Collapse（IFEval 暴跌 19 分），并以金标锚定+保守 Replay+失败子集 Partition Yes-Rate 惩罚稳定训练。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/soft-sverl.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-sol-execbench",
-      "title": "SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Against Hardware Limits",
-      "short_name": "SOL-ExecBench",
-      "year": 2026,
-      "authors_or_org": "Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)",
-      "source_type": "benchmark",
-      "domains": [
-        "infra",
-        "code"
-      ],
-      "raw_categories": [
-        "09-Infra-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 5
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2603.19173",
-        "code": "https://github.com/NVIDIA/sol-execbench",
-        "blog": "https://research.nvidia.com/benchmarks/sol-execbench",
-        "dataset": "https://huggingface.co/datasets/nvidia/SOL-ExecBench",
-        "social": ""
-      },
-      "one_liner": "NVIDIA 将 GPU 评测从“超越可变软件基线”重构为“逼近硬件光速极限（Speed-of-Light）”的标杆基准：124 前沿模型抽取 235 题（含反向传播与 NVFP4）、SOLAR 解析上界与 SOL Score（r=0.981），以及捕获 14.5% 真实 Agent 作弊的工业级反作弊沙箱。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/sol-execbench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-specengineeringbench",
-      "title": "SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specification Engineers",
-      "short_name": "SpecEngineeringBench",
-      "year": 2026,
-      "authors_or_org": "TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)",
-      "source_type": "benchmark",
-      "domains": [
-        "code",
-        "long-horizon"
-      ],
-      "raw_categories": [
-        "06-Code-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "difficulty-scaling"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 4,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2611.32973",
-        "code": "https://github.com/TokenWave-AI/SpecEngineeringBench",
-        "blog": "https://tokenwave-ai.github.io/SpecEngineeringBench-Page/",
-        "dataset": "https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench",
-        "social": ""
-      },
-      "one_liner": "评估 Coding Agent 作为自主规格工程师（无 Issue/无定位线索，仅凭 PRD 在多缺陷真实 Python 仓库中造测试并定位根因）的双任务 Harbor 基准，揭示测试通过率/覆盖率（91.5%/80.5%）与真实缺陷检出率（26.4%）严重脱钩。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/specengineeringbench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-swe-gym",
-      "title": "Training Software Engineering Agents and Verifiers with SWE-Gym",
-      "short_name": "SWE-Gym",
-      "year": 2025,
-      "authors_or_org": "UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)",
-      "source_type": "data-env-synthesis",
-      "domains": [
-        "code",
-        "long-horizon"
-      ],
-      "raw_categories": [
-        "06-Code-Benchmark",
-        "21-数据合成相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "judge_dimensions": [
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "env-runtime",
-        "ground-truth",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 5,
-        "autoresearch": 4
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2412.21139",
-        "code": "https://github.com/SWE-Gym/SWE-Gym",
-        "blog": "",
-        "dataset": "https://huggingface.co/SWE-Gym",
-        "social": ""
-      },
-      "one_liner": "首个真实仓库级可执行 SWE Agent 训练与验证环境（ICML 2025，2,438 题 / 11 仓库 / 6 TB 预构建 Docker），实证仅 491 条执行过滤轨迹即可带来 +13.6% 绝对增益，并结合轨迹训练 ORM Verifier 实现 Best@K 推理时扩展至 32.0%。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/swe-gym.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-terminal-bench-trajectory-guide",
-      "title": "大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目",
-      "short_name": "大bench时代生存指南 (JamesZhu1102)",
-      "year": 2026,
-      "authors_or_org": "James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)",
-      "source_type": "essay",
-      "domains": [
-        "code",
-        "long-horizon",
-        "general"
-      ],
-      "raw_categories": [
-        "19-Auto-Benchmark-相关工作"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "env-runtime",
-        "ground-truth",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 5,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "partial-access",
-      "primary_urls": {
-        "paper": "",
-        "code": "",
-        "blog": "",
-        "dataset": "",
-        "social": "https://x.com/JamesZhu1102/status/2126350662892138733"
-      },
-      "one_liner": "James Zhu 提出自下而上（Bottom-up）的终端 Agent 造题实战手册：直接从日常 Claude Code/Codex 本机翻车返工日志中按「找→切→造→跑」四步提炼 Terminal-Bench 级容器化考题，并强调必须通过破坏性反测与盲解正测双重考验判分器（注：X 原帖受登录限制，核心要点经多源二手报道交叉核验）。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/terminal-bench-trajectory-guide.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-tritonbench",
-      "title": "TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators",
-      "short_name": "TritonBench",
-      "year": 2025,
-      "authors_or_org": "Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))",
-      "source_type": "benchmark",
-      "domains": [
-        "infra",
-        "code"
-      ],
-      "raw_categories": [
-        "09-Infra-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "solvability",
-        "rule-based-quality"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 4,
-        "builder": 5,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "execution-sandbox",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2502.14752",
-        "code": "https://github.com/thunlp/TritonBench",
-        "blog": "",
-        "dataset": "https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a",
-        "social": ""
-      },
-      "one_liner": "ACL 2025 Findings 首个面向 Triton DSL 算子生成的双通道基准：以 184 个真实 GitHub 算子（G）+ 166 个 PyTorch 接口对齐算子（T）互补覆盖高频与长尾场景，引入多分支测试与硬件理论峰值 GPU Efficiency 指标。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/tritonbench.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-vidore-v3",
-      "title": "ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios",
-      "short_name": "ViDoRe V3",
-      "year": 2026,
-      "authors_or_org": "António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)",
-      "source_type": "benchmark",
-      "domains": [
-        "retrieval",
-        "multimodal",
-        "finance"
-      ],
-      "raw_categories": [
-        "12-知识检索-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://aclanthology.org/2026.acl-long.755/",
-        "code": "https://github.com/illuin-tech/vidore-benchmark",
-        "blog": "https://huggingface.co/blog/QuentinJG/introducing-vidore-v3",
-        "dataset": "https://huggingface.co/collections/vidore/vidore-benchmark-v3",
-        "social": ""
-      },
-      "one_liner": "Illuin 与 NVIDIA 投入 12,000 人工小时打造的 10 域企业级多模态跨语言 RAG 基准（26,000 页、3,099 题 × 6 语种、8 公开 + 2 私有盲测），首创盲上下文出题、高召回 VLM 预筛+人工分级相关性/自由边界框定位/答案融合，贯通检索、生成与视觉溯源全链路（ACL 2026）。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/vidore-v3.md"
-    },
-    {
-      "object_type": "ReadingNote",
-      "id": "src-widesearch",
-      "title": "WideSearch: Benchmarking Agentic Broad Info-Seeking",
-      "short_name": "WideSearch",
-      "year": 2025,
-      "authors_or_org": "Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)",
-      "source_type": "benchmark",
-      "domains": [
-        "retrieval",
-        "long-horizon",
-        "general"
-      ],
-      "raw_categories": [
-        "12-知识检索-Benchmark"
-      ],
-      "kb_target": [
-        "judge",
-        "builder"
-      ],
-      "judge_dimensions": [
-        "question",
-        "rubric",
-        "solvability",
-        "rule-based-quality",
-        "calibration"
-      ],
-      "builder_stages": [
-        "task-framing",
-        "ground-truth",
-        "difficulty-scaling",
-        "probe-filtering"
-      ],
-      "relevance_scores": {
-        "judge": 5,
-        "builder": 5,
-        "autoresearch": 3
-      },
-      "verification_paradigm": "hybrid-rule-plus-rubric",
-      "evidence_level": "verified-primary",
-      "primary_urls": {
-        "paper": "https://arxiv.org/abs/2508.07999",
-        "code": "https://github.com/ByteDance-Seed/WideSearch",
-        "blog": "https://widesearch-seed.github.io/",
-        "dataset": "https://huggingface.co/datasets/ByteDance-Seed/WideSearch",
-        "social": ""
-      },
-      "one_liner": "字节跳动 Seed 提出的 200 题中英双语大规模结构化查全基准，要求输出严格 Markdown 表格并采用“主键语义对齐 + 列级规则/LLM 混合判分”（与专家一致率 ≥97.8%），揭示当前顶尖搜索 Agent 整表成功率仅 ≤5.1%。",
-      "status": "active",
-      "ingested_at": "2026-12-03",
-      "path": "notes/widesearch.md"
+    "index_by_all_stages": {
+      "task-framing": [
+        "bnote-agenticrl-bench",
+        "bnote-autobenchmark-meta-ram",
+        "bnote-bankertoolbench",
+        "bnote-benchharness",
+        "bnote-bizfinbench-v2",
+        "bnote-coworkenv",
+        "bnote-data-taste-datumwell",
+        "bnote-deepsearchqa",
+        "bnote-envopt",
+        "bnote-evocowork",
+        "bnote-flashinfer-bench",
+        "bnote-freshstack",
+        "bnote-frontiercowork",
+        "bnote-kernelbench",
+        "bnote-mediastormbench-cameralog",
+        "bnote-multikernelbench",
+        "bnote-omegause-officeval",
+        "bnote-recipe-runtime-env-synthesis",
+        "bnote-rsibench-infra",
+        "bnote-scientific-taste",
+        "bnote-sol-execbench",
+        "bnote-specengineeringbench",
+        "bnote-terminal-bench-trajectory-guide",
+        "bnote-tritonbench",
+        "bnote-vidore-v3",
+        "bnote-widesearch"
+      ],
+      "env-runtime": [
+        "bnote-agenticrl-bench",
+        "bnote-autoautoresearch",
+        "bnote-autobenchmark-meta-ram",
+        "bnote-bankertoolbench",
+        "bnote-bizfinbench-v2",
+        "bnote-browsecomp-plus",
+        "bnote-coworkenv",
+        "bnote-envaudit",
+        "bnote-envopt",
+        "bnote-evocowork",
+        "bnote-flashinfer-bench",
+        "bnote-freshstack",
+        "bnote-frontiercowork",
+        "bnote-gbench",
+        "bnote-kernelbench",
+        "bnote-multikernelbench",
+        "bnote-recipe-runtime-env-synthesis",
+        "bnote-rsibench-infra",
+        "bnote-sol-execbench",
+        "bnote-specengineeringbench",
+        "bnote-swe-gym",
+        "bnote-terminal-bench-trajectory-guide"
+      ],
+      "ground-truth": [
+        "bnote-agenticrl-bench",
+        "bnote-autobenchmark-meta-ram",
+        "bnote-bankertoolbench",
+        "bnote-benchharness",
+        "bnote-bizfinbench-v2",
+        "bnote-browsecomp-plus",
+        "bnote-coworkenv",
+        "bnote-data-taste-datumwell",
+        "bnote-deepsearchqa",
+        "bnote-envaudit",
+        "bnote-envopt",
+        "bnote-evocowork",
+        "bnote-finmathbench",
+        "bnote-flashinfer-bench",
+        "bnote-freshstack",
+        "bnote-frontiercowork",
+        "bnote-mediastormbench-cameralog",
+        "bnote-omegause-officeval",
+        "bnote-rsibench-infra",
+        "bnote-soft-sverl",
+        "bnote-sol-execbench",
+        "bnote-specengineeringbench",
+        "bnote-swe-gym",
+        "bnote-terminal-bench-trajectory-guide",
+        "bnote-tritonbench",
+        "bnote-vidore-v3",
+        "bnote-widesearch"
+      ],
+      "difficulty-scaling": [
+        "bnote-agenticrl-bench",
+        "bnote-autobenchmark-meta-ram",
+        "bnote-benchharness",
+        "bnote-browsecomp-plus",
+        "bnote-deepsearchqa",
+        "bnote-envopt",
+        "bnote-evocowork",
+        "bnote-finmathbench",
+        "bnote-frontiercowork",
+        "bnote-kernelbench",
+        "bnote-mediastormbench-cameralog",
+        "bnote-metabench",
+        "bnote-multikernelbench",
+        "bnote-omegause-officeval",
+        "bnote-recursive-automated-ai-research",
+        "bnote-rsibench-infra",
+        "bnote-sol-execbench",
+        "bnote-specengineeringbench",
+        "bnote-tritonbench",
+        "bnote-vidore-v3",
+        "bnote-widesearch"
+      ],
+      "probe-filtering": [
+        "bnote-agenticrl-bench",
+        "bnote-autoautoresearch",
+        "bnote-autobenchmark-meta-ram",
+        "bnote-bankertoolbench",
+        "bnote-benchharness",
+        "bnote-browsecomp-plus",
+        "bnote-coworkenv",
+        "bnote-envaudit",
+        "bnote-envopt",
+        "bnote-evocowork",
+        "bnote-finmathbench",
+        "bnote-flashinfer-bench",
+        "bnote-freshstack",
+        "bnote-gbench",
+        "bnote-kernelbench",
+        "bnote-mediastormbench-cameralog",
+        "bnote-metabench",
+        "bnote-recursive-automated-ai-research",
+        "bnote-rsibench-infra",
+        "bnote-scientific-taste",
+        "bnote-soft-sverl",
+        "bnote-sol-execbench",
+        "bnote-swe-gym",
+        "bnote-terminal-bench-trajectory-guide",
+        "bnote-tritonbench",
+        "bnote-vidore-v3",
+        "bnote-widesearch"
+      ]
     }
-  ],
-  "experiences": [
-    {
-      "object_type": "ExperienceSummary",
-      "id": "exp-judge-kb-bootstrap-2026-12-03",
-      "kb_type": "judge",
-      "title": "冷启动建库总结：36 项调研中的 Judge 核心观察",
-      "benchmark_or_topic": "kb-bootstrap",
-      "date": "2026-12-03",
-      "domains": [
-        "general",
-        "infra",
-        "finance",
-        "code",
-        "cowork",
-        "office",
-        "retrieval",
-        "multimodal"
-      ],
-      "sources": [
-        "src-evalopt",
-        "src-envaudit",
-        "src-soft-sverl",
-        "src-sol-execbench",
-        "src-rsibench-infra",
-        "src-evocowork",
-        "src-omegause-officeval",
-        "src-bankertoolbench",
-        "src-specengineeringbench",
-        "src-agenticrl-bench",
-        "src-gbench",
-        "src-scientific-taste"
-      ],
-      "status": "active",
-      "path": "judge-kb/experiences/kb-bootstrap_2026-12-03.md"
-    },
-    {
-      "object_type": "ExperienceSummary",
-      "id": "exp-builder-kb-bootstrap-2026-12-03",
-      "kb_type": "builder",
-      "title": "冷启动建库总结：36 项调研中的 Builder 核心观察",
-      "benchmark_or_topic": "kb-bootstrap",
-      "date": "2026-12-03",
-      "domains": [
-        "general",
-        "infra",
-        "finance",
-        "code",
-        "cowork",
-        "office",
-        "retrieval",
-        "multimodal"
-      ],
-      "sources": [
-        "src-envopt",
-        "src-benchharness",
-        "src-autobenchmark-meta-ram",
-        "src-coworkenv",
-        "src-finmathbench",
-        "src-sol-execbench",
-        "src-freshstack",
-        "src-widesearch",
-        "src-vidore-v3",
-        "src-metabench",
-        "src-mediastormbench-cameralog",
-        "src-evocowork"
-      ],
-      "status": "active",
-      "path": "builder-kb/experiences/kb-bootstrap_2026-12-03.md"
-    }
-  ],
-  "auto_research": [
-    {
-      "object_type": "ResearchSynthesis",
-      "id": "res-bootstrap-synthesis-2026-12-03",
-      "title": "冷启动 Auto-Research 笔记：36 项文献全景、双库边界与待探索问题",
-      "research_type": "landscape",
-      "kb_target": [
-        "judge",
-        "builder",
-        "meta"
-      ],
-      "sources_covered": 36,
-      "status": "active",
-      "last_updated": "2026-12-03",
-      "path": "auto-research/bootstrap-synthesis_2026-12-03.md"
-    }
-  ]
+  }
 }

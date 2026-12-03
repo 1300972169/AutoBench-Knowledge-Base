@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic Lint for AutoBench Knowledge Base."""
+"""Deterministic Lint for Self-Contained Dual AutoBench Knowledge Base."""
 
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = REPO_ROOT / "Material-Collection"
 
 ALLOWED_SOURCE_TYPES = {"benchmark", "auto-benchmark", "auto-research", "data-env-synthesis", "framework", "essay"}
-ALLOWED_KB_TARGETS = {"judge", "builder", "meta"}
 ALLOWED_JUDGE_DIMS = {"question", "rubric", "solvability", "rule-based-quality", "calibration"}
 ALLOWED_BUILDER_STAGES = {"task-framing", "env-runtime", "ground-truth", "difficulty-scaling", "probe-filtering"}
 ALLOWED_VERIF_PARADIGMS = {
@@ -27,7 +26,6 @@ ALLOWED_VERIF_PARADIGMS = {
     "theoretical",
 }
 ALLOWED_EVIDENCE_LEVELS = {"verified-primary", "verified-secondary", "partial-access"}
-ALLOWED_RESEARCH_TYPES = {"landscape", "taxonomy", "benchmark-audit", "hypotheses"}
 
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 DATE_SUFFIX_RE = re.compile(r"^[a-z0-9-]+_\d{4}-\d{2}-\d{2}(_\d{4})?\.md$")
@@ -54,6 +52,10 @@ def lint_links(md_path: Path, errors: list[str]) -> set[Path]:
     cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
     cleaned = re.sub(r"`[^`\n]+`", "", cleaned)
     resolved: set[Path] = set()
+    rel_src = md_path.relative_to(REPO_ROOT)
+    in_judge = rel_src.parts[0] == "judge-kb"
+    in_builder = rel_src.parts[0] == "builder-kb"
+
     for match in MD_LINK_RE.finditer(cleaned):
         raw_target = match.group(1).strip()
         if not raw_target or raw_target.startswith(("http://", "https://", "mailto:", "#")):
@@ -63,9 +65,18 @@ def lint_links(md_path: Path, errors: list[str]) -> set[Path]:
             continue
         target = (md_path.parent / target_str).resolve()
         if not target.exists():
-            errors.append(f"[BROKEN LINK] {md_path.relative_to(REPO_ROOT)} -> {raw_target}")
+            errors.append(f"[BROKEN LINK] {rel_src} -> {raw_target}")
         else:
             resolved.add(target)
+            # Self-containment check: judge-kb and builder-kb must not cross-link each other
+            try:
+                rel_tgt = target.relative_to(REPO_ROOT)
+                if in_judge and rel_tgt.parts[0] == "builder-kb":
+                    errors.append(f"[CROSS-KB LEAK] {rel_src} links into builder-kb ({raw_target})")
+                if in_builder and rel_tgt.parts[0] == "judge-kb":
+                    errors.append(f"[CROSS-KB LEAK] {rel_src} links into judge-kb ({raw_target})")
+            except ValueError:
+                pass
     return resolved
 
 
@@ -74,20 +85,22 @@ def main() -> int:
     warnings: list[str] = []
 
     all_ids: dict[str, Path] = {}
-    note_ids: set[str] = set()
-    exp_ids: set[str] = set()
-    ar_ids: set[str] = set()
+    jnote_ids: set[str] = set()
+    bnote_ids: set[str] = set()
+    unique_source_ids: set[str] = set()
+    jar_ids: set[str] = set()
+    bar_ids: set[str] = set()
     content_files: list[Path] = []
     parsed: list[tuple[Path, dict[str, Any]]] = []
 
     scan_specs = [
-        ("ReadingNote", REPO_ROOT / "notes", False),
-        ("ExperienceSummary", REPO_ROOT / "judge-kb" / "experiences", True),
-        ("ExperienceSummary", REPO_ROOT / "builder-kb" / "experiences", True),
-        ("ResearchSynthesis", REPO_ROOT / "auto-research", True),
+        ("ReadingNote", "judge", REPO_ROOT / "judge-kb" / "notes", False),
+        ("AutoResearchNote", "judge", REPO_ROOT / "judge-kb" / "auto-research", True),
+        ("ReadingNote", "builder", REPO_ROOT / "builder-kb" / "notes", False),
+        ("AutoResearchNote", "builder", REPO_ROOT / "builder-kb" / "auto-research", True),
     ]
 
-    for expected_type, base, require_date in scan_specs:
+    for expected_type, expected_kb, base, require_date in scan_specs:
         if not base.exists():
             errors.append(f"[MISSING DIR] {base.relative_to(REPO_ROOT)}")
             continue
@@ -109,6 +122,8 @@ def main() -> int:
             obj_type = meta.get("object_type")
             if obj_type != expected_type:
                 errors.append(f"[TYPE] {rel}: expected {expected_type}, got {obj_type!r}")
+            if meta.get("kb_type") != expected_kb:
+                errors.append(f"[KB_TYPE] {rel}: expected {expected_kb!r}, got {meta.get('kb_type')!r}")
 
             obj_id = meta.get("id")
             if not obj_id or not isinstance(obj_id, str):
@@ -119,62 +134,54 @@ def main() -> int:
                 all_ids[obj_id] = md_path
 
             if obj_type == "ReadingNote":
-                note_ids.add(str(obj_id))
-                for req in ("title", "short_name", "year", "authors_or_org", "source_type", "domains", "raw_categories", "kb_target", "relevance_scores", "verification_paradigm", "evidence_level", "one_liner", "status"):
+                unique_source_ids.add(str(meta.get("source_id", "")))
+                (jnote_ids if expected_kb == "judge" else bnote_ids).add(str(obj_id))
+                for req in ("source_id", "title", "short_name", "year", "authors_or_org", "source_type", "domains", "raw_categories", "relevance", "verification_paradigm", "evidence_level", "one_liner", "status"):
                     if req not in meta:
                         errors.append(f"[SCHEMA] {rel}: missing key '{req}'")
                 if meta.get("source_type") not in ALLOWED_SOURCE_TYPES:
                     errors.append(f"[ENUM] {rel}: invalid source_type {meta.get('source_type')!r}")
-                for t in meta.get("kb_target") or []:
-                    if t not in ALLOWED_KB_TARGETS:
-                        errors.append(f"[ENUM] {rel}: invalid kb_target {t!r}")
-                for d in meta.get("judge_dimensions") or []:
-                    if d not in ALLOWED_JUDGE_DIMS:
-                        errors.append(f"[ENUM] {rel}: invalid judge_dimension {d!r}")
-                for st in meta.get("builder_stages") or []:
-                    if st not in ALLOWED_BUILDER_STAGES:
-                        errors.append(f"[ENUM] {rel}: invalid builder_stage {st!r}")
                 if meta.get("verification_paradigm") not in ALLOWED_VERIF_PARADIGMS:
                     errors.append(f"[ENUM] {rel}: invalid verification_paradigm {meta.get('verification_paradigm')!r}")
                 if meta.get("evidence_level") not in ALLOWED_EVIDENCE_LEVELS:
                     errors.append(f"[ENUM] {rel}: invalid evidence_level {meta.get('evidence_level')!r}")
-                scores = meta.get("relevance_scores") or {}
-                for k in ("judge", "builder", "autoresearch"):
-                    v = scores.get(k)
-                    if not isinstance(v, int) or not (1 <= v <= 5):
-                        errors.append(f"[RANGE] {rel}: relevance_scores.{k}={v!r} must be 1..5")
+                r_val = meta.get("relevance")
+                if not isinstance(r_val, int) or not (1 <= r_val <= 5):
+                    errors.append(f"[RANGE] {rel}: relevance={r_val!r} must be 1..5")
+                if expected_kb == "judge":
+                    if meta.get("primary_dimension") not in ALLOWED_JUDGE_DIMS:
+                        errors.append(f"[ENUM] {rel}: invalid primary_dimension {meta.get('primary_dimension')!r}")
+                    for d in meta.get("judge_dimensions") or []:
+                        if d not in ALLOWED_JUDGE_DIMS:
+                            errors.append(f"[ENUM] {rel}: invalid judge_dimension {d!r}")
+                else:
+                    if meta.get("primary_stage") not in ALLOWED_BUILDER_STAGES:
+                        errors.append(f"[ENUM] {rel}: invalid primary_stage {meta.get('primary_stage')!r}")
+                    for st in meta.get("builder_stages") or []:
+                        if st not in ALLOWED_BUILDER_STAGES:
+                            errors.append(f"[ENUM] {rel}: invalid builder_stage {st!r}")
 
-            elif obj_type == "ExperienceSummary":
-                exp_ids.add(str(obj_id))
-                for req in ("kb_type", "title", "benchmark_or_topic", "date", "domains", "status"):
+            elif obj_type == "AutoResearchNote":
+                (jar_ids if expected_kb == "judge" else bar_ids).add(str(obj_id))
+                for req in ("title", "benchmark_or_topic", "date", "domains", "status"):
                     if req not in meta:
                         errors.append(f"[SCHEMA] {rel}: missing key '{req}'")
-                expected_kb = "judge" if "judge-kb" in rel.parts else "builder"
-                if meta.get("kb_type") != expected_kb:
-                    errors.append(f"[ENUM] {rel}: kb_type={meta.get('kb_type')!r}, expected {expected_kb!r}")
                 if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(meta.get("date", ""))):
                     errors.append(f"[FORMAT] {rel}: date must be YYYY-MM-DD")
 
-            elif obj_type == "ResearchSynthesis":
-                ar_ids.add(str(obj_id))
-                for req in ("title", "research_type", "kb_target", "sources_covered", "status"):
-                    if req not in meta:
-                        errors.append(f"[SCHEMA] {rel}: missing key '{req}'")
-                if meta.get("research_type") not in ALLOWED_RESEARCH_TYPES:
-                    errors.append(f"[ENUM] {rel}: invalid research_type {meta.get('research_type')!r}")
-
-    # Referential integrity
+    # Referential integrity inside each self-contained KB
     for md_path, meta in parsed:
         rel = md_path.relative_to(REPO_ROOT)
-        if meta.get("object_type") == "ExperienceSummary":
+        if meta.get("object_type") == "AutoResearchNote":
+            valid_notes = jnote_ids if meta.get("kb_type") == "judge" else bnote_ids
             for sid in meta.get("sources") or []:
-                if sid not in note_ids:
-                    errors.append(f"[REF] {rel}: unknown source id '{sid}'")
+                if sid not in valid_notes:
+                    errors.append(f"[REF] {rel}: source '{sid}' not found in {meta.get('kb_type')}-kb/notes/")
 
     # Link & orphan checks
     index_targets: set[Path] = set()
     docs = [REPO_ROOT / "README.md", REPO_ROOT / "INDEX.md", REPO_ROOT / "AGENTS.md"]
-    for folder in ("Material-Collection", "notes", "judge-kb", "builder-kb", "auto-research"):
+    for folder in ("Material-Collection", "judge-kb", "builder-kb"):
         p = REPO_ROOT / folder
         if p.exists():
             docs.extend(sorted(p.rglob("*.md")))
@@ -190,7 +197,7 @@ def main() -> int:
         if cf.resolve() not in index_targets:
             errors.append(f"[ORPHAN] {cf.relative_to(REPO_ROOT)} not linked from any INDEX.md or _index.md")
 
-    # Material-Collection coverage check
+    # Material-Collection union coverage check
     raw_unique: set[str] = set()
     if RAW_ROOT.exists():
         for raw_md in sorted(RAW_ROOT.glob("[0-9][0-9]-*.md")):
@@ -199,8 +206,8 @@ def main() -> int:
                 cells = [c.strip() for c in l.strip().strip("|").split("|")]
                 if len(cells) >= 2 and cells[1]:
                     raw_unique.add(cells[1].split(":")[0].strip().lower())
-    if len(note_ids) < len(raw_unique):
-        warnings.append(f"[COVERAGE] {len(note_ids)} ReadingNotes vs {len(raw_unique)} unique Material-Collection entries")
+    if len(unique_source_ids) < len(raw_unique):
+        warnings.append(f"[COVERAGE] {len(unique_source_ids)} unique covered works vs {len(raw_unique)} in Material-Collection/")
 
     # index.json sync check
     idx_json = REPO_ROOT / "index.json"
@@ -208,19 +215,17 @@ def main() -> int:
         errors.append("[MISSING] index.json missing — run scripts/build_index.py")
     else:
         stats = json.loads(idx_json.read_text(encoding="utf-8")).get("stats", {})
-        if stats.get("total_notes") != len(note_ids):
+        if stats.get("judge_notes") != len(jnote_ids) or stats.get("builder_notes") != len(bnote_ids):
             errors.append("[STALE INDEX] notes count mismatch")
-        if stats.get("total_judge_experiences", 0) + stats.get("total_builder_experiences", 0) != len(exp_ids):
-            errors.append("[STALE INDEX] experiences count mismatch")
-        if stats.get("total_auto_research_notes") != len(ar_ids):
+        if stats.get("judge_auto_research") != len(jar_ids) or stats.get("builder_auto_research") != len(bar_ids):
             errors.append("[STALE INDEX] auto_research count mismatch")
 
-    print("=== AutoBench KB Lint Report ===")
-    print(f"ReadingNotes:        {len(note_ids)} (Material-Collection unique: {len(raw_unique)})")
-    print(f"ExperienceSummaries: {len(exp_ids)}")
-    print(f"AutoResearchNotes:   {len(ar_ids)}")
-    print(f"Warnings:            {len(warnings)}")
-    print(f"Errors:              {len(errors)}")
+    print("=== AutoBench Dual-KB Lint Report ===")
+    print(f"Unique Works Covered: {len(unique_source_ids)} / {len(raw_unique)} (Material-Collection)")
+    print(f"Judge KB:             {len(jnote_ids)} notes | {len(jar_ids)} auto-research notes")
+    print(f"Builder KB:           {len(bnote_ids)} notes | {len(bar_ids)} auto-research notes")
+    print(f"Warnings:             {len(warnings)}")
+    print(f"Errors:               {len(errors)}")
     for w in warnings:
         print("  WARN:", w)
     for e in errors:
