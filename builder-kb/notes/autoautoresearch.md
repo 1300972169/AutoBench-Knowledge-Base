@@ -34,7 +34,7 @@ builder_stages:
 
 # (auto)²-research: SoTA on Karpathy's NanoChat Benchmark
 
-> **论文总览**：Auto-Research **元编排（Meta-Harness）与多智能体研究记忆图谱**的标杆工程实证。核心思想不是只让 Agent 做实验，而是让 Agent 群体**一边做研究、一边改进“怎么做研究”的指令、交接与验收流程**。其开源四件套（`Trackinizer`、`Priml`、`Configgle`、`sagent`）以及“保留负结果、分离证据准备与独立验收、隔离继承收益与新增贡献、拒绝将局部提速等同于全链路收益”的方法论，直接为 AutoBench 的 `kb/` 知识图谱维护、多 Agent 协作与 迭代更新流程 棘轮演进提供模板。
+> **论文总览**：多智能体自主研究编排（Meta-Harness）与实验记忆图谱的工程实证。核心思想是让 Agent 群体**一边做实验、一边改进“怎么做研究”的指令、交接与验收流程**。其开源四件套（`Trackinizer`、`Priml`、`Configgle`、`sagent`）以及“保留负结果、可运行配方交接、隔离继承收益与新增贡献”的实践，为大规模迭代造题与环境演化提供了直接参考。
 
 ## 1. 论文 / 工作总览
 
@@ -56,7 +56,7 @@ builder_stages:
 
 ### 关键实验发现
 
-### 5.1 Karpathy NanoChat 基准横向对比（单卡 B200，300 秒计费训练，10-seed 均值 BPB ↓）
+#### Karpathy NanoChat 基准横向对比（单卡 B200，300 秒计费训练，10-seed 均值 BPB ↓）
 
 | 系统 / 团队 | Mean Validation BPB ↓ | 说明 |
 | :--- | :---: | :--- |
@@ -66,7 +66,7 @@ builder_stages:
 | Hyra (Tencent Hunyuan) | 0.90154 | 参考汇报值 |
 | **rekursiv.ai (`exp024`)** | **0.887791** | **10 seeds (42–51) 均值，3 天共 6,164 场实验、15,099 图节点** |
 
-### 5.2 核心配方演进关键节点（`priml/baselines/nanochat` 实测）
+#### 核心配方演进关键节点（`priml/baselines/nanochat` 实测）
 - **最大单点杠杆是数据而非内核**：B200 步数更多却变差，排查出小语料过拟合重复；保持架构与批大小不变，仅将训练分片从 7 片翻倍至 14 片（显式排除验证分片 7），BPB 即从 **0.96140 骤降至 0.92088**；最终配方采用 16,384 词表 Unigram16k、donor-original 语料（移动 490 篇文档）、训练打包缓冲从 1,000 缩至 256。
 - **容量配置重于盲目扩容**：在 5 分钟预算下“训练中途增深（depth growth）”因过渡期耗时及轨迹偏移全部输给满深度对照；把 FFN 通道向末层全局注意力倾斜 + 256-token 局部窗口 + 96 序列批大小（196,608 tokens/步）+ 宽度/批大小自适应学习率缩放显著奏效。
 - **学习型 N-gram 记忆与稀疏优化器内核**：Bigram（0.98840 → 0.96913）+ 全宽 Trigram（0.96343 → 0.95987）+ 百万桶独立正则化分组（0.96913 → 0.96707）+ 稀疏 RMSProp 单 warp 内核 + 每行单 FP32 二阶矩 + 活跃行位图清零 + 惰性改急切动量衰减（0.89219 → 0.89059）。
@@ -92,9 +92,9 @@ builder_stages:
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-1. **研究记忆必须结构化为“可溯源认识论图谱”**：`Trackinizer` 的 `Issue / Artifact / Experiment / Belief / Code change` 节点与正/反证据边，为 AutoBench 的 `experiences/`（按时间后缀记录） 与 `演化与校准笔记` 提供了升级蓝图——失败实验绝不可丢弃，且必须区分“否决具体实现”与“否决高层方向”。
-2. **证据制备与独立验收分离**：`Evidence Worker`（打包日志/回执/分 seed 面板）与 `Coordinator`（独立验收，不倒填时间戳）的职责解耦，直接对应 AutoBench 中 `Builder` 自检与冻结 `Judge` 独立验收的边界，且警示必须监控“验收队列阻塞”（避免 35 面板积压类瓶颈）。
-3. **剥离继承基线与净增量贡献**：在评估 AutoBench 复盘更新 Agent 每轮迭代对 `Builder KB` 的真实增益时，必须像 `rekursiv.ai` 一样将“继承已有优质配方/规则的收益”与“本轮新发现的净增量”拆账，避免错把早拿到上游资产当成算法策略优胜。
+1. **用可运行的继承配方做跨轮交接**：`Configgle` 用 Python 配置继承（`cfg = exp000()` 覆写局部参数）替代纯文字总结，让每轮造题或环境改动都可复现、可 diff、可回滚。
+2. **用低成本代理先探索、再迁移目标环境验证**：先在成本更低的代理配置上验证大规模搜索方向（如 H200 525s 代理 B200 300s），确认有效再迁回目标环境，但要注意过滤策略在跨分布时可能反转（filtering reversal），不能盲目照搬。
+3. **保留负结果并区分“实现失败”与“方向无效”**：记录每次造题实验的失败原因，避免后一轮重复踩坑，同时避免因单次粗糙实现失败就永久放弃一个好方向。
 
 ## 4. 原始资料与溯源
 
@@ -102,4 +102,4 @@ builder_stages:
 - **作者与机构**：Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon（[rekursiv.ai](https://rekursiv.ai)）
 - **发布时间**：2026 年 9 月 14 日
 - **核心链接**：[技术博客](https://rekursiv.ai/blog/autoautoresearch/) · [NanoChat 配方代码 (`priml`)](https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat) · [`trackinizer`](https://github.com/rekursiv-ai/trackinizer) · [`priml`](https://github.com/rekursiv-ai/priml) · [`configgle`](https://github.com/rekursiv-ai/configgle) · [`sagent`](https://github.com/rekursiv-ai/sagent)（全栈 Apache-2.0）
-- **证据核验范围（`verified-primary`）**：已直接精读 `rekursiv.ai/blog/autoautoresearch/` 全文、`rekursiv-ai/priml/baselines/nanochat/README.md` 完整实验表与验证脚本说明，以及 `trackinizer`、`priml`、`configgle`、`sagent` 四个官方仓库 README。
+- **查阅范围**：已直接精读 `rekursiv.ai/blog/autoautoresearch/` 全文、`rekursiv-ai/priml/baselines/nanochat/README.md` 完整实验表与验证脚本说明，以及 `trackinizer`、`priml`、`configgle`、`sagent` 四个官方仓库 README。

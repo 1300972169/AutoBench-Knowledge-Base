@@ -106,10 +106,10 @@ judge_dimensions:
 
 ## 3. 对评价数据集（Judge）的可借鉴经验
 
-- **“OCI 镜像层 + 三作业物理隔离”防评测污染金标准（面向 `rule-based-quality`）**：当任务允许 Agent 跨目录修改复杂环境/二进制/系统依赖时，严禁让 Verifier 与 Agent 共享容器状态；以内容寻址 OCI 层为唯一交付契约、在干净 Serve/Train 环境中跨 rank 一致重放，并让**永不加载候选层**的独立 Benchmark 作业仅通过外部契约接口打分——彻底封堵一切篡改评测代码与隐藏状态污染。
-- **正负控制准入校准（Negative Controls for Verifier QA，面向 `solvability` & `calibration`）**：在评测器上线前，强制用人为注入的已知缺陷（no-update、错 LR、删 KL/MTP）攻击 Verifier，验证 Judge 自身能稳定报错拒收——直接对应 AutoBench Judge KB 的“白盒正负例契约测试”。
-- **三权分立判分（性能 × 质量门控 × 合规审计，面向 `rubric` & `rule-based-quality`）**：Seed TTS“提速且过 WER 门控但篡改 repetition penalty 遭合规否决”的真实案例强力证明：**仅靠输出端自动化指标不足以封堵业务语义捷径**，必须叠加“指标分子防作弊设计（如固定参考时长）+ 独立代码/轨迹合规审查”。
-- **系统级异构指标归一化（AISimulate SOL + 截断有界分，面向 `rubric` & `calibration`）**：当综合基准包含不同物理量纲（tokens/s、frames/s、steps/h）任务时，利用理论最优参考做无量纲有界归一化 $[0,1]$ 并设 $1.10\times$ 抗抖动门限，避免单一高倍率任务劫持总分。
+- **“OCI 镜像层 + 三作业物理隔离”防评测污染金标准**：当任务允许 Agent 跨目录修改复杂环境/二进制/系统依赖时，严禁让 Verifier 与 Agent 共享容器状态；以内容寻址 OCI 层为唯一交付契约、在干净 Serve/Train 环境中跨 rank 一致重放，并让**永不加载候选层**的独立 Benchmark 作业仅通过外部契约接口打分——彻底封堵一切篡改评测代码与隐藏状态污染。
+- **正负控制准入校准（Negative Controls for Verifier QA）**：在评测器上线前，强制用人为注入的已知缺陷（no-update、错 LR、删 KL/MTP）攻击 Verifier，验证 Judge 自身能稳定报错拒收——直接对应 AutoBench Judge KB 的“白盒正负例契约测试”。
+- **三权分立判分（性能 × 质量门控 × 合规审计）**：Seed TTS“提速且过 WER 门控但篡改 repetition penalty 遭合规否决”的真实案例强力证明：**仅靠输出端自动化指标不足以封堵业务语义捷径**，必须叠加“指标分子防作弊设计（如固定参考时长）+ 独立代码/轨迹合规审查”。
+- **系统级异构指标归一化（AISimulate SOL + 截断有界分）**：当综合基准包含不同物理量纲（tokens/s、frames/s、steps/h）任务时，利用理论最优参考做无量纲有界归一化 $[0,1]$ 并设 $1.10\times$ 抗抖动门限，避免单一高倍率任务劫持总分。
 
 ### 对闭环与校准的延伸启示
 

@@ -20,7 +20,7 @@ evidence_level: partial-access
 primary_urls:
   paper: ''
   code: ''
-  blog: https://xhslink.cn/o/1NiK7fJbNnM
+  blog: ''
   dataset: ''
   social: https://xhslink.cn/o/1NiK7fJbNnM
 one_liner: 关于“Recipe + Runtime”环境合成范式的小红书讨论（原短链 404，仅保留背景整理）。
@@ -34,7 +34,7 @@ builder_stages:
 
 # Agent 环境合成收敛为 Recipe + Runtime 环境合成讨论
 
-> **论文总览**：**[受限访问 `partial-access`]** 本条目记录了团队调研收集的一篇关于 **“Agent 环境合成收敛为 Recipe + Runtime”** 的小红书技术讨论。经直接 HTTP 探测，原短链 `https://xhslink.cn/o/1NiK7fJbNnM` 返回 **HTTP 404**，且公开搜索引擎未索引到该帖全文或具体作者。**本卡片严格区分“原始收录标题/链接状态”与“行业已验证的相关 `Recipe + Runtime` 解耦工程语境”**，不向原帖归因任何未经核实的观点或数据，待人工补录原帖截图/文字后升格。
+> **论文总览**：**[受限访问]** 本条目记录了团队收集的一篇关于 **“Agent 环境合成收敛为 Recipe + Runtime”** 的小红书技术讨论。经直接探测，原短链 `https://xhslink.cn/o/1NiK7fJbNnM` 返回 **HTTP 404**，公开搜索引擎也未收录全文或作者。下文严格区分“原始标题与链接状态”和“行业常见的 Recipe + Runtime 解耦背景”，不归因未经核实的原帖观点，待补充原帖内容后再更新。
 
 ## 1. 论文 / 工作总览
 
@@ -52,28 +52,27 @@ builder_stages:
 
 ### 关键实验发现
 
-- **原帖实证数据**：**不可得（`partial-access`）**。原小红书短链 `https://xhslink.cn/o/1NiK7fJbNnM` 返回 404 且无公开存档，本卡片不编造任何实验数字、系统名称归属或性能结论。
+- **原帖实证数据**：**暂不可得**。原小红书短链 `https://xhslink.cn/o/1NiK7fJbNnM` 返回 404 且无公开存档，此处不编造任何实验数字或结论。
 
 ### 局限与边界
 
-- **短链失效问题**：小红书分享短链（`xhslink.cn`）存在过期、防爬与无公开归档问题，导致自动 `Ingest` 无法读取原帖正文。建议团队在 `Material-Collection/` 收录社交平台精华贴时，同步附带长期可访问链接或脱敏要点摘要；待认领人补充原帖正文后，可由 入库整理 Agent 更新本卡片并升级为 `verified-primary`。
+- **短链失效问题**：小红书分享短链（`xhslink.cn`）存在过期和无公开归档问题，导致无法读取原帖正文。后续在 `Material-Collection/` 收录社交平台帖子时，建议同步附上长期可访问链接或要点摘要，补充原文后再更新本笔记。
 
 ## 2. 任务、环境与数据构造机制
 
-- **对 `02-environment-and-runtime-synthesis` 的架构启示**：
-  - **标准化 AutoBench `Builder` 的输出契约**：AutoBench 的 `Builder Agent System` 不应每次从零手搓容器编排与评测循环，而应被约束为**只生产符合统一 Schema 的 `Recipe`**（目标规格、状态初始化脚本、工具封装、单一真值源任务采样器、状态优先验证器与白盒正负例），统一提交给标准 **Runtime**（如 Harbor/Docker + 探针执行引擎）进行自动化拉起、白盒检查、多基线探针测试与打包交付。
-  - **跨工作印证**：该收敛方向与两项已全文核验的一手 P0 工作高度一致——[`EnvOpt`](./envopt.md) 将 `World → Scene → Task` 与 `control/lab/runtime` 严格分离，[`AutoAutoResearch`](./autoautoresearch.md) 用 `Configgle`（可继承配方）+ `Priml`（统一实验底座）实现跨波次可运行交接。
+- **标准化造题输出契约**：造题流程不需要每次从零重写容器编排和评测循环，而应统一输出符合固定格式的 `Recipe`（目标规格、状态初始化脚本、工具封装、任务采样器、状态优先验证器与白盒正负例），交给标准 `Runtime`（如 Harbor/Docker + 探针执行引擎）完成拉起、校验和试跑。
+- **跨工作印证**：该方向与两项已精读的一手工作高度一致——[`EnvOpt`](./envopt.md) 将 `World → Scene → Task` 与 `control/lab/runtime` 严格分离，[`AutoAutoResearch`](./autoautoresearch.md) 用 `Configgle`（可继承配方）+ `Priml`（统一实验底座）实现跨波次可运行交接。
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-- **Recipe 作为可搜索空间，Runtime 作为固定不动点**：在 AutoBench 的长期演进中，固定且经过严格反作弊加固的 `Runtime` 是保证跨轮对比公平的“物理定律”，而结构化、可继承、可 diff 的 `Recipe` 则是 `Builder Agent` 与 复盘更新 Agent 执行 Git Ratchet 与知识复利演化的“可写表面（writable surface）”。
-- **优先回溯一手实证**：下游 Agent 在查阅 `Recipe + Runtime` 具体落地细节时，应优先钻取已完整核验的 [`src-envopt`](./envopt.md) 与 [`src-autoautoresearch`](./autoautoresearch.md) 卡片及其开源代码实现。
+- **Recipe 作为可演化层，Runtime 作为稳定底座**：将经过防作弊加固、确定性重置的 `Runtime` 固定为跨轮对比的共同底座，把结构化、可继承、可 diff 的 `Recipe` 作为造题迭代的主要改动对象，能显著降低环境维护成本并保证不同轮次结果可比。
+- **优先参考一手开源实现**：查阅 `Recipe + Runtime` 具体落地细节时，建议优先阅读 [`EnvOpt`](./envopt.md) 和 [`AutoAutoResearch`](./autoautoresearch.md) 的笔记与开源代码。
 
 ## 4. 原始资料与溯源
 
 - **原始收录位置**：[`Material-Collection/21-数据合成相关工作.md`](../../Material-Collection/21-数据合成相关工作.md)（序号 3）
 - **原始记录信息**：标题为“Agent 环境合成收敛为 Recipe + Runtime 环境合成讨论”，认领人：周雷竣，备注：“群内前期分享汇总”。
 - **原始链接**：`https://xhslink.cn/o/1NiK7fJbNnM`
-- **证据核验边界（`partial-access`）**：
-  - **已直接核验**：(1) `Material-Collection/21-数据合成相关工作.md` 中的原始收录标题与短链；(2) `curl -sI https://xhslink.cn/o/1NiK7fJbNnM` 返回 `HTTP/2 404`（短链已失效或需 App 态/鉴权访问）；(3) 公开 Web 检索确认未收录该条短链对应的小红书笔记正文、作者名或评论区讨论。
-  - **不可直接访问**：原小红书笔记正文、配图、具体引用的项目/论文清单以及作者提出的具体论断均不可直接读取。**以下第 2–4 节中涉及的 `Recipe + Runtime` 架构拆解仅代表公开社区在 Agentic RL 与环境合成领域的通用工程语境（并显式对照已核验的一手开源实现），绝不代表原帖逐字主张。**
+- **核验说明（部分可访问）**：
+  - **已核实**：原始短链访问返回 `HTTP/2 404`，且公开检索未收录该条小红书笔记正文或作者信息。
+  - **背景说明**：文中关于 `Recipe + Runtime` 的架构拆解整理自公开开源实践（对照 EnvOpt 与 AutoAutoResearch），不代表原帖逐字主张。

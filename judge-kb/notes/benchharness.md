@@ -73,7 +73,7 @@ BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor
 
 **主实验配置（v2）**：以 `GPT-6.1-Sol` 为默认构造骨干、`General-Bench` 为默认数据集池，构建 **16 套定制基准 × 200 题 = 3,200 题**（7 套 Image–Text、5 套 Audio–Text、4 套 Image–Audio–Text；如 Visual Answerability、Textual Misdirection、Diagnostic Evidence、Target-Speaker Tracking、Lyric Interference、Scene Misdirection 等）。
 
-### 3.1 基准质量评估（v2 Table 1：16 基准汇总）
+#### 基准质量评估（v2 Table 1：16 基准汇总）
 - **人工独立双盲审查**（每套抽 50 题由 2 名审稿人独立判 Pass/Fail，采用严格并集规则「任一人判 Fail 即 Fail」；并对全部 200 题在 GPT-6.1-Sol 辅助下由人类做最终正确性裁决）：
   - **Evidence Correspondence（证据对应）**：均值 **99.1%**（9/16 基准达 100.0%）；
   - **Task Alignment（任务对齐）**：均值 **99.6%**（7/16 基准达 100.0%）；
@@ -81,13 +81,13 @@ BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor
 - **双模型 LLM-as-Judge**（`GPT-6.1-Sol` + `Seed-2.1-Turbo` 等权平均，1–5 分映射至 100 分制）：Format Quality、Evidence Correspondence、Task Alignment、Answer Validity 四维均值介于 **98.3–99.9**，且在低分/失败样本上与人类审查呈现高度一致性（Fig 4）。
 - **效率对比（v1 Table 5）**：人工造题 5–6 min/题 vs 系统自动构造 **0.2–0.3 min/题**（~20× 提速）。
 
-### 3.2 破除饱和与模型区分度（v2 Table 2, Table 3, Fig 5 & Fig 6）
+#### 破除饱和与模型区分度（v2 Table 2, Table 3, Fig 5 & Fig 6）
 - **旧数据重铸打破饱和（6 套有原生准确率任务的配对对比）**：同一批模型在原始源样本上准确率已高达 **80.0%–100.0%**，经 BenchHarness 重构为新题后得分下降 **5.8–72.7 pp**，模型对之间的绝对分数差距扩大 **+2.9 至 +27.3 pp**。
 - **高难度与单调尺缩一致性**：
   - 7 套 Image–Text 基准上，9 个开源模型中有 8 个均分低于 65%（如 Qwen3-VL-8B→32B、Qwen3.5-9B→27B 均呈现跨 7 套基准的严格单调尺缩；闭源强模型 GPT-6.1-Sol vs GPT-5.6-Sol、Gemini-3.8-Flash vs 3.6-Flash 亦清晰拉开差距）；
   - 9 套含音频基准上，5 个 Omni 模型均分全部低于 65%（最高 `Qwen3.8-Omni-Flash` 62.9%，4 个 Qwen Omni 模型在全部 9 套基准上排名完全一致）。
 
-### 3.3 骨干模型对比与组件消融（v2 Table 4 & Table 5，3 套跨模态代表基准）
+#### 骨干模型对比与组件消融（v2 Table 4 & Table 5，3 套跨模态代表基准）
 
 | 消融设置（GPT-6.1-Sol 骨干，3 套基准均值） | Task Align. | Answer Valid. | Final Review 通过率 (%) | 核心归因 |
 | :--- | :---: | :---: | :---: | :--- |
@@ -112,10 +112,10 @@ BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor
 
 ## 2. 对评价数据集（Judge）的可借鉴经验
 
-- **`question` & `rubric`（细粒度正交错误归因原则）**：
+- **细粒度正交错误归因原则**：
   - 吸收 BenchHarness（含 v1 Appendix A.2 与 v2 Appendix D）的**严格错误归因纪律**：① 题目语干自洽但未被所给证据支持 → 扣 **证据对应（CQC / Evidence Corr.）** 而非答案一致性（QAC）；② 有效且有证据但可走捷径/太简单 → 保留高格式与高对应分，专扣 **目标信号依赖（TSD）与技能挑战度（SSC）**；③ **由残缺/歧义/破损证据导致的“难”绝不计入有效难度，必须倒扣 CQC/Correctness**！
   - 采用「双审稿人并集严判（任一 Fail 即 Fail）」与「人类 + 双异构 LLM Judge 交叉核对低分尾部」提升评判可信度。
-- **`solvability`（多选题排他性硬检查）**：明确规定多选题正确性 = 题干可解 ∧ 标答满足条件 ∧ **不存在第二个也满足条件的竞争选项**（v2 Appendix D.1）。
+- **多选题排他性硬检查**：明确规定多选题正确性 = 题干可解 ∧ 标答满足条件 ∧ **不存在第二个也满足条件的竞争选项**（v2 Appendix D.1）。
 
 ### 对闭环与校准的延伸启示
 
@@ -131,7 +131,7 @@ BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor
 | **作者 / 机构** | Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue（CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei） |
 | **发布时间** | 2026 年 6 月（v1: 2026-06-04；v2 重大更新版: 2026-11-25，`arXiv:2606.06462v2`） |
 | **来源类型** | `auto-benchmark`（多模态端到端自动化造题 Harness） |
-| **证据等级** | `verified-primary`（直接全文精读 `arXiv:2606.06462v2` 与 `v1` HTML，并核验 GitHub `Shiyun-x/Benchmark-Agent` README 及源码目录结构） |
+| **查阅范围** | 已核验一手原文（直接全文精读 `arXiv:2606.06462v2` 与 `v1` HTML，并核验 GitHub `Shiyun-x/Benchmark-Agent` README 及源码目录结构） |
 | **主要链接** | [Paper](https://arxiv.org/abs/2606.06462) · [Code](https://github.com/Shiyun-x/Benchmark-Agent) · [Project Page](https://benchmarkagent.github.io/) |
 | **原始调研溯源** | [19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md) |
 

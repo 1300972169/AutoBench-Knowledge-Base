@@ -53,7 +53,7 @@ builder_stages:
 
 ### 关键实验发现
 
-### 5.1 Scientific Judge 主测与缩放规律（SciJudgeBench，双序一致准确率 %）
+#### Scientific Judge 主测与缩放规律（SciJudgeBench，双序一致准确率 %）
 
 | 模型 | CS | Math | Physics | Others | **Overall (In-Domain)** | **2025 Temporal OOD (904对)** | **ICLR (611对)** | **Altmetric (599对)** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -71,7 +71,7 @@ builder_stages:
 - **严格防泄漏与反混杂验证**：在严格晚于 Qwen3-2507 发布日的 2025 年 9–12 月子集（194 对）上，Qwen3-4B（68.6% → 80.4%）与 Qwen3-30B（69.6% → 81.4%）均获得 **+11.9 pp** 增益；在同作者/同机构控制集（541 对）与高相似主题控制集（245 对）上增益保持 **+8.3 ~ +11.8 pp**。
 - **通用能力无损（Appendix B.7）**：在 MMLU-Pro、GPQA、MATH、GSM8K、SimpleQA 上，Qwen3-4B 变动仅 −0.5 ~ +0.6 pp，Qwen3-30B 均值变动 −0.22 pp。
 
-### 5.2 Scientific Thinker 立意对齐结果（三强模型多数投票胜率 %）
+#### Scientific Thinker 立意对齐结果（三强模型多数投票胜率 %）
 - **击败基座策略**：用 `SciJudge-Qwen3-4B` 作奖励模型，30B/4B 模型相对各自基座的域内胜率达 **81.5% / 76.5%**，时间 OOD（2025 年 8–12 月 200 篇种子论文）达 **83.0% / 76.0%**；显著高于用未训练基座 `Qwen3-4B-Instruct` 作奖励模型的结果（30B 域内 73.0%、OOD 70.5%）。
 - **对标前沿闭源模型（Table 7）**：`SciThinker-30B` 对 GPT-5.2、GLM-5、Gemini 3 Pro 的域内胜率分别为 **61.0% / 58.5% / 43.0%（均值 54.2%，较基座 30.3% 提升 +23.9 pp）**，时间 OOD 胜率分别为 **59.0% / 61.0% / 42.5%（均值 54.2%，较基座 27.8% 提升 +26.4 pp）**。
 
@@ -83,20 +83,20 @@ builder_stages:
 
 ## 2. 任务、环境与数据构造机制
 
-虽然本文并非沙盒环境合成工作，但其 **Preference-Guided Open-Ended Ideation** 对 AutoBench `Builder KB` 的 `01-task-and-spec-framing` 阶段具有直接迁移价值：
-1. **用偏序锦标赛替代绝对打分筛选开放式造题提案**：当 Builder 从原始业务数据/种子文档提出多个候选 Benchmark 任务构想时，直接让 LLM 打 1–10 绝对分方差极大且易趋同；采用 **Comparison-Based GRPO / 组内循环赛胜率** 配合校准后的 Judge，可持续强化 Builder 提出“低接入摩擦、高通用复用价值、直击核心瓶颈”的高质量问题。
-2. **基于时间/领域/主题分层控制构建“品味训练集”**：若未来 AutoBench 积累足够多的历史 Benchmark 与人类使用/引用/星标/业务采纳反馈，可按本文“同领域+同周期+显著差距阈值”方式构建 `BenchTaste` 偏序集，训练专用 Benchmark 价值裁判。
+虽然本文并非沙盒环境合成工作，但其偏好引导的开放式提案生成机制对任务选题与提案筛选有直接迁移价值：
+1. **用偏序锦标赛替代绝对打分筛选开放式造题提案**：当从原始业务数据或种子文档提出多个候选任务构想时，直接让 LLM 打 1–10 绝对分方差大且易趋同；采用 **Comparison-Based GRPO / 组内循环赛胜率** 配合校准后的裁判，可持续引导生成器提出接入成本低、通用性高、直击核心痛点的高质量题目。
+2. **基于时间/领域/主题分层控制构建“选题品味训练集”**：若积累了足够多的历史 Benchmark 与真实使用/引用/业务采纳反馈，可按本文“同领域 + 同周期 + 显著差距阈值”的方式构造偏序数据集，训练专门的选题排序器。
 3. **定性案例揭示的品味进化方向（Appendix E）**：训练后的 `SciThinker-30B` 相比基座模型，更倾向提出**通用性强、接入成本低、无需重做预训练的训练期算法创新**（如在 RLVR 中加不确定性引导探索奖励 UG-VR，胜过基座提出的修改预训练数据分布方案）。
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-1. **Judge 校准的“偏序 + 双序一致 + 反混杂”三件套**：AutoBench 阶段 1 用少量人工偏序校准 `Judge KB` 时，应标配 **A/B 位置互换一致率** 作为核心度量，并构建“同题不同质 / 同格式不同真值”的对照集，防止 Judge 只学表面格式或题材偏好。
-2. **弱裁判训强生成器（Weak-to-Strong Guidance）的可行性**：用仅 **4B 参数的 `SciJudge-Qwen3-4B`** 就能通过组内循环赛 GRPO 将 **30B 推理模型** 对前沿模型的胜率从 30.3% 推到 54.2%——这提示 AutoBench 的冻结 Judge 不必一味堆超大模型，轻量但经偏序精校的专项 Judge 即可高性价比驱动 Builder 迭代。
-3. **补齐“品味 × 执行”闭环**：本文解决了“什么是好方向/好问题（Taste）”，而 `AutoAutoResearch`、`Recursive` 与 `EnvOpt` 解决了“真实沙盒执行与防 Reward Hacking”——两者耦合正是下一代 Auto-Research / AutoBench 的完整形态。
+1. **用成对循环赛筛选候选题目提案**：开放式造题很难定义绝对高分标尺，采用组内两两比较胜率排序比单点打分稳定得多，能有效挑出高价值题目构想。
+2. **轻量偏序裁判即可引导更强的生成器**：仅 4B 参数的 `SciJudge-Qwen3-4B` 就通过组内循环赛 GRPO 将 30B 推理模型对前沿模型的胜率从 30.3% 推至 54.2%，说明造题筛选阶段不必盲目堆最大模型，经偏序精校的轻量专项裁判性价比很高。
+3. **把“选题品味”与“沙盒可执行验证”结合**：本文解决的是“选什么好问题（Taste）”，而 `AutoAutoResearch`、`Recursive` 与 `EnvOpt` 解决的是“可验证沙盒执行”，两者结合才能既保证题目有价值又保证可落地评测。
 
 ## 4. 原始资料与溯源
 
 - **原始收录位置**：[`Material-Collection/20-AutoResearch-相关工作.md`](../../Material-Collection/20-AutoResearch-相关工作.md)（序号 1）
 - **作者与机构**：Jingqi Tong, Mingzhe Li, Hangcheng Li, Yongzhuo Yang, Yurong Mou, Xinchi Chen, Jun Zhao, Ning Ding, Xuanjing Huang, Yu-Gang Jiang, Xipeng Qiu 等（上海创智学院、OpenMOSS Team、复旦大学、清华大学、中南大学）
 - **核心链接**：[arXiv 2603.14473](https://arxiv.org/abs/2603.14473)（v1 2026-03-15，v3 2026-08-19） · [GitHub 仓库](https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste)（Apache-2.0） · [Hugging Face 合集](https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste) · [项目页](https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/) · [在线 Demo](https://paperank.open-moss.com/)
-- **证据核验范围（`verified-primary`）**：已直接精读 arXiv `2603.14473v3` 全文（含正文与 Appendix A–F）及官方 GitHub README。
+- **查阅范围**：已直接精读 arXiv `2603.14473v3` 全文（含正文与 Appendix A–F）及官方 GitHub README。

@@ -100,9 +100,9 @@ builder_stages:
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-- **官方配方转 Harbor 任务管线（面向 `task-framing` & `env-runtime`）**：直接锚定生产级开源生态官方 Cookbook/Docs，将其冻结为 `launch.sh` + 哈希锁定资产的 $(I, E, V)$ 任务包，保障题目 100% 源自真实高价值生产痛点。
-- **Full Suite + 低算力代表性 Lite Set 分层发布模式（面向 `difficulty-scaling` & `env-runtime`）**：高成本生产级基准同步维护保留跨引擎、跨模态覆盖的 1-GPU Lite 子集，兼顾“工业上限测量”与“高频低成本迭代探针”。
-- **确定性事件/前缀回放负载构造（面向 `ground-truth` & `env-runtime`）**：用真实 Agent 轨迹重建保长度与保 prefix-sharing 结构的 Mooncake 确定性回放，以及在逻辑 chunk 边界（而非墙钟时间）注入交互事件，确保高并发/长程交互系统评测高度可复现。
+- **官方配方转 Harbor 任务管线**：直接锚定生产级开源生态官方 Cookbook/Docs，将其冻结为 `launch.sh` + 哈希锁定资产的 $(I, E, V)$ 任务包，保障题目 100% 源自真实高价值生产痛点。
+- **Full Suite + 低算力代表性 Lite Set 分层发布模式**：高成本生产级基准同步维护保留跨引擎、跨模态覆盖的 1-GPU Lite 子集，兼顾“工业上限测量”与“高频低成本迭代探针”。
+- **确定性事件/前缀回放负载构造**：用真实 Agent 轨迹重建保长度与保 prefix-sharing 结构的 Mooncake 确定性回放，以及在逻辑 chunk 边界（而非墙钟时间）注入交互事件，确保高并发/长程交互系统评测高度可复现。
 
 ### 对闭环与演化的延伸启示
 

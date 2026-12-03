@@ -90,10 +90,10 @@ FreshStack 的核心评估革新是从“传统文档独立相关性”转向**�
 
 ## 3. 对评价数据集（Judge）的可借鉴经验
 
-- **长文本/复杂题的原子事实点（Nugget）降维评判范式（`rubric` / `solvability`）**：当题目长达数百 tokens 且包含多重子诉求（如代码排错+迁移配置）时，直接判断“整题-整文档/整回答相关性”极易模糊失真；先将参考解拆为原子 Nugget（Grading Notes 风格），再对每个 Nugget 做二元 `support` 核验，可大幅降低 Judge 歧义并支持批量 $n+k$ 推理降本。
-- **多样性与覆盖率联合指标取代单一相关性（`rubric`）**：对检索/证据收集阶段评测，采用 `α-nDCG@k`（惩罚重复覆盖同一事实点）+ `Coverage@k`（度量原子要点覆盖率），防止检索器靠返回 10 篇高度雷同文档刷高传统 Recall/nDCG。
-- **LLM 自动标注器的三维定量体检配方（`calibration`）**：对自动生成的 Rubric/Nugget 项，采用 FreshStack 的 `(Precision, Recall, Groundedness)` 三指标人工抽检（检查幻觉项 $A$、冗余次要项 $B$、漏缺要点数 $C$），并重点审计**末尾位置 Nugget 的冗余退化现象**（实证占 Precision 错误近 50%）。
-- **知识截止日污染探针（`solvability` / `calibration`）**：对比不同知识截止日期模型的闭卷分数跳升（如 GPT-4o Oct-2023 vs GPT-4.1 Jun-2024），量化公开来源 Benchmark 的时间窗口污染程度。
+- **长文本/复杂题的原子事实点（Nugget）降维评判范式**：当题目长达数百 tokens 且包含多重子诉求（如代码排错+迁移配置）时，直接判断“整题-整文档/整回答相关性”极易模糊失真；先将参考解拆为原子 Nugget（Grading Notes 风格），再对每个 Nugget 做二元 `support` 核验，可大幅降低 Judge 歧义并支持批量 $n+k$ 推理降本。
+- **多样性与覆盖率联合指标取代单一相关性**：对检索/证据收集阶段评测，采用 `α-nDCG@k`（惩罚重复覆盖同一事实点）+ `Coverage@k`（度量原子要点覆盖率），防止检索器靠返回 10 篇高度雷同文档刷高传统 Recall/nDCG。
+- **LLM 自动标注器的三维定量体检配方**：对自动生成的 Rubric/Nugget 项，采用 FreshStack 的 `(Precision, Recall, Groundedness)` 三指标人工抽检（检查幻觉项 $A$、冗余次要项 $B$、漏缺要点数 $C$），并重点审计**末尾位置 Nugget 的冗余退化现象**（实证占 Precision 错误近 50%）。
+- **知识截止日污染探针**：对比不同知识截止日期模型的闭卷分数跳升（如 GPT-4o Oct-2023 vs GPT-4.1 Jun-2024），量化公开来源 Benchmark 的时间窗口污染程度。
 
 ### 对闭环与校准的延伸启示
 

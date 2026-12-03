@@ -88,9 +88,9 @@ builder_stages:
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-- **四元标准 Trace 契约（`Definition / Workload / Solution / Evaluation`，面向 `task-framing` & `env-runtime`）**：将题目语义规范、真实负载分布、候选方案与不可变评测记录彻底解耦为结构化 Schema，且严禁可选参数/隐式行为开关（反歧义原则）——使 Benchmark 从静态题库升级为可跨框架复用（如直接被 `SOL-ExecBench` 复用）、可持续演进的数据基础设施。
-- **生产流量抓取 + 性能感知去重配方（面向 `task-framing` & `probe-filtering`）**：直接从真实引擎服务真实流量（ShareGPT）抽取算子调用，按性能敏感轴（batch/seq len）去重并按值敏感度决定落盘 `safetensors` 还是存随机种子，完美兼顾真实分布、多样性与存储成本。
-- **AOT/JIT 混合零侵入挂钩（面向 `env-runtime`）**：`apply()` 模式展示了如何把 Benchmark 验证通过的组件直接回流到真实生产软件中做端到端检验（验证局部指标能否转化为系统收益）。
+- **四元标准 Trace 契约（`Definition / Workload / Solution / Evaluation`）**：将题目语义规范、真实负载分布、候选方案与不可变评测记录彻底解耦为结构化 Schema，且严禁可选参数/隐式行为开关（反歧义原则）——使 Benchmark 从静态题库升级为可跨框架复用（如直接被 `SOL-ExecBench` 复用）、可持续演进的数据基础设施。
+- **生产流量抓取 + 性能感知去重配方**：直接从真实引擎服务真实流量（ShareGPT）抽取算子调用，按性能敏感轴（batch/seq len）去重并按值敏感度决定落盘 `safetensors` 还是存随机种子，完美兼顾真实分布、多样性与存储成本。
+- **AOT/JIT 混合零侵入挂钩**：`apply()` 模式展示了如何把 Benchmark 验证通过的组件直接回流到真实生产软件中做端到端检验（验证局部指标能否转化为系统收益）。
 
 ### 对闭环与演化的延伸启示
 

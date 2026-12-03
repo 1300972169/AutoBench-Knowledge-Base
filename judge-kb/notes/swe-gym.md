@@ -81,8 +81,8 @@ SWE-Gym 通过三层资产闭环打通“环境构建 → 策略训练 → 验�
 
 ## 3. 对评价数据集（Judge）的可借鉴经验
 
-- **`rule-based-quality`（$s^{(4)}$ Git 历史与沙箱信息泄漏硬审计）**：SWE-Gym 踩坑的 `SWE-bench #465` 类 Git 快捷作弊是代码类 Benchmark 的头号高危漏洞——Judge KB 必须把 **Git 提交历史截断、reflog/tags/stash 清理、测试文件与未来 commit 剥离** 列入所有代码容器的 P0 必查防作弊项。
-- **`calibration`（验证器/裁判模型训练的分布混合法则）**：在构建学习型 Judge / ORM 时，**严禁仅用单一强模型（纯 off-policy）轨迹训练**（会导致分布外早熟饱和），必须混合被测模型自身的 on-policy 与强教师 off-policy 正负平衡轨迹，并优先评估 LoRA 正则化与 Best@K vs Pass@K 差距作为 Judge 判别效率指标。
+- **Git 历史与沙箱信息泄漏硬审计**：SWE-Gym 踩坑的 `SWE-bench #465` 类 Git 快捷作弊是代码类 Benchmark 的头号高危漏洞——Judge KB 必须把 **Git 提交历史截断、reflog/tags/stash 清理、测试文件与未来 commit 剥离** 列入所有代码容器的必查防作弊项。
+- **验证器/裁判模型训练的分布混合法则**：在构建学习型 Judge / ORM 时，**严禁仅用单一强模型（纯 off-policy）轨迹训练**（会导致分布外早熟饱和），必须混合被测模型自身的 on-policy 与强教师 off-policy 正负平衡轨迹，并优先评估 LoRA 正则化与 Best@K vs Pass@K 差距作为 Judge 判别效率指标。
 
 ### 对闭环与校准的延伸启示
 

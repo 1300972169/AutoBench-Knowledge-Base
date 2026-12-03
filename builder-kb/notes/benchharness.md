@@ -74,7 +74,7 @@ BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor
 
 **主实验配置（v2）**：以 `GPT-6.1-Sol` 为默认构造骨干、`General-Bench` 为默认数据集池，构建 **16 套定制基准 × 200 题 = 3,200 题**（7 套 Image–Text、5 套 Audio–Text、4 套 Image–Audio–Text；如 Visual Answerability、Textual Misdirection、Diagnostic Evidence、Target-Speaker Tracking、Lyric Interference、Scene Misdirection 等）。
 
-### 3.1 基准质量评估（v2 Table 1：16 基准汇总）
+#### 基准质量评估（v2 Table 1：16 基准汇总）
 - **人工独立双盲审查**（每套抽 50 题由 2 名审稿人独立判 Pass/Fail，采用严格并集规则「任一人判 Fail 即 Fail」；并对全部 200 题在 GPT-6.1-Sol 辅助下由人类做最终正确性裁决）：
   - **Evidence Correspondence（证据对应）**：均值 **99.1%**（9/16 基准达 100.0%）；
   - **Task Alignment（任务对齐）**：均值 **99.6%**（7/16 基准达 100.0%）；
@@ -82,13 +82,13 @@ BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor
 - **双模型 LLM-as-Judge**（`GPT-6.1-Sol` + `Seed-2.1-Turbo` 等权平均，1–5 分映射至 100 分制）：Format Quality、Evidence Correspondence、Task Alignment、Answer Validity 四维均值介于 **98.3–99.9**，且在低分/失败样本上与人类审查呈现高度一致性（Fig 4）。
 - **效率对比（v1 Table 5）**：人工造题 5–6 min/题 vs 系统自动构造 **0.2–0.3 min/题**（~20× 提速）。
 
-### 3.2 破除饱和与模型区分度（v2 Table 2, Table 3, Fig 5 & Fig 6）
+#### 破除饱和与模型区分度（v2 Table 2, Table 3, Fig 5 & Fig 6）
 - **旧数据重铸打破饱和（6 套有原生准确率任务的配对对比）**：同一批模型在原始源样本上准确率已高达 **80.0%–100.0%**，经 BenchHarness 重构为新题后得分下降 **5.8–72.7 pp**，模型对之间的绝对分数差距扩大 **+2.9 至 +27.3 pp**。
 - **高难度与单调尺缩一致性**：
   - 7 套 Image–Text 基准上，9 个开源模型中有 8 个均分低于 65%（如 Qwen3-VL-8B→32B、Qwen3.5-9B→27B 均呈现跨 7 套基准的严格单调尺缩；闭源强模型 GPT-6.1-Sol vs GPT-5.6-Sol、Gemini-3.8-Flash vs 3.6-Flash 亦清晰拉开差距）；
   - 9 套含音频基准上，5 个 Omni 模型均分全部低于 65%（最高 `Qwen3.8-Omni-Flash` 62.9%，4 个 Qwen Omni 模型在全部 9 套基准上排名完全一致）。
 
-### 3.3 骨干模型对比与组件消融（v2 Table 4 & Table 5，3 套跨模态代表基准）
+#### 骨干模型对比与组件消融（v2 Table 4 & Table 5，3 套跨模态代表基准）
 
 | 消融设置（GPT-6.1-Sol 骨干，3 套基准均值） | Task Align. | Answer Valid. | Final Review 通过率 (%) | 核心归因 |
 | :--- | :---: | :---: | :---: | :--- |
@@ -113,9 +113,9 @@ BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor
 
 ## 2. 对建造数据集（Builder）的可借鉴经验
 
-- **`task-framing`（Design–Grounding–Allocation 闭环回退）**：面对宽泛自然语言需求 $Q$，先拆正交可测子任务、再拿真实 Dataset Card 做**样本级可行性抽检（Assess）与蓝图起草（Plan）**，若某子任务在 $D_{\text{raw}}$ 中无数据支撑则立即回退修订需求，彻底杜绝“空中楼阁式造题”。
-- **`ground-truth`（结构化 Executor 流水线是良率生命线）**：消融证实 `w/o Executor` 会让 Final Review 通过率从 **76.7% 暴跌至 18.8%**！AutoBench Builder 绝不能把数据源和工具一股脑丢给单轮自由 Agent，必须强制拆成「2–3 备选 Proposal + 外部检索取证 → 显式 Design（含干扰项区分依据）→ 参数化工具 Generation → Initial Review → Repair → 独立 Final Review」六步受控状态机，并配未使用样本自动补货机制。
-- **`difficulty-scaling`（旧标注数据重铸 + 错题/正例对比精炼）**：
+- **Design–Grounding–Allocation 闭环回退**：面对宽泛自然语言需求 $Q$，先拆正交可测子任务、再拿真实 Dataset Card 做**样本级可行性抽检（Assess）与蓝图起草（Plan）**，若某子任务在 $D_{\text{raw}}$ 中无数据支撑则立即回退修订需求，彻底杜绝“空中楼阁式造题”。
+- **结构化 Executor 流水线是良率生命线**：消融证实 `w/o Executor` 会让 Final Review 通过率从 **76.7% 暴跌至 18.8%**！AutoBench Builder 绝不能把数据源和工具一股脑丢给单轮自由 Agent，必须强制拆成「2–3 备选 Proposal + 外部检索取证 → 显式 Design（含干扰项区分依据）→ 参数化工具 Generation → Initial Review → Repair → 独立 Final Review」六步受控状态机，并配未使用样本自动补货机制。
+- **旧标注数据重铸 + 错题/正例对比精炼**：
   - 无需从零采集昂贵数据，利用参数化多模态干扰/退化/误导工具（重叠说话人、歌词干扰、跨模态误导评论、图像可控退化、隐式线索外链推理）即可把已饱和数据集（80–100%）改造成低分高区分度新题；
   - `Guidance Agent` 在精炼难度前**必须先核验错题本身标答无误**，再将「已核实错题」与「相近答对控制组」对比提炼机理指导（无充分证据则宁缺毋滥返回空指导），完美防止把噪声错题放大成废题。
 
@@ -133,7 +133,7 @@ BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor
 | **作者 / 机构** | Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue（CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei） |
 | **发布时间** | 2026 年 6 月（v1: 2026-06-04；v2 重大更新版: 2026-11-25，`arXiv:2606.06462v2`） |
 | **来源类型** | `auto-benchmark`（多模态端到端自动化造题 Harness） |
-| **证据等级** | `verified-primary`（直接全文精读 `arXiv:2606.06462v2` 与 `v1` HTML，并核验 GitHub `Shiyun-x/Benchmark-Agent` README 及源码目录结构） |
+| **查阅范围** | 已核验一手原文（直接全文精读 `arXiv:2606.06462v2` 与 `v1` HTML，并核验 GitHub `Shiyun-x/Benchmark-Agent` README 及源码目录结构） |
 | **主要链接** | [Paper](https://arxiv.org/abs/2606.06462) · [Code](https://github.com/Shiyun-x/Benchmark-Agent) · [Project Page](https://benchmarkagent.github.io/) |
 | **原始调研溯源** | [19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md) |
 

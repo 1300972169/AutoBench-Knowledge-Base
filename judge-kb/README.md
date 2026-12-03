@@ -4,7 +4,7 @@
 
 ## 实验经验
 
-- `2026-12-03` · [冷启动总结：35 篇文献中的 Judge 观察](./experiences/kb-bootstrap_2026-12-03.md)
+- `2026-12-03` · [首批 35 篇文献调研总结（Judge 视角）](./experiences/kb-bootstrap_2026-12-03.md)
 
 全部记录与更新说明见 [experiences/](./experiences/README.md)，新增经验参考 [TEMPLATE.md](./experiences/TEMPLATE.md)。
 
@@ -22,7 +22,7 @@
 - **[ViDoRe V3](./notes/vidore-v3.md)**（[论文](https://aclanthology.org/2026.acl-long.755/) · [代码](https://github.com/illuin-tech/vidore-benchmark) · [博客](https://huggingface.co/blog/QuentinJG/introducing-vidore-v3) · [数据](https://huggingface.co/collections/vidore/vidore-benchmark-v3)） — 多模态企业 RAG 基准，用 6-LLM 闭卷分层、高召回预筛与 5 次重复稳定性压测校准裁判。
 - **[AutoBenchmark (Meta RAM)](./notes/autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
 - **[BizFinBench.v2](./notes/bizfinbench-v2.md)**（[论文](https://arxiv.org/abs/2601.06401) · [代码](https://github.com/HiThink-Research/BizFinBench.v2) · [博客](https://hithink-research.github.io/BizFinBench.v2/) · [数据](https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2)） — 28,860 题中美金融基准，采用全规则判分与含滑点手续费的实时模拟盘评估。
-- **[数据 Taste (DatumWell)](./notes/data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开元信息）。
+- **[数据 Taste (DatumWell)](./notes/data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
 
 ### Rubric 与评分设计
 

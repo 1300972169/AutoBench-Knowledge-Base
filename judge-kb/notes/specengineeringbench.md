@@ -76,11 +76,11 @@ SpecEngineeringBench 将每个实例形式化为四元组 $(r_i, d_i, e_i, B_i)$
 
 ## 3. 对评价数据集（Judge）的可借鉴经验
 
-- **`rule-based-quality`（$s^{(4)}$ 严防“高通过率 + 高覆盖率 = 高质量测试”假象）**：
+- **严防“高通过率 + 高覆盖率 = 高质量测试”假象**：
   - 证伪了仅用测试通过率（HP）或代码行覆盖率（EC/CFG）作为代码/测试类 Verifier 质量代理的常见误区——**高达 67.44% 的 Agent 写出的测试是“对错通吃”的无判别力空壳断言（Implementation-as-Oracle）**。
   - Judge KB 审查任何代码类评测脚本或生成测试时，必须强制执行**差分双快照判别校验（Fail-on-Buggy & Pass-on-Fixed 的 F2P 检查）**，而非只测正例通过或行覆盖。
-- **`rule-based-quality`（网络隔离与完整性记分审计）**：Harbor `nftables` 出网阻断 + 独立 Verifier 镜像 + `specbench score --require-complete` 严禁跳过崩溃样本 + 区分无提交的 pooled 分母处理，是高可信执行类基准的工程标配。
-- **`question`（$s^{(1)}$ 反线索泄漏检查）**：为软件工程题提供清晰审题标准——若题干自带堆栈、目标函数名或单 Bug 提示，实为“局部代码补全”而非真实规格验证。
+- **网络隔离与完整性记分审计**：Harbor `nftables` 出网阻断 + 独立 Verifier 镜像 + `specbench score --require-complete` 严禁跳过崩溃样本 + 区分无提交的 pooled 分母处理，是高可信执行类基准的工程标配。
+- **反线索泄漏检查**：为软件工程题提供清晰审题标准——若题干自带堆栈、目标函数名或单 Bug 提示，实为“局部代码补全”而非真实规格验证。
 
 ### 对闭环与校准的延伸启示
 

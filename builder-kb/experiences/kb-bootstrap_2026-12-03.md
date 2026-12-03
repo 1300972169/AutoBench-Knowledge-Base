@@ -2,7 +2,7 @@
 object_type: ExperienceNote
 id: exp-builder-kb-bootstrap-2026-12-03
 kb_type: builder
-title: "冷启动总结：35 篇文献中的 Builder 观察"
+title: "首批 35 篇文献调研总结（Builder 视角）"
 benchmark_or_topic: kb-bootstrap
 date: "2026-12-03"
 domains:
@@ -32,14 +32,14 @@ sources:
 status: active
 ---
 
-# 冷启动总结：35 篇文献中的 Builder 观察（2026-12-03）
+# 首批 35 篇文献调研总结（Builder 视角，2026-12-03）
 
 整理自首批 35 篇 Builder 相关论文与开源项目，按主题查阅完整笔记见 [Builder KB 索引](../README.md)。
 
 ## 1. 实证中最反复出现的有效机制
 
 - **单一真值源同步派生**：[EnvOpt](../notes/envopt.md) 从同一个 `World → Scene → Task` 真值对象同步派生用户请求、用户事实与状态优先 Checker，配合白盒契约测与行为探针，将可学习任务率从 21.4% 提至 58.5%（2.7×）；[MediaStormBench-CameraLog](../notes/mediastormbench-cameralog.md) 用一套厂商公式代码库同时派生正负例与解析基线。
-- **有抓手的 Grounding 与结构化造题流程**：[AutoBenchmark (Meta RAM)](../notes/autobenchmark-meta-ram.md) 证明无约束自主造题迅速饱和（Opus-5 98.0），挂载细粒度 Spec + 只读 Grounding 语料后得分立降 28–46.5 分；[BenchHarness](../notes/benchharness.md) 显示结构化执行状态机将终审通过率从 18.8% 拉升至 76.7%。
+- **挂载真实语料与结构化造题流程**：[AutoBenchmark (Meta RAM)](../notes/autobenchmark-meta-ram.md) 证明无约束自主造题迅速饱和（Opus-5 98.0），挂载细粒度 Spec + 只读 Grounding 语料后得分立降 28–46.5 分；[BenchHarness](../notes/benchharness.md) 显示结构化执行状态机将终审通过率从 18.8% 拉升至 76.7%。
 - **隔离容器与冻结快照**：高口碑基准普遍采用 Harbor/Docker 断网沙箱与日期冻结快照（[CoworkEnv](../notes/coworkenv.md)、[BrowseComp-Plus](../notes/browsecomp-plus.md)、[BankerToolBench](../notes/bankertoolbench.md)）；[FreshStack](../notes/freshstack.md) 用固定 GitHub 快照 + 多检索器 Oracle 池化把整套造题成本压到约 270 美元。
 - **程序化真值与连续/稀疏指标破饱和**：[FinMathBench](../notes/finmathbench.md) 用 148 条可执行公式 + 反向变量遮蔽保证答案零误差；[SOL-ExecBench](../notes/sol-execbench.md) 用硬件光速上界 `SOL Score`（$r=0.981$）替代失真的相对加速比（$r=0.10$）；[metabench](../notes/metabench.md) 用 IRT 稀疏选点以 <3% 题量达成 0.582% 总榜 RMSE。
 
@@ -61,6 +61,6 @@ status: active
 
 ## 4. 后续实验待探索问题
 
-1. **成本与区分度甜点**：结合真实 Grounding 语料与多基线行为探针，最低多少构建成本即可达到稳定的高区分度？
-2. **跨任务泛化**：造题经验沉淀到 `builder-kb/experiences/` 后，哪些经验在跨领域迁移时依然有效、哪些只对单域生效？
-3. **后续回写约定**：每次造完一个新 Benchmark 后，在本目录新增 `<benchmark>_YYYY-MM-DD.md`，重点记录**候选到入库的真实留存率、有效合成策略、废题根因与踩坑教训**。
+1. **成本与区分度的平衡点**：结合真实 Grounding 语料与多基线行为探针，最低多少构建成本即可达到稳定的高区分度？
+2. **跨任务泛化**：造题经验记录到 `builder-kb/experiences/` 后，哪些做法在跨领域迁移时依然有效、哪些只对单域生效？
+3. **后续记录重点**：每次造完新 Benchmark 后，重点记录**候选到入库的真实留存率、有效合成策略、废题根因与踩坑教训**。

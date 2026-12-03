@@ -52,7 +52,7 @@ Recursive 的系统围绕“**提出构想 → 编写实现 → 运行实验 →
 
 ### 关键实验发现
 
-### 5.1 三大基准核心成绩汇总
+#### 三大基准核心成绩汇总
 
 | 基准 | 任务类型 | 核心指标 | 此前 SoTA | Recursive 成绩 | 关键提升与复现统计 |
 | :--- | :--- | :--- | :---: | :---: | :--- |
@@ -60,7 +60,7 @@ Recursive 的系统围绕“**提出构想 → 编写实现 → 运行实验 →
 | **NanoGPT Speedrun (Track 1)** | 8×H100 训至 FineWeb val loss ≤ 3.28 | 训练耗时 ↓ ($p < 0.01$) | 79.7 s（官方 #83）<br>80.61 s（同硬件 10 次实测） | **77.5 s**（博客报告）<br>**77.34 ± 0.20 s**（仓库 13 次日志，$p=0.0078$）<br>**185.42 s**（从 ~15 min 弱起点） | 较官方快 **2.2 s**、同硬件净快 **3.3 s**；弱起点数天内追平人类 2025 年 5 月 ~180 s 水平 |
 | **SOL-ExecBench** | 235 个真实工作负载 GPU Kernel（B200） | Mean SOL Score ↑（0.5=PyTorch，1.0=硬件极限） | 0.699 | **0.754** | 与理论最优 1.0 的差距缩小 **18%**；开源 10 例中最高达 **0.934**（`012_gqa_paged_decode`）与 **0.906**（`032_nvfp4_moe`） |
 
-### 5.2 系统自动发现的代表性复合技术（非单一技巧，而是跨层组合）
+#### 系统自动发现的代表性复合技术（非单一技巧，而是跨层组合）
 - **NanoChat（由 H100 搜索迁移至 B200）**：受类似 DeepSeek Engram 稀疏查找思路启发，在 50M 模型上引入 1–2B 稀疏参数的**多层差异哈希 Bigram/Trigram 值嵌入表**并用学习门控混入 Attention Value 路径；弱起点分支则独立收敛出 token-shifting、评测前权重平均与字节级特征嵌入。
 - **NanoGPT Speedrun `from_best`（77.34 s，对比 #83 的 5 项核心改动）**：(1) 前向 QKV+输出投影全用 `float8_e4m3`（反向与评测保持 bf16）；(2) NorMuon 优化器注入退火 SGLD/Langevin 探索噪声；(3) 对 Bigram/Value 嵌入采用 Cautious（符号一致）Adam；(4) 更精简的融合 $\text{ReLU}^2$-MLP Triton 核（前向只存 `post = relu(pre)²`，反向核内开方重建，省去整张 $(M,N)$ HBM 往返）；(5) 调度与配对头层数重调。
 - **NanoGPT Speedrun `from_unoptimized`（185.4 s）**：无需 FP8 Attention 或外部 FlashAttention-3，仅用 PyTorch 原生 FlexAttention 组合出**拼接流注意力（stitched-stream attention）**、逐层滑窗金字塔、窄 4 头注意、FP8 MLP + 融合 softcapped 交叉熵核及 Muon 微批子步进。
@@ -73,22 +73,23 @@ Recursive 的系统围绕“**提出构想 → 编写实现 → 运行实验 →
 
 ## 2. 任务、环境与数据构造机制
 
-虽然本文聚焦求解侧的 Auto-Research 系统而非造题框架，但其实验设计对 AutoBench `Builder KB`（`04-difficulty-and-saturation-breaking`、`05-behavior-probe-and-filtering`）有三项直接启发：
+虽然本文聚焦求解侧的自主研究系统，但其选用的三套基准对造题与难度设计有三项直接启发：
 
 1. **用连续物理/硬件极限上界打破 Benchmark 饱和**：
    - 与 0/1 准确率很快饱和不同，NanoChat（固定时间压低 BPB）、NanoGPT Speedrun（固定质量压低耗时）与 SOL-ExecBench（以解析计算的硬件 Speed-of-Light 为 1.0 上界、优化 PyTorch 为 0.5 基线）都提供**极高且连续的优化空间**，使得人类迭代两年（83 条纪录）后仍有清晰可测的区分度。
 2. **双起点测试防“局部微调假象”（From-SOTA + From-Weak Baseline）**：
-   - 在 NanoChat 和 NanoGPT Speedrun 上均同时测试“从当前最强社区解出发”与“从朴素弱基线出发”（Vanilla Transformer + AdamW；NanoGPT 早期 #5 约 15 分钟 Python 版）。结果发现从弱基线出发不仅能追平/超越社区最优，还收敛到了**截然不同的架构与优化组合路径**——提示 AutoBench 在构建开放优化类基准时，可设置不同起点的分层基线以区分“微调能力”与“从零组装技术栈能力”。
-3. **跨任务联合环境池促进模式复用**：SOL-ExecBench 联合运行 235 个任务时产生的跨算子模式迁移，反过来提示 `Builder KB` 在构建合成任务族时应设计具备**结构相关性但参数/拓扑多样的任务集群**，以测量 Agent 的跨任务抽象与迁移能力。
+   - 在 NanoChat 和 NanoGPT Speedrun 上均同时测试“从当前最强社区解出发”与“从朴素弱基线出发”（Vanilla Transformer + AdamW；NanoGPT 早期 #5 约 15 分钟 Python 版）。结果发现从弱基线出发不仅能追平/超越社区最优，还收敛到了**截然不同的架构与优化组合路径**——在构建开放优化类基准时，可设置不同起点的分层基线以区分“微调能力”与“从零组装技术栈能力”。
+3. **跨任务联合环境池促进模式复用**：SOL-ExecBench 联合运行 235 个任务时产生的跨算子模式迁移，说明构造合成任务族时可设计**结构相关但参数与拓扑多样的任务集群**，以测试 Agent 的跨任务抽象与迁移能力。
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-1. **反作弊必须成为动态进化的一等公民**：AutoBench 的 `Judge KB` 冻结策略（前 $N$ 轮校准后冻结）在面对极强持续搜索的 `Builder` 或 `Solver` 时存在被逐步摸透并 Hack 的风险——`Recursive` 的实证提示，**规则与反作弊审计（$s^{(4)}$）需引入周期性红队/对抗探针更新机制**，不能静态一劳永逸。
-2. **统计显著性与同环境基线重跑不可省略**：AutoBench 评测任何迭代改进（包括 复盘更新 Agent 决定是否保留一次知识库或造题策略修改的 Git Ratchet）时，都应仿照本工作在**完全一致的硬件/推理配置下多 seed 对照并检验统计显著性**，避免把随机波动或环境漂移误判为算法进步。
+1. **按三项选型标准筛选适合迭代的基准任务**：优先选择反馈周期短（秒级到分钟级）、核心指标清晰低方差、且存在客观数学/数值契约可做防作弊加固的任务形态。
+2. **构造无顶棚的连续优化空间与分层起点**：针对易饱和的领域，优先采用物理极限上界（如硬件光速上界）或固定预算压极值指标，并配置强/弱双起点检验不同层次的求解能力。
+3. **在相同硬件配置下多 seed 校验题目方差**：发题前务必在完全一致的硬件和推理环境下多 seed 试跑，确认任务基线稳定、差异具备统计显著性，避免把环境波动当成真实难度区分度。
 
 ## 4. 原始资料与溯源
 
 - **原始收录位置**：[`Material-Collection/20-AutoResearch-相关工作.md`](../../Material-Collection/20-AutoResearch-相关工作.md)（序号 3）
 - **发布机构与时间**：Recursive Superintelligence, Inc.，2026 年 10 月 18 日
 - **核心链接**：[官方技术博客](https://recursive.com/updates/first-steps-toward-automated-ai-research) · [开源产物仓库 `recursive-org/first-steps-toward-automated-ai-research`](https://github.com/recursive-org/first-steps-toward-automated-ai-research)（Apache-2.0，衍生训练脚本保留 MIT 声明）
-- **证据核验范围（`verified-primary`）**：已直接精读 `recursive.com/updates/first-steps-toward-automated-ai-research` 全文，以及开源仓库根 README 与全部三个子目录 README（`nanoGPT_speedrun/README.md`、`SOL-ExecBench/README.md`、`nanochat_autoresearch/README.md`）与文件清单。
+- **查阅范围**：已直接精读 `recursive.com/updates/first-steps-toward-automated-ai-research` 全文，以及开源仓库根 README 与全部三个子目录 README（`nanoGPT_speedrun/README.md`、`SOL-ExecBench/README.md`、`nanochat_autoresearch/README.md`）与文件清单。

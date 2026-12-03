@@ -81,13 +81,13 @@ CameraLogBench 在每个视频样本上绑定 **3 个联动多选题**（真实�
 
 ## 3. 对评价数据集（Judge）的可借鉴经验
 
-- **`rule-based-quality`（$s^{(4)}$ 反先验捷径探针套餐：Anti-Shortcut Diagnostic Battery）**：
+- **反先验捷径探针套餐：Anti-Shortcut Diagnostic Battery**：
   - CameraLogBench 贡献了可直接制度化进入 Judge KB 的四件套防猜题审计手段：
     1. **`text_only` 盲测门禁**：无输入上下文/无图像时测得拒答率须近 100%，排除题面与选项泄漏；
     2. **`answer_absent` 缺真值拒答探针**：复制原题并删掉正确选项（答案转为“无法确定”），审计原题答对样本是否出现高 Switch Rate，直接戳穿“背先验/靠伪相关猜对”；
     3. **选项轮换（CircularEval）+ 等权宏平均（Per-Class Avg.）+ 众数基线对照**：严防类别不平衡与选项位置偏置虚抬分数；
     4. **同语义反事实重编码（Re-encoding / Content-Invariant Perturbation）**：保持高层内容不变仅改底层真值属性，用 Same-Answer Share 衡量模型是否真正响应目标信号。
-- **`question`（$s^{(1)}$ 垂直工种痛点抽象）**：示范如何从专业生产团队（影视飓风）日常高频卡点提炼“极窄切口但高经济价值、现有通用大榜完全盲区”的评测任务。
+- **垂直工种痛点抽象**：示范如何从专业生产团队（影视飓风）日常高频卡点提炼“极窄切口但高经济价值、现有通用大榜完全盲区”的评测任务。
 
 ### 对闭环与校准的延伸启示
 

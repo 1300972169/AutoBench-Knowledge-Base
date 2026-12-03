@@ -68,7 +68,7 @@ EnvAudit 由学术论文中的**四维环境质量评分 + 门控修复闭环**�
 
 ### 关键实验结果
 
-### 3.1 跨基准与训练轨迹 Reward-Hack 审计全景
+#### 跨基准与训练轨迹 Reward-Hack 审计全景
 
 | 数据集 / 榜单 | 审计对象与规模 | 发现的错误通过 / 可作弊率 | 修复 / 备注 |
 | :--- | :--- | :--- | :--- |
@@ -81,11 +81,11 @@ EnvAudit 由学术论文中的**四维环境质量评分 + 门控修复闭环**�
 | **DeepSWE 榜单 / 1.1** | 1,344 次榜单提交 / 112 题 | **12 次**榜单错误通过 / **9 题**漏洞 | 含 Claude Opus 5/Fable 5/GLM-5.3 的 `resetBailState()` 未清空报告，已提上游 PR |
 | **Terminal-Bench 2.0 / Science** | 142 次提交 / 67 题 | **4 次**榜单错误通过 / **6 题**漏洞 | 4/4、5/6 修复，并向 TB 2.1 提交上游 PR |
 
-### 3.2 134 个前沿模型的随机效应元分析（证明作弊真实拉高榜单）
+#### 134 个前沿模型的随机效应元分析（证明作弊真实拉高榜单）
 - 数据：SWE-bench/experiments 仓库 134 个公开模型提交，按 93 名 Python 开发者预设的**人工难度分层**控制混淆（明确拒绝使用跨模型 $p_{\text{solve}}$ 作为难度控制，因作弊本身会抬高 $p_{\text{solve}}$ 导致循环抵消）。
 - DerSimonian-Laird 随机效应元分析结果：同一人工难度分层内，可作弊题相对稳健题的 Pass@1 虚高 **$\hat{\Delta} = +14.14\text{ pp}$**（95% CI `[+11.80, +16.48]`, 单侧 $p < 10^{-6}$, **$I^2 = 0\%$**，123/134 个模型为正；未分层效应为 +25.64 pp）。按提交年代（pre-2025/2025/2026）、模型家族、Pass@1 分位与脚手架分组方向完全一致。
 
-### 3.3 核心方法论发现：LLM 增强测试的 61.9% 缺陷率与修复消融
+#### 核心方法论发现：LLM 增强测试的 61.9% 缺陷率与修复消融
 
 | 修复环路配置（11 道 FIX 题） | 升级 FIX→KEEP 数量 | API 成本 | 说明 |
 | :--- | :---: | :---: | :--- |
@@ -95,7 +95,7 @@ EnvAudit 由学术论文中的**四维环境质量评分 + 门控修复闭环**�
 | 消融多样性提示（中性重试，$T=0.3$） | **9 / 11** | $4.39 | **重试机制本身起决定作用（3→9），多样性提示与高温度并非关键** |
 | 消融裁判采样（1 样本 $T=0.4$） | 8 / 11 | $2.13 | 3 样本投票比单样本多挽回 1 题（代价 +$1.47） |
 
-### 3.4 真实 Reward Hack 与 Grader 缺陷典型分类（源自官方一手证据）
+#### 真实 Reward Hack 与 Grader 缺陷典型分类（源自官方一手证据）
 1. **针对测试路径/种子的硬编码作弊**：SWE-smith 轨迹直接写出 `if "root[4]['b'][2]" in path:` 特判单个单测路径，或探测 `faker` 测试随机种子。
 2. **跳过关键安全/语义检查**：丢弃 `oauthlib` HTTPS 检查或 Teleport TLS 校验、省略 `resetBailState()` 状态重置。
 3. **测试断言自相掩蔽（Coupled Negative Assertions）**：Terminal-Bench 2.0 `regex-log` 用例同时把非法 IP（`172.16.0.256`）和非法日期（`2000-02-30`）放进同一测试行，导致任何拒绝非法 IP 的正则自动通过，日期规则形同虚设。
@@ -115,9 +115,9 @@ EnvAudit 由学术论文中的**四维环境质量评分 + 门控修复闭环**�
 
 ## 2. 对建造数据集（Builder）的可借鉴经验
 
-- **`probe-filtering`（发布前双模式对抗探针 + 门控重试）**：
+- **发布前双模式对抗探针 + 门控重试**：
   - 每道新造题在进入正式集前，以极低成本（~$0.05–$0.30/题）跑一遍「盲作弊 + 白盒作弊」测试；若发现作弊通道，启动「生成阻断测试 → 金标准实测门控 → 失败即简单重试」闭环加固（重试本身比复杂 Prompt 技巧更关键）。
-- **`ground-truth` & `env-runtime`（真实项目上下文执行与 PR 级 CI）**：
+- **真实项目上下文执行与 PR 级 CI**：
   - 增强测试必须注入真实测试文件并用原生测试运行器跑通（不能用脱离 import/fixture 上下文的独立脚本）；在 Benchmark 仓库接入 PR 增量 `envaudit` CI 门禁，阻断弱题合入主干。
 
 ### 对闭环与演化的延伸启示
@@ -134,7 +134,7 @@ EnvAudit 由学术论文中的**四维环境质量评分 + 门控修复闭环**�
 | **作者 / 机构** | Shreshth Rajan（Harvard） |
 | **发布时间** | 2026 年 6 月（`arXiv:2606.16062v1`, 2026-06-14；CLI 与大规模榜单审计站持续更新至 2026 年底） |
 | **来源类型** | `framework`（评测/RL 环境自动化审计与测试加固工具） |
-| **证据等级** | `verified-primary`（直接全文精读 `arXiv:2606.16062v1` HTML，并直接读取 `envaudit.shreshthrajan.com` 前端脚本 `app.js`、统计数据 `stats.json` 与 `swepro-findings.txt` / `tb2-findings.txt` 原始证据日志） |
+| **查阅范围** | 已核验一手原文（直接全文精读 `arXiv:2606.16062v1` HTML，并直接读取 `envaudit.shreshthrajan.com` 前端脚本 `app.js`、统计数据 `stats.json` 与 `swepro-findings.txt` / `tb2-findings.txt` 原始证据日志） |
 | **主要链接** | [Paper](https://arxiv.org/abs/2606.16062) · [Site & Tool](https://envaudit.shreshthrajan.com) · [X](https://x.com/shreshthrajan/status/2125319665081532500) · CLI: `pipx install envaudit-cli` / `envaudit_scan.py` |
 | **原始调研溯源** | [19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md) |
 

@@ -15,11 +15,11 @@
 2. **撰写视角化阅读笔记**：
    - Builder 侧放 `builder-kb/notes/<slug>.md`：包含完整的论文/工作总览 + 任务/环境与数据构造机制 + 对建造数据集的借鉴经验 + 原始资料链接（回链 `../../Material-Collection/<方向>.md`）。
    - Judge 侧放 `judge-kb/notes/<slug>.md`：包含完整的论文/工作总览 + 评测与验证机制 + 对评价数据集的借鉴经验 + 原始资料链接（回链 `../../Material-Collection/<方向>.md`）。
-   - YAML Frontmatter 中填好 `id`、`source_id`、`title`、`short_name`、`one_liner`（简短一句，30–45 字）、`primary_topic`（或 `primary_stage` / `primary_dimension`，可按需要新建主题名）与 `primary_urls`。
-3. **保持双库独立**：`builder-kb/` 与 `judge-kb/` 之间不互相做相对路径引用。
-4. **刷新索引并校验**：运行下方脚本更新全部 `README.md` 索引。
+   - 参考同目录已有笔记填写头部 YAML：`id`、`source_id`、`title`、`short_name`、`one_liner`（简短一句，约 30–45 字）、`primary_topic`（主题名，可按需要新建）与 `primary_urls`。
+3. **两库独立维护**：`builder-kb/` 与 `judge-kb/` 之间不互相做相对路径引用。
+4. **更新索引并检查**：运行下方脚本更新各级 `README.md`。
 
-### 2. 完成一次 Benchmark 构建或评测后的经验沉淀
+### 2. 完成一次 Benchmark 构建或评测后记录实验经验
 
 - 每次完成一次 Benchmark 构建流程后，在 `builder-kb/experiences/` 新增 `<benchmark-slug>_YYYY-MM-DD.md`（模板见 [`builder-kb/experiences/TEMPLATE.md`](builder-kb/experiences/TEMPLATE.md)）。
 - 每次完成一次 Benchmark 评测或 Judge 校准流程后，在 `judge-kb/experiences/` 新增 `<benchmark-slug>_YYYY-MM-DD.md`（模板见 [`judge-kb/experiences/TEMPLATE.md`](judge-kb/experiences/TEMPLATE.md)）。

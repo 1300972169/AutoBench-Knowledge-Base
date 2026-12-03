@@ -38,7 +38,7 @@ builder_stages:
 
 # EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training
 
-> **论文总览**：AutoBench `Builder KB` 与 `Judge KB` 的 **P0 基石工作**。EnvOpt 证明即便是强编码 Agent（Codex + GPT-6 Astra）在无结构化闭环下也会因**分析不全**、**实现失真**与**反馈断链**导致多轮数据进化停滞或退化；通过 **Traceable Behavioral Map (TBM)** + **Iterative Environment Construction (IEC)**（含 `World → Scene → Task` 单一真值源、状态优先 Checker、`validation_cases` 白盒正负契约、8-rollout 行为探针与双向路由独立审查）+ **Target-Conditioned Context Refinement (TCR)**，实现可持续的数据驱动 RSI。
+> **论文总览**：微软 AgentOpt 系列的代表性环境优化工作。EnvOpt 证明即便是强编码 Agent（Codex + GPT-6 Astra）在无结构化闭环下也会因**分析不全**、**实现失真**与**反馈断链**导致多轮数据进化停滞或退化；通过 **Traceable Behavioral Map (TBM)** + **Iterative Environment Construction (IEC)**（含 `World → Scene → Task` 单一真值源、状态优先 Checker、`validation_cases` 白盒正负契约、8-rollout 行为探针与双向路由独立审查）+ **Target-Conditioned Context Refinement (TCR)**，实现可持续的数据驱动环境迭代。
 
 ## 1. 论文 / 工作总览
 
@@ -65,7 +65,7 @@ builder_stages:
 
 实验在三个多轮工具调用基准的**隐藏私有测试集**（每点 3 次评估均值）上进行：$\tau^2$-Bench（Val 139 / Test 139，airline/retail/telecom）、BFCL-v4 Multi-Turn（Val 400 / Test 400，Base/Long Context/Missing Function/Missing Parameter）、AppWorld（Val 81 / Test 168 test-normal）。主 Agent 为 Codex + GPT-6 Astra，辅助分析/Builder/Reviewer 为 GPT-5.5（4×A100 GPU）。
 
-### 5.1 主实验结果（Private Test Split，Table 1）
+#### 主实验结果（Private Test Split，Table 1）
 
 | 目标模型 | 方法 | 预算 | $\tau^2$-Bench | BFCL-v4 | AppWorld | 三基准均值 (Δ vs None) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -86,7 +86,7 @@ builder_stages:
 | | AWM (3K) / EnvScaler (3K) | 3,000 | 19.66 / 34.05 | 33.92 / 36.33 | 12.70 / 27.78 | 22.09 / 32.72 |
 | | **EnvOpt** | **960** | **40.53 (+7.67)** | **43.75 (+5.67)** | 31.35 (+5.75) | **38.54 (+6.36)** |
 
-### 5.2 关键诊断与消融指标
+#### 关键诊断与消融指标
 - **有效可学习任务率跃升（Learnable Task Rate，Fig. 4b）**：存在 GRPO 组内奖励方差的任务占比从 Codex-Vanilla 的 **21.4%** 提升至 EnvOpt 的 **58.5%**（**+37.1 pp，2.7×**）。
 - **行为分析覆盖率与压缩率（Fig. 4a）**：尽管 TBM 仅用较弱的 GPT-5.5，其任务模式覆盖率与失败机制覆盖率分别比 GPT-6 Astra 的 Codex-Vanilla 高出 **+18.4 pp** 与 **+23.2 pp**（BFCL-v4 上最高达 +26.6 pp / +31.9 pp），且报告篇幅反而短 **12%–29%**。
 - **单模块消融（Qwen3-4B，Fig. 5）**：`TBM-only`、`TCR-only`、`IEC-only` 单独启用均优于 Codex-Vanilla（$\tau^2$-Bench 上 TCR 最强，BFCL/AppWorld 上 TBM 最强），完整 EnvOpt 在全部 3 个基准上超出最强单模块 **+1.98 ~ +6.00 pp**，验证三模块互补性。
@@ -117,13 +117,13 @@ builder_stages:
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-1. **对 `Builder Agent System` 的架构蓝图**：AutoBench 造题流水线应直接采纳 `World → Scene → Task` 单一真值源派生 + 白盒 `validation_cases` + 多基线 `Behavior Probe` + 独立 Reviewer 双向路由（`env_builder` vs `planner`），防止生成“能跑但测歪了”或“全对/全错无区分度”的废题。
-2. **对 `Judge KB` 冻结前后的设计启发**：EnvOpt 用“状态优先 + 零免费分 Guard + 时序取证 + 终结状态独立审查 + 二次缺陷复核器”构成高信噪比裁判体系，且用异族 LLM 盲测参考单元评估分析质量——这可直接转化为 AutoBench 四维 Judge（尤其是 $s^{(3)}$ 可解性与 $s^{(4)}$ 规则代码质量/反作弊）的原子检查项。
-3. **对 复盘更新 Agent 飞轮记忆管理**：TBM 的“持久化证据层 + 紧凑摘要视图 + 10% 增量补漏”与 TCR 的“预期-实测版本对齐 + 有界经验重写（非只增不减日记）”是 AutoBench `builder-kb/` 与 `experiences/`（按时间后缀记录） 演进防上下文膨胀的最佳实践范式。
+1. **单一真值源 + 行为探针 + 双向路由**：造题流程可以直接采用 `World → Scene → Task` 单一真值源派生，搭配白盒正负例契约测试、多基线行为探针和独立 Reviewer 双向路由（区分“改环境实现”与“改任务规格”），避免产出能跑但测偏、或全对/全错无区分度的题目。
+2. **有界经验总结防上下文膨胀**：TBM 将持久化原始轨迹证据与紧凑阅读视图分离（并抽检 10% 做增量补漏），TCR 则用“预期 vs 实测”版本对齐来重写有界经验文档、删掉过时结论——这对长期维护造题经验库非常有参考价值。
+3. **动态演化优于一次性铺量**：用 960 个随策略同步演化的任务在三个基准上显著超过 3,000 个静态合成任务，说明造题时先跑小批探针、按真实短板迭代，比一次性生成海量静态题有效得多。
 
 ## 4. 原始资料与溯源
 
 - **原始收录位置**：[`Material-Collection/21-数据合成相关工作.md`](../../Material-Collection/21-数据合成相关工作.md)（序号 5）
 - **所属系列**：Microsoft Research **AgentOpt** 系列（同系列姊妹篇包括 `EvalOpt` [arXiv:2612.02431]、`SkillLens`、`SkillOpt`、`Resource2Skill`、`Freehand`）
 - **核心链接**：[arXiv 2611.41901](https://arxiv.org/abs/2611.41901)（2026-11-30） · [GitHub `microsoft/EnvOpt`](https://github.com/microsoft/EnvOpt)（MIT License） · [项目主页](https://microsoft.github.io/EnvOpt/) · [Hugging Face Paper](https://huggingface.co/papers/2611.41901)
-- **证据核验范围（`verified-primary`）**：已直接精读 arXiv `2611.41901v1` 全文（含正文与 Appendix A–D）及 `microsoft/EnvOpt` 仓库源码与核心规范文档（`README.md`、`evolution/GUIDE.md`、`world_agent_guide.md`、`world_review_guide.md`、`world_reviewer_guide.md`、`generation_guide.md`、`solvability_guide.md`、`planner_guide.md`、`finding_verification_guide.md`、`generation/contracts.py`、`control/behavior_probe.py`）。
+- **查阅范围**：已直接精读 arXiv `2611.41901v1` 全文（含正文与 Appendix A–D）及 `microsoft/EnvOpt` 仓库源码与核心规范文档（`README.md`、`evolution/GUIDE.md`、`world_agent_guide.md`、`world_review_guide.md`、`world_reviewer_guide.md`、`generation_guide.md`、`solvability_guide.md`、`planner_guide.md`、`finding_verification_guide.md`、`generation/contracts.py`、`control/behavior_probe.py`）。

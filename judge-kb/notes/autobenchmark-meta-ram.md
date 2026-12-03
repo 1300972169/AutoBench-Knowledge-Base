@@ -74,12 +74,12 @@ AutoBenchmark 要求研究型 Agent 端到端产出 **Harbor 兼容评测包**�
 
 ### 关键实验结果
 
-### 3.1 三个自动构建的 Autoresearch Benchmark（每套 10 题 × 10 轮迭代）
+#### 三个自动构建的 Autoresearch Benchmark（每套 10 题 × 10 轮迭代）
 1. **Graveyard Bench（构思/Ideation）**：测试 AI 是否能避免提出科学史上已被证伪或放弃的死胡同方向。Grounding 来源：Herrera-Perez et al. (2019) 临床医学反转集、ClinicalTrials.gov / AACT 阴性试验、Psychology Reproducibility Project。
 2. **SilentTrain Bench（实验调试/Experimentation）**：测试 AI 定位并修复「不抛异常、能跑通但静默拉低训练指标」的静默缺陷。Grounding 来源：TrainCheck 静默错误库 + PyTorch/TF/HF/DeepSpeed/nanoGPT/vLLM 等主流及独立代码库 commit 历史 + GH Archive + Imagenette。
 3. **Rebuttal Bench（同行评审/Assessment）**：判断论文 Rebuttal 的逐条声明是否真正解决了审稿人指出的弱点。Grounding 来源：DISAPERE、PRRCA、ICLR 2024 OpenReview 公开评审、Nature Communications 与 eLife 透明评审记录。
 
-### 3.2 核心量化结果（得分 0–100，越低越难/越好）
+#### 核心量化结果（得分 0–100，越低越难/越好）
 
 | 基准与人类反馈设置 | Muse-Spark-1.1 (环内↓) | Muse-Glimmer-30B (环内↓) | Nemotron-3.5-30B (环外↓) | Claude-Opus-5 (环外最优检查点↓) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -91,7 +91,7 @@ AutoBenchmark 要求研究型 Agent 端到端产出 **Harbor 兼容评测包**�
 | **SilentTrain Bench · Fine-grained（无执行干预）** | 88.1 | 85.6 | 83.8 | — |
 | **SilentTrain Bench · + Iter 6 执行阶段人工指导** | **64.2** | **54.2** | **48.8** | — |
 
-### 3.3 关键实证洞察
+#### 关键实证洞察
 - **纯自主造题高度饱和且低质**：无反馈模式下不仅分数饱和（Opus-5 达 98.0），且前 3 轮 Muse-Spark 全获 100.0 分但第 1 轮五维全挂、第 3 轮挂两维，直到第 4 轮才首次过检。
 - **粗粒度人类意图收效甚微，细粒度 Grounding 才是杠杆点**：在 Rebuttal Bench 上，一句话指导几乎打平无反馈（Glimmer 83.7 vs 84.0；Nemotron 81.0 vs 80.0）；而提供详细 Spec + 精选 Grounding 语料在全部 6 组 benchmark–solver 对上将分数压低 **28–46.5 分**，且难度稳定迁移至两个从未入环的外部模型。
 - **执行阶段「纯实例化」指导可打破环路停滞**：SilentTrain Bench 前 5 轮停滞在 >92 分；第 6 轮分叉注入 3 条纯工程实现指导（① 设为数小时长任务；② 用完整 Grounding 源文件而非节选替身；③ 用针对原 Bug 行为的行为测试而非弱确定性检查器），在不改测什么的前提下将 3 模型得分拉低 23.9–35.0 分。
@@ -114,9 +114,9 @@ AutoBenchmark 要求研究型 Agent 端到端产出 **Harbor 兼容评测包**�
 
 ## 2. 对评价数据集（Judge）的可借鉴经验
 
-- **`question`（任务真实性与构念效度）**：必须把「构念效度（construct validity）」「实用性（usefulness）」与「真实 Grounding 保留核验（防引用空壳/幻觉溯源）」纳入 Judge 必检项，杜绝模型复刻记忆中的玩具题。
-- **`solvability`（可解性前置门控）**：强制执行 **Reference Solution Admission Gate**——在任何基线模型探针前，必须用真实隔离 Verifier 跑通参考解且得分 $\ge 0.9$，将不可解/坏环境拦截在昂贵求解之前。
-- **`rule-based-quality`（防泄漏与防退化）**：明确分离「难度信号（低分）」与「合法性信号（五维全过）」；专门扫描 Solver 可读资产中的答案泄漏，以及检查行为测试是否真正复现原始 Bug 而非弱表面规则匹配。
+- **任务真实性与构念效度**：必须把「构念效度（construct validity）」「实用性（usefulness）」与「真实 Grounding 保留核验（防引用空壳/幻觉溯源）」纳入 Judge 必检项，杜绝模型复刻记忆中的玩具题。
+- **可解性前置门控**：强制执行 **Reference Solution Admission Gate**——在任何基线模型探针前，必须用真实隔离 Verifier 跑通参考解且得分 $\ge 0.9$，将不可解/坏环境拦截在昂贵求解之前。
+- **防泄漏与防退化**：明确分离「难度信号（低分）」与「合法性信号（五维全过）」；专门扫描 Solver 可读资产中的答案泄漏，以及检查行为测试是否真正复现原始 Bug 而非弱表面规则匹配。
 
 ### 对闭环与校准的延伸启示
 
@@ -133,7 +133,7 @@ AutoBenchmark 要求研究型 Agent 端到端产出 **Harbor 兼容评测包**�
 | **团队 / 作者** | Meta RAM — Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin 等 |
 | **发布时间** | 2026 年 10 月（`arXiv:2610.38882v1`, 2026-10-28） |
 | **来源类型** | `auto-benchmark` / `auto-research` |
-| **证据等级** | `verified-primary`（直接核验 `facebookresearch/RAM` 仓库 `projects/autobench/README.md`、官方博客与 `arXiv:2610.38882` 摘要） |
+| **查阅范围** | 已核验一手原文（直接核验 `facebookresearch/RAM` 仓库 `projects/autobench/README.md`、官方博客与 `arXiv:2610.38882` 摘要） |
 | **主要链接** | [Blog](https://facebookresearch.github.io/RAM/blogs/autobench/) · [Paper](https://arxiv.org/abs/2610.38882) · [Code](https://github.com/facebookresearch/RAM) |
 | **原始调研溯源** | [19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md) |
 

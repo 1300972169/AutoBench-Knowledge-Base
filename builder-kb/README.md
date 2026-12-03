@@ -4,7 +4,7 @@
 
 ## 实验经验
 
-- `2026-12-03` · [冷启动总结：35 篇文献中的 Builder 观察](./experiences/kb-bootstrap_2026-12-03.md)
+- `2026-12-03` · [首批 35 篇文献调研总结（Builder 视角）](./experiences/kb-bootstrap_2026-12-03.md)
 
 全部记录与更新说明见 [experiences/](./experiences/README.md)，新增经验参考 [TEMPLATE.md](./experiences/TEMPLATE.md)。
 
@@ -23,7 +23,7 @@
 - **[大bench时代生存指南 (JamesZhu1102)](./notes/terminal-bench-trajectory-guide.md)**（[原帖](https://x.com/JamesZhu1102/status/2126350662892138733)） — 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
 - **[OmegaUse-OfficeVal](./notes/omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
 - **[SpecEngineeringBench](./notes/specengineeringbench.md)**（[论文](https://arxiv.org/abs/2611.32973) · [代码](https://github.com/TokenWave-AI/SpecEngineeringBench) · [博客](https://tokenwave-ai.github.io/SpecEngineeringBench-Page/) · [数据](https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench)） — 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
-- **[数据 Taste (DatumWell)](./notes/data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开元信息）。
+- **[数据 Taste (DatumWell)](./notes/data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
 
 ### 沙箱环境与运行时
 
@@ -34,7 +34,7 @@
 - **[RSIBench-Infra](./notes/rsibench-infra.md)**（[论文](https://arxiv.org/abs/2611.24395) · [博客](https://rsibench-infra.github.io)） — 面向最高 32 卡集群与多模态模型的跨栈系统优化基准，附 5 题单卡 Lite 轻量版。
 - **[SWE-Gym](./notes/swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
 - **[gBench](./notes/gbench.md)**（[代码](https://github.com/google-deepmind/gbench)） — 面向多套件与长程 Agent 的工程化评测运行时，含进度心跳中继与无密钥泄漏沙箱架构。
-- **[Recipe + Runtime 环境合成](./notes/recipe-runtime-env-synthesis.md)**（[博客](https://xhslink.cn/o/1NiK7fJbNnM) · [原帖](https://xhslink.cn/o/1NiK7fJbNnM)） — 关于“Recipe + Runtime”环境合成范式的小红书讨论（原短链 404，仅保留背景整理）。
+- **[Recipe + Runtime 环境合成](./notes/recipe-runtime-env-synthesis.md)**（[原帖](https://xhslink.cn/o/1NiK7fJbNnM)） — 关于“Recipe + Runtime”环境合成范式的小红书讨论（原短链 404，仅保留背景整理）。
 
 ### 参考答案与真值构造
 

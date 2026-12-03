@@ -69,7 +69,7 @@ builder_stages:
 
 **实验底座**：基座 `Command R7B`（经 math/code SFT 适配），在 `Llama-Nemotron-Post-Training` RL 集 **56,339 条**指令跟随题上用 GRPO + DAPO 非对称裁剪（$\epsilon_{\text{low}}=0.1, \epsilon_{\text{high}}=0.2$，无 KL，batch 256，group 8，max len 16,384）训练；训练全程**不用规则裁判**，测试在 IFEval（541 题，25 类确定性规则约束）与域外数学基准（MATH500、AIME24、AIME25）上严格评估。
 
-### 3.1 主实验与 SFT 对照（Table 1 & Appendix A.2，500 steps）
+#### 主实验与 SFT 对照（Table 1 & Appendix A.2，500 steps）
 
 | 方法 / 奖励来源 | IFEval (%) | MATH500 (%) | AIME 2024 (%) | AIME 2025 (%) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -81,17 +81,17 @@ builder_stages:
 
 - **RL 显著优于强模型蒸馏 SFT**：用 20B 软裁判做 RL 在 IFEval 上胜过 120B SFT（+2.3 pp），且完全避免 SFT 在域外数学任务上的遗忘（-4.0 / -3.8 pp），反获正迁移。
 
-### 3.2 解耦 Verifier 质量与 Checklist 质量（Section 6.1，step 200）
+#### 解耦 Verifier 质量与 Checklist 质量（Section 6.1，step 200）
 - **固定 DeepSeek-R1 清单，变化裁判**：初始策略本身作冻结裁判 **73.83%**（相对 73.89% 零提升！说明仅拆清单无法把弱裁判变可靠）→ GPT-OSS-20B **82.41%** → GPT-OSS-120B **84.00%**。
 - **固定裁判，变化清单来源**：
   - 配合 20B 裁判：初始策略生成清单 **75.07%** → DeepSeek-R1 清单 **82.41%**（+7.34 pp）→ 真实元数据约束清单 **85.90%**；
   - 配合 120B 裁判：初始策略清单 **80.97%** → DeepSeek-R1 清单 **84.00%**（+3.03 pp）→ 真实元数据清单 **86.58%**（对比规则 Oracle 87.20%）。
 
-### 3.3 Checklist vs Holistic 验证对照（Table 2 & Section 6.3）
+#### Checklist vs Holistic 验证对照（Table 2 & Section 6.3）
 - **理论量实测验证（Table 2）**：逐条拆解大幅抬高灵敏度同时保持特异性不降——GPT-OSS-20B：$p=0.477 \to p'=0.873$（+0.396），$q=0.662 \to q'=0.717$（+0.055）；GPT-OSS-120B：$p=0.552 \to p'=0.860$（+0.308），$q=0.709 \to q'=0.712$（+0.003）；81.5% 样本满足偏差充分条件。
 - **下游性能差异**：面对噪声较大的 **20B 裁判**，Checklist 显著胜过 Holistic **+3.4 pp**（84.20% vs 80.80%）；升级到更强的 **120B 裁判**后，IFEval 差距抹平（85.00% vs 85.58%），但 Checklist 在数学正迁移上仍保持优势（MATH500 90.20% vs 88.00%）。
 
-### 3.4 自验证（Soft-SVeRL）坍塌与稳定化消融（Section 4.1 & 6.2）
+#### 自验证（Soft-SVeRL）坍塌与稳定化消融（Section 4.1 & 6.2）
 - **朴素自验证（400 steps）**：IFEval 从 **73.89% 崩塌至 55.1%（-18.8 pp）**，伴随测量奖励虚高。
 - **稳定化组件消融（100 steps，基线 73.89%，$\tau_+=0.75, \tau_-=0.375$）**：
   - Gold + $J=3$ + $\lambda_p=0.5$ → **74.77%**；
@@ -112,9 +112,9 @@ builder_stages:
 
 ## 2. 对建造数据集（Builder）的可借鉴经验
 
-- **`ground-truth`（强模型离线生成原子验收清单 + 强/弱模型分层）**：
+- **强模型离线生成原子验收清单 + 强/弱模型分层**：
   - 实证表明「清单质量」对下游效果影响巨大（+7.34 pp with 20B verifier），Builder 阶段构造开放/半开放题目的 Rubric 清单必须调用顶级强推理模型（如 DeepSeek-R1 级别），且强制按重要性排序、剔除非必要项。
-- **`probe-filtering`（多投票经验通过率 $\hat{p}_k$ 作为歧义/噪音探针）**：
+- **多投票经验通过率 $\hat{p}_k$ 作为歧义/噪音探针**：
   - 利用 $J$ 次重复裁判采样得到的 $\hat{p}_k \in (0, 1)$ 识别「高分歧混合投票条目」，可直接用于自动发现表述模糊的 Checklist 项或边界题。
 
 ### 对闭环与演化的延伸启示
@@ -131,7 +131,7 @@ builder_stages:
 | **作者 / 机构** | Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis（Cohere Labs & Cohere） |
 | **发布时间** | 2026 年 5 月（`arXiv:2605.28561v1`, 2026-05-27） |
 | **来源类型** | `framework`（Checklist 软验证理论与自验证 RL 框架） |
-| **证据等级** | `verified-primary`（直接全文精读 `arXiv:2605.28561v1` HTML 含全部定理证明与附录 Prompt，并核对 Cohere 官方博客） |
+| **查阅范围** | 已核验一手原文（直接全文精读 `arXiv:2605.28561v1` HTML 含全部定理证明与附录 Prompt，并核对 Cohere 官方博客） |
 | **主要链接** | [Paper](https://arxiv.org/abs/2605.28561) · [Blog](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27) · [X](https://x.com/Cohere_Labs/status/2125269188172464243) |
 | **原始调研溯源** | [19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md) |
 

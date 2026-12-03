@@ -61,7 +61,7 @@
 ## [21-数据合成相关工作](../../Material-Collection/21-数据合成相关工作.md)
 
 - **[EnvOpt](./envopt.md)**（[论文](https://arxiv.org/abs/2611.41901) · [代码](https://github.com/microsoft/EnvOpt) · [博客](https://microsoft.github.io/EnvOpt/) · [原帖](https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40)） — 微软 AgentOpt 环境闭环中的状态优先 Checker、零免费分 Guard 与白盒契约验收体系。
-- **[数据 Taste (DatumWell)](./data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开元信息）。
+- **[数据 Taste (DatumWell)](./data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
 
 ## [22-多模态与影视媒体-Benchmark](../../Material-Collection/22-多模态与影视媒体-Benchmark.md)
 

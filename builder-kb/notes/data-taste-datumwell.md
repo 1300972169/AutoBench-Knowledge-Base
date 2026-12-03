@@ -22,7 +22,7 @@ primary_urls:
   blog: https://datumwell.io/zh/blog
   dataset: ''
   social: https://x.com/allen_datumwell/status/2123813175644782633
-one_liner: DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开元信息）。
+one_liner: DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
 status: active
 ingested_at: '2026-12-03'
 primary_stage: task-framing
@@ -33,7 +33,7 @@ builder_stages:
 
 # 什么是好的数据 Taste? (Allen @ DatumWell)
 
-> **论文总览**：**[受限访问 `partial-access`]** 本条目源自 X 平台长文（X Article），探讨 AI 训练与评测中“好的数据品味（Data Taste）”判准。经标准公开渠道核验，确认推文 `2123813175644782633` 为 DatumWell 创始人 Allen（`@allen_datumwell`）于 2026 年 11 月 20 日发布的 X Article 跳转帖（`https://x.com/i/article/2123811368885473280`），但正文受 X 登录鉴权限制且未被公开搜索引擎全文索引。**本卡片严守不编造原则，仅记录经核验的作者/机构公开事实，待人工补充原文摘录后升格为 `verified-primary`。**
+> **论文总览**：**[受限访问]** 本条目源自 X 平台长文（X Article），探讨 AI 训练与评测中“好的数据品味（Data Taste）”判准。经公开渠道核验，推文 `2123813175644782633` 为 DatumWell 创始人 Allen（`@allen_datumwell`）于 2026 年 11 月 20 日发布的 X Article 跳转帖（`https://x.com/i/article/2123811368885473280`），但正文受 X 登录限制且未被搜索引擎全文索引。本文仅记录经核验的公开事实，待人工补充原文摘录后再更新。
 
 ## 1. 论文 / 工作总览
 
@@ -46,24 +46,24 @@ builder_stages:
 
 ### 关键实验发现
 
-- **原 X Article 内实证/案例**：**暂不可得（`partial-access`）**。因原 X Article 正文无法经公开非登录途径抓取，本卡片不列出任何未经核实的原帖数字或结论。
+- **原 X Article 内实证/案例**：**暂不可得**。因原 X Article 正文无法通过公开非登录途径读取，此处不列举未经核实的数字或结论。
 - **作者机构公开评测数据（背景参考，来源 `datumwell.io/zh/blog`）**：
   - 2026-11-14 / 11-22 博客：DatumWell Annotation 在 EgoHome / Perceptron 评测中取得 Subtask PSJ `0.782`（榜单版 `0.763`）、Hand Caption PSJ `0.708`（榜单版 `0.672`），成本约 `$4.50 / 视频小时`。
 
 ### 局限与边界
 
-- **核心缺口**：X Article（`https://x.com/i/article/2123811368885473280`）受平台登录墙限制，自动采集代理遵守平台访问边界未尝试绕过。后续由团队成员（认领人：周雷竣）在仓库补充原文要点或导出文本后，需触发一次 入库整理 Agent 增量 `Ingest` 将 `evidence_level` 升级为 `verified-primary`。
+- **核心缺口**：X Article（`https://x.com/i/article/2123811368885473280`）受平台登录墙限制，未能公开获取正文。待认领人（周雷竣）在仓库补充原文要点后，再将本笔记更新为完整精读版。
 
 ## 2. 任务、环境与数据构造机制
 
 - **已核验相关启示（有限，待原文补齐）**：
-  - 面向多模态与长程交互造题时，DatumWell 的公开实践提示 `Builder KB` 关注两类工程原则：(1) **亚秒级/分角色结构化轨迹标注**（将模糊过程拆解为可独立核验的原子事件时间线）；(2) **结果态延时稳定性核验**（避免只验瞬时命中而放过不稳定解）。
+  - 面向多模态与长程交互造题时，DatumWell 的公开实践提示关注两类工程原则：(1) **亚秒级/分角色结构化轨迹标注**（将模糊过程拆解为可独立核验的原子事件时间线）；(2) **结果态延时稳定性核验**（避免只验瞬时命中而放过不稳定解）。
   - 本条目与 [`EnvOpt`](./envopt.md) 形成互补视角：EnvOpt 通过行为探针与 GRPO 组内奖励方差从算法侧量化“可学习数据”，而数据基础设施侧的“Data Taste”更关注“源头场景设计、数据保真度与标注颗粒度”。
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-- **诚实标注证据等级的纪律**：社交媒体长文（X Article / 公众号 / 小红书）常蕴含极高密度的行业一手经验，但易受短链失效与登录墙影响；知识库必须在 Frontmatter 显式维护 `evidence_level: partial-access`，把“已核验事实”与“未获取内容”物理隔离，防止下游 `Judge`/`Builder` Agent 基于脑补结论演化出幻觉规则。
-- **跨文献关联**：建议将该主题与 [`src-scientific-taste`](./scientific-taste.md)（社区反馈品味学习）及 [`src-envopt`](./envopt.md)（可溯源数据质量闭环）联读，共同服务于 AutoBench 对 **“Benchmark Taste / Data Taste”** 的形式化定义研究。
+- **将多模态过程拆成可核验的原子事件并检验结果稳定性**：从 DatumWell 的公开标注范例来看，长程或多模态任务的数据构造需要把过程拆解到可复核的细粒度（如分左右手时间轴），并在验收时检查结果延时稳定性（如堆叠释放后 2 秒不倒）。
+- **关联阅读**：建议与 [`Scientific Taste`](./scientific-taste.md)（用社区长期偏序建模选题品味）和 [`EnvOpt`](./envopt.md)（行为探针驱动的可学习数据闭环）对照阅读。
 
 ## 4. 原始资料与溯源
 
@@ -71,6 +71,6 @@ builder_stages:
 - **作者与机构**：Allen（`@allen_datumwell`，AI 训练与评测数据基础设施平台 [DatumWell](https://datumwell.io) 创始人）
 - **发布时间**：2026 年 11 月 20 日（经 X 官方 oEmbed API 核验）
 - **核心链接**：[X 原帖 `status/2123813175644782633`](https://x.com/allen_datumwell/status/2123813175644782633)（内嵌短链 `https://t.co/DOMeARqsbC` → 301 重定向至 X Article `https://x.com/i/article/2123811368885473280`） · [DatumWell 官网](https://datumwell.io) · [DatumWell 中文博客](https://datumwell.io/zh/blog)
-- **证据核验边界（`partial-access`）**：
-  - **已直接核验**：(1) 通过 `publish.twitter.com/oembed` 核实推文作者、发布日期（November 20, 2026）及跳转至 X Article `2123811368885473280`；(2) 直接访问 `datumwell.io` 首页与 `datumwell.io/zh/blog`，确认其核心理念“Data Shapes Intelligence”及数据集、视频细粒度标注、评测与 RoboRouter 产品矩阵（但该篇“数据 Taste”文章未同步发布于官网博客列表）。
-  - **不可直接访问**：X Article `2123811368885473280` 正文全文受 X 登录壁垒保护，且全网公开检索未收录其逐字摘录或核心论点清单。**以下分析严禁杜撰原帖具体论点或引用。**
+- **核验说明（部分可访问）**：
+  - **已查阅**：通过 X oEmbed 核实推文作者、发布日期及目标 X Article 链接；查阅 `datumwell.io` 首页与中文博客了解团队背景。
+  - **暂未获取**：X Article `2123811368885473280` 正文受登录限制，未纳入原帖逐字论点。

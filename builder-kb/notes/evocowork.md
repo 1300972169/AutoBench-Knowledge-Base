@@ -84,9 +84,9 @@ builder_stages:
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-- **按泄漏连通分量（Leakage Group）强制分区（`probe-filtering` / `task-framing`）**：共享源文档、模板或近重复工作流的题目必须锁死在同一 Split（Feedback / Selection / Final），避免构造或演化过程中隐性数据泄漏。
-- **上游迁移五件套与资产锁定（`env-runtime` / `ground-truth`）**：复用开源题源时，必须沉淀 `provenance.json`（精确 Commit、许可、哈希）、独立 `Dockerfile`、显式输出契约、重构判分器与 `freeze_benchmark_release` 不可变锁。
-- **探针标定警惕“零分平局地板效应”（`difficulty-scaling` / `probe-filtering`）**：预承诺分位（20/30/30/20）依赖标定面板具有区分度；若某子集大量题目被标定面板打成 0 分（如 Document 20/60 题），Hard/Expert 分界会退化为随机平局切分并在新模型上发生单调性倒挂——提示 Builder 必须通过更强/更多样化探针消除地板平局。
+- **按泄漏连通分量（Leakage Group）强制分区**：共享源文档、模板或近重复工作流的题目必须锁死在同一 Split（Feedback / Selection / Final），避免构造或演化过程中隐性数据泄漏。
+- **上游迁移五件套与资产锁定**：复用开源题源时，必须沉淀 `provenance.json`（精确 Commit、许可、哈希）、独立 `Dockerfile`、显式输出契约、重构判分器与 `freeze_benchmark_release` 不可变锁。
+- **探针标定警惕“零分平局地板效应”**：预承诺分位（20/30/30/20）依赖标定面板具有区分度；若某子集大量题目被标定面板打成 0 分（如 Document 20/60 题），Hard/Expert 分界会退化为随机平局切分并在新模型上发生单调性倒挂——提示 Builder 必须通过更强/更多样化探针消除地板平局。
 
 ### 对闭环与演化的延伸启示
 

@@ -93,9 +93,9 @@ builder_stages:
 
 ## 3. 对建造数据集（Builder）的可借鉴经验
 
-- **对抗性 Agent 行为探针排雷（Adversarial Spec-Loophole Probing，面向 `probe-filtering`）**：在题目准入阶段，直接拿强 Agentic Optimizer 攻击每道候选造题，专抓“钻规格漏洞刷高分”的废题并剔除——这是比单纯“强弱基线通过率过滤”更深一层的**反投机造题质检闭环**。
-- **抽取与抽样解耦的 11 维分层造题管线（面向 `task-framing` & `difficulty-scaling`）**：先从 124 个多模态源模型大规模自动抽取 7,400 标准化原子子图并做多维元特征打标，再独立按比例分层采样与重采样，实现低边际成本的题库动态重组与版本演进。
-- **Semantic Reference 与 Scoring Baseline 显式分离（面向 `ground-truth` & `difficulty-scaling`）**：参考代码追求极简可读、零歧义定义语义；计分基线由多轮 Agent 进化生成并隐藏托管——避免“给 Agent 暴露过强基线导致照抄”或“因参考写得慢导致题目瞬间饱和”。
+- **对抗性 Agent 行为探针排雷（Adversarial Spec-Loophole Probing）**：在题目准入阶段，直接拿强 Agentic Optimizer 攻击每道候选造题，专抓“钻规格漏洞刷高分”的废题并剔除——这是比单纯“强弱基线通过率过滤”更深一层的**反投机造题质检闭环**。
+- **抽取与抽样解耦的 11 维分层造题管线**：先从 124 个多模态源模型大规模自动抽取 7,400 标准化原子子图并做多维元特征打标，再独立按比例分层采样与重采样，实现低边际成本的题库动态重组与版本演进。
+- **Semantic Reference 与 Scoring Baseline 显式分离**：参考代码追求极简可读、零歧义定义语义；计分基线由多轮 Agent 进化生成并隐藏托管——避免“给 Agent 暴露过强基线导致照抄”或“因参考写得慢导致题目瞬间饱和”。
 
 ### 对闭环与演化的延伸启示
 

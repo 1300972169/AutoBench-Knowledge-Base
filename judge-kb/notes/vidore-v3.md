@@ -91,10 +91,10 @@ ViDoRe V3 将端到端 RAG 拆解为**检索（Retrieval）、答案生成（Gen
 
 ## 3. 对评价数据集（Judge）的可借鉴经验
 
-- **多模型闭卷面板做 Easy/Hard 分层防参数记忆扭曲（`solvability` / `calibration`）**：针对 RAG 或工具检索类基准，用跨家族 6 模型零上下文探针自动切分“闭卷可答（Easy）”与“闭卷全灭（Hard）”——论文实证若不做此切分，GPT-5.2 会凭参数记忆在 Easy 题拉高总分而掩盖其在真实 Hard RAG 题上的劣势。
-- **两级方差压测认证 Judge 稳定性（`calibration`）**：不仅在固定输出上跑 5 次算 Judge 内在 $\sigma$ 与 Krippendorff's $\alpha$（$\sigma=0.22\%, \alpha=0.91$），还在最难子集上跑 5 次全链路生成+评判算端到端信噪比（$\sigma=0.94\%, \alpha=0.80$）。
-- **偏斜样本池必报 Gwet's AC2 而非只报 Krippendorff's $\alpha$（`calibration`）**：当人工质检对象经过模型高召回预筛形成严重类别偏斜时，传统 chance-corrected 指标会悖论性坍缩，Judge KB 应显式规定在预筛质检场景联合报告 `Gwet's AC2`。
-- **主观定位任务的“人类上限参照 + 多标注员 Best-Match + 高一致子集复核”（`rubric`）**：对边界框/证据段高亮等存在合理粒度分歧的评测，不应强求唯一金框，而应取与多标注员的 Best-Match F1、同时标明人类标注员间一致率作上限，并在高一致子集（IoU $\ge 0.7$）验证差距并非标注噪声所致。
+- **多模型闭卷面板做 Easy/Hard 分层防参数记忆扭曲**：针对 RAG 或工具检索类基准，用跨家族 6 模型零上下文探针自动切分“闭卷可答（Easy）”与“闭卷全灭（Hard）”——论文实证若不做此切分，GPT-5.2 会凭参数记忆在 Easy 题拉高总分而掩盖其在真实 Hard RAG 题上的劣势。
+- **两级方差压测认证 Judge 稳定性**：不仅在固定输出上跑 5 次算 Judge 内在 $\sigma$ 与 Krippendorff's $\alpha$（$\sigma=0.22\%, \alpha=0.91$），还在最难子集上跑 5 次全链路生成+评判算端到端信噪比（$\sigma=0.94\%, \alpha=0.80$）。
+- **偏斜样本池必报 Gwet's AC2 而非只报 Krippendorff's $\alpha$**：当人工质检对象经过模型高召回预筛形成严重类别偏斜时，传统 chance-corrected 指标会悖论性坍缩，Judge KB 应显式规定在预筛质检场景联合报告 `Gwet's AC2`。
+- **主观定位任务的“人类上限参照 + 多标注员 Best-Match + 高一致子集复核”**：对边界框/证据段高亮等存在合理粒度分歧的评测，不应强求唯一金框，而应取与多标注员的 Best-Match F1、同时标明人类标注员间一致率作上限，并在高一致子集（IoU $\ge 0.7$）验证差距并非标注噪声所致。
 
 ### 对闭环与校准的延伸启示
 

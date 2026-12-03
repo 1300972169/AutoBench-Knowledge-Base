@@ -2,7 +2,7 @@
 object_type: ExperienceNote
 id: exp-judge-kb-bootstrap-2026-12-03
 kb_type: judge
-title: "冷启动总结：35 篇文献中的 Judge 观察"
+title: "首批 35 篇文献调研总结（Judge 视角）"
 benchmark_or_topic: kb-bootstrap
 date: "2026-12-03"
 domains:
@@ -31,7 +31,7 @@ sources:
 status: active
 ---
 
-# 冷启动总结：35 篇文献中的 Judge 观察（2026-12-03）
+# 首批 35 篇文献调研总结（Judge 视角，2026-12-03）
 
 整理自首批 35 篇 Judge 相关论文与开源项目，按主题查阅完整笔记见 [Judge KB 索引](../README.md)。
 
@@ -53,4 +53,4 @@ status: active
 
 1. **语义冻结 vs 反作弊热更新**：语义评判冻结防坍塌的同时，面对新暴露的运行时/沙箱作弊，能否以“只增不减 + 金标/等价解双测”安全补充机械反作弊检查？
 2. **主观/半结构化领域的最小人工校准预算**：在表格/PPT/写作风格等场景下，用分歧采样需要多少人类成对偏序即可达到稳定的人机一致率？
-3. **后续回写约定**：每次完成一个 Benchmark 的评测或 Judge 校准后，在本目录新增 `<benchmark>_YYYY-MM-DD.md`，重点记录**有效判准、捕获的新型作弊、误杀/漏判案例与回滚原因**。
+3. **后续记录重点**：每次完成 Benchmark 评测或 Judge 校准后，重点记录**有效判准、捕获的新型作弊、误杀/漏判案例与回滚原因**。

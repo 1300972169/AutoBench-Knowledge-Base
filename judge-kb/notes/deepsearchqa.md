@@ -98,9 +98,9 @@ DeepSearchQA 将评判拆解为**“LLM 语义原子对齐 + 确定性集合代�
 
 ## 3. 对评价数据集（Judge）的可借鉴经验
 
-- **四分类集合诊断专治“撒大网对冲（Hedging）”作弊（`rubric` / `rule-based-quality`）**：对集合型或列表型交付任务，绝不能只测 Recall 或笼统 LLM 打分；必须拆解为 `Correctness Details`（逐项布尔核验）+ `Excessive Answers`（多余项列表），联合报告连续 F1 与 `Correct with Extraneous Answers` 率，同时把“单答案给多候选”直接判为未消歧失败。
-- **隐藏题型元信息防策略投机（`rule-based-quality`）**：评测协议中严禁向被测 Agent 泄露 `answer_type`（单选/多选/是否空集），否则模型可直接依据元信息作弊调整停止阈值。
-- **边界值与基础设施故障隔离清单（`rule-based-quality`）**：(1) 警惕 `"None"` / 空集作为合法标准答案被 `pandas` 误转 `NaN` 的静默评分 Bug；(2) 严格分离“模型空输出（计 0 分）”与“搜索后端/裁判 API 故障（移出分母并标 `HARNESS_ERROR`）”；(3) 固定 Judge 模型版本并记录 `leaderboard_comparable_reason` 审计差异。
+- **四分类集合诊断专治“撒大网对冲（Hedging）”作弊**：对集合型或列表型交付任务，绝不能只测 Recall 或笼统 LLM 打分；必须拆解为 `Correctness Details`（逐项布尔核验）+ `Excessive Answers`（多余项列表），联合报告连续 F1 与 `Correct with Extraneous Answers` 率，同时把“单答案给多候选”直接判为未消歧失败。
+- **隐藏题型元信息防策略投机**：评测协议中严禁向被测 Agent 泄露 `answer_type`（单选/多选/是否空集），否则模型可直接依据元信息作弊调整停止阈值。
+- **边界值与基础设施故障隔离清单**：(1) 警惕 `"None"` / 空集作为合法标准答案被 `pandas` 误转 `NaN` 的静默评分 Bug；(2) 严格分离“模型空输出（计 0 分）”与“搜索后端/裁判 API 故障（移出分母并标 `HARNESS_ERROR`）”；(3) 固定 Judge 模型版本并记录 `leaderboard_comparable_reason` 审计差异。
 
 ### 对闭环与校准的延伸启示
 
