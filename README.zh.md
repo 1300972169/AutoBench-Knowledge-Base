@@ -9,15 +9,15 @@ AutoBench 的造题与评测知识库，由两个独立的知识库（**Builder 
 ```text
 AutoBench-Knowledge-Base/
 ├── builder-kb/                    # 造题知识库
-│   ├── README.md                  # 造题知识库索引页
-│   ├── RANKING.md                 # 文献引用排行（按实战引用次数统计）
-│   ├── experiences/               # 历次造题的实战经验
-│   └── notes/                     # 文献阅读笔记（偏造题方法）
+│   ├── README.md                  # 造题知识库总览
+│   ├── RANKING.md                 # 文献引用排行（按 experience 引用次数统计）
+│   ├── experiences/               # 历次造题经验记录
+│   └── notes/                     # 文献阅读笔记（按标签与调研方向索引）
 ├── judge-kb/                      # 评测知识库
-│   ├── README.md                  # 评测知识库索引页
-│   ├── RANKING.md                 # 文献引用排行（按实战引用次数统计）
-│   ├── experiences/               # 历次评测的实战经验
-│   └── notes/                     # 文献阅读笔记（偏评测方法）
+│   ├── README.md                  # 评测知识库总览
+│   ├── RANKING.md                 # 文献引用排行（按 experience 引用次数统计）
+│   ├── experiences/               # 历次评测经验记录
+│   └── notes/                     # 文献阅读笔记（按标签与调研方向索引）
 ├── Material-Collection/           # 原始资料链接汇总（论文、仓库、博客等）
 ├── scripts/
 │   ├── build_index.py             # 自动更新各级 README 索引与引用排行
@@ -35,17 +35,17 @@ AutoBench-Knowledge-Base/
 ```text
 README.zh.md（仓库入口）
   │
-  ├──► builder-kb/README.zh.md（造题知识库入口）
-  │      ├──► RANKING.zh.md（文献实战引用排行）
-  │      ├──► experiences/README.zh.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.zh.md（历次造题经验）
-  │      ├──► 按标签分组的文献列表       ──►  notes/<paper_name>.zh.md + 论文 / 代码 / 博客外链
-  │      └──► notes/README.zh.md（按调研方向浏览）──► Material-Collection/
+  ├──► builder-kb/README.zh.md（造题知识库总览）
+  │      ├──► RANKING.zh.md（按 experience 引用次数统计的文献排行）
+  │      ├──► experiences/README.zh.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.zh.md
+  │      └──► notes/README.zh.md        ──►  <paper_name>.zh.md（按标签与调研方向索引）
   │
-  └──► judge-kb/README.zh.md（评测知识库入口）
-         ├──► RANKING.zh.md（文献实战引用排行）
-         ├──► experiences/README.zh.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.zh.md（历次评测经验）
-         ├──► 按标签分组的文献列表       ──►  notes/<paper_name>.zh.md + 论文 / 代码 / 博客外链
-         └──► notes/README.zh.md（按调研方向浏览）──► Material-Collection/
+  ├──► judge-kb/README.zh.md（评测知识库总览）
+  │      ├──► RANKING.zh.md（按 experience 引用次数统计的文献排行）
+  │      ├──► experiences/README.zh.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.zh.md
+  │      └──► notes/README.zh.md        ──►  <paper_name>.zh.md（按标签与调研方向索引）
+  │
+  └──► Material-Collection/README.zh.md ──►  01-*.md .. 23-*.md
 ```
 
 ## 更新与贡献

@@ -2,10 +2,19 @@
 
 **English** | [中文](./AGENTS.zh.md)
 
-## Lookup Workflow
+## Repository Map
 
-- **Benchmark construction & environment synthesis tasks**: start from [`builder-kb/README.md`](builder-kb/README.md), review recent logs in `builder-kb/experiences/` and top-cited works in [`builder-kb/RANKING.md`](builder-kb/RANKING.md), then pick relevant notes under `builder-kb/notes/` by tag.
-- **Evaluation, verification & judge calibration tasks**: start from [`judge-kb/README.md`](judge-kb/README.md), review recent logs in `judge-kb/experiences/` and top-cited works in [`judge-kb/RANKING.md`](judge-kb/RANKING.md), then pick relevant notes under `judge-kb/notes/` by tag.
+- **`builder-kb/`** — Knowledge base for benchmark construction, task design, environment synthesis, and filtering:
+  - [`builder-kb/README.md`](builder-kb/README.md): Builder KB overview (links to `notes/`, `experiences/`, and `RANKING.md`).
+  - [`builder-kb/notes/`](builder-kb/notes/README.md): deep reading notes from the benchmark-construction perspective, indexed by tag and by domain in `notes/README.md`.
+  - [`builder-kb/experiences/`](builder-kb/experiences/README.md): experience logs from benchmark construction runs.
+  - [`builder-kb/RANKING.md`](builder-kb/RANKING.md): note citation counts aggregated from `experiences/`.
+- **`judge-kb/`** — Knowledge base for evaluation, verification, anti-cheating, rubric design, and judge calibration:
+  - [`judge-kb/README.md`](judge-kb/README.md): Judge KB overview (links to `notes/`, `experiences/`, and `RANKING.md`).
+  - [`judge-kb/notes/`](judge-kb/notes/README.md): deep reading notes from the evaluation and auditing perspective, indexed by tag and by domain in `notes/README.md`.
+  - [`judge-kb/experiences/`](judge-kb/experiences/README.md): experience logs from evaluation and judge calibration runs.
+  - [`judge-kb/RANKING.md`](judge-kb/RANKING.md): note citation counts aggregated from `experiences/`.
+- **`Material-Collection/`** — Domain tables ([`Material-Collection/README.md`](Material-Collection/README.md)) listing raw source links (papers, code repos, datasets, blogs).
 
 ## Maintenance Workflow
 
@@ -46,14 +55,14 @@ When adding a paper, benchmark, repository, or write-up to `Material-Collection/
      ---
      ```
    - Field notes:
-     - `tags`: assign 1–3 core tags. Check the "Browse by Tag" bar at the top of the target KB's `README.md` first and reuse existing tags when they fit; create new concise tags in the note's language (English in `.md`, Chinese in `.zh.md`) when needed.
+     - `tags`: assign 1–3 core tags. Check the tag bar at the top of the target KB's `notes/README.md` first and reuse existing tags when they fit; create new concise tags in the note's language (English in `.md`, Chinese in `.zh.md`) when needed.
      - `category`: the primary `Material-Collection/` table filename without `.md` (must match between `.md` and `.zh.md`).
      - `links`: include only URLs that exist. Supported keys: `paper`, `code`, `blog`, `site`, `dataset`, `social`.
    - Escape literal currency `$` in prose/tables as `\$` (never inside backticks) so GitHub MathJax does not misparse prices as inline math.
 3. **Strict KB isolation**: never add relative links between `builder-kb/` and `judge-kb/`.
 4. **Rebuild indexes and run lint**: run the scripts below before committing.
 
-### 2. Logging Hands-On Experiment Experiences
+### 2. Logging Experiment Experiences
 
 - After a benchmark construction run, add `<benchmark>_YYYY-MM-DD_<uid4>.md` to `builder-kb/experiences/` (template: [`builder-kb/experiences/TEMPLATE.md`](builder-kb/experiences/TEMPLATE.md)).
 - After an evaluation or judge calibration run, add `<benchmark>_YYYY-MM-DD_<uid4>.md` to `judge-kb/experiences/` (template: [`judge-kb/experiences/TEMPLATE.md`](judge-kb/experiences/TEMPLATE.md)).

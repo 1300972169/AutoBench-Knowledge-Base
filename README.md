@@ -9,15 +9,15 @@ The benchmark construction and evaluation knowledge base for AutoBench, organize
 ```text
 AutoBench-Knowledge-Base/
 ├── builder-kb/                    # Benchmark construction & environment synthesis KB
-│   ├── README.md                  # Tag-based index
-│   ├── RANKING.md                 # Citation leaderboard from hands-on runs
-│   ├── experiences/               # Hands-on benchmark construction experience logs
-│   └── notes/                     # Paper & system notes (builder perspective)
+│   ├── README.md                  # Builder KB overview
+│   ├── RANKING.md                 # Note citation ranking (by experiences/ citations)
+│   ├── experiences/               # Benchmark construction experience logs
+│   └── notes/                     # Paper & system notes (indexed by tag & domain)
 ├── judge-kb/                      # Evaluation, verification & judge calibration KB
-│   ├── README.md                  # Tag-based index
-│   ├── RANKING.md                 # Citation leaderboard from hands-on runs
-│   ├── experiences/               # Hands-on evaluation & auditing experience logs
-│   └── notes/                     # Paper & system notes (judge perspective)
+│   ├── README.md                  # Judge KB overview
+│   ├── RANKING.md                 # Note citation ranking (by experiences/ citations)
+│   ├── experiences/               # Evaluation & auditing experience logs
+│   └── notes/                     # Paper & system notes (indexed by tag & domain)
 ├── Material-Collection/           # Raw source links (papers, repos, blogs, etc.)
 ├── scripts/
 │   ├── build_index.py             # Auto-generates KB README indexes and rankings
@@ -35,17 +35,17 @@ All `README.md` and `RANKING.md` files under `builder-kb/` and `judge-kb/` are a
 ```text
 README.md (Repository Entry)
   │
-  ├──► builder-kb/README.md (Builder KB Entry)
-  │      ├──► RANKING.md (Citation leaderboard from hands-on runs)
+  ├──► builder-kb/README.md (Builder KB Overview)
+  │      ├──► RANKING.md (Note citation ranking by experiences/ citations)
   │      ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md
-  │      ├──► Notes grouped by tags  ──►  notes/<paper_name>.md + external links
-  │      └──► notes/README.md (Browse by domain) ──► Material-Collection/
+  │      └──► notes/README.md        ──►  <paper_name>.md (indexed by tag & domain)
   │
-  └──► judge-kb/README.md (Judge KB Entry)
-         ├──► RANKING.md (Citation leaderboard from hands-on runs)
-         ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md
-         ├──► Notes grouped by tags  ──►  notes/<paper_name>.md + external links
-         └──► notes/README.md (Browse by domain) ──► Material-Collection/
+  ├──► judge-kb/README.md (Judge KB Overview)
+  │      ├──► RANKING.md (Note citation ranking by experiences/ citations)
+  │      ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md
+  │      └──► notes/README.md        ──►  <paper_name>.md (indexed by tag & domain)
+  │
+  └──► Material-Collection/README.md ──►  01-*.md .. 23-*.md
 ```
 
 ## Contributing

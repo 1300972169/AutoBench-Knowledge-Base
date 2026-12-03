@@ -2,10 +2,19 @@
 
 [English](./AGENTS.md) | **中文**
 
-## 检索方式
+## 仓库内容概览
 
-- 造题与环境合成任务：从 [`builder-kb/README.zh.md`](builder-kb/README.zh.md) 进入，先看 `builder-kb/experiences/` 近期经验和 [`builder-kb/RANKING.zh.md`](builder-kb/RANKING.zh.md) 高频引用文献，再按标签挑选相关 `builder-kb/notes/` 精读。
-- 评测、核验与校准任务：从 [`judge-kb/README.zh.md`](judge-kb/README.zh.md) 进入，先看 `judge-kb/experiences/` 近期经验和 [`judge-kb/RANKING.zh.md`](judge-kb/RANKING.zh.md) 高频引用文献，再按标签挑选相关 `judge-kb/notes/` 精读。
+- **`builder-kb/`** — 造题、任务设计、环境合成与筛选相关的知识库：
+  - [`builder-kb/README.zh.md`](builder-kb/README.zh.md)：Builder KB 总览（汇总 `notes/`、`experiences/` 与 `RANKING.zh.md` 入口）。
+  - [`builder-kb/notes/`](builder-kb/notes/README.zh.md)：从基准构建视角撰写的深度论文笔记，`notes/README.zh.md` 提供按标签与按调研方向索引。
+  - [`builder-kb/experiences/`](builder-kb/experiences/README.zh.md)：历次造题与环境构建的经验记录。
+  - [`builder-kb/RANKING.zh.md`](builder-kb/RANKING.zh.md)：按 `experiences/` 引用次数统计的文献排行。
+- **`judge-kb/`** — 评测、验证器、防作弊、Rubric 设计与裁判校准相关的知识库：
+  - [`judge-kb/README.zh.md`](judge-kb/README.zh.md)：Judge KB 总览（汇总 `notes/`、`experiences/` 与 `RANKING.zh.md` 入口）。
+  - [`judge-kb/notes/`](judge-kb/notes/README.zh.md)：从评测与审计视角撰写的深度论文笔记，`notes/README.zh.md` 提供按标签与按调研方向索引。
+  - [`judge-kb/experiences/`](judge-kb/experiences/README.zh.md)：历次评测、判分器排雷与裁判校准的经验记录。
+  - [`judge-kb/RANKING.zh.md`](judge-kb/RANKING.zh.md)：按 `experiences/` 引用次数统计的文献排行。
+- **`Material-Collection/`** — 按领域整理的原始资料清单（[`Material-Collection/README.zh.md`](Material-Collection/README.zh.md)），收录论文、代码仓库、数据集与博客链接。
 
 ## 维护流程
 
@@ -46,7 +55,7 @@
      ---
      ```
    - 字段说明：
-     - `tags`：每篇填 1–3 个最核心的场景标签。先看对应 KB 索引顶部的标签导航，匹配就复用已有标签，没有合适的可自由新建本语种短词（英文 `.md` 用英文标签，中文 `.zh.md` 用中文标签）。
+     - `tags`：每篇填 1–3 个最核心的场景标签。先看对应 KB `notes/README.zh.md` 顶部的标签导航，匹配就复用已有标签，没有合适的可自由新建本语种短词（英文 `.md` 用英文标签，中文 `.zh.md` 用中文标签）。
      - `category`：填对应的单个主方向文件名（不含 `.md`，需存在于 `Material-Collection/`，且 `.md` 与 `.zh.md` 必须一致）。
      - `links`：只写存在的链接，支持的键名为 `paper`、`code`、`blog`、`site`、`dataset`、`social`。
    - 正文和表格中的货币符号 `$` 请转义为 `\$`（行内反引号内无需转义），避免 GitHub MathJax 误解析。
