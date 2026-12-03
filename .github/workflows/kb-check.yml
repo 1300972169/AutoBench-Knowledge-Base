@@ -1,0 +1,40 @@
+name: KB Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kb-check:
+    name: KB Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        id: setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Check README indexes are up to date
+        run: |
+          python3 scripts/build_index.py
+          if ! git -c core.quotePath=false diff --exit-code --stat; then
+            echo "::error::README 索引未同步，请在仓库根目录运行 python3 scripts/build_index.py 并提交更新后的文件。"
+            exit 1
+          fi
+
+      - name: Run KB lint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 scripts/lint_kb.py
