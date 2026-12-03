@@ -1,6 +1,6 @@
 # Judge KB · 文献笔记目录
 
-共 39 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
+共 40 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
 
 ## [01-财务-Benchmark](../../Material-Collection/01-财务-Benchmark.md)
 
@@ -20,6 +20,7 @@
 - **[EvoCowork](./evocowork.md)**（[论文](https://arxiv.org/abs/2610.14828) · [代码](https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark)） — 240 题 Office 交付物基准，发现白盒代码检查与盲审人工误差在四模态上排序完全相反。
 - **[FrontierCowork](./frontiercowork.md)**（[论文](https://arxiv.org/abs/2611.41685) · [代码](https://github.com/nf202/FrontierCowork)） — 120 题 6 域专业工作基准，采用 Excel 原地改数重算与独立盲审验证真实交付物。
 - **[OmegaUse-OfficeVal](./omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 100 题办公基准，以可用性硬熔断、对称返工负权与工时/市场价加权构建纯代码判分器。
+- **[SWE-CoWork](./swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 仓库组织协同编程基准，用固定 F2P/P2P 契约与需求级轨迹溯源揭示 31% 自报完成需求实测失败。
 
 ## [08-Long-Horizon-Benchmark](../../Material-Collection/08-Long-Horizon-Benchmark.md)
 

@@ -1,6 +1,6 @@
 # Builder KB · 文献笔记目录
 
-共 39 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
+共 40 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
 
 ## [01-财务-Benchmark](../../Material-Collection/01-财务-Benchmark.md)
 
@@ -20,6 +20,7 @@
 - **[EvoCowork](./evocowork.md)**（[论文](https://arxiv.org/abs/2610.14828) · [代码](https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark)） — 240 题四模态 Harbor 办公基准，揭示单模态进化增益难以直接迁移到跨文件协同任务。
 - **[FrontierCowork](./frontiercowork.md)**（[论文](https://arxiv.org/abs/2611.41685) · [代码](https://github.com/nf202/FrontierCowork)） — 涵盖 6 大专业领域 21 种任务形态的 Harbor 基准，用六道专家门禁确保挑战真实性。
 - **[OmegaUse-OfficeVal](./omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
+- **[SWE-CoWork](./swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 真实仓库配 26 名规则受控数字同事的组织协同编程基准，头部模型 F2P ~63% 但整题通过率不足 8%。
 
 ## [08-Long-Horizon-Benchmark](../../Material-Collection/08-Long-Horizon-Benchmark.md)
 

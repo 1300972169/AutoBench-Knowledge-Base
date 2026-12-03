@@ -12,9 +12,9 @@
 
 ## 文献笔记索引（按标签）
 
-共 39 篇（同一篇笔记可挂多个标签）；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
+共 40 篇（同一篇笔记可挂多个标签）；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
 
-**标签导航**：[难度与抗饱和](#难度与抗饱和) (19) · [沙箱与 Runtime](#沙箱与-runtime) (18) · [任务设计](#任务设计) (11) · [真值与参考解](#真值与参考解) (9) · [行为探针与筛选](#行为探针与筛选) (9) · [真实轨迹挖矿](#真实轨迹挖矿) (6) · [自动造题闭环](#自动造题闭环) (6) · [检索语料构建](#检索语料构建) (5) · [多智能体与实验编排](#多智能体与实验编排) (3)
+**标签导航**：[难度与抗饱和](#难度与抗饱和) (20) · [沙箱与 Runtime](#沙箱与-runtime) (19) · [任务设计](#任务设计) (12) · [真值与参考解](#真值与参考解) (9) · [行为探针与筛选](#行为探针与筛选) (9) · [真实轨迹挖矿](#真实轨迹挖矿) (6) · [自动造题闭环](#自动造题闭环) (6) · [检索语料构建](#检索语料构建) (5) · [多智能体与实验编排](#多智能体与实验编排) (3)
 
 ### 难度与抗饱和
 
@@ -34,6 +34,7 @@
 - **[Recursive AutoResearch](./notes/recursive-automated-ai-research.md)**（[代码](https://github.com/recursive-org/first-steps-toward-automated-ai-research) · [博客](https://recursive.com/updates/first-steps-toward-automated-ai-research)） — 并行多线自动化 AI 研究系统，总结了三项适合自动化研究迭代的基准选型标准。
 - **[RSIBench-Infra](./notes/rsibench-infra.md)**（[论文](https://arxiv.org/abs/2611.24395) · [博客](https://rsibench-infra.github.io)） — 面向最高 32 卡集群与多模态模型的跨栈系统优化基准，附 5 题单卡 Lite 轻量版。
 - **[SOL-ExecBench](./notes/sol-execbench.md)**（[论文](https://arxiv.org/abs/2603.19173) · [代码](https://github.com/NVIDIA/sol-execbench) · [博客](https://research.nvidia.com/benchmarks/sol-execbench) · [数据](https://huggingface.co/datasets/nvidia/SOL-ExecBench)） — 从 124 个前沿模型分层抽取 235 个 B200 算子任务，用对抗 Agent 探针排雷规格漏洞。
+- **[SWE-CoWork](./notes/swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 真实仓库配 26 名规则受控数字同事的组织协同编程基准，头部模型 F2P ~63% 但整题通过率不足 8%。
 - **[TritonBench](./notes/tritonbench.md)**（[论文](https://arxiv.org/abs/2502.14752) · [代码](https://github.com/thunlp/TritonBench) · [数据](https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a)） — 以 184 个真实开源算子与 166 个 PyTorch 对齐算子互补覆盖高频与长尾算子生成场景。
 - **[ViDoRe V3](./notes/vidore-v3.md)**（[论文](https://aclanthology.org/2026.acl-long.755/) · [代码](https://github.com/illuin-tech/vidore-benchmark) · [博客](https://huggingface.co/blog/QuentinJG/introducing-vidore-v3) · [数据](https://huggingface.co/collections/vidore/vidore-benchmark-v3)） — 10 域 2.6 万页 6 语种多模态 RAG 基准，首创盲上下文摘要出题以消除抽取偏置。
 - **[WideSearch](./notes/widesearch.md)**（[论文](https://arxiv.org/abs/2508.07999) · [代码](https://github.com/ByteDance-Seed/WideSearch) · [博客](https://widesearch-seed.github.io/) · [数据](https://huggingface.co/datasets/ByteDance-Seed/WideSearch)） — 单题平均 44 网页、上千单元格的宽搜索表格基准，SOTA 整表成功率仍不足 5.1%。
@@ -57,6 +58,7 @@
 - **[Recipe + Runtime 环境合成](./notes/recipe-runtime-env-synthesis.md)**（[原帖](https://xhslink.cn/o/1NiK7fJbNnM)） — 关于“Recipe + Runtime”环境合成范式的小红书讨论（原短链 404，仅保留背景整理）。
 - **[RSIBench-Infra](./notes/rsibench-infra.md)**（[论文](https://arxiv.org/abs/2611.24395) · [博客](https://rsibench-infra.github.io)） — 面向最高 32 卡集群与多模态模型的跨栈系统优化基准，附 5 题单卡 Lite 轻量版。
 - **[SOL-ExecBench](./notes/sol-execbench.md)**（[论文](https://arxiv.org/abs/2603.19173) · [代码](https://github.com/NVIDIA/sol-execbench) · [博客](https://research.nvidia.com/benchmarks/sol-execbench) · [数据](https://huggingface.co/datasets/nvidia/SOL-ExecBench)） — 从 124 个前沿模型分层抽取 235 个 B200 算子任务，用对抗 Agent 探针排雷规格漏洞。
+- **[SWE-CoWork](./notes/swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 真实仓库配 26 名规则受控数字同事的组织协同编程基准，头部模型 F2P ~63% 但整题通过率不足 8%。
 - **[SWE-Gym](./notes/swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
 
 ### 任务设计
@@ -70,6 +72,7 @@
 - **[GDPx (SemiAnalysis)](./notes/gdpx.md)**（[博客](https://gdpx.semianalysis.com/)） — 联合 14 家垂直环境厂商构建的 11 域 206 题长程基准，以高 ROI 真实仿真环境替代单轮无环境问答。
 - **[OmegaUse-OfficeVal](./notes/omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
 - **[SpecEngineeringBench](./notes/specengineeringbench.md)**（[论文](https://arxiv.org/abs/2611.32973) · [代码](https://github.com/TokenWave-AI/SpecEngineeringBench) · [博客](https://tokenwave-ai.github.io/SpecEngineeringBench-Page/) · [数据](https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench)） — 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
+- **[SWE-CoWork](./notes/swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 真实仓库配 26 名规则受控数字同事的组织协同编程基准，头部模型 F2P ~63% 但整题通过率不足 8%。
 - **[大bench时代生存指南 (JamesZhu1102)](./notes/terminal-bench-trajectory-guide.md)**（[原帖](https://x.com/JamesZhu1102/status/2126350662892138733)） — 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
 - **[数据 Taste (DatumWell)](./notes/data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
 

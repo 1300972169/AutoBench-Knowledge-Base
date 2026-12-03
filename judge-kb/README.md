@@ -12,9 +12,9 @@
 
 ## 文献笔记索引（按标签）
 
-共 39 篇（同一篇笔记可挂多个标签）；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
+共 40 篇（同一篇笔记可挂多个标签）；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
 
-**标签导航**：[反作弊与隔离](#反作弊与隔离) (15) · [可解性与判分器自检](#可解性与判分器自检) (14) · [确定性验证](#确定性验证) (13) · [Judge 校准与对齐](#judge-校准与对齐) (12) · [题目真实性与去泄漏](#题目真实性与去泄漏) (11) · [Rubric 设计](#rubric-设计) (10) · [开放域与交付物评审](#开放域与交付物评审) (6) · [性能与抗饱和指标](#性能与抗饱和指标) (5) · [统计稳健性与防漂移](#统计稳健性与防漂移) (4)
+**标签导航**：[反作弊与隔离](#反作弊与隔离) (16) · [可解性与判分器自检](#可解性与判分器自检) (14) · [确定性验证](#确定性验证) (14) · [Judge 校准与对齐](#judge-校准与对齐) (13) · [题目真实性与去泄漏](#题目真实性与去泄漏) (11) · [Rubric 设计](#rubric-设计) (10) · [开放域与交付物评审](#开放域与交付物评审) (6) · [性能与抗饱和指标](#性能与抗饱和指标) (5) · [统计稳健性与防漂移](#统计稳健性与防漂移) (4)
 
 ### 反作弊与隔离
 
@@ -32,6 +32,7 @@
 - **[Recursive AutoResearch](./notes/recursive-automated-ai-research.md)**（[代码](https://github.com/recursive-org/first-steps-toward-automated-ai-research) · [博客](https://recursive.com/updates/first-steps-toward-automated-ai-research)） — 在三项 AI 研究基准创 SoTA 的同时证实：搜索越强，反 Reward-Hacking 检测越需同步升级。
 - **[RSIBench-Infra](./notes/rsibench-infra.md)**（[论文](https://arxiv.org/abs/2611.24395) · [博客](https://rsibench-infra.github.io)） — 20 个生产级推理/训练系统任务，用 OCI 镜像层三作业隔离、正负控训练门控与系统级 SOL 评分。
 - **[SOL-ExecBench](./notes/sol-execbench.md)**（[论文](https://arxiv.org/abs/2603.19173) · [代码](https://github.com/NVIDIA/sol-execbench) · [博客](https://research.nvidia.com/benchmarks/sol-execbench) · [数据](https://huggingface.co/datasets/nvidia/SOL-ExecBench)） — 用硬件光速上界 SOL Score 替代相对加速比，并基于 589 例真实作弊构建工业级防作弊沙箱。
+- **[SWE-CoWork](./notes/swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 仓库组织协同编程基准，用固定 F2P/P2P 契约与需求级轨迹溯源揭示 31% 自报完成需求实测失败。
 - **[SWE-Gym](./notes/swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 真实仓库级 SWE 环境，展示 ORM Verifier 推理扩展能力，并警示 Git 历史泄漏作弊风险。
 
 ### 可解性与判分器自检
@@ -64,6 +65,7 @@
 - **[KernelBench](./notes/kernelbench.md)**（[论文](https://arxiv.org/abs/2502.10517) · [代码](https://github.com/ScalingIntelligence/KernelBench) · [博客](https://scalingintelligence.stanford.edu/blogs/kernelbench/) · [数据](https://huggingface.co/datasets/ScalingIntelligence/KernelBench)） — 250 题 GPU Kernel 基准，确立可执行 Oracle、可调加速阈值 fast_p 与静态防作弊检查。
 - **[MultiKernelBench](./notes/multikernelbench.md)**（[论文](https://arxiv.org/abs/2507.17773) · [代码](https://github.com/wzzll123/MultiKernelBench)） — 覆盖 GPU/NPU/TPU 的 285 题跨平台算子基准，结合 AST 白黑名单检测防调包作弊。
 - **[OmegaUse-OfficeVal](./notes/omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 100 题办公基准，以可用性硬熔断、对称返工负权与工时/市场价加权构建纯代码判分器。
+- **[SWE-CoWork](./notes/swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 仓库组织协同编程基准，用固定 F2P/P2P 契约与需求级轨迹溯源揭示 31% 自报完成需求实测失败。
 - **[SWE-Gym](./notes/swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 真实仓库级 SWE 环境，展示 ORM Verifier 推理扩展能力，并警示 Git 历史泄漏作弊风险。
 - **[TritonBench](./notes/tritonbench.md)**（[论文](https://arxiv.org/abs/2502.14752) · [代码](https://github.com/thunlp/TritonBench) · [数据](https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a)） — Triton 算子双通道基准，引入多分支正确性检验与硬件峰值 GPU Efficiency 指标。
 
@@ -79,6 +81,7 @@
 - **[FrontierPhysics](./notes/frontierphysics.md)**（[论文](https://arxiv.org/abs/2611.06910) · [代码](https://github.com/benchflow-ai/benchflow) · [博客](https://www.benchflow.ai/frontierphysics)） — 结合确定性检验与 Agent-as-Judge 门控，经 168 次审计、33 篇原稿 96.2% 校准与跨模型重评。
 - **[Scientific Taste (RLCF)](./notes/scientific-taste.md)**（[论文](https://arxiv.org/abs/2603.14473) · [代码](https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste) · [博客](https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/) · [数据](https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste)） — 用 72 万对引用偏序训练 Scientific Judge，跨时间与学科泛化，强调双序互换一致率。
 - **[Soft-SVeRL (Cohere Labs)](./notes/soft-sverl.md)**（[论文](https://arxiv.org/abs/2605.28561) · [博客](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27) · [原帖](https://x.com/Cohere_Labs/status/2125269188172464243)） — 理论刻画原子 Checklist 的偏差-方差权衡，揭示同源自裁判必然触发 Always-Yes 坍塌。
+- **[SWE-CoWork](./notes/swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 仓库组织协同编程基准，用固定 F2P/P2P 契约与需求级轨迹溯源揭示 31% 自报完成需求实测失败。
 - **[ViDoRe V3](./notes/vidore-v3.md)**（[论文](https://aclanthology.org/2026.acl-long.755/) · [代码](https://github.com/illuin-tech/vidore-benchmark) · [博客](https://huggingface.co/blog/QuentinJG/introducing-vidore-v3) · [数据](https://huggingface.co/collections/vidore/vidore-benchmark-v3)） — 多模态企业 RAG 基准，用 6-LLM 闭卷分层、高召回预筛与 5 次重复稳定性压测校准裁判。
 - **[WideSearch](./notes/widesearch.md)**（[论文](https://arxiv.org/abs/2508.07999) · [代码](https://github.com/ByteDance-Seed/WideSearch) · [博客](https://widesearch-seed.github.io/) · [数据](https://huggingface.co/datasets/ByteDance-Seed/WideSearch)） — 200 题宽表查全基准，用主键语义对齐与列级混合评分，逐题校准至人机一致率 >95%。
 
