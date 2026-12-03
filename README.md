@@ -6,26 +6,26 @@ AutoBench 的造题与评测知识库，由两个独立的知识库（**Builder 
 
 ```text
 AutoBench-Knowledge-Base/
-├── builder-kb/                    # 造题与环境合成知识库
-│   ├── README.md                  # Builder KB 入口，展示实验经验列表与按主题分组的文献索引
-│   ├── experiences/               # 每次造完 Benchmark 后记录的实验经验（含更新说明与模板）
-│   └── notes/                     # Builder 视角阅读笔记（论文总览 + 造题经验）
-├── judge-kb/                      # 评测与校准知识库
-│   ├── README.md                  # Judge KB 入口，展示实验经验列表与按主题分组的文献索引
-│   ├── experiences/               # 每次评测或校准后记录的实验经验（含更新说明与模板）
-│   └── notes/                     # Judge 视角阅读笔记（论文总览 + 评测经验）
-├── Material-Collection/           # 原始调研清单：各方向的论文、Benchmark、仓库、博客与社媒链接
+├── builder-kb/                    # 造题知识库
+│   ├── README.md                  # 造题知识库索引页
+│   ├── experiences/               # 历次造题的实战经验
+│   └── notes/                     # 文献阅读笔记（偏造题方法）
+├── judge-kb/                      # 评测知识库
+│   ├── README.md                  # 评测知识库索引页
+│   ├── experiences/               # 历次评测的实战经验
+│   └── notes/                     # 文献阅读笔记（偏评测方法）
+├── Material-Collection/           # 原始资料链接汇总（论文、仓库、博客等）
 ├── scripts/
-│   ├── build_index.py             # 根据笔记头部元数据，自动生成并更新各级 README.md 索引
-│   └── lint_kb.py                 # 检查断链、命名格式、两库独立性与材料覆盖率
-└── AGENTS.md                      # 检索与维护流程说明
+│   ├── build_index.py             # 自动更新各级 README 索引
+│   └── lint_kb.py                 # 检查链接和格式规范
+└── AGENTS.md                      # 供 Agent 使用的查阅与维护说明
 ```
 
 快速入口：[`builder-kb/`](./builder-kb/) · [`judge-kb/`](./judge-kb/) · [`Material-Collection/`](./Material-Collection/)
 
 ## 索引结构
 
-仓库的索引通过各级目录的 `README.md` 组织，由 [`scripts/build_index.py`](./scripts/build_index.py) 根据笔记头部的元数据自动生成，进入目录即可顺着层级找到对应经验和文献：
+各级目录的 `README.md` 既是说明页也是索引页，由 [`scripts/build_index.py`](./scripts/build_index.py) 自动生成，点开目录就能顺着层级找到对应的经验和笔记：
 
 ```text
 README.md（仓库总入口）
