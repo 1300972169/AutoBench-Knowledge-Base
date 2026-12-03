@@ -12,14 +12,16 @@
 
 ## 文献笔记索引
 
-共 35 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
+共 39 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
 
 ### 任务提炼与规格设计
 
 - **[AutoBenchmark (Meta RAM)](./notes/autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
 - **[BankerToolBench](./notes/bankertoolbench.md)**（[论文](https://arxiv.org/abs/2604.11304) · [代码](https://github.com/Handshake-AI-Research/bankertoolbench) · [博客](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [数据](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench)） — 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
 - **[BenchHarness](./notes/benchharness.md)**（[论文](https://arxiv.org/abs/2606.06462) · [代码](https://github.com/Shiyun-x/Benchmark-Agent) · [博客](https://benchmarkagent.github.io/)） — 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
+- **[FrontierCode 2.0](./notes/frontiercode-2.md)**（[博客](https://cognition.com/blog/frontier-code-2.0)） — 20+ 开源维护者构建的 132 题生产代码可合并性基准，以精简欠规格指令与 80% 改写参考解防饱和。
 - **[FrontierCowork](./notes/frontiercowork.md)**（[论文](https://arxiv.org/abs/2611.41685) · [代码](https://github.com/nf202/FrontierCowork)） — 涵盖 6 大专业领域 21 种任务形态的 Harbor 基准，用六道专家门禁确保挑战真实性。
+- **[FrontierPhysics](./notes/frontierphysics.md)**（[论文](https://arxiv.org/abs/2611.06910) · [代码](https://github.com/benchflow-ai/benchflow) · [博客](https://www.benchflow.ai/frontierphysics)） — 42 位物理研究者基于本人原研项目构建的 56 题端到端科研基准，经 182→56 专家双审漏斗筛选。
 - **[OmegaUse-OfficeVal](./notes/omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
 - **[SpecEngineeringBench](./notes/specengineeringbench.md)**（[论文](https://arxiv.org/abs/2611.32973) · [代码](https://github.com/TokenWave-AI/SpecEngineeringBench) · [博客](https://tokenwave-ai.github.io/SpecEngineeringBench-Page/) · [数据](https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench)） — 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
 - **[大bench时代生存指南 (JamesZhu1102)](./notes/terminal-bench-trajectory-guide.md)**（[原帖](https://x.com/JamesZhu1102/status/2126350662892138733)） — 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
@@ -28,10 +30,12 @@
 ### 沙箱环境与运行时
 
 - **[CoworkEnv](./notes/coworkenv.md)**（[论文](https://arxiv.org/abs/2610.24960) · [代码](https://github.com/HKUST-KnowComp/CoworkEnv) · [博客](https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1)） — 能力驱动的 12 服务 Harbor 环境合成框架，同一套环境同时支撑 SFT 与在线 RL 训练。
+- **[Embodied First Exam](./notes/embodied-first-exam.md)**（[论文](https://arxiv.org/abs/2611.12177) · [代码](https://github.com/mll-lab-nu/embodied-first-exam) · [博客](https://www.embodied-first-exam.ai/) · [数据](https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public)） — 覆盖 35 套件 47 机器人 1,156 题的 Harbor 具身统一框架，以三档物理约束评测编码智能体控制边界。
 - **[EnvOpt](./notes/envopt.md)**（[论文](https://arxiv.org/abs/2611.41901) · [代码](https://github.com/microsoft/EnvOpt) · [博客](https://microsoft.github.io/EnvOpt/) · [原帖](https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40)） — 用 World→Scene→Task 单一真值源与行为探针闭环造境，将有效任务率从 21.4% 提至 58.5%。
 - **[EvoCowork](./notes/evocowork.md)**（[论文](https://arxiv.org/abs/2610.14828) · [代码](https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark)） — 240 题四模态 Harbor 办公基准，揭示单模态进化增益难以直接迁移到跨文件协同任务。
 - **[FlashInfer-Bench](./notes/flashinfer-bench.md)**（[论文](https://arxiv.org/abs/2601.00227) · [代码](https://github.com/flashinfer-ai/flashinfer-bench) · [博客](https://flashinfer.ai/2025/10/21/flashinfer-bench.html) · [数据](https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace)） — 定义 FlashInfer Trace 四元组协议，通过 apply() 将生成算子零侵入接入 SGLang/vLLM 实测。
 - **[gBench](./notes/gbench.md)**（[代码](https://github.com/google-deepmind/gbench)） — 面向多套件与长程 Agent 的工程化评测运行时，含进度心跳中继与无密钥泄漏沙箱架构。
+- **[GDPx (SemiAnalysis)](./notes/gdpx.md)**（[博客](https://gdpx.semianalysis.com/)） — 联合 14 家垂直环境厂商构建的 11 域 206 题长程基准，以高 ROI 真实仿真环境替代单轮无环境问答。
 - **[Recipe + Runtime 环境合成](./notes/recipe-runtime-env-synthesis.md)**（[原帖](https://xhslink.cn/o/1NiK7fJbNnM)） — 关于“Recipe + Runtime”环境合成范式的小红书讨论（原短链 404，仅保留背景整理）。
 - **[RSIBench-Infra](./notes/rsibench-infra.md)**（[论文](https://arxiv.org/abs/2611.24395) · [博客](https://rsibench-infra.github.io)） — 面向最高 32 卡集群与多模态模型的跨栈系统优化基准，附 5 题单卡 Lite 轻量版。
 - **[SWE-Gym](./notes/swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。

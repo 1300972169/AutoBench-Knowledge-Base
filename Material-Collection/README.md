@@ -44,6 +44,7 @@
 | 17 | [Auto Research Benchmark](./17-Auto-Research-Benchmark.md) |
 | 18 | [Safety Benchmark](./18-Safety-Benchmark.md) |
 | 22 | [多模态与影视媒体 Benchmark](./22-多模态与影视媒体-Benchmark.md) |
+| 23 | [具身智能与机器人 Benchmark](./23-具身智能与机器人-Benchmark.md) |
 
 ---
 

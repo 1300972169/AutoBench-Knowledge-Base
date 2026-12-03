@@ -12,7 +12,7 @@
 
 ## 文献笔记索引
 
-共 35 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
+共 39 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
 
 ### 题目真实性与反泄漏
 
@@ -29,6 +29,7 @@
 - **[BankerToolBench](./notes/bankertoolbench.md)**（[论文](https://arxiv.org/abs/2604.11304) · [代码](https://github.com/Handshake-AI-Research/bankertoolbench) · [博客](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [数据](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench)） — 100 项投行多文件任务，配备专家加权 Rubric 与沙箱裁判 Gandalf，一致率超人类标注者。
 - **[DeepSearchQA](./notes/deepsearchqa.md)**（[论文](https://arxiv.org/abs/2601.20975) · [代码](https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md) · [博客](https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/) · [数据](https://huggingface.co/datasets/google/deepsearchqa)） — 900 题多步查全基准，用集合 F1 与独立“多余答案”状态识别模型撒大网对冲行为。
 - **[EvoCowork](./notes/evocowork.md)**（[论文](https://arxiv.org/abs/2610.14828) · [代码](https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark)） — 240 题 Office 交付物基准，发现白盒代码检查与盲审人工误差在四模态上排序完全相反。
+- **[FrontierCode 2.0](./notes/frontiercode-2.md)**（[博客](https://cognition.com/blog/frontier-code-2.0)） — 以六类混合裁判、Blocker 硬门控、Hack Report 校准与联网防作弊扫描实现 Tech-Lead 级判分。
 - **[OmegaUse-OfficeVal](./notes/omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 100 题办公基准，以可用性硬熔断、对称返工负权与工时/市场价加权构建纯代码判分器。
 - **[Soft-SVeRL (Cohere Labs)](./notes/soft-sverl.md)**（[论文](https://arxiv.org/abs/2605.28561) · [博客](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27) · [原帖](https://x.com/Cohere_Labs/status/2125269188172464243)） — 理论刻画原子 Checklist 的偏差-方差权衡，揭示同源自裁判必然触发 Always-Yes 坍塌。
 - **[WideSearch](./notes/widesearch.md)**（[论文](https://arxiv.org/abs/2508.07999) · [代码](https://github.com/ByteDance-Seed/WideSearch) · [博客](https://widesearch-seed.github.io/) · [数据](https://huggingface.co/datasets/ByteDance-Seed/WideSearch)） — 200 题宽表查全基准，用主键语义对齐与列级混合评分，逐题校准至人机一致率 >95%。
@@ -45,9 +46,11 @@
 ### 规则质量、隔离与反作弊
 
 - **[AgenticRL-Bench](./notes/agenticrl-bench.md)**（[代码](https://github.com/eigent-ai/agenticrl-bench) · [博客](https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench) · [数据](https://huggingface.co/datasets/EigentAI/agenticrl-bench)） — 22 题 Agentic-RL 基准，揭示 91% 失败尝试自称完成，附环境线索 Lint 与红队审判实践。
+- **[Embodied First Exam](./notes/embodied-first-exam.md)**（[论文](https://arxiv.org/abs/2611.12177) · [代码](https://github.com/mll-lab-nu/embodied-first-exam) · [博客](https://www.embodied-first-exam.ai/) · [数据](https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public)） — 入库前红队攻防验判分器、HTTP 服务隔离与稳定窗口防瞬态误判，量化 Harness 最高 12pp 偏差。
 - **[EnvAudit](./notes/envaudit.md)**（[论文](https://arxiv.org/abs/2606.16062) · [博客](https://envaudit.shreshthrajan.com) · [原帖](https://x.com/shreshthrajan/status/2125319665081532500)） — 揭示 SWE-bench 28.5% 作弊漏洞与 LLM 测试 61.9% 缺陷率，用金标准门控与变异测试验判分器。
 - **[FlashInfer-Bench](./notes/flashinfer-bench.md)**（[论文](https://arxiv.org/abs/2601.00227) · [代码](https://github.com/flashinfer-ai/flashinfer-bench) · [博客](https://flashinfer.ai/2025/10/21/flashinfer-bench.html) · [数据](https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace)） — 基于真实 LLM 推理 Trace 的 Kernel 基准，提供三态数值校验与双模 CUDA 进程隔离。
 - **[gBench](./notes/gbench.md)**（[代码](https://github.com/google-deepmind/gbench)） — DeepMind 统一评测基座，用双哈希防漂移、Hard-Error 分离与模板泄漏孪生探针保障榜单可信。
+- **[GDPx (SemiAnalysis)](./notes/gdpx.md)**（[博客](https://gdpx.semianalysis.com/)） — 以首轮一次性通过 Agentic QA 防刷检，并汇集 11 域防作弊确定性/扰动/统计/对齐判分体系。
 - **[KernelBench](./notes/kernelbench.md)**（[论文](https://arxiv.org/abs/2502.10517) · [代码](https://github.com/ScalingIntelligence/KernelBench) · [博客](https://scalingintelligence.stanford.edu/blogs/kernelbench/) · [数据](https://huggingface.co/datasets/ScalingIntelligence/KernelBench)） — 250 题 GPU Kernel 基准，确立可执行 Oracle、可调加速阈值 fast_p 与静态防作弊检查。
 - **[MultiKernelBench](./notes/multikernelbench.md)**（[论文](https://arxiv.org/abs/2507.17773) · [代码](https://github.com/wzzll123/MultiKernelBench)） — 覆盖 GPU/NPU/TPU 的 285 题跨平台算子基准，结合 AST 白黑名单检测防调包作弊。
 - **[RSIBench-Infra](./notes/rsibench-infra.md)**（[论文](https://arxiv.org/abs/2611.24395) · [博客](https://rsibench-infra.github.io)） — 20 个生产级推理/训练系统任务，用 OCI 镜像层三作业隔离、正负控训练门控与系统级 SOL 评分。
@@ -60,6 +63,7 @@
 - **[AutoAutoResearch (rekursiv.ai)](./notes/autoautoresearch.md)**（[代码](https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat) · [博客](https://rekursiv.ai/blog/autoautoresearch/)） — 多智能体自主研究系统，用认识论图库留存负结果，并警示继承配方会混淆真实增益。
 - **[EnvOpt](./notes/envopt.md)**（[论文](https://arxiv.org/abs/2611.41901) · [代码](https://github.com/microsoft/EnvOpt) · [博客](https://microsoft.github.io/EnvOpt/) · [原帖](https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40)） — 微软 AgentOpt 环境闭环中的状态优先 Checker、零免费分 Guard 与白盒契约验收体系。
 - **[EvalOpt (Microsoft AgentOpt)](./notes/evalopt.md)**（[论文](https://arxiv.org/abs/2612.02431) · [代码](https://github.com/microsoft/EvalOpt) · [博客](https://microsoft.github.io/EvalOpt/)） — 用跨源分歧采样与实现/效果双分离检验演化开放域评估器，回滚时保留诊断，19 域一致率达 69.6%。
+- **[FrontierPhysics](./notes/frontierphysics.md)**（[论文](https://arxiv.org/abs/2611.06910) · [代码](https://github.com/benchflow-ai/benchflow) · [博客](https://www.benchflow.ai/frontierphysics)） — 结合确定性检验与 Agent-as-Judge 门控，经 168 次审计、33 篇原稿 96.2% 校准与跨模型重评。
 - **[metabench](./notes/metabench.md)**（[论文](https://arxiv.org/abs/2407.12844) · [代码](https://github.com/adkipnis/metabench) · [数据](https://huggingface.co/datasets/HCAI/metabench)） — 用 1D-IRT 与 Fisher 信息把 2.8 万题压至 <3%（858 题），以 0.58% RMSE 高保真还原总榜。
 - **[Recursive AutoResearch](./notes/recursive-automated-ai-research.md)**（[代码](https://github.com/recursive-org/first-steps-toward-automated-ai-research) · [博客](https://recursive.com/updates/first-steps-toward-automated-ai-research)） — 在三项 AI 研究基准创 SoTA 的同时证实：搜索越强，反 Reward-Hacking 检测越需同步升级。
 - **[Scientific Taste (RLCF)](./notes/scientific-taste.md)**（[论文](https://arxiv.org/abs/2603.14473) · [代码](https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste) · [博客](https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/) · [数据](https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste)） — 用 72 万对引用偏序训练 Scientific Judge，跨时间与学科泛化，强调双序互换一致率。

@@ -1,6 +1,6 @@
 # Judge KB · 文献笔记目录
 
-共 35 篇，按原始调研方向排列；按主题浏览见 [上一级索引](../README.md)。
+共 39 篇，按原始调研方向排列；按主题浏览见 [上一级索引](../README.md)。
 
 ## [01-财务-Benchmark](../../Material-Collection/01-财务-Benchmark.md)
 
@@ -10,6 +10,7 @@
 
 ## [06-Code-Benchmark](../../Material-Collection/06-Code-Benchmark.md)
 
+- **[FrontierCode 2.0](./frontiercode-2.md)**（[博客](https://cognition.com/blog/frontier-code-2.0)） — 以六类混合裁判、Blocker 硬门控、Hack Report 校准与联网防作弊扫描实现 Tech-Lead 级判分。
 - **[SpecEngineeringBench](./specengineeringbench.md)**（[论文](https://arxiv.org/abs/2611.32973) · [代码](https://github.com/TokenWave-AI/SpecEngineeringBench) · [博客](https://tokenwave-ai.github.io/SpecEngineeringBench-Page/) · [数据](https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench)） — 揭示高测试通过率/覆盖率与真实缺陷检出率严重脱钩（67.4% 测试直接把错代码当真值）。
 - **[SWE-Gym](./swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 真实仓库级 SWE 环境，展示 ORM Verifier 推理扩展能力，并警示 Git 历史泄漏作弊风险。
 
@@ -19,6 +20,10 @@
 - **[EvoCowork](./evocowork.md)**（[论文](https://arxiv.org/abs/2610.14828) · [代码](https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark)） — 240 题 Office 交付物基准，发现白盒代码检查与盲审人工误差在四模态上排序完全相反。
 - **[FrontierCowork](./frontiercowork.md)**（[论文](https://arxiv.org/abs/2611.41685) · [代码](https://github.com/nf202/FrontierCowork)） — 120 题 6 域专业工作基准，采用 Excel 原地改数重算与独立盲审验证真实交付物。
 - **[OmegaUse-OfficeVal](./omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 100 题办公基准，以可用性硬熔断、对称返工负权与工时/市场价加权构建纯代码判分器。
+
+## [08-Long-Horizon-Benchmark](../../Material-Collection/08-Long-Horizon-Benchmark.md)
+
+- **[GDPx (SemiAnalysis)](./gdpx.md)**（[博客](https://gdpx.semianalysis.com/)） — 以首轮一次性通过 Agentic QA 防刷检，并汇集 11 域防作弊确定性/扰动/统计/对齐判分体系。
 
 ## [09-Infra-Benchmark](../../Material-Collection/09-Infra-Benchmark.md)
 
@@ -36,6 +41,10 @@
 - **[FreshStack](./freshstack.md)**（[论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html) · [代码](https://github.com/fresh-stack/freshstack) · [博客](https://fresh-stack.github.io/) · [数据](https://huggingface.co/datasets/freshstack/queries-oct-2024)） — 用 Grading-Notes 拆解原子要点并剔除含未支撑要点题，结合覆盖度与严格准确度评测 RAG。
 - **[ViDoRe V3](./vidore-v3.md)**（[论文](https://aclanthology.org/2026.acl-long.755/) · [代码](https://github.com/illuin-tech/vidore-benchmark) · [博客](https://huggingface.co/blog/QuentinJG/introducing-vidore-v3) · [数据](https://huggingface.co/collections/vidore/vidore-benchmark-v3)） — 多模态企业 RAG 基准，用 6-LLM 闭卷分层、高召回预筛与 5 次重复稳定性压测校准裁判。
 - **[WideSearch](./widesearch.md)**（[论文](https://arxiv.org/abs/2508.07999) · [代码](https://github.com/ByteDance-Seed/WideSearch) · [博客](https://widesearch-seed.github.io/) · [数据](https://huggingface.co/datasets/ByteDance-Seed/WideSearch)） — 200 题宽表查全基准，用主键语义对齐与列级混合评分，逐题校准至人机一致率 >95%。
+
+## [15-Math-Physics-Benchmark](../../Material-Collection/15-Math-Physics-Benchmark.md)
+
+- **[FrontierPhysics](./frontierphysics.md)**（[论文](https://arxiv.org/abs/2611.06910) · [代码](https://github.com/benchflow-ai/benchflow) · [博客](https://www.benchflow.ai/frontierphysics)） — 结合确定性检验与 Agent-as-Judge 门控，经 168 次审计、33 篇原稿 96.2% 校准与跨模型重评。
 
 ## [17-Auto-Research-Benchmark](../../Material-Collection/17-Auto-Research-Benchmark.md)
 
@@ -66,3 +75,7 @@
 ## [22-多模态与影视媒体-Benchmark](../../Material-Collection/22-多模态与影视媒体-Benchmark.md)
 
 - **[MediaStormBench-CameraLog](./mediastormbench-cameralog.md)**（[论文](https://arxiv.org/abs/2611.32172) · [代码](https://github.com/MediaStorm-Tech/MediaStormBench) · [博客](https://tech.ysjf.com/mediastormbench) · [数据](https://huggingface.co/datasets/mediatech-tech/MediaStormBench) · [原帖](https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw)） — 影视 Log 曲线识别基准，用缺选项拒答与跨机身解耦探针检验模型是否真看懂画面。
+
+## [23-具身智能与机器人-Benchmark](../../Material-Collection/23-具身智能与机器人-Benchmark.md)
+
+- **[Embodied First Exam](./embodied-first-exam.md)**（[论文](https://arxiv.org/abs/2611.12177) · [代码](https://github.com/mll-lab-nu/embodied-first-exam) · [博客](https://www.embodied-first-exam.ai/) · [数据](https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public)） — 入库前红队攻防验判分器、HTTP 服务隔离与稳定窗口防瞬态误判，量化 Harness 最高 12pp 偏差。
