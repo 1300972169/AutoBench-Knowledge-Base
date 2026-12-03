@@ -2,7 +2,7 @@
 
 **English** | [中文](./README.zh.md)
 
-This directory aggregates raw source links for high-impact benchmarks, methodology papers, open-source repositories, technical blogs, and community write-ups across domains. Each domain maintains a **single shared table** as the single source of truth (notes in the `Notes` column may be written in English or Chinese).
+This directory aggregates raw source links for high-impact benchmarks, methodology papers, open-source repositories, technical blogs, and community write-ups across domains.
 
 ## Inclusion Criteria & How to Submit
 
@@ -18,7 +18,7 @@ This directory aggregates raw source links for high-impact benchmarks, methodolo
    - GitHub repository link
 3. **Submission workflow**:
    - **Existing domain**: edit the corresponding table below to append an entry (cross-domain works may be listed in multiple relevant tables; put your GitHub ID or name in `Contributor`, or the requester's name when curated by an agent).
-   - **New domain**: increment the highest prefix number and create `<nn>-<english-slug>.md` (e.g., `24-voice-interaction-benchmark.md`) using the same table header, then add a row to both `Material-Collection/README.md` and `Material-Collection/README.zh.md`.
+   - **New domain**: increment the highest prefix number and create `<nn>-<english-slug>.md` (e.g., `24-voice-interaction-benchmark.md`) using the same table header, then add a row to the index table below.
    - Submit changes via **Pull Request (PR)** (see [`CONTRIBUTING.md`](../CONTRIBUTING.md)).
 
 ---

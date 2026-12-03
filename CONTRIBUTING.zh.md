@@ -7,9 +7,8 @@
 ## 贡献方式
 
 - **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.zh.md) 中添加论文、Benchmark、仓库、博客或社媒链接（具体格式见该目录 README）。
-- **补充阅读笔记**：根据材料对造题或评测的参考价值，在 [`builder-kb/notes/`](./builder-kb/notes/README.zh.md) 和/或 [`judge-kb/notes/`](./judge-kb/notes/README.zh.md) 新增对应视角的英文主版阅读笔记（包含论文总览、相关机制与可借鉴经验）。
-- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`（中文版参考 `TEMPLATE.zh.md`），按 `<benchmark>_YYYY-MM-DD_<uid4>.md`（如 `infra-bench_2026-12-10_a3f9.md`）新增一篇实验经验总结。
-- **中文副本（可选）**：所有笔记和经验均以英文 `.md` 为必填主版本；你也可以在同一目录下附带 `<name>.zh.md` 中文副本。未提供中文副本时，中文索引页会自动回退到英文版并标注 `[EN]`。
+- **补充阅读笔记**：根据材料对造题或评测的参考价值，在 [`builder-kb/notes/`](./builder-kb/notes/README.zh.md) 和/或 [`judge-kb/notes/`](./judge-kb/notes/README.zh.md) 新增对应视角的阅读笔记（英文 `.md` 为主，可按需附带同名 `.zh.md` 中文版）。
+- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.zh.md`，按 `<benchmark>_YYYY-MM-DD_<uid4>.md`（如 `infra-bench_2026-12-10_a3f9.md`）新增一篇实验经验总结。
 - **问题反馈与改进**：通过 Issue 提出错漏、断链或改进建议，或直接提 PR 修正。
 
 ## 提交 Pull Request
@@ -43,7 +42,7 @@ git rebase upstream/main
 
 5. **刷新索引、检查格式并提交**：
 
-在仓库根目录运行脚本更新 `builder-kb/` 与 `judge-kb/` 下的英/中双语 `README` / `RANKING` 并执行检查（需要 Python 3 与 `pyyaml`）：
+在仓库根目录运行脚本更新 `builder-kb/` 与 `judge-kb/` 下的索引与排行并执行检查（需要 Python 3 与 `pyyaml`）：
 
 ```bash
 python3 scripts/build_index.py

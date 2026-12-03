@@ -5,7 +5,7 @@ date: "YYYY-MM-DD"
 
 # <Benchmark Name> Construction & Environment Synthesis Experience (YYYY-MM-DD)
 
-> Place in `builder-kb/experiences/` using `<benchmark>_YYYY-MM-DD_<uid4>.md` (e.g., `infra-bench_2026-12-10_a3f9.md`). Optional Chinese copy: `<benchmark>_YYYY-MM-DD_<uid4>.zh.md`.
+> Place in `builder-kb/experiences/` using `<benchmark>_YYYY-MM-DD_<uid4>.md` (e.g., `infra-bench_2026-12-10_a3f9.md`).
 
 ## 1. Run Overview
 - **Target Domain & Source Data**:
@@ -21,5 +21,5 @@ date: "YYYY-MM-DD"
 - List 3–5 actionable takeaways or open hypotheses for the next benchmark build.
 
 ## 5. Cited Notes
-<!-- List knowledge-base notes consulted in this run, one per line; scripts/build_index.py counts unique citations for RANKING.md / RANKING.zh.md -->
+<!-- List knowledge-base notes consulted in this run, one per line; scripts/build_index.py automatically updates RANKING.md -->
 - [EnvOpt](../notes/envopt.md)

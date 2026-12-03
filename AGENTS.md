@@ -15,11 +15,11 @@ When adding a paper, benchmark, repository, or write-up to `Material-Collection/
 
 1. **Determine KB placement**: assess whether the work is useful for benchmark construction (**Builder**) and/or evaluation (**Judge**). Create notes in both KBs if relevant to both, or only in the applicable KB.
 2. **Write perspective-tailored reading notes**:
-   - **Language policy**: English (`<paper_name>.md`) is the **required primary version**. You may optionally add a Chinese companion (`<paper_name>.zh.md`) in the same directory; Chinese indexes automatically fall back to the English entry with `[EN]` if no `.zh.md` exists.
-   - Filenames use lowercase letters, digits, and hyphens (e.g., `frontiercode-2.md`), matching across both KBs:
-     - **Builder side** (`builder-kb/notes/<paper_name>.md`): recommended 4-section layout (`1. Overview`, `2. Task, Environment & Data Construction`, `3. Takeaways for Benchmark Construction (Builder)`, `4. Primary Sources & Provenance`, linking back to `../../Material-Collection/<category>.md`).
-     - **Judge side** (`judge-kb/notes/<paper_name>.md`): recommended 4-section layout (`1. Overview`, `2. Evaluation & Verification Mechanisms`, `3. Takeaways for Benchmark Evaluation (Judge)`, `4. Primary Sources & Provenance`, linking back to `../../Material-Collection/<category>.md`).
-   - Place a language-switch line right below `# <Title>` whenever a `.zh.md` companion exists (`**English** | [中文](./<paper_name>.zh.md)` in `.md`, and `[English](./<paper_name>.md) | **中文**` in `.zh.md`).
+   - Write notes in English as `<paper_name>.md` (lowercase letters, digits, hyphens, matching across both KBs); an optional Chinese copy `<paper_name>.zh.md` may be placed alongside it with matching `category` and `year`.
+   - Structure:
+     - **Builder side** (`builder-kb/notes/<paper_name>.md`): 4 sections (`1. Overview`, `2. Task, Environment & Data Construction`, `3. Takeaways for Benchmark Construction (Builder)`, `4. Primary Sources & Provenance`, linking back to `../../Material-Collection/<category>.md`).
+     - **Judge side** (`judge-kb/notes/<paper_name>.md`): 4 sections (`1. Overview`, `2. Evaluation & Verification Mechanisms`, `3. Takeaways for Benchmark Evaluation (Judge)`, `4. Primary Sources & Provenance`, linking back to `../../Material-Collection/<category>.md`).
+   - When adding a `.zh.md` companion, place a language switch line right below `# <Title>` (`**English** | [中文](./<paper_name>.zh.md)` ↔ `[English](./<paper_name>.md) | **中文**`).
    - YAML frontmatter schema (strictly these 8 fields):
      ```yaml
      ---

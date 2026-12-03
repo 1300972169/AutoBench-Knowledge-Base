@@ -8,7 +8,7 @@
 
 - `2026-12-03` · [初期文献调研总结（Judge 视角）](./experiences/kb-bootstrap_2026-12-03_9c4e.zh.md)
 
-全部记录与更新说明见 [experiences/](./experiences/README.zh.md)，新增经验参考 [TEMPLATE.md](./experiences/TEMPLATE.md)（中文模板见 [TEMPLATE.zh.md](./experiences/TEMPLATE.zh.md)）。
+全部记录与更新说明见 [experiences/](./experiences/README.zh.md)，新增经验参考 [TEMPLATE.zh.md](./experiences/TEMPLATE.zh.md)。
 
 ---
 

@@ -7,9 +7,8 @@ Contributions to **AutoBench Knowledge Base** are welcome. Whether you are addin
 ## Ways to Contribute
 
 - **Add raw sources**: add papers, benchmarks, repositories, blogs, or social posts to [`Material-Collection/`](./Material-Collection/README.md) (see its README for table conventions).
-- **Add reading notes**: add perspective-tailored English notes to [`builder-kb/notes/`](./builder-kb/notes/README.md) and/or [`judge-kb/notes/`](./judge-kb/notes/README.md) covering the overview, core mechanisms, and actionable takeaways.
+- **Add reading notes**: add perspective-tailored notes in English to [`builder-kb/notes/`](./builder-kb/notes/README.md) and/or [`judge-kb/notes/`](./judge-kb/notes/README.md) covering the overview, core mechanisms, and actionable takeaways (optional `.zh.md` Chinese copy may be included alongside).
 - **Add experience logs**: after finishing a benchmark construction or evaluation run, follow `experiences/TEMPLATE.md` and create `<benchmark>_YYYY-MM-DD_<uid4>.md` (e.g., `infra-bench_2026-12-10_a3f9.md`).
-- **Chinese companions (optional)**: English `.md` is the required primary file for every note and experience; you may also include a matching `<name>.zh.md` Chinese copy in the same directory. When omitted, Chinese index pages automatically fall back to the English version with an `[EN]` badge.
 - **Report issues & fixes**: open an Issue for factual errors, dead links, or suggestions, or submit a PR directly.
 
 ## Submitting a Pull Request
@@ -43,7 +42,7 @@ git rebase upstream/main
 
 5. **Rebuild indexes, run lint, and commit**:
 
-Run both scripts from the repository root to update the EN & ZH `README` / `RANKING` files under `builder-kb/` and `judge-kb/` and verify all checks pass (requires Python 3 and `pyyaml`):
+Run both scripts from the repository root to refresh indexes and rankings under `builder-kb/` and `judge-kb/` and verify all checks pass (requires Python 3 and `pyyaml`):
 
 ```bash
 python3 scripts/build_index.py

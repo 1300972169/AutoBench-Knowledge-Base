@@ -2,7 +2,7 @@
 
 [English](./README.md) | **中文**
 
-本目录汇总各领域高质量 Benchmark、方法论文、开源仓库、技术博客及社媒经验资料的原始链接。每个方向只维护**一套共享表格**作为唯一数据源（表格中 `Notes` 列中英文皆可）。
+本目录汇总各领域高质量 Benchmark、方法论文、开源仓库、技术博客及社媒经验资料的原始链接。
 
 ## 补充方式与收录标准
 
@@ -18,7 +18,7 @@
    - GitHub 仓库链接
 3. **提交方式**：
    - **已有方向**：直接编辑下方对应方向的 Markdown 表格添加记录（跨领域工作可按需同时列入多个相关方向表；`Contributor` 填 GitHub ID 或姓名，由 Agent 协助整理时填发起人即可）。
-   - **新增方向**：如果现有方向覆盖不到，顺延当前最大编号按英文短横线命名 `<序号>-<english-slug>.md`（如 `24-voice-interaction-benchmark.md`）新建文件，参考现有文件表头填入记录，并在 `Material-Collection/README.md` 与本文件对应分组表末尾各补一行链接。
+   - **新增方向**：如果现有方向覆盖不到，顺延当前最大编号按英文短横线命名 `<序号>-<english-slug>.md`（如 `24-voice-interaction-benchmark.md`）新建文件，参考现有文件表头填入记录，并在目录索引表末尾补一行链接。
    - 修改完成后通过 **Pull Request（PR）** 合并入库（完整流程见 [`CONTRIBUTING.zh.md`](../CONTRIBUTING.zh.md)）。
 
 ---

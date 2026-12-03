@@ -295,7 +295,7 @@ def render_kb_readme(kb_type: str, kb_data: dict[str, Any], lang: str) -> str:
             lines.append(f"- `{e.get('date', '')}` · [{exp_title}](./experiences/{e['filename']}){badge}")
         lines.extend([
             "",
-            "全部记录与更新说明见 [experiences/](./experiences/README.zh.md)，新增经验参考 [TEMPLATE.md](./experiences/TEMPLATE.md)（中文模板见 [TEMPLATE.zh.md](./experiences/TEMPLATE.zh.md)）。",
+            "全部记录与更新说明见 [experiences/](./experiences/README.zh.md)，新增经验参考 [TEMPLATE.zh.md](./experiences/TEMPLATE.zh.md)。",
             "",
             "---",
             "",
@@ -385,7 +385,7 @@ def render_ranking_md(kb_type: str, kb_data: dict[str, Any], lang: str) -> str:
             "",
             "[English](./RANKING.md) | **中文**",
             "",
-            "按实战实验经验（`experiences/` 英文主版）底部 `## Cited Notes` 列表的引用次数自动统计，同一篇实验记录对同一篇文献计 1 次（初期文献调研综述 `kb-bootstrap_*` 不计入）。返回总索引见 [README.zh.md](./README.zh.md)。",
+            "按实战实验经验（`experiences/`）底部引用文献列表自动统计，同一篇实验记录对同一篇文献计 1 次（初期文献调研综述 `kb-bootstrap_*` 不计入）。返回总索引见 [README.zh.md](./README.zh.md)。",
             "",
         ]
         if not ranked:
@@ -393,7 +393,7 @@ def render_ranking_md(kb_type: str, kb_data: dict[str, Any], lang: str) -> str:
             lines.extend([
                 "暂无实战引用记录。",
                 "",
-                f"在 `experiences/` 新增实验经验时，在英文主版文末 `## 5. Cited Notes` 下列出本次参考的笔记链接（如 `{example}`），运行 `python3 scripts/build_index.py` 即可自动生成并同步更新中英文排行。",
+                f"在 `experiences/` 新增实验经验时，在文末 `## 5. Cited Notes` 下列出本次参考的笔记链接（如 `{example}`），运行 `python3 scripts/build_index.py` 即可自动生成并更新排行。",
                 "",
             ])
             return "\n".join(lines)
@@ -438,7 +438,7 @@ def render_experiences_readme(kb_type: str, kb_data: dict[str, Any], lang: str) 
             "",
             intro,
             "",
-            "- **Naming**: `<benchmark>_YYYY-MM-DD_<uid4>.md` (`<uid4>` is 4 random lowercase alphanumeric chars, e.g., `infra-bench_2026-12-10_a3f9.md`; optional Chinese copy `<benchmark>_YYYY-MM-DD_<uid4>.zh.md`)",
+            "- **Naming**: `<benchmark>_YYYY-MM-DD_<uid4>.md` (`<uid4>` is 4 random lowercase alphanumeric chars, e.g., `infra-bench_2026-12-10_a3f9.md`)",
             "- **Template**: [TEMPLATE.md](./TEMPLATE.md) (entries under `## 5. Cited Notes` automatically feed [RANKING.md](../RANKING.md); initial survey `kb-bootstrap_*` is excluded)",
             "- **Rebuild index**: run `python3 scripts/build_index.py` from the repository root",
             "",
@@ -462,8 +462,8 @@ def render_experiences_readme(kb_type: str, kb_data: dict[str, Any], lang: str) 
             "",
             intro,
             "",
-            "- **命名规范**：英文主版 `<benchmark>_YYYY-MM-DD_<uid4>.md`（`<uid4>` 为 4 位随机小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`），可选中文副本 `<benchmark>_YYYY-MM-DD_<uid4>.zh.md`",
-            "- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md) / [TEMPLATE.zh.md](./TEMPLATE.zh.md)（英文主版文末 `## 5. Cited Notes` 会自动计入 [RANKING.zh.md](../RANKING.zh.md)；初期调研综述 `kb-bootstrap_*` 不计入实战引用榜）",
+            "- **命名规范**：`<benchmark>_YYYY-MM-DD_<uid4>.md`（`<uid4>` 为 4 位随机小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`）",
+            "- **撰写模板**：[TEMPLATE.zh.md](./TEMPLATE.zh.md)（文末引用文献会自动计入 [RANKING.zh.md](../RANKING.zh.md)；初期调研综述 `kb-bootstrap_*` 不计入实战引用榜）",
             "- **更新索引**：新增后在仓库根目录运行 `python3 scripts/build_index.py`",
             "",
             "## 经验列表",

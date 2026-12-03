@@ -1,6 +1,6 @@
 # 16. AI for Science Benchmarks
 
-See [Material-Collection/README.md](./README.md) ([中文](./README.zh.md)) for inclusion criteria and submission guidelines.
+See [Material-Collection/README.md](./README.md) for inclusion criteria and submission guidelines.
 
 ## Entries
 

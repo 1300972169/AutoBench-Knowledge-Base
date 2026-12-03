@@ -5,7 +5,7 @@ date: "YYYY-MM-DD"
 
 # <Benchmark 或评测主题> Judge 实战经验总结（YYYY-MM-DD）
 
-> 中文副本模板，与英文主版 `<benchmark>_YYYY-MM-DD_<uid4>.md` 并排放入 `judge-kb/experiences/`，命名为 `<benchmark>_YYYY-MM-DD_<uid4>.zh.md`（例如 `infra-bench_2026-12-10_a3f9.zh.md`）。
+> 放入 `judge-kb/experiences/`，文件命名格式：`<benchmark>_YYYY-MM-DD_<uid4>.zh.md`（如 `infra-bench_2026-12-10_a3f9.zh.md`）。
 
 ## 1. 本次任务概况
 - **评测对象与规模**：
@@ -21,5 +21,5 @@ date: "YYYY-MM-DD"
 - 列出 3–5 条下次同类评测可直接参考的要点或待验证问题。
 
 ## 5. 引用文献
-<!-- 引用排行以英文主版末尾的 Cited Notes 统一去重统计；此处列出对应中文笔记链接便于阅读 -->
+<!-- 列出本次实际参考或采用的知识库笔记，每行一条 -->
 - [EvalOpt](../notes/evalopt.zh.md)
