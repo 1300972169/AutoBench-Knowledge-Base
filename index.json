@@ -1,25 +1,25 @@
 {
-  "schema_version": "4.0.0",
-  "generated_at": "2026-12-03T03:45:55Z",
+  "schema_version": "4.1.0",
+  "generated_at": "2026-12-03T03:57:23Z",
   "stats": {
     "unique_works_covered": 36,
     "judge_notes": 35,
     "judge_auto_research": 1,
     "builder_notes": 35,
     "builder_auto_research": 1,
-    "judge_by_primary_dimension": {
+    "judge_topics": {
+      "rule-based-quality": 10,
+      "calibration": 6,
       "question": 7,
       "rubric": 6,
-      "solvability": 6,
-      "rule-based-quality": 10,
-      "calibration": 6
+      "solvability": 6
     },
-    "builder_by_primary_stage": {
+    "builder_topics": {
+      "probe-filtering": 6,
       "task-framing": 8,
-      "env-runtime": 8,
       "ground-truth": 7,
-      "difficulty-scaling": 6,
-      "probe-filtering": 6
+      "env-runtime": 8,
+      "difficulty-scaling": 6
     }
   },
   "judge_kb": {
@@ -1423,7 +1423,27 @@
         "path": "judge-kb/auto-research/kb-bootstrap_2026-12-03.md"
       }
     ],
-    "index_by_primary_dimension": {
+    "index_by_primary_topic": {
+      "rule-based-quality": [
+        "jnote-agenticrl-bench",
+        "jnote-envaudit",
+        "jnote-flashinfer-bench",
+        "jnote-gbench",
+        "jnote-kernelbench",
+        "jnote-multikernelbench",
+        "jnote-rsibench-infra",
+        "jnote-sol-execbench",
+        "jnote-swe-gym",
+        "jnote-terminal-bench-trajectory-guide"
+      ],
+      "calibration": [
+        "jnote-autoautoresearch",
+        "jnote-envopt",
+        "jnote-evalopt",
+        "jnote-metabench",
+        "jnote-recursive-automated-ai-research",
+        "jnote-scientific-taste"
+      ],
       "question": [
         "jnote-autobenchmark-meta-ram",
         "jnote-bizfinbench-v2",
@@ -1448,29 +1468,9 @@
         "jnote-finmathbench",
         "jnote-freshstack",
         "jnote-tritonbench"
-      ],
-      "rule-based-quality": [
-        "jnote-agenticrl-bench",
-        "jnote-envaudit",
-        "jnote-flashinfer-bench",
-        "jnote-gbench",
-        "jnote-kernelbench",
-        "jnote-multikernelbench",
-        "jnote-rsibench-infra",
-        "jnote-sol-execbench",
-        "jnote-swe-gym",
-        "jnote-terminal-bench-trajectory-guide"
-      ],
-      "calibration": [
-        "jnote-autoautoresearch",
-        "jnote-envopt",
-        "jnote-evalopt",
-        "jnote-metabench",
-        "jnote-recursive-automated-ai-research",
-        "jnote-scientific-taste"
       ]
     },
-    "index_by_all_dimensions": {
+    "index_by_all_topics": {
       "question": [
         "jnote-agenticrl-bench",
         "jnote-autobenchmark-meta-ram",
@@ -1494,23 +1494,6 @@
         "jnote-specengineeringbench",
         "jnote-terminal-bench-trajectory-guide",
         "jnote-tritonbench",
-        "jnote-vidore-v3",
-        "jnote-widesearch"
-      ],
-      "rubric": [
-        "jnote-bankertoolbench",
-        "jnote-benchharness",
-        "jnote-data-taste-datumwell",
-        "jnote-deepsearchqa",
-        "jnote-envopt",
-        "jnote-evalopt",
-        "jnote-evocowork",
-        "jnote-freshstack",
-        "jnote-frontiercowork",
-        "jnote-omegause-officeval",
-        "jnote-rsibench-infra",
-        "jnote-soft-sverl",
-        "jnote-sol-execbench",
         "jnote-vidore-v3",
         "jnote-widesearch"
       ],
@@ -1590,6 +1573,23 @@
         "jnote-soft-sverl",
         "jnote-sol-execbench",
         "jnote-swe-gym",
+        "jnote-vidore-v3",
+        "jnote-widesearch"
+      ],
+      "rubric": [
+        "jnote-bankertoolbench",
+        "jnote-benchharness",
+        "jnote-data-taste-datumwell",
+        "jnote-deepsearchqa",
+        "jnote-envopt",
+        "jnote-evalopt",
+        "jnote-evocowork",
+        "jnote-freshstack",
+        "jnote-frontiercowork",
+        "jnote-omegause-officeval",
+        "jnote-rsibench-infra",
+        "jnote-soft-sverl",
+        "jnote-sol-execbench",
         "jnote-vidore-v3",
         "jnote-widesearch"
       ]
@@ -3008,7 +3008,15 @@
         "path": "builder-kb/auto-research/kb-bootstrap_2026-12-03.md"
       }
     ],
-    "index_by_primary_stage": {
+    "index_by_primary_topic": {
+      "probe-filtering": [
+        "bnote-agenticrl-bench",
+        "bnote-autoautoresearch",
+        "bnote-envaudit",
+        "bnote-metabench",
+        "bnote-recursive-automated-ai-research",
+        "bnote-scientific-taste"
+      ],
       "task-framing": [
         "bnote-autobenchmark-meta-ram",
         "bnote-bankertoolbench",
@@ -3018,6 +3026,15 @@
         "bnote-omegause-officeval",
         "bnote-specengineeringbench",
         "bnote-terminal-bench-trajectory-guide"
+      ],
+      "ground-truth": [
+        "bnote-bizfinbench-v2",
+        "bnote-browsecomp-plus",
+        "bnote-deepsearchqa",
+        "bnote-finmathbench",
+        "bnote-freshstack",
+        "bnote-mediastormbench-cameralog",
+        "bnote-soft-sverl"
       ],
       "env-runtime": [
         "bnote-coworkenv",
@@ -3029,15 +3046,6 @@
         "bnote-rsibench-infra",
         "bnote-swe-gym"
       ],
-      "ground-truth": [
-        "bnote-bizfinbench-v2",
-        "bnote-browsecomp-plus",
-        "bnote-deepsearchqa",
-        "bnote-finmathbench",
-        "bnote-freshstack",
-        "bnote-mediastormbench-cameralog",
-        "bnote-soft-sverl"
-      ],
       "difficulty-scaling": [
         "bnote-kernelbench",
         "bnote-multikernelbench",
@@ -3045,17 +3053,9 @@
         "bnote-tritonbench",
         "bnote-vidore-v3",
         "bnote-widesearch"
-      ],
-      "probe-filtering": [
-        "bnote-agenticrl-bench",
-        "bnote-autoautoresearch",
-        "bnote-envaudit",
-        "bnote-metabench",
-        "bnote-recursive-automated-ai-research",
-        "bnote-scientific-taste"
       ]
     },
-    "index_by_all_stages": {
+    "index_by_all_topics": {
       "task-framing": [
         "bnote-agenticrl-bench",
         "bnote-autobenchmark-meta-ram",

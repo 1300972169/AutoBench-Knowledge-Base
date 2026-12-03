@@ -8,8 +8,8 @@
 
 | 层级 | 目录入口 | 当前规模 | 说明 |
 | :---: | :--- | :--- | :--- |
-| **Judge KB（自包含）** | [`judge-kb/_index.md`](./judge-kb/_index.md) | 5 主题索引 · 35 篇笔记 · 1 篇冷启动总结 | 独立涵盖 [`judge-kb/auto-research/`](./judge-kb/auto-research/_index.md) 与 [`judge-kb/notes/`](./judge-kb/notes/_index.md) |
-| **Builder KB（自包含）** | [`builder-kb/_index.md`](./builder-kb/_index.md) | 5 阶段索引 · 35 篇笔记 · 1 篇冷启动总结 | 独立涵盖 [`builder-kb/auto-research/`](./builder-kb/auto-research/_index.md) 与 [`builder-kb/notes/`](./builder-kb/notes/_index.md) |
+| **Judge KB（自包含）** | [`judge-kb/_index.md`](./judge-kb/_index.md) | 35 篇笔记 · 1 篇冷启动总结（主题索引可自由扩展） | 独立涵盖 [`judge-kb/auto-research/`](./judge-kb/auto-research/_index.md) 与 [`judge-kb/notes/`](./judge-kb/notes/_index.md) |
+| **Builder KB（自包含）** | [`builder-kb/_index.md`](./builder-kb/_index.md) | 35 篇笔记 · 1 篇冷启动总结（主题索引可自由扩展） | 独立涵盖 [`builder-kb/auto-research/`](./builder-kb/auto-research/_index.md) 与 [`builder-kb/notes/`](./builder-kb/notes/_index.md) |
 | **原始材料层（L1）** | [`Material-Collection/README.md`](./Material-Collection/README.md) | 22 个方向（36 项独立工作 / 41 行） | Benchmark、论文、仓库、博客、Twitter/X 与小红书原始链接 |
 | **机器索引** | [`index.json`](./index.json) | 全库自动编译 | 包含 `judge_kb` 与 `builder_kb` 两套完整结构化子索引 |
 

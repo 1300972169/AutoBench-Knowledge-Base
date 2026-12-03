@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Deterministic Lint for Self-Contained Dual AutoBench Knowledge Base."""
+"""Lightweight structural lint for AutoBench Dual Knowledge Base.
+
+Validates structural integrity (YAML syntax, unique IDs, date-suffix naming for
+auto-research notes, self-containment between judge-kb and builder-kb, relative
+links, orphan detection, Material-Collection coverage) WITHOUT imposing closed
+topic/stage taxonomies.
+"""
 
 from __future__ import annotations
 
@@ -13,19 +19,6 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = REPO_ROOT / "Material-Collection"
-
-ALLOWED_SOURCE_TYPES = {"benchmark", "auto-benchmark", "auto-research", "data-env-synthesis", "framework", "essay"}
-ALLOWED_JUDGE_DIMS = {"question", "rubric", "solvability", "rule-based-quality", "calibration"}
-ALLOWED_BUILDER_STAGES = {"task-framing", "env-runtime", "ground-truth", "difficulty-scaling", "probe-filtering"}
-ALLOWED_VERIF_PARADIGMS = {
-    "deterministic-code",
-    "execution-sandbox",
-    "hybrid-rule-plus-rubric",
-    "llm-judge",
-    "preference-evolution",
-    "theoretical",
-}
-ALLOWED_EVIDENCE_LEVELS = {"verified-primary", "verified-secondary", "partial-access"}
 
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 DATE_SUFFIX_RE = re.compile(r"^[a-z0-9-]+_\d{4}-\d{2}-\d{2}(_\d{4})?\.md$")
@@ -68,7 +61,6 @@ def lint_links(md_path: Path, errors: list[str]) -> set[Path]:
             errors.append(f"[BROKEN LINK] {rel_src} -> {raw_target}")
         else:
             resolved.add(target)
-            # Self-containment check: judge-kb and builder-kb must not cross-link each other
             try:
                 rel_tgt = target.relative_to(REPO_ROOT)
                 if in_judge and rel_tgt.parts[0] == "builder-kb":
@@ -136,36 +128,18 @@ def main() -> int:
             if obj_type == "ReadingNote":
                 unique_source_ids.add(str(meta.get("source_id", "")))
                 (jnote_ids if expected_kb == "judge" else bnote_ids).add(str(obj_id))
-                for req in ("source_id", "title", "short_name", "year", "authors_or_org", "source_type", "domains", "raw_categories", "relevance", "verification_paradigm", "evidence_level", "one_liner", "status"):
-                    if req not in meta:
-                        errors.append(f"[SCHEMA] {rel}: missing key '{req}'")
-                if meta.get("source_type") not in ALLOWED_SOURCE_TYPES:
-                    errors.append(f"[ENUM] {rel}: invalid source_type {meta.get('source_type')!r}")
-                if meta.get("verification_paradigm") not in ALLOWED_VERIF_PARADIGMS:
-                    errors.append(f"[ENUM] {rel}: invalid verification_paradigm {meta.get('verification_paradigm')!r}")
-                if meta.get("evidence_level") not in ALLOWED_EVIDENCE_LEVELS:
-                    errors.append(f"[ENUM] {rel}: invalid evidence_level {meta.get('evidence_level')!r}")
-                r_val = meta.get("relevance")
-                if not isinstance(r_val, int) or not (1 <= r_val <= 5):
-                    errors.append(f"[RANGE] {rel}: relevance={r_val!r} must be 1..5")
-                if expected_kb == "judge":
-                    if meta.get("primary_dimension") not in ALLOWED_JUDGE_DIMS:
-                        errors.append(f"[ENUM] {rel}: invalid primary_dimension {meta.get('primary_dimension')!r}")
-                    for d in meta.get("judge_dimensions") or []:
-                        if d not in ALLOWED_JUDGE_DIMS:
-                            errors.append(f"[ENUM] {rel}: invalid judge_dimension {d!r}")
-                else:
-                    if meta.get("primary_stage") not in ALLOWED_BUILDER_STAGES:
-                        errors.append(f"[ENUM] {rel}: invalid primary_stage {meta.get('primary_stage')!r}")
-                    for st in meta.get("builder_stages") or []:
-                        if st not in ALLOWED_BUILDER_STAGES:
-                            errors.append(f"[ENUM] {rel}: invalid builder_stage {st!r}")
+                for req in ("source_id", "title", "short_name", "one_liner"):
+                    if not meta.get(req):
+                        errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
+                topic_key = "primary_dimension" if expected_kb == "judge" else "primary_stage"
+                if not isinstance(meta.get(topic_key), str) or not meta[topic_key].strip():
+                    errors.append(f"[SCHEMA] {rel}: '{topic_key}' must be a non-empty string")
 
             elif obj_type == "AutoResearchNote":
                 (jar_ids if expected_kb == "judge" else bar_ids).add(str(obj_id))
-                for req in ("title", "benchmark_or_topic", "date", "domains", "status"):
-                    if req not in meta:
-                        errors.append(f"[SCHEMA] {rel}: missing key '{req}'")
+                for req in ("title", "benchmark_or_topic", "date"):
+                    if not meta.get(req):
+                        errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
                 if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(meta.get("date", ""))):
                     errors.append(f"[FORMAT] {rel}: date must be YYYY-MM-DD")
 

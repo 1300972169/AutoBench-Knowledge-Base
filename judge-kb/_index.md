@@ -1,6 +1,6 @@
 # Judge KB（评判与校准知识库索引）
 
-> 独立自包含的评判知识库：上部为按时间后缀追加的 **Auto-Research 与实战经验总结（`auto-research/`）**，下部为按 5 个评判主题组织的**不重复分级索引**，直达本库 [`notes/`](./notes/_index.md) 阅读笔记与原始材料链接。
+> 独立自包含的评判知识库：上部为按时间后缀持续追加的 **Auto-Research 与实战经验总结（`auto-research/`）**，下部为按主题组织的**分级文献索引**（主题可随后续探索自由新增），直达本库 [`notes/`](./notes/_index.md) 阅读笔记与原始材料链接。
 
 ---
 
@@ -12,14 +12,14 @@
 
 ---
 
-## 二、按评判主题分级索引（主题 → 笔记 → 原始链接）
+## 二、按主题分级索引（主题 → 笔记 → 原始链接）
 
-> 共索引 **35 篇**本库阅读笔记（每篇仅按主主题出现一次，不重复刷屏；完整目录见 [`notes/_index.md`](./notes/_index.md)）。
+> 共收录 **35 篇**本库阅读笔记（按当前 5 个主题动态分组，后续可在笔记 Frontmatter 中自由引入新主题；按原始方向浏览见 [`notes/_index.md`](./notes/_index.md)）。
 
 ### 1. 题目真实性与反泄漏（`question`）
-> 题目是否源于真实工作流、是否存在提示/答案泄漏或闭卷记忆捷径。（主归属 7 篇）
+> 题目是否源自真实工作流、是否存在提示/答案泄漏或闭卷记忆捷径。（7 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Judge 相关性 | 其他涉及维度 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [FrontierCowork](./notes/frontiercowork.md) | [论文](https://arxiv.org/abs/2611.41685) · [代码](https://github.com/nf202/FrontierCowork) | 5/5 | `rubric`, `solvability`, `rule-based-quality` | [07-Cowork-和多轮交互-Benchmark](../Material-Collection/07-Cowork-和多轮交互-Benchmark.md) | 清华大学 120 题六大专业领域 Harbor 协同基准，以时空六大 Cowork 挑战与六道专家放行门禁构造真实交付物任务，十款前沿系统最高仅 58.2 分。 |
 | [MediaStormBench-CameraLog](./notes/mediastormbench-cameralog.md) | [论文](https://arxiv.org/abs/2611.32172) · [代码](https://github.com/MediaStorm-Tech/MediaStormBench) · [博客](https://tech.ysjf.com/mediastormbench) · [数据](https://huggingface.co/datasets/mediatech-tech/MediaStormBench) · [帖子](https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw) | 5/5 | `solvability`, `rule-based-quality` | [22-多模态与影视媒体-Benchmark](../Material-Collection/22-多模态与影视媒体-Benchmark.md) | 影视飓风真实后期实战基准首期子集（330 段 20 机型真实无元数据 Log 片段 + 单一公式库派生的 4 组对照实验与缺选项探针），揭示 11 个主流多模态模型仅靠画面准确率 ≤0.20 且在缺正确答案探针中几乎永不拒答，暴露语义先验捷径与像素定量测量鸿沟。 |
@@ -30,9 +30,9 @@
 | [数据 Taste (DatumWell)](./notes/data-taste-datumwell.md) | [博客](https://datumwell.io/zh/blog) · [帖子](https://x.com/allen_datumwell/status/2123813175644782633) | 3/5 | `rubric` | [21-数据合成相关工作](../Material-Collection/21-数据合成相关工作.md) | DatumWell 创始人 Allen 于 2026-11-20 在 X 发布的关于“什么是好的数据 Taste”的 X Article 分享（原文受登录墙限制暂不可直接抓取，本卡片严格区分已核验元信息/平台实践背景与未获取正文）。 |
 
 ### 2. Rubric 细则与评分设计（`rubric`）
-> 原子评分项、硬熔断、返工负权、价值加权以及代码/Agent/模型混合判分路由。（主归属 6 篇）
+> 原子评分项、硬熔断、返工负权、价值加权以及代码/Agent/模型混合判分路由。（6 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Judge 相关性 | 其他涉及维度 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [BankerToolBench](./notes/bankertoolbench.md) | [论文](https://arxiv.org/abs/2604.11304) · [代码](https://github.com/Handshake-AI-Research/bankertoolbench) · [博客](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [数据](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench) | 5/5 | `question`, `solvability`, `calibration` | [01-财务-Benchmark](../Material-Collection/01-财务-Benchmark.md) | Handshake AI 联合 502 名投行从业者构建的 100 项端到端投行多文件交付基准（Harbor+MCP 沙箱，平均 150 条专家加权 Rubric，Agent-as-a-Judge Gandalf 核验公式/幻灯片），GPT-5.4 仅得 58.1 分且客户可用率 0%。 |
 | [DeepSearchQA](./notes/deepsearchqa.md) | [论文](https://arxiv.org/abs/2601.20975) · [代码](https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md) · [博客](https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/) · [数据](https://huggingface.co/datasets/google/deepsearchqa) | 5/5 | `question`, `solvability`, `rule-based-quality` | [12-知识检索-Benchmark](../Material-Collection/12-知识检索-Benchmark.md) | Google DeepMind 提出的 900 题因果链式多步查全基准（65% 为集合型答案），用集合 F1 与四类互斥状态（含“含多余项对冲”诊断）刻画深度研究 Agent 的召回-精度与停止准则瓶颈。 |
@@ -42,9 +42,9 @@
 | [WideSearch](./notes/widesearch.md) | [论文](https://arxiv.org/abs/2508.07999) · [代码](https://github.com/ByteDance-Seed/WideSearch) · [博客](https://widesearch-seed.github.io/) · [数据](https://huggingface.co/datasets/ByteDance-Seed/WideSearch) | 5/5 | `question`, `solvability`, `rule-based-quality`, `calibration` | [12-知识检索-Benchmark](../Material-Collection/12-知识检索-Benchmark.md) | 字节跳动 Seed 提出的 200 题中英双语大规模结构化查全基准，要求输出严格 Markdown 表格并采用“主键语义对齐 + 列级规则/LLM 混合判分”（与专家一致率 ≥97.8%），揭示当前顶尖搜索 Agent 整表成功率仅 ≤5.1%。 |
 
 ### 3. 可解性与真值核验（`solvability`）
-> 参考解准入、证据/要点完备性以及等价解防误杀。（主归属 6 篇）
+> 参考解准入、证据/要点完备性以及等价解防误杀。（6 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Judge 相关性 | 其他涉及维度 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [BrowseComp-Plus](./notes/browsecomp-plus.md) | [论文](https://aclanthology.org/2026.acl-long.1023/) · [代码](https://github.com/texttron/BrowseComp-Plus) · [博客](https://texttron.github.io/BrowseComp-Plus/) · [数据](https://huggingface.co/datasets/Tevatron/browsecomp-plus) | 5/5 | `rule-based-quality`, `calibration` | [12-知识检索-Benchmark](../Material-Collection/12-知识检索-Benchmark.md) | 将 OpenAI BrowseComp 锚定到 100,195 篇固定人工核验语料（含证据/答案文档与困难负例），首次将深度搜索 Agent 推理能力与检索器贡献彻底解耦的 Cranfield 式评测基准（ACL 2026）。 |
 | [FreshStack](./notes/freshstack.md) | [论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html) · [代码](https://github.com/fresh-stack/freshstack) · [博客](https://fresh-stack.github.io/) · [数据](https://huggingface.co/datasets/freshstack/queries-oct-2024) | 5/5 | `question`, `rubric`, `calibration` | [12-知识检索-Benchmark](../Material-Collection/12-知识检索-Benchmark.md) | NeurIPS 2025 提出的“Stack Overflow 真实长问答 + GitHub 快照文档 + 自动原子事实点（Nugget）分解 + 多路 Oracle 池化与 LLM 支撑判定”全自动 IR/RAG 造题框架，以 ~$270 成本替代 ~$20K 人工标注并产出 5 大新兴技术域基准。 |
@@ -54,9 +54,9 @@
 | [FinMathBench](./notes/finmathbench.md) | [论文](https://doi.org/10.1609/aaai.v40i37.40358) · [代码](https://github.com/ant-research/FinMathBench) | 3/5 | `rule-based-quality` | [01-财务-Benchmark](../Material-Collection/01-财务-Benchmark.md) | 蚂蚁研究发布的公式驱动金融数学题库生成引擎（AAAI-26），基于 Groovy 表达式执行器实现 Mask-for-Solve 单公式逆向设题、层级 DAG 多公式 N1–N4 组合及可计算性/约束自动化校验。 |
 
 ### 4. 规则质量、沙箱隔离与反作弊（`rule-based-quality`）
-> 测试变异检测、容器物理隔离、计时反作弊、防漂移与基建异常分离。（主归属 10 篇）
+> 测试变异检测、容器物理隔离、计时反作弊、防漂移与基建异常分离。（10 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Judge 相关性 | 其他涉及维度 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [AgenticRL-Bench](./notes/agenticrl-bench.md) | [代码](https://github.com/eigent-ai/agenticrl-bench) · [博客](https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench) · [数据](https://huggingface.co/datasets/EigentAI/agenticrl-bench) | 5/5 | `question`, `solvability`, `calibration` | [17-Auto-Research-Benchmark](../Material-Collection/17-Auto-Research-Benchmark.md) | Eigent AI 基于真实 Agentic-RL 生产故障与 4×H200 训练任务打造的 22 题 Harbor 基准，7 大前沿 Agent 可验证题最高 pass@1 仅 14.0%，且 91% 未解尝试自称完成，直击自主研发闭环的自我验收盲区与反作弊工程实践。 |
 | [EnvAudit](./notes/envaudit.md) | [论文](https://arxiv.org/abs/2606.16062) · [博客](https://envaudit.shreshthrajan.com) · [帖子](https://x.com/shreshthrajan/status/2125319665081532500) | 5/5 | `solvability`, `calibration` | [19-Auto-Benchmark-相关工作](../Material-Collection/19-Auto-Benchmark-相关工作.md) | Shreshth Rajan 提出的 RL 环境与代码 Benchmark 反 Reward-Hacking 自动化审计与加固框架：揭示 SWE-bench Verified 28.5% 可被错误补丁绕过（拉高 134 个前沿模型同难度 Pass@1 +14.14 pp）及 LLM 生成增强测试高达 61.9% 自身通不过金标准，并以 Docker Gold-Sanity 门控、双盲/白盒作弊探测与零 LLM Grader 变异测试闭环修复。 |
@@ -70,9 +70,9 @@
 | [大bench时代生存指南 (JamesZhu1102)](./notes/terminal-bench-trajectory-guide.md) | [帖子](https://x.com/JamesZhu1102/status/2126350662892138733) | 4/5 | `question`, `solvability` | [19-Auto-Benchmark-相关工作](../Material-Collection/19-Auto-Benchmark-相关工作.md) | James Zhu 提出自下而上（Bottom-up）的终端 Agent 造题实战手册：直接从日常 Claude Code/Codex 本机翻车返工日志中按「找→切→造→跑」四步提炼 Terminal-Bench 级容器化考题，并强调必须通过破坏性反测与盲解正测双重考验判分器（注：X 原帖受登录限制，核心要点经多源二手报道交叉核验）。 |
 
 ### 5. Judge 校准与人类偏好对齐（`calibration`）
-> 分歧主动采样、实现/效果双检验、双序一致率、冻结隔离与去偏治理。（主归属 6 篇）
+> 分歧主动采样、实现/效果双检验、双序一致率、冻结隔离与去偏治理。（6 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Judge 相关性 | 其他涉及维度 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [EnvOpt](./notes/envopt.md) | [论文](https://arxiv.org/abs/2611.41901) · [代码](https://github.com/microsoft/EnvOpt) · [博客](https://microsoft.github.io/EnvOpt/) · [帖子](https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40) | 5/5 | `question`, `rubric`, `solvability`, `rule-based-quality` | [21-数据合成相关工作](../Material-Collection/21-数据合成相关工作.md) | 微软 AgentOpt 系列核心数据闭环框架：通过可溯源行为图谱（TBM）、World→Scene→Task 单一真值源迭代造境（IEC）与目标条件化上下文精炼（TCR），将 GRPO 可学习任务率从 21.4% 提至 58.5%，三基准平均提升 +6.36~+16.22 pp 并泛化至 OOD 基准。 |
 | [EvalOpt (Microsoft AgentOpt)](./notes/evalopt.md) | [论文](https://arxiv.org/abs/2612.02431) · [代码](https://github.com/microsoft/EvalOpt) · [博客](https://microsoft.github.io/EvalOpt/) | 5/5 | `rubric`, `question` | [19-Auto-Benchmark-相关工作](../Material-Collection/19-Auto-Benchmark-相关工作.md) | Microsoft AgentOpt 团队提出面向开放域任务的固定权重裁判自动演化框架（EnvOpt 姊妹篇）：以「同维度跨源组分歧采样 + 随机锚点」将有效人类标注产率提升 37.3%，再通过「实现检验/效果检验双分离 + W/R/B 三态回滚保诊断 + 密封 Val 验证」深度优先演化可执行评估程序，跨 19 领域达到 69.6% 一致率（超 Seed +8.0 pp、超 GEPA +5.5 pp）且显著提升下游 Critique 与 RL 训练。 |

@@ -1,6 +1,6 @@
 # Builder KB（造题与环境合成知识库索引）
 
-> 独立自包含的造题知识库：上部为按时间后缀追加的 **Auto-Research 与实战经验总结（`auto-research/`）**，下部为按 5 个造题阶段组织的**不重复分级索引**，直达本库 [`notes/`](./notes/_index.md) 阅读笔记与原始材料链接。
+> 独立自包含的造题知识库：上部为按时间后缀持续追加的 **Auto-Research 与实战经验总结（`auto-research/`）**，下部为按主题组织的**分级文献索引**（主题可随后续探索自由新增），直达本库 [`notes/`](./notes/_index.md) 阅读笔记与原始材料链接。
 
 ---
 
@@ -12,14 +12,14 @@
 
 ---
 
-## 二、按造题阶段分级索引（阶段 → 笔记 → 原始链接）
+## 二、按主题分级索引（主题 → 笔记 → 原始链接）
 
-> 共索引 **35 篇**本库阅读笔记（每篇仅按主主题出现一次，不重复刷屏；完整目录见 [`notes/_index.md`](./notes/_index.md)）。
+> 共收录 **35 篇**本库阅读笔记（按当前 5 个主题动态分组，后续可在笔记 Frontmatter 中自由引入新主题；按原始方向浏览见 [`notes/_index.md`](./notes/_index.md)）。
 
 ### 1. 任务提炼与规格建模（`task-framing`）
-> 从真实轨迹/工单挖题、蓝图配额、Grounding 语料与结构化造题流程。（主归属 8 篇）
+> 从真实轨迹/工单挖题、蓝图配额、Grounding 语料与结构化造题流程。（8 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Builder 相关性 | 其他涉及阶段 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [AutoBenchmark (Meta RAM)](./notes/autobenchmark-meta-ram.md) | [论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/) | 5/5 | `env-runtime`, `ground-truth`, `difficulty-scaling`, `probe-filtering` | [19-Auto-Benchmark-相关工作](../Material-Collection/19-Auto-Benchmark-相关工作.md) | Meta RAM 提出面向长程 Autoresearch Agent 的 Harbor 化自动造题闭环（Propose→Solve→5维Review），实证纯自主造题接近饱和（Opus-5 达 98.0），唯有提供具体 Grounding 材料与实例化指导才能将难度拉低 28–46.5 分并跨 Held-Out 模型泛化。 |
 | [BankerToolBench](./notes/bankertoolbench.md) | [论文](https://arxiv.org/abs/2604.11304) · [代码](https://github.com/Handshake-AI-Research/bankertoolbench) · [博客](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [数据](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench) | 5/5 | `env-runtime`, `ground-truth`, `probe-filtering` | [01-财务-Benchmark](../Material-Collection/01-财务-Benchmark.md) | Handshake AI 联合 502 名投行从业者构建的 100 项端到端投行多文件交付基准（Harbor+MCP 沙箱，平均 150 条专家加权 Rubric，Agent-as-a-Judge Gandalf 核验公式/幻灯片），GPT-5.4 仅得 58.1 分且客户可用率 0%。 |
@@ -31,9 +31,9 @@
 | [数据 Taste (DatumWell)](./notes/data-taste-datumwell.md) | [博客](https://datumwell.io/zh/blog) · [帖子](https://x.com/allen_datumwell/status/2123813175644782633) | 3/5 | `ground-truth` | [21-数据合成相关工作](../Material-Collection/21-数据合成相关工作.md) | DatumWell 创始人 Allen 于 2026-11-20 在 X 发布的关于“什么是好的数据 Taste”的 X Article 分享（原文受登录墙限制暂不可直接抓取，本卡片严格区分已核验元信息/平台实践背景与未获取正文）。 |
 
 ### 2. 沙箱环境、运行时与快照（`env-runtime`）
-> 单一真值源派生、Harbor/Docker/OCI 封装、上下文隔离与静态快照。（主归属 8 篇）
+> 单一真值源派生、Harbor/Docker/OCI 封装、上下文隔离与静态快照。（8 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Builder 相关性 | 其他涉及阶段 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [CoworkEnv](./notes/coworkenv.md) | [论文](https://arxiv.org/abs/2610.24960) · [代码](https://github.com/HKUST-KnowComp/CoworkEnv) · [博客](https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1) | 5/5 | `task-framing`, `ground-truth`, `probe-filtering` | [07-Cowork-和多轮交互-Benchmark](../Material-Collection/07-Cowork-和多轮交互-Benchmark.md) | 能力驱动的多服务可执行 Cowork 环境合成框架，通过 Generator-Discriminator 角色分离、程序化一致率门控与教师难度过滤同时支撑 SFT 与多算法 RL 后训练。 |
 | [EnvOpt](./notes/envopt.md) | [论文](https://arxiv.org/abs/2611.41901) · [代码](https://github.com/microsoft/EnvOpt) · [博客](https://microsoft.github.io/EnvOpt/) · [帖子](https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40) | 5/5 | `task-framing`, `ground-truth`, `difficulty-scaling`, `probe-filtering` | [21-数据合成相关工作](../Material-Collection/21-数据合成相关工作.md) | 微软 AgentOpt 系列核心数据闭环框架：通过可溯源行为图谱（TBM）、World→Scene→Task 单一真值源迭代造境（IEC）与目标条件化上下文精炼（TCR），将 GRPO 可学习任务率从 21.4% 提至 58.5%，三基准平均提升 +6.36~+16.22 pp 并泛化至 OOD 基准。 |
@@ -45,9 +45,9 @@
 | [Recipe + Runtime 环境合成](./notes/recipe-runtime-env-synthesis.md) | [博客](https://xhslink.cn/o/1NiK7fJbNnM) · [帖子](https://xhslink.cn/o/1NiK7fJbNnM) | 4/5 | `task-framing` | [21-数据合成相关工作](../Material-Collection/21-数据合成相关工作.md) | 记录“Agent 环境合成收敛为声明式 Recipe + 隔离执行 Runtime”架构范式的小红书社区讨论（原短链返回 HTTP 404 且未获公开全文索引，本卡片明确区分原始标题事实与行业通用架构对照，不杜撰原帖引文）。 |
 
 ### 3. 参考答案与真值构造（`ground-truth`）
-> 公式/程序 Oracle 逆向设题、多源信息差与交叉池化核验。（主归属 7 篇）
+> 公式/程序 Oracle 逆向设题、多源信息差与交叉池化核验。（7 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Builder 相关性 | 其他涉及阶段 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [BrowseComp-Plus](./notes/browsecomp-plus.md) | [论文](https://aclanthology.org/2026.acl-long.1023/) · [代码](https://github.com/texttron/BrowseComp-Plus) · [博客](https://texttron.github.io/BrowseComp-Plus/) · [数据](https://huggingface.co/datasets/Tevatron/browsecomp-plus) | 5/5 | `env-runtime`, `difficulty-scaling`, `probe-filtering` | [12-知识检索-Benchmark](../Material-Collection/12-知识检索-Benchmark.md) | 将 OpenAI BrowseComp 锚定到 100,195 篇固定人工核验语料（含证据/答案文档与困难负例），首次将深度搜索 Agent 推理能力与检索器贡献彻底解耦的 Cranfield 式评测基准（ACL 2026）。 |
 | [FinMathBench](./notes/finmathbench.md) | [论文](https://doi.org/10.1609/aaai.v40i37.40358) · [代码](https://github.com/ant-research/FinMathBench) | 5/5 | `difficulty-scaling`, `probe-filtering` | [01-财务-Benchmark](../Material-Collection/01-财务-Benchmark.md) | 蚂蚁研究发布的公式驱动金融数学题库生成引擎（AAAI-26），基于 Groovy 表达式执行器实现 Mask-for-Solve 单公式逆向设题、层级 DAG 多公式 N1–N4 组合及可计算性/约束自动化校验。 |
@@ -58,9 +58,9 @@
 | [Soft-SVeRL (Cohere Labs)](./notes/soft-sverl.md) | [论文](https://arxiv.org/abs/2605.28561) · [博客](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27) · [帖子](https://x.com/Cohere_Labs/status/2125269188172464243) | 3/5 | `probe-filtering` | [19-Auto-Benchmark-相关工作](../Material-Collection/19-Auto-Benchmark-相关工作.md) | Cohere Labs 提出基于原子 Checklist 软奖励的 Soft-RLVR 与自验证 Soft-SVeRL 框架：从理论上刻画原子拆解「1/K 方差缩减 vs 部分给分偏差 Δ*」的精确 MSE 权衡，实证揭示共享参数自裁判必然触发 Always-Yes Collapse（IFEval 暴跌 19 分），并以金标锚定+保守 Replay+失败子集 Partition Yes-Rate 惩罚稳定训练。 |
 
 ### 4. 难度爬坡与抗饱和设计（`difficulty-scaling`）
-> 连续物理上界、预算差、旧基准重铸与效率/严格全对指标。（主归属 6 篇）
+> 连续物理上界、预算差、旧基准重铸与效率/严格全对指标。（6 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Builder 相关性 | 其他涉及阶段 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [KernelBench](./notes/kernelbench.md) | [论文](https://arxiv.org/abs/2502.10517) · [代码](https://github.com/ScalingIntelligence/KernelBench) · [博客](https://scalingintelligence.stanford.edu/blogs/kernelbench/) · [数据](https://huggingface.co/datasets/ScalingIntelligence/KernelBench) | 5/5 | `task-framing`, `env-runtime`, `probe-filtering` | [09-Infra-Benchmark](../Material-Collection/09-Infra-Benchmark.md) | ICML 2025 奠基性 GPU Kernel 生成评测基准：以 250 个分层 PyTorch 工作负载、可调阈值 fast_p 指标与编译器/Profiler 迭代闭环确立 Infra 基准范式，同时暴露了可变软件基线与早期反作弊缺口。 |
 | [MultiKernelBench](./notes/multikernelbench.md) | [论文](https://arxiv.org/abs/2507.17773) · [代码](https://github.com/wzzll123/MultiKernelBench) | 5/5 | `task-framing`, `env-runtime` | [09-Infra-Benchmark](../Material-Collection/09-Infra-Benchmark.md) | 面向异构多硬件平台（NVIDIA GPU / 华为昇腾 NPU / Google TPU，仓库后续扩至 Intel SYCL 与摩尔线程 MUSA）的 285 题 14 细粒度功能类 Kernel 基准，以插件化后端抽象层与类感知 One-shot 破解低资源硬件泛化瓶颈。 |
@@ -70,9 +70,9 @@
 | [WideSearch](./notes/widesearch.md) | [论文](https://arxiv.org/abs/2508.07999) · [代码](https://github.com/ByteDance-Seed/WideSearch) · [博客](https://widesearch-seed.github.io/) · [数据](https://huggingface.co/datasets/ByteDance-Seed/WideSearch) | 5/5 | `task-framing`, `ground-truth`, `probe-filtering` | [12-知识检索-Benchmark](../Material-Collection/12-知识检索-Benchmark.md) | 字节跳动 Seed 提出的 200 题中英双语大规模结构化查全基准，要求输出严格 Markdown 表格并采用“主键语义对齐 + 列级规则/LLM 混合判分”（与专家一致率 ≥97.8%），揭示当前顶尖搜索 Agent 整表成功率仅 ≤5.1%。 |
 
 ### 5. 行为探针与筛选防过拟合（`probe-filtering`）
-> 多基线行为探针分桶、对抗排雷、IRT 稀疏选点与 Held-Out 防过拟合。（主归属 6 篇）
+> 多基线行为探针分桶、对抗排雷、IRT 稀疏选点与 Held-Out 防过拟合。（6 篇）
 
-| 论文 / 工作（阅读笔记） | 原始链接 | Builder 相关性 | 其他涉及阶段 | 原始归类 | 一句话摘要 |
+| 论文 / 工作（阅读笔记） | 原始链接 | 相关性 | 关联标签 | 原始归类 | 一句话摘要 |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | [AgenticRL-Bench](./notes/agenticrl-bench.md) | [代码](https://github.com/eigent-ai/agenticrl-bench) · [博客](https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench) · [数据](https://huggingface.co/datasets/EigentAI/agenticrl-bench) | 5/5 | `task-framing`, `env-runtime`, `ground-truth`, `difficulty-scaling` | [17-Auto-Research-Benchmark](../Material-Collection/17-Auto-Research-Benchmark.md) | Eigent AI 基于真实 Agentic-RL 生产故障与 4×H200 训练任务打造的 22 题 Harbor 基准，7 大前沿 Agent 可验证题最高 pass@1 仅 14.0%，且 91% 未解尝试自称完成，直击自主研发闭环的自我验收盲区与反作弊工程实践。 |
 | [EnvAudit](./notes/envaudit.md) | [论文](https://arxiv.org/abs/2606.16062) · [博客](https://envaudit.shreshthrajan.com) · [帖子](https://x.com/shreshthrajan/status/2125319665081532500) | 5/5 | `ground-truth`, `env-runtime` | [19-Auto-Benchmark-相关工作](../Material-Collection/19-Auto-Benchmark-相关工作.md) | Shreshth Rajan 提出的 RL 环境与代码 Benchmark 反 Reward-Hacking 自动化审计与加固框架：揭示 SWE-bench Verified 28.5% 可被错误补丁绕过（拉高 134 个前沿模型同难度 Pass@1 +14.14 pp）及 LLM 生成增强测试高达 61.9% 自身通不过金标准，并以 Docker Gold-Sanity 门控、双盲/白盒作弊探测与零 LLM Grader 变异测试闭环修复。 |
