@@ -1,35 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-flashinfer-bench
-source_id: src-flashinfer-bench
 title: 'FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems'
 short_name: FlashInfer-Bench
 year: 2026
-authors_or_org: Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)
-source_type: benchmark
-domains:
-- infra
-- code
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)
+topic: rule-based-quality
+category: 09-Infra-Benchmark
+one_liner: 基于真实 LLM 推理 Trace 的 Kernel 基准，提供三态数值校验与双模 CUDA 进程隔离。
+links:
   paper: https://arxiv.org/abs/2601.00227
   code: https://github.com/flashinfer-ai/flashinfer-bench
   blog: https://flashinfer.ai/2025/10/21/flashinfer-bench.html
   dataset: https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace
-  social: ''
-one_liner: 基于真实 LLM 推理 Trace 的 Kernel 基准，提供三态数值校验与双模 CUDA 进程隔离。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rule-based-quality
-judge_dimensions:
-- question
-- solvability
-- rule-based-quality
 ---
 
 # FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems

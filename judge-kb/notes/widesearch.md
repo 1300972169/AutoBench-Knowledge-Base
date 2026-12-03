@@ -1,38 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-widesearch
-source_id: src-widesearch
 title: 'WideSearch: Benchmarking Agentic Broad Info-Seeking'
 short_name: WideSearch
 year: 2025
-authors_or_org: Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)
-source_type: benchmark
-domains:
-- retrieval
-- long-horizon
-- general
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)
+topic: rubric
+category: 12-知识检索-Benchmark
+one_liner: 200 题宽表查全基准，用主键语义对齐与列级混合评分，逐题校准至人机一致率 >95%。
+links:
   paper: https://arxiv.org/abs/2508.07999
   code: https://github.com/ByteDance-Seed/WideSearch
   blog: https://widesearch-seed.github.io/
   dataset: https://huggingface.co/datasets/ByteDance-Seed/WideSearch
-  social: ''
-one_liner: 200 题宽表查全基准，用主键语义对齐与列级混合评分，逐题校准至人机一致率 >95%。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rubric
-judge_dimensions:
-- question
-- rubric
-- solvability
-- rule-based-quality
-- calibration
 ---
 
 # WideSearch: Benchmarking Agentic Broad Info-Seeking

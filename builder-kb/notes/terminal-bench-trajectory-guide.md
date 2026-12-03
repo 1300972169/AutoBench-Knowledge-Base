@@ -1,37 +1,13 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-terminal-bench-trajectory-guide
-source_id: src-terminal-bench-trajectory-guide
 title: 大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目
 short_name: 大bench时代生存指南 (JamesZhu1102)
 year: 2026
-authors_or_org: James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)
-source_type: essay
-domains:
-- code
-- long-horizon
-- general
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: partial-access
-primary_urls:
-  paper: ''
-  code: ''
-  blog: ''
-  dataset: ''
-  social: https://x.com/JamesZhu1102/status/2126350662892138733
+authors: James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)
+topic: task-framing
+category: 19-Auto-Benchmark-相关工作
 one_liner: 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: task-framing
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- probe-filtering
+links:
+  social: https://x.com/JamesZhu1102/status/2126350662892138733
 ---
 
 # 大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目

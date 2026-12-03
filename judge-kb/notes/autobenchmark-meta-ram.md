@@ -1,36 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-autobenchmark-meta-ram
-source_id: src-autobenchmark-meta-ram
 title: 'AutoBenchmark: benchmark creation & the role of humans (Meta RAM)'
 short_name: AutoBenchmark (Meta RAM)
 year: 2026
-authors_or_org: Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)
-source_type: auto-benchmark
-domains:
-- auto-research
-- long-horizon
-- general
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 4
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)
+topic: question
+category: 19-Auto-Benchmark-相关工作
+one_liner: Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
+links:
   paper: https://arxiv.org/abs/2610.38882
   code: https://github.com/facebookresearch/RAM
   blog: https://facebookresearch.github.io/RAM/blogs/autobench/
-  dataset: ''
-  social: ''
-one_liner: Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: question
-judge_dimensions:
-- question
-- solvability
-- rule-based-quality
 ---
 
 # AutoBenchmark: benchmark creation & the role of humans (Meta RAM)

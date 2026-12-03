@@ -1,35 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-autoautoresearch
-source_id: src-autoautoresearch
 title: '(auto)²-research: SoTA on Karpathy''s NanoChat Benchmark'
 short_name: AutoAutoResearch (rekursiv.ai)
 year: 2026
-authors_or_org: rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)
-source_type: auto-research
-domains:
-- auto-research
-- infra
-- code
-raw_categories:
-- 20-AutoResearch-相关工作
-relevance: 4
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
-  paper: ''
+authors: rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)
+topic: probe-filtering
+category: 20-AutoResearch-相关工作
+one_liner: 开源多智能体实验框架（Trackinizer + Configgle + sagent），3 天跑 6,164 场实验刷新 NanoChat。
+links:
   code: https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat
   blog: https://rekursiv.ai/blog/autoautoresearch/
-  dataset: ''
-  social: ''
-one_liner: 开源多智能体实验框架（Trackinizer + Configgle + sagent），3 天跑 6,164 场实验刷新 NanoChat。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: probe-filtering
-builder_stages:
-- env-runtime
-- probe-filtering
 ---
 
 # (auto)²-research: SoTA on Karpathy's NanoChat Benchmark

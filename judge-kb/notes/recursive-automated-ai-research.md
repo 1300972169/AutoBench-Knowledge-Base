@@ -1,35 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-recursive-automated-ai-research
-source_id: src-recursive-automated-ai-research
 title: First Steps Toward Automated AI Research
 short_name: Recursive AutoResearch
 year: 2026
-authors_or_org: Recursive Superintelligence, Inc.
-source_type: auto-research
-domains:
-- auto-research
-- infra
-- code
-raw_categories:
-- 20-AutoResearch-相关工作
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
-  paper: ''
+authors: Recursive Superintelligence, Inc.
+topic: calibration
+category: 20-AutoResearch-相关工作
+one_liner: 在三项 AI 研究基准创 SoTA 的同时证实：搜索越强，反 Reward-Hacking 检测越需同步升级。
+links:
   code: https://github.com/recursive-org/first-steps-toward-automated-ai-research
   blog: https://recursive.com/updates/first-steps-toward-automated-ai-research
-  dataset: ''
-  social: ''
-one_liner: 在三项 AI 研究基准创 SoTA 的同时证实：搜索越强，反 Reward-Hacking 检测越需同步升级。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: calibration
-judge_dimensions:
-- rule-based-quality
-- calibration
 ---
 
 # First Steps Toward Automated AI Research

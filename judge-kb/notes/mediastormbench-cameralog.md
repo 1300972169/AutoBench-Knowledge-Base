@@ -1,34 +1,17 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-mediastormbench-cameralog
-source_id: src-mediastormbench-cameralog
 title: 'MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera''s Log Curve?'
 short_name: MediaStormBench-CameraLog
 year: 2026
-authors_or_org: MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)
-source_type: benchmark
-domains:
-- multimodal
-raw_categories:
-- 22-多模态与影视媒体-Benchmark
-relevance: 5
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)
+topic: question
+category: 22-多模态与影视媒体-Benchmark
+one_liner: 影视 Log 曲线识别基准，用缺选项拒答与跨机身解耦探针检验模型是否真看懂画面。
+links:
   paper: https://arxiv.org/abs/2611.32172
   code: https://github.com/MediaStorm-Tech/MediaStormBench
   blog: https://tech.ysjf.com/mediastormbench
   dataset: https://huggingface.co/datasets/mediatech-tech/MediaStormBench
   social: https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw
-one_liner: 影视 Log 曲线识别基准，用缺选项拒答与跨机身解耦探针检验模型是否真看懂画面。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: question
-judge_dimensions:
-- question
-- solvability
-- rule-based-quality
 ---
 
 # MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera's Log Curve?

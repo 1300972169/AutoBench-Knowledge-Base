@@ -1,34 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-finmathbench
-source_id: src-finmathbench
 title: 'FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs'' Math Reasoning Capabilities in Finance'
 short_name: FinMathBench
 year: 2026
-authors_or_org: Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu
-source_type: data-env-synthesis
-domains:
-- finance
-raw_categories:
-- 01-财务-Benchmark
-relevance: 5
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu
+topic: ground-truth
+category: 01-财务-Benchmark
+one_liner: 蚂蚁研究开源的金融数学题生成引擎，用 148 条公式库与反向遮蔽构造零误差算术题。
+links:
   paper: https://doi.org/10.1609/aaai.v40i37.40358
   code: https://github.com/ant-research/FinMathBench
-  blog: ''
-  dataset: ''
-  social: ''
-one_liner: 蚂蚁研究开源的金融数学题生成引擎，用 148 条公式库与反向遮蔽构造零误差算术题。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: ground-truth
-builder_stages:
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs' Math Reasoning Capabilities in Finance

@@ -1,39 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-envopt
-source_id: src-envopt
 title: 'EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training'
 short_name: EnvOpt
 year: 2026
-authors_or_org: Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)
-source_type: data-env-synthesis
-domains:
-- general
-- long-horizon
-- cowork
-- auto-research
-raw_categories:
-- 21-数据合成相关工作
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)
+topic: env-runtime
+category: 21-数据合成相关工作
+one_liner: 用 World→Scene→Task 单一真值源与行为探针闭环造境，将有效任务率从 21.4% 提至 58.5%。
+links:
   paper: https://arxiv.org/abs/2611.41901
   code: https://github.com/microsoft/EnvOpt
   blog: https://microsoft.github.io/EnvOpt/
-  dataset: ''
   social: https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40
-one_liner: 用 World→Scene→Task 单一真值源与行为探针闭环造境，将有效任务率从 21.4% 提至 58.5%。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: env-runtime
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training

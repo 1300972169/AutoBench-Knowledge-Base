@@ -1,35 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-browsecomp-plus
-source_id: src-browsecomp-plus
 title: 'BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents'
 short_name: BrowseComp-Plus
 year: 2026
-authors_or_org: Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)
-source_type: benchmark
-domains:
-- retrieval
-- long-horizon
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)
+topic: solvability
+category: 12-知识检索-Benchmark
+one_liner: 将 BrowseComp 锚定到 10 万篇人工核验固定语料，用开源 Judge 解耦推理与检索贡献。
+links:
   paper: https://aclanthology.org/2026.acl-long.1023/
   code: https://github.com/texttron/BrowseComp-Plus
   blog: https://texttron.github.io/BrowseComp-Plus/
   dataset: https://huggingface.co/datasets/Tevatron/browsecomp-plus
-  social: ''
-one_liner: 将 BrowseComp 锚定到 10 万篇人工核验固定语料，用开源 Judge 解耦推理与检索贡献。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: solvability
-judge_dimensions:
-- solvability
-- rule-based-quality
-- calibration
 ---
 
 # BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents

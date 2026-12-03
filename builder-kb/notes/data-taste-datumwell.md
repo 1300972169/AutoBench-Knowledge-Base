@@ -1,34 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-data-taste-datumwell
-source_id: src-data-taste-datumwell
 title: 什么是好的数据 Taste? (Allen @ DatumWell)
 short_name: 数据 Taste (DatumWell)
 year: 2026
-authors_or_org: Allen (@allen_datumwell, DatumWell Founder)
-source_type: essay
-domains:
-- general
-- multimodal
-raw_categories:
-- 21-数据合成相关工作
-relevance: 3
-verification_paradigm: theoretical
-evidence_level: partial-access
-primary_urls:
-  paper: ''
-  code: ''
-  blog: https://datumwell.io/zh/blog
-  dataset: ''
-  social: https://x.com/allen_datumwell/status/2123813175644782633
+authors: Allen (@allen_datumwell, DatumWell Founder)
+topic: task-framing
+category: 21-数据合成相关工作
 one_liner: DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: task-framing
-builder_stages:
-- task-framing
-- ground-truth
+links:
+  blog: https://datumwell.io/zh/blog
+  social: https://x.com/allen_datumwell/status/2123813175644782633
 ---
 
 # 什么是好的数据 Taste? (Allen @ DatumWell)

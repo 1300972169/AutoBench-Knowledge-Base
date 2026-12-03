@@ -1,37 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-widesearch
-source_id: src-widesearch
 title: 'WideSearch: Benchmarking Agentic Broad Info-Seeking'
 short_name: WideSearch
 year: 2025
-authors_or_org: Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)
-source_type: benchmark
-domains:
-- retrieval
-- long-horizon
-- general
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)
+topic: difficulty-scaling
+category: 12-知识检索-Benchmark
+one_liner: 单题平均 44 网页、上千单元格的宽搜索表格基准，SOTA 整表成功率仍不足 5.1%。
+links:
   paper: https://arxiv.org/abs/2508.07999
   code: https://github.com/ByteDance-Seed/WideSearch
   blog: https://widesearch-seed.github.io/
   dataset: https://huggingface.co/datasets/ByteDance-Seed/WideSearch
-  social: ''
-one_liner: 单题平均 44 网页、上千单元格的宽搜索表格基准，SOTA 整表成功率仍不足 5.1%。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: difficulty-scaling
-builder_stages:
-- task-framing
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # WideSearch: Benchmarking Agentic Broad Info-Seeking

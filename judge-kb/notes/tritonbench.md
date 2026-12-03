@@ -1,35 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-tritonbench
-source_id: src-tritonbench
 title: 'TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators'
 short_name: TritonBench
 year: 2025
-authors_or_org: Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))
-source_type: benchmark
-domains:
-- infra
-- code
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 4
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))
+topic: solvability
+category: 09-Infra-Benchmark
+one_liner: Triton 算子双通道基准，引入多分支正确性检验与硬件峰值 GPU Efficiency 指标。
+links:
   paper: https://arxiv.org/abs/2502.14752
   code: https://github.com/thunlp/TritonBench
-  blog: ''
   dataset: https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a
-  social: ''
-one_liner: Triton 算子双通道基准，引入多分支正确性检验与硬件峰值 GPU Efficiency 指标。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: solvability
-judge_dimensions:
-- question
-- solvability
-- rule-based-quality
 ---
 
 # TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators

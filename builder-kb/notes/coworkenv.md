@@ -1,37 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-coworkenv
-source_id: src-coworkenv
 title: 'CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Agents'
 short_name: CoworkEnv
 year: 2026
-authors_or_org: HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)
-source_type: data-env-synthesis
-domains:
-- cowork
-- long-horizon
-raw_categories:
-- 07-Cowork-和多轮交互-Benchmark
-- 21-数据合成相关工作
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)
+topic: env-runtime
+category: 07-Cowork-和多轮交互-Benchmark
+one_liner: 能力驱动的 12 服务 Harbor 环境合成框架，同一套环境同时支撑 SFT 与在线 RL 训练。
+links:
   paper: https://arxiv.org/abs/2610.24960
   code: https://github.com/HKUST-KnowComp/CoworkEnv
   blog: https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1
-  dataset: ''
-  social: ''
-one_liner: 能力驱动的 12 服务 Harbor 环境合成框架，同一套环境同时支撑 SFT 与在线 RL 训练。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: env-runtime
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- probe-filtering
 ---
 
 # CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Agents

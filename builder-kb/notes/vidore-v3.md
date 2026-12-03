@@ -1,37 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-vidore-v3
-source_id: src-vidore-v3
 title: 'ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios'
 short_name: ViDoRe V3
 year: 2026
-authors_or_org: António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)
-source_type: benchmark
-domains:
-- retrieval
-- multimodal
-- finance
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)
+topic: difficulty-scaling
+category: 12-知识检索-Benchmark
+one_liner: 10 域 2.6 万页 6 语种多模态 RAG 基准，首创盲上下文摘要出题以消除抽取偏置。
+links:
   paper: https://aclanthology.org/2026.acl-long.755/
   code: https://github.com/illuin-tech/vidore-benchmark
   blog: https://huggingface.co/blog/QuentinJG/introducing-vidore-v3
   dataset: https://huggingface.co/collections/vidore/vidore-benchmark-v3
-  social: ''
-one_liner: 10 域 2.6 万页 6 语种多模态 RAG 基准，首创盲上下文摘要出题以消除抽取偏置。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: difficulty-scaling
-builder_stages:
-- task-framing
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios

@@ -16,12 +16,12 @@
 
 ### 题目真实性与反泄漏
 
+- **[AutoBenchmark (Meta RAM)](./notes/autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
+- **[BizFinBench.v2](./notes/bizfinbench-v2.md)**（[论文](https://arxiv.org/abs/2601.06401) · [代码](https://github.com/HiThink-Research/BizFinBench.v2) · [博客](https://hithink-research.github.io/BizFinBench.v2/) · [数据](https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2)） — 28,860 题中美金融基准，采用全规则判分与含滑点手续费的实时模拟盘评估。
 - **[FrontierCowork](./notes/frontiercowork.md)**（[论文](https://arxiv.org/abs/2611.41685) · [代码](https://github.com/nf202/FrontierCowork)） — 120 题 6 域专业工作基准，采用 Excel 原地改数重算与独立盲审验证真实交付物。
 - **[MediaStormBench-CameraLog](./notes/mediastormbench-cameralog.md)**（[论文](https://arxiv.org/abs/2611.32172) · [代码](https://github.com/MediaStorm-Tech/MediaStormBench) · [博客](https://tech.ysjf.com/mediastormbench) · [数据](https://huggingface.co/datasets/mediatech-tech/MediaStormBench) · [原帖](https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw)） — 影视 Log 曲线识别基准，用缺选项拒答与跨机身解耦探针检验模型是否真看懂画面。
 - **[SpecEngineeringBench](./notes/specengineeringbench.md)**（[论文](https://arxiv.org/abs/2611.32973) · [代码](https://github.com/TokenWave-AI/SpecEngineeringBench) · [博客](https://tokenwave-ai.github.io/SpecEngineeringBench-Page/) · [数据](https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench)） — 揭示高测试通过率/覆盖率与真实缺陷检出率严重脱钩（67.4% 测试直接把错代码当真值）。
 - **[ViDoRe V3](./notes/vidore-v3.md)**（[论文](https://aclanthology.org/2026.acl-long.755/) · [代码](https://github.com/illuin-tech/vidore-benchmark) · [博客](https://huggingface.co/blog/QuentinJG/introducing-vidore-v3) · [数据](https://huggingface.co/collections/vidore/vidore-benchmark-v3)） — 多模态企业 RAG 基准，用 6-LLM 闭卷分层、高召回预筛与 5 次重复稳定性压测校准裁判。
-- **[AutoBenchmark (Meta RAM)](./notes/autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
-- **[BizFinBench.v2](./notes/bizfinbench-v2.md)**（[论文](https://arxiv.org/abs/2601.06401) · [代码](https://github.com/HiThink-Research/BizFinBench.v2) · [博客](https://hithink-research.github.io/BizFinBench.v2/) · [数据](https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2)） — 28,860 题中美金融基准，采用全规则判分与含滑点手续费的实时模拟盘评估。
 - **[数据 Taste (DatumWell)](./notes/data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
 
 ### Rubric 与评分设计
@@ -35,12 +35,12 @@
 
 ### 可解性与真值核验
 
-- **[BrowseComp-Plus](./notes/browsecomp-plus.md)**（[论文](https://aclanthology.org/2026.acl-long.1023/) · [代码](https://github.com/texttron/BrowseComp-Plus) · [博客](https://texttron.github.io/BrowseComp-Plus/) · [数据](https://huggingface.co/datasets/Tevatron/browsecomp-plus)） — 将 BrowseComp 锚定到 10 万篇人工核验固定语料，用开源 Judge 解耦推理与检索贡献。
-- **[FreshStack](./notes/freshstack.md)**（[论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html) · [代码](https://github.com/fresh-stack/freshstack) · [博客](https://fresh-stack.github.io/) · [数据](https://huggingface.co/datasets/freshstack/queries-oct-2024)） — 用 Grading-Notes 拆解原子要点并剔除含未支撑要点题，结合覆盖度与严格准确度评测 RAG。
 - **[BenchHarness](./notes/benchharness.md)**（[论文](https://arxiv.org/abs/2606.06462) · [代码](https://github.com/Shiyun-x/Benchmark-Agent) · [博客](https://benchmarkagent.github.io/)） — 多模态自动造题框架，在 16 套基准上达 98.2% 人工核验正确率，并前置验真错题。
+- **[BrowseComp-Plus](./notes/browsecomp-plus.md)**（[论文](https://aclanthology.org/2026.acl-long.1023/) · [代码](https://github.com/texttron/BrowseComp-Plus) · [博客](https://texttron.github.io/BrowseComp-Plus/) · [数据](https://huggingface.co/datasets/Tevatron/browsecomp-plus)） — 将 BrowseComp 锚定到 10 万篇人工核验固定语料，用开源 Judge 解耦推理与检索贡献。
 - **[CoworkEnv](./notes/coworkenv.md)**（[论文](https://arxiv.org/abs/2610.24960) · [代码](https://github.com/HKUST-KnowComp/CoworkEnv) · [博客](https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1)） — 多服务 Cowork 合成环境，用三联判分门控与教师三桶过滤保证任务可解与判准一致。
-- **[TritonBench](./notes/tritonbench.md)**（[论文](https://arxiv.org/abs/2502.14752) · [代码](https://github.com/thunlp/TritonBench) · [数据](https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a)） — Triton 算子双通道基准，引入多分支正确性检验与硬件峰值 GPU Efficiency 指标。
 - **[FinMathBench](./notes/finmathbench.md)**（[论文](https://doi.org/10.1609/aaai.v40i37.40358) · [代码](https://github.com/ant-research/FinMathBench)） — 金融数学题库生成器的 6 道生成期可计算性与格式硬校验规则。
+- **[FreshStack](./notes/freshstack.md)**（[论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html) · [代码](https://github.com/fresh-stack/freshstack) · [博客](https://fresh-stack.github.io/) · [数据](https://huggingface.co/datasets/freshstack/queries-oct-2024)） — 用 Grading-Notes 拆解原子要点并剔除含未支撑要点题，结合覆盖度与严格准确度评测 RAG。
+- **[TritonBench](./notes/tritonbench.md)**（[论文](https://arxiv.org/abs/2502.14752) · [代码](https://github.com/thunlp/TritonBench) · [数据](https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a)） — Triton 算子双通道基准，引入多分支正确性检验与硬件峰值 GPU Efficiency 指标。
 
 ### 规则质量、隔离与反作弊
 
@@ -49,17 +49,17 @@
 - **[FlashInfer-Bench](./notes/flashinfer-bench.md)**（[论文](https://arxiv.org/abs/2601.00227) · [代码](https://github.com/flashinfer-ai/flashinfer-bench) · [博客](https://flashinfer.ai/2025/10/21/flashinfer-bench.html) · [数据](https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace)） — 基于真实 LLM 推理 Trace 的 Kernel 基准，提供三态数值校验与双模 CUDA 进程隔离。
 - **[gBench](./notes/gbench.md)**（[代码](https://github.com/google-deepmind/gbench)） — DeepMind 统一评测基座，用双哈希防漂移、Hard-Error 分离与模板泄漏孪生探针保障榜单可信。
 - **[KernelBench](./notes/kernelbench.md)**（[论文](https://arxiv.org/abs/2502.10517) · [代码](https://github.com/ScalingIntelligence/KernelBench) · [博客](https://scalingintelligence.stanford.edu/blogs/kernelbench/) · [数据](https://huggingface.co/datasets/ScalingIntelligence/KernelBench)） — 250 题 GPU Kernel 基准，确立可执行 Oracle、可调加速阈值 fast_p 与静态防作弊检查。
+- **[MultiKernelBench](./notes/multikernelbench.md)**（[论文](https://arxiv.org/abs/2507.17773) · [代码](https://github.com/wzzll123/MultiKernelBench)） — 覆盖 GPU/NPU/TPU 的 285 题跨平台算子基准，结合 AST 白黑名单检测防调包作弊。
 - **[RSIBench-Infra](./notes/rsibench-infra.md)**（[论文](https://arxiv.org/abs/2611.24395) · [博客](https://rsibench-infra.github.io)） — 20 个生产级推理/训练系统任务，用 OCI 镜像层三作业隔离、正负控训练门控与系统级 SOL 评分。
 - **[SOL-ExecBench](./notes/sol-execbench.md)**（[论文](https://arxiv.org/abs/2603.19173) · [代码](https://github.com/NVIDIA/sol-execbench) · [博客](https://research.nvidia.com/benchmarks/sol-execbench) · [数据](https://huggingface.co/datasets/nvidia/SOL-ExecBench)） — 用硬件光速上界 SOL Score 替代相对加速比，并基于 589 例真实作弊构建工业级防作弊沙箱。
-- **[MultiKernelBench](./notes/multikernelbench.md)**（[论文](https://arxiv.org/abs/2507.17773) · [代码](https://github.com/wzzll123/MultiKernelBench)） — 覆盖 GPU/NPU/TPU 的 285 题跨平台算子基准，结合 AST 白黑名单检测防调包作弊。
 - **[SWE-Gym](./notes/swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 真实仓库级 SWE 环境，展示 ORM Verifier 推理扩展能力，并警示 Git 历史泄漏作弊风险。
 - **[大bench时代生存指南 (JamesZhu1102)](./notes/terminal-bench-trajectory-guide.md)**（[原帖](https://x.com/JamesZhu1102/status/2126350662892138733)） — 强调判分器须过“破坏参考解防漏判 + 盲解防误判”双向体检（原 X 帖受限，二手交叉整理）。
 
 ### Judge 校准与人类偏好对齐
 
+- **[AutoAutoResearch (rekursiv.ai)](./notes/autoautoresearch.md)**（[代码](https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat) · [博客](https://rekursiv.ai/blog/autoautoresearch/)） — 多智能体自主研究系统，用认识论图库留存负结果，并警示继承配方会混淆真实增益。
 - **[EnvOpt](./notes/envopt.md)**（[论文](https://arxiv.org/abs/2611.41901) · [代码](https://github.com/microsoft/EnvOpt) · [博客](https://microsoft.github.io/EnvOpt/) · [原帖](https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40)） — 微软 AgentOpt 环境闭环中的状态优先 Checker、零免费分 Guard 与白盒契约验收体系。
 - **[EvalOpt (Microsoft AgentOpt)](./notes/evalopt.md)**（[论文](https://arxiv.org/abs/2612.02431) · [代码](https://github.com/microsoft/EvalOpt) · [博客](https://microsoft.github.io/EvalOpt/)） — 用跨源分歧采样与实现/效果双分离检验演化开放域评估器，回滚时保留诊断，19 域一致率达 69.6%。
 - **[metabench](./notes/metabench.md)**（[论文](https://arxiv.org/abs/2407.12844) · [代码](https://github.com/adkipnis/metabench) · [数据](https://huggingface.co/datasets/HCAI/metabench)） — 用 1D-IRT 与 Fisher 信息把 2.8 万题压至 <3%（858 题），以 0.58% RMSE 高保真还原总榜。
 - **[Recursive AutoResearch](./notes/recursive-automated-ai-research.md)**（[代码](https://github.com/recursive-org/first-steps-toward-automated-ai-research) · [博客](https://recursive.com/updates/first-steps-toward-automated-ai-research)） — 在三项 AI 研究基准创 SoTA 的同时证实：搜索越强，反 Reward-Hacking 检测越需同步升级。
 - **[Scientific Taste (RLCF)](./notes/scientific-taste.md)**（[论文](https://arxiv.org/abs/2603.14473) · [代码](https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste) · [博客](https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/) · [数据](https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste)） — 用 72 万对引用偏序训练 Scientific Judge，跨时间与学科泛化，强调双序互换一致率。
-- **[AutoAutoResearch (rekursiv.ai)](./notes/autoautoresearch.md)**（[代码](https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat) · [博客](https://rekursiv.ai/blog/autoautoresearch/)） — 多智能体自主研究系统，用认识论图库留存负结果，并警示继承配方会混淆真实增益。

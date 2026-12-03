@@ -1,35 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-kernelbench
-source_id: src-kernelbench
 title: 'KernelBench: Can LLMs Write Efficient GPU Kernels?'
 short_name: KernelBench
 year: 2025
-authors_or_org: Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)
-source_type: benchmark
-domains:
-- infra
-- code
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)
+topic: rule-based-quality
+category: 09-Infra-Benchmark
+one_liner: 250 题 GPU Kernel 基准，确立可执行 Oracle、可调加速阈值 fast_p 与静态防作弊检查。
+links:
   paper: https://arxiv.org/abs/2502.10517
   code: https://github.com/ScalingIntelligence/KernelBench
   blog: https://scalingintelligence.stanford.edu/blogs/kernelbench/
   dataset: https://huggingface.co/datasets/ScalingIntelligence/KernelBench
-  social: ''
-one_liner: 250 题 GPU Kernel 基准，确立可执行 Oracle、可调加速阈值 fast_p 与静态防作弊检查。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rule-based-quality
-judge_dimensions:
-- question
-- solvability
-- rule-based-quality
 ---
 
 # KernelBench: Can LLMs Write Efficient GPU Kernels?

@@ -1,38 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-agenticrl-bench
-source_id: src-agenticrl-bench
 title: 'AgenticRL-Bench: Can Agents Do Agentic RL?'
 short_name: AgenticRL-Bench
 year: 2026
-authors_or_org: The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)
-source_type: benchmark
-domains:
-- auto-research
-- infra
-- code
-- long-horizon
-raw_categories:
-- 17-Auto-Research-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
-  paper: ''
+authors: The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)
+topic: rule-based-quality
+category: 17-Auto-Research-Benchmark
+one_liner: 22 题 Agentic-RL 基准，揭示 91% 失败尝试自称完成，附环境线索 Lint 与红队审判实践。
+links:
   code: https://github.com/eigent-ai/agenticrl-bench
   blog: https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench
   dataset: https://huggingface.co/datasets/EigentAI/agenticrl-bench
-  social: ''
-one_liner: 22 题 Agentic-RL 基准，揭示 91% 失败尝试自称完成，附环境线索 Lint 与红队审判实践。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rule-based-quality
-judge_dimensions:
-- question
-- solvability
-- rule-based-quality
-- calibration
 ---
 
 # AgenticRL-Bench: Can Agents Do Agentic RL?

@@ -1,33 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-metabench
-source_id: src-metabench
 title: 'metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models'
 short_name: metabench
 year: 2025
-authors_or_org: Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)
-source_type: auto-benchmark
-domains:
-- general
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 5
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)
+topic: probe-filtering
+category: 19-Auto-Benchmark-相关工作
+one_liner: 基于 6,875 个模型作答构建的稀疏评测选点方法，配互斥 A/B 双集与选项置换防记忆。
+links:
   paper: https://arxiv.org/abs/2407.12844
   code: https://github.com/adkipnis/metabench
-  blog: ''
   dataset: https://huggingface.co/datasets/HCAI/metabench
-  social: ''
-one_liner: 基于 6,875 个模型作答构建的稀疏评测选点方法，配互斥 A/B 双集与选项置换防记忆。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: probe-filtering
-builder_stages:
-- probe-filtering
-- difficulty-scaling
 ---
 
 # metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models

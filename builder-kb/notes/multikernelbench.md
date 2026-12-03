@@ -1,35 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-multikernelbench
-source_id: src-multikernelbench
 title: 'MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation'
 short_name: MultiKernelBench
 year: 2025
-authors_or_org: Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (南京大学; 浙江大学)
-source_type: benchmark
-domains:
-- infra
-- code
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (南京大学; 浙江大学)
+topic: difficulty-scaling
+category: 09-Infra-Benchmark
+one_liner: 按 14 类细粒度算子与插件化后端架构构造异构硬件 Kernel 基准，暴露类间难度方差。
+links:
   paper: https://arxiv.org/abs/2507.17773
   code: https://github.com/wzzll123/MultiKernelBench
-  blog: ''
-  dataset: ''
-  social: ''
-one_liner: 按 14 类细粒度算子与插件化后端架构构造异构硬件 Kernel 基准，暴露类间难度方差。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: difficulty-scaling
-builder_stages:
-- task-framing
-- env-runtime
-- difficulty-scaling
 ---
 
 # MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation

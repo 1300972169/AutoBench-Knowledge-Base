@@ -1,34 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-metabench
-source_id: src-metabench
 title: 'metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models'
 short_name: metabench
 year: 2025
-authors_or_org: Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)
-source_type: auto-benchmark
-domains:
-- general
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 5
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)
+topic: calibration
+category: 19-Auto-Benchmark-相关工作
+one_liner: 用 1D-IRT 与 Fisher 信息把 2.8 万题压至 <3%（858 题），以 0.58% RMSE 高保真还原总榜。
+links:
   paper: https://arxiv.org/abs/2407.12844
   code: https://github.com/adkipnis/metabench
-  blog: ''
   dataset: https://huggingface.co/datasets/HCAI/metabench
-  social: ''
-one_liner: 用 1D-IRT 与 Fisher 信息把 2.8 万题压至 <3%（858 题），以 0.58% RMSE 高保真还原总榜。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: calibration
-judge_dimensions:
-- calibration
-- solvability
-- rule-based-quality
 ---
 
 # metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models

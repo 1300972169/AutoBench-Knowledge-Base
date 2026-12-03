@@ -1,36 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-envaudit
-source_id: src-envaudit
 title: 'EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environments'
 short_name: EnvAudit
 year: 2026
-authors_or_org: Shreshth Rajan (Harvard)
-source_type: framework
-domains:
-- code
-- infra
-- long-horizon
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
-  paper: https://arxiv.org/abs/2606.16062
-  code: ''
-  blog: https://envaudit.shreshthrajan.com
-  dataset: ''
-  social: https://x.com/shreshthrajan/status/2125319665081532500
+authors: Shreshth Rajan (Harvard)
+topic: rule-based-quality
+category: 19-Auto-Benchmark-相关工作
 one_liner: 揭示 SWE-bench 28.5% 作弊漏洞与 LLM 测试 61.9% 缺陷率，用金标准门控与变异测试验判分器。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rule-based-quality
-judge_dimensions:
-- rule-based-quality
-- solvability
-- calibration
+links:
+  paper: https://arxiv.org/abs/2606.16062
+  blog: https://envaudit.shreshthrajan.com
+  social: https://x.com/shreshthrajan/status/2125319665081532500
 ---
 
 # EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environments

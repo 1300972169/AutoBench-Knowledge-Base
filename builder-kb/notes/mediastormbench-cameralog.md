@@ -1,35 +1,17 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-mediastormbench-cameralog
-source_id: src-mediastormbench-cameralog
 title: 'MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera''s Log Curve?'
 short_name: MediaStormBench-CameraLog
 year: 2026
-authors_or_org: MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)
-source_type: benchmark
-domains:
-- multimodal
-raw_categories:
-- 22-多模态与影视媒体-Benchmark
-relevance: 5
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)
+topic: ground-truth
+category: 22-多模态与影视媒体-Benchmark
+one_liner: 影视飓风实战基准，由单一厂商公式代码库同步派生正负样本、合成色卡与解析基线。
+links:
   paper: https://arxiv.org/abs/2611.32172
   code: https://github.com/MediaStorm-Tech/MediaStormBench
   blog: https://tech.ysjf.com/mediastormbench
   dataset: https://huggingface.co/datasets/mediatech-tech/MediaStormBench
   social: https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw
-one_liner: 影视飓风实战基准，由单一厂商公式代码库同步派生正负样本、合成色卡与解析基线。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: ground-truth
-builder_stages:
-- task-framing
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera's Log Curve?

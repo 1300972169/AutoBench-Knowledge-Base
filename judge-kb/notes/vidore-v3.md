@@ -1,37 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-vidore-v3
-source_id: src-vidore-v3
 title: 'ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios'
 short_name: ViDoRe V3
 year: 2026
-authors_or_org: António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)
-source_type: benchmark
-domains:
-- retrieval
-- multimodal
-- finance
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)
+topic: question
+category: 12-知识检索-Benchmark
+one_liner: 多模态企业 RAG 基准，用 6-LLM 闭卷分层、高召回预筛与 5 次重复稳定性压测校准裁判。
+links:
   paper: https://aclanthology.org/2026.acl-long.755/
   code: https://github.com/illuin-tech/vidore-benchmark
   blog: https://huggingface.co/blog/QuentinJG/introducing-vidore-v3
   dataset: https://huggingface.co/collections/vidore/vidore-benchmark-v3
-  social: ''
-one_liner: 多模态企业 RAG 基准，用 6-LLM 闭卷分层、高召回预筛与 5 次重复稳定性压测校准裁判。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: question
-judge_dimensions:
-- question
-- rubric
-- solvability
-- calibration
 ---
 
 # ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios

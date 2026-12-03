@@ -1,38 +1,13 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-gbench
-source_id: src-gbench
 title: 'gBench: Performance and Capability Benchmarks for Open Models'
 short_name: gBench
 year: 2026
-authors_or_org: Google DeepMind (Luciano Martins, Frank Li)
-source_type: framework
-domains:
-- general
-- infra
-- code
-- cowork
-- multimodal
-- retrieval
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 4
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
-  paper: ''
-  code: https://github.com/google-deepmind/gbench
-  blog: ''
-  dataset: ''
-  social: ''
+authors: Google DeepMind (Luciano Martins, Frank Li)
+topic: env-runtime
+category: 19-Auto-Benchmark-相关工作
 one_liner: 面向多套件与长程 Agent 的工程化评测运行时，含进度心跳中继与无密钥泄漏沙箱架构。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: env-runtime
-builder_stages:
-- env-runtime
-- probe-filtering
+links:
+  code: https://github.com/google-deepmind/gbench
 ---
 
 # gBench: Performance and Capability Benchmarks for Open Models

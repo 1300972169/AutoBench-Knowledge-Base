@@ -1,36 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-evalopt
-source_id: src-evalopt
 title: 'EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback (Microsoft AgentOpt)'
 short_name: EvalOpt (Microsoft AgentOpt)
 year: 2026
-authors_or_org: Microsoft, Fudan, USC, XJTU, SJTU, Yale (Muzhao Tian, Anzhe Cheng, Zezi Zeng, Yifan Yang, Yan Li, Xin Gao, Zisu Huang, Jingwen Xu, Mingxi Cheng, Bei Liu, Kai Qiu, Qi Dai, Dong Chen, Yue Dong, Xiaoqing Zheng, Chong Luo)
-source_type: auto-benchmark
-domains:
-- general
-- multimodal
-- auto-research
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 5
-verification_paradigm: preference-evolution
-evidence_level: verified-primary
-primary_urls:
+authors: Microsoft, Fudan, USC, XJTU, SJTU, Yale (Muzhao Tian, Anzhe Cheng, Zezi Zeng, Yifan Yang, Yan Li, Xin Gao, Zisu Huang, Jingwen Xu, Mingxi Cheng, Bei Liu, Kai Qiu, Qi Dai, Dong Chen, Yue Dong, Xiaoqing Zheng, Chong Luo)
+topic: calibration
+category: 19-Auto-Benchmark-相关工作
+one_liner: 用跨源分歧采样与实现/效果双分离检验演化开放域评估器，回滚时保留诊断，19 域一致率达 69.6%。
+links:
   paper: https://arxiv.org/abs/2612.02431
   code: https://github.com/microsoft/EvalOpt
   blog: https://microsoft.github.io/EvalOpt/
-  dataset: ''
-  social: ''
-one_liner: 用跨源分歧采样与实现/效果双分离检验演化开放域评估器，回滚时保留诊断，19 域一致率达 69.6%。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: calibration
-judge_dimensions:
-- calibration
-- rubric
-- question
 ---
 
 # EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback (Microsoft AgentOpt)

@@ -1,14 +1,6 @@
 ---
-object_type: ExperienceNote
-id: exp-builder-<benchmark>-YYYY-MM-DD-<uid4>
-kb_type: builder
 title: "<Benchmark 名称> 造题与环境合成经验总结"
-benchmark_or_topic: "<benchmark>"
 date: "YYYY-MM-DD"
-domains:
-  - <domain>
-sources: []
-status: active
 ---
 
 # <Benchmark 名称> 造题与环境合成经验总结（YYYY-MM-DD）

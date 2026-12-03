@@ -1,33 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-soft-sverl
-source_id: src-soft-sverl
 title: 'Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards'
 short_name: Soft-SVeRL (Cohere Labs)
 year: 2026
-authors_or_org: Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)
-source_type: framework
-domains:
-- general
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 3
-verification_paradigm: llm-judge
-evidence_level: verified-primary
-primary_urls:
-  paper: https://arxiv.org/abs/2605.28561
-  code: ''
-  blog: https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27
-  dataset: ''
-  social: https://x.com/Cohere_Labs/status/2125269188172464243
+authors: Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)
+topic: ground-truth
+category: 19-Auto-Benchmark-相关工作
 one_liner: 用离线原子 Checklist 软奖励替代严格二元判分，并借保守 Replay 稳定自验证 RL 训练。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: ground-truth
-builder_stages:
-- ground-truth
-- probe-filtering
+links:
+  paper: https://arxiv.org/abs/2605.28561
+  blog: https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27
+  social: https://x.com/Cohere_Labs/status/2125269188172464243
 ---
 
 # Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards

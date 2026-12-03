@@ -1,34 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-scientific-taste
-source_id: src-scientific-taste
 title: AI Can Learn Scientific Taste
 short_name: Scientific Taste (RLCF)
 year: 2026
-authors_or_org: Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)
-source_type: auto-research
-domains:
-- auto-research
-- general
-raw_categories:
-- 20-AutoResearch-相关工作
-relevance: 3
-verification_paradigm: preference-evolution
-evidence_level: verified-primary
-primary_urls:
+authors: Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)
+topic: probe-filtering
+category: 20-AutoResearch-相关工作
+one_liner: 以同领域同期引用偏序与同作者去混淆筛选偏好数据，并用对比式 GRPO 提升研究立意。
+links:
   paper: https://arxiv.org/abs/2603.14473
   code: https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste
   blog: https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/
   dataset: https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste
-  social: ''
-one_liner: 以同领域同期引用偏序与同作者去混淆筛选偏好数据，并用对比式 GRPO 提升研究立意。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: probe-filtering
-builder_stages:
-- probe-filtering
-- task-framing
 ---
 
 # AI Can Learn Scientific Taste

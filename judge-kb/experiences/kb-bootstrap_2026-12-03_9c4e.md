@@ -1,34 +1,6 @@
 ---
-object_type: ExperienceNote
-id: exp-judge-kb-bootstrap-2026-12-03-9c4e
-kb_type: judge
-title: "首批 35 篇文献调研总结（Judge 视角）"
-benchmark_or_topic: kb-bootstrap
-date: "2026-12-03"
-domains:
-  - general
-  - infra
-  - finance
-  - code
-  - cowork
-  - office
-  - retrieval
-  - multimodal
-sources:
-  - jnote-evalopt
-  - jnote-envaudit
-  - jnote-soft-sverl
-  - jnote-sol-execbench
-  - jnote-rsibench-infra
-  - jnote-evocowork
-  - jnote-omegause-officeval
-  - jnote-bankertoolbench
-  - jnote-specengineeringbench
-  - jnote-agenticrl-bench
-  - jnote-gbench
-  - jnote-scientific-taste
-  - jnote-recursive-automated-ai-research
-status: active
+title: 首批 35 篇文献调研总结（Judge 视角）
+date: '2026-12-03'
 ---
 
 # 首批 35 篇文献调研总结（Judge 视角，2026-12-03）

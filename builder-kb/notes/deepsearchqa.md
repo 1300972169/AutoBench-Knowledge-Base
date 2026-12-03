@@ -1,36 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-deepsearchqa
-source_id: src-deepsearchqa
 title: 'DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents'
 short_name: DeepSearchQA
 year: 2026
-authors_or_org: Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)
-source_type: benchmark
-domains:
-- retrieval
-- long-horizon
-- general
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 4
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)
+topic: ground-truth
+category: 12-知识检索-Benchmark
+one_liner: Google DeepMind 构造的 17 域时间锚定因果链查全题集，65% 为多元素集合答案。
+links:
   paper: https://arxiv.org/abs/2601.20975
   code: https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md
   blog: https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/
   dataset: https://huggingface.co/datasets/google/deepsearchqa
-  social: ''
-one_liner: Google DeepMind 构造的 17 域时间锚定因果链查全题集，65% 为多元素集合答案。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: ground-truth
-builder_stages:
-- task-framing
-- ground-truth
-- difficulty-scaling
 ---
 
 # DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents

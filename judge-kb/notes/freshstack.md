@@ -1,36 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-freshstack
-source_id: src-freshstack
 title: 'FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents'
 short_name: FreshStack
 year: 2025
-authors_or_org: Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)
-source_type: auto-benchmark
-domains:
-- retrieval
-- code
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)
+topic: solvability
+category: 12-知识检索-Benchmark
+one_liner: 用 Grading-Notes 拆解原子要点并剔除含未支撑要点题，结合覆盖度与严格准确度评测 RAG。
+links:
   paper: https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html
   code: https://github.com/fresh-stack/freshstack
   blog: https://fresh-stack.github.io/
   dataset: https://huggingface.co/datasets/freshstack/queries-oct-2024
-  social: ''
-one_liner: 用 Grading-Notes 拆解原子要点并剔除含未支撑要点题，结合覆盖度与严格准确度评测 RAG。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: solvability
-judge_dimensions:
-- question
-- rubric
-- solvability
-- calibration
 ---
 
 # FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents

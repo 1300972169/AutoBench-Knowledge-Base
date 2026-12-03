@@ -1,38 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-autobenchmark-meta-ram
-source_id: src-autobenchmark-meta-ram
 title: 'AutoBenchmark: benchmark creation & the role of humans (Meta RAM)'
 short_name: AutoBenchmark (Meta RAM)
 year: 2026
-authors_or_org: Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)
-source_type: auto-benchmark
-domains:
-- auto-research
-- long-horizon
-- general
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)
+topic: task-framing
+category: 19-Auto-Benchmark-相关工作
+one_liner: Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
+links:
   paper: https://arxiv.org/abs/2610.38882
   code: https://github.com/facebookresearch/RAM
   blog: https://facebookresearch.github.io/RAM/blogs/autobench/
-  dataset: ''
-  social: ''
-one_liner: Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: task-framing
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # AutoBenchmark: benchmark creation & the role of humans (Meta RAM)

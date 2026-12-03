@@ -1,40 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-frontiercowork
-source_id: src-frontiercowork
 title: 'FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work'
 short_name: FrontierCowork
 year: 2026
-authors_or_org: Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)
-source_type: benchmark
-domains:
-- cowork
-- office
-- long-horizon
-- multimodal
-raw_categories:
-- 07-Cowork-和多轮交互-Benchmark
-- 08-Long-Horizon-Benchmark
-- 14-Office-Task-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)
+topic: task-framing
+category: 07-Cowork-和多轮交互-Benchmark
+one_liner: 涵盖 6 大专业领域 21 种任务形态的 Harbor 基准，用六道专家门禁确保挑战真实性。
+links:
   paper: https://arxiv.org/abs/2611.41685
   code: https://github.com/nf202/FrontierCowork
-  blog: ''
-  dataset: ''
-  social: ''
-one_liner: 涵盖 6 大专业领域 21 种任务形态的 Harbor 基准，用六道专家门禁确保挑战真实性。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: task-framing
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- difficulty-scaling
 ---
 
 # FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work

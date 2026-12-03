@@ -1,39 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-evocowork
-source_id: src-evocowork
 title: 'EvoCowork: A Benchmark for Real-World Office Tasks'
 short_name: EvoCowork
 year: 2026
-authors_or_org: PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)
-source_type: benchmark
-domains:
-- cowork
-- office
-- auto-research
-raw_categories:
-- 07-Cowork-和多轮交互-Benchmark
-- 14-Office-Task-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)
+topic: env-runtime
+category: 07-Cowork-和多轮交互-Benchmark
+one_liner: 240 题四模态 Harbor 办公基准，揭示单模态进化增益难以直接迁移到跨文件协同任务。
+links:
   paper: https://arxiv.org/abs/2610.14828
   code: https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark
-  blog: ''
-  dataset: ''
-  social: ''
-one_liner: 240 题四模态 Harbor 办公基准，揭示单模态进化增益难以直接迁移到跨文件协同任务。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: env-runtime
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # EvoCowork: A Benchmark for Real-World Office Tasks

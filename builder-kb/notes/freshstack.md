@@ -1,36 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-freshstack
-source_id: src-freshstack
 title: 'FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents'
 short_name: FreshStack
 year: 2025
-authors_or_org: Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)
-source_type: auto-benchmark
-domains:
-- retrieval
-- code
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)
+topic: ground-truth
+category: 12-知识检索-Benchmark
+one_liner: 面向新兴技术域的自动 RAG 造题方案，用 GitHub 固定快照与多检索器池化将成本压至约 270 美元。
+links:
   paper: https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html
   code: https://github.com/fresh-stack/freshstack
   blog: https://fresh-stack.github.io/
   dataset: https://huggingface.co/datasets/freshstack/queries-oct-2024
-  social: ''
-one_liner: 面向新兴技术域的自动 RAG 造题方案，用 GitHub 固定快照与多检索器池化将成本压至约 270 美元。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: ground-truth
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- probe-filtering
 ---
 
 # FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents

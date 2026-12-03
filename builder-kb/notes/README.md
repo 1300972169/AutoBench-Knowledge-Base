@@ -5,13 +5,13 @@
 ## [01-财务-Benchmark](../../Material-Collection/01-财务-Benchmark.md)
 
 - **[BankerToolBench](./bankertoolbench.md)**（[论文](https://arxiv.org/abs/2604.11304) · [代码](https://github.com/Handshake-AI-Research/bankertoolbench) · [博客](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [数据](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench)） — 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
-- **[FinMathBench](./finmathbench.md)**（[论文](https://doi.org/10.1609/aaai.v40i37.40358) · [代码](https://github.com/ant-research/FinMathBench)） — 蚂蚁研究开源的金融数学题生成引擎，用 148 条公式库与反向遮蔽构造零误差算术题。
 - **[BizFinBench.v2](./bizfinbench-v2.md)**（[论文](https://arxiv.org/abs/2601.06401) · [代码](https://github.com/HiThink-Research/BizFinBench.v2) · [博客](https://hithink-research.github.io/BizFinBench.v2/) · [数据](https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2)） — 源自真实中美股市查询的双语金融评测集，覆盖 8 类离线问答与 2 类在线决策任务。
+- **[FinMathBench](./finmathbench.md)**（[论文](https://doi.org/10.1609/aaai.v40i37.40358) · [代码](https://github.com/ant-research/FinMathBench)） — 蚂蚁研究开源的金融数学题生成引擎，用 148 条公式库与反向遮蔽构造零误差算术题。
 
 ## [06-Code-Benchmark](../../Material-Collection/06-Code-Benchmark.md)
 
-- **[SWE-Gym](./swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
 - **[SpecEngineeringBench](./specengineeringbench.md)**（[论文](https://arxiv.org/abs/2611.32973) · [代码](https://github.com/TokenWave-AI/SpecEngineeringBench) · [博客](https://tokenwave-ai.github.io/SpecEngineeringBench-Page/) · [数据](https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench)） — 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
+- **[SWE-Gym](./swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
 
 ## [07-Cowork-和多轮交互-Benchmark](../../Material-Collection/07-Cowork-和多轮交互-Benchmark.md)
 
@@ -32,10 +32,10 @@
 ## [12-知识检索-Benchmark](../../Material-Collection/12-知识检索-Benchmark.md)
 
 - **[BrowseComp-Plus](./browsecomp-plus.md)**（[论文](https://aclanthology.org/2026.acl-long.1023/) · [代码](https://github.com/texttron/BrowseComp-Plus) · [博客](https://texttron.github.io/BrowseComp-Plus/) · [数据](https://huggingface.co/datasets/Tevatron/browsecomp-plus)） — 10 万篇固定网页快照 + 困难负例语料构造范式，保障深度搜索基准长期可复现。
+- **[DeepSearchQA](./deepsearchqa.md)**（[论文](https://arxiv.org/abs/2601.20975) · [代码](https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md) · [博客](https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/) · [数据](https://huggingface.co/datasets/google/deepsearchqa)） — Google DeepMind 构造的 17 域时间锚定因果链查全题集，65% 为多元素集合答案。
 - **[FreshStack](./freshstack.md)**（[论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html) · [代码](https://github.com/fresh-stack/freshstack) · [博客](https://fresh-stack.github.io/) · [数据](https://huggingface.co/datasets/freshstack/queries-oct-2024)） — 面向新兴技术域的自动 RAG 造题方案，用 GitHub 固定快照与多检索器池化将成本压至约 270 美元。
 - **[ViDoRe V3](./vidore-v3.md)**（[论文](https://aclanthology.org/2026.acl-long.755/) · [代码](https://github.com/illuin-tech/vidore-benchmark) · [博客](https://huggingface.co/blog/QuentinJG/introducing-vidore-v3) · [数据](https://huggingface.co/collections/vidore/vidore-benchmark-v3)） — 10 域 2.6 万页 6 语种多模态 RAG 基准，首创盲上下文摘要出题以消除抽取偏置。
 - **[WideSearch](./widesearch.md)**（[论文](https://arxiv.org/abs/2508.07999) · [代码](https://github.com/ByteDance-Seed/WideSearch) · [博客](https://widesearch-seed.github.io/) · [数据](https://huggingface.co/datasets/ByteDance-Seed/WideSearch)） — 单题平均 44 网页、上千单元格的宽搜索表格基准，SOTA 整表成功率仍不足 5.1%。
-- **[DeepSearchQA](./deepsearchqa.md)**（[论文](https://arxiv.org/abs/2601.20975) · [代码](https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md) · [博客](https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/) · [数据](https://huggingface.co/datasets/google/deepsearchqa)） — Google DeepMind 构造的 17 域时间锚定因果链查全题集，65% 为多元素集合答案。
 
 ## [17-Auto-Research-Benchmark](../../Material-Collection/17-Auto-Research-Benchmark.md)
 
@@ -46,10 +46,10 @@
 - **[AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
 - **[BenchHarness](./benchharness.md)**（[论文](https://arxiv.org/abs/2606.06462) · [代码](https://github.com/Shiyun-x/Benchmark-Agent) · [博客](https://benchmarkagent.github.io/)） — 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
 - **[EnvAudit](./envaudit.md)**（[论文](https://arxiv.org/abs/2606.16062) · [博客](https://envaudit.shreshthrajan.com) · [原帖](https://x.com/shreshthrajan/status/2125319665081532500)） — 自动化审计与加固 RL/代码评测环境的工具链，以双模式作弊探针排查坏题与坏环境。
-- **[metabench](./metabench.md)**（[论文](https://arxiv.org/abs/2407.12844) · [代码](https://github.com/adkipnis/metabench) · [数据](https://huggingface.co/datasets/HCAI/metabench)） — 基于 6,875 个模型作答构建的稀疏评测选点方法，配互斥 A/B 双集与选项置换防记忆。
-- **[大bench时代生存指南 (JamesZhu1102)](./terminal-bench-trajectory-guide.md)**（[原帖](https://x.com/JamesZhu1102/status/2126350662892138733)） — 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
 - **[gBench](./gbench.md)**（[代码](https://github.com/google-deepmind/gbench)） — 面向多套件与长程 Agent 的工程化评测运行时，含进度心跳中继与无密钥泄漏沙箱架构。
+- **[metabench](./metabench.md)**（[论文](https://arxiv.org/abs/2407.12844) · [代码](https://github.com/adkipnis/metabench) · [数据](https://huggingface.co/datasets/HCAI/metabench)） — 基于 6,875 个模型作答构建的稀疏评测选点方法，配互斥 A/B 双集与选项置换防记忆。
 - **[Soft-SVeRL (Cohere Labs)](./soft-sverl.md)**（[论文](https://arxiv.org/abs/2605.28561) · [博客](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27) · [原帖](https://x.com/Cohere_Labs/status/2125269188172464243)） — 用离线原子 Checklist 软奖励替代严格二元判分，并借保守 Replay 稳定自验证 RL 训练。
+- **[大bench时代生存指南 (JamesZhu1102)](./terminal-bench-trajectory-guide.md)**（[原帖](https://x.com/JamesZhu1102/status/2126350662892138733)） — 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
 
 ## [20-AutoResearch-相关工作](../../Material-Collection/20-AutoResearch-相关工作.md)
 

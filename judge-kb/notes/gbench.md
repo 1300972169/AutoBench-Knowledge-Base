@@ -1,38 +1,13 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-gbench
-source_id: src-gbench
 title: 'gBench: Performance and Capability Benchmarks for Open Models'
 short_name: gBench
 year: 2026
-authors_or_org: Google DeepMind (Luciano Martins, Frank Li)
-source_type: framework
-domains:
-- general
-- infra
-- code
-- cowork
-- multimodal
-- retrieval
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
-  paper: ''
-  code: https://github.com/google-deepmind/gbench
-  blog: ''
-  dataset: ''
-  social: ''
+authors: Google DeepMind (Luciano Martins, Frank Li)
+topic: rule-based-quality
+category: 19-Auto-Benchmark-相关工作
 one_liner: DeepMind 统一评测基座，用双哈希防漂移、Hard-Error 分离与模板泄漏孪生探针保障榜单可信。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rule-based-quality
-judge_dimensions:
-- rule-based-quality
-- calibration
+links:
+  code: https://github.com/google-deepmind/gbench
 ---
 
 # gBench: Performance and Capability Benchmarks for Open Models

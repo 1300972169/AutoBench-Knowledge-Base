@@ -1,35 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-recursive-automated-ai-research
-source_id: src-recursive-automated-ai-research
 title: First Steps Toward Automated AI Research
 short_name: Recursive AutoResearch
 year: 2026
-authors_or_org: Recursive Superintelligence, Inc.
-source_type: auto-research
-domains:
-- auto-research
-- infra
-- code
-raw_categories:
-- 20-AutoResearch-相关工作
-relevance: 3
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
-  paper: ''
+authors: Recursive Superintelligence, Inc.
+topic: probe-filtering
+category: 20-AutoResearch-相关工作
+one_liner: 并行多线自动化 AI 研究系统，总结了三项适合自动化研究迭代的基准选型标准。
+links:
   code: https://github.com/recursive-org/first-steps-toward-automated-ai-research
   blog: https://recursive.com/updates/first-steps-toward-automated-ai-research
-  dataset: ''
-  social: ''
-one_liner: 并行多线自动化 AI 研究系统，总结了三项适合自动化研究迭代的基准选型标准。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: probe-filtering
-builder_stages:
-- difficulty-scaling
-- probe-filtering
 ---
 
 # First Steps Toward Automated AI Research

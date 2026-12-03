@@ -1,36 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-tritonbench
-source_id: src-tritonbench
 title: 'TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators'
 short_name: TritonBench
 year: 2025
-authors_or_org: Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))
-source_type: benchmark
-domains:
-- infra
-- code
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))
+topic: difficulty-scaling
+category: 09-Infra-Benchmark
+one_liner: 以 184 个真实开源算子与 166 个 PyTorch 对齐算子互补覆盖高频与长尾算子生成场景。
+links:
   paper: https://arxiv.org/abs/2502.14752
   code: https://github.com/thunlp/TritonBench
-  blog: ''
   dataset: https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a
-  social: ''
-one_liner: 以 184 个真实开源算子与 166 个 PyTorch 对齐算子互补覆盖高频与长尾算子生成场景。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: difficulty-scaling
-builder_stages:
-- task-framing
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators

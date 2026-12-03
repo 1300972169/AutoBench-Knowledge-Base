@@ -1,14 +1,6 @@
 ---
-object_type: ExperienceNote
-id: exp-judge-<benchmark>-YYYY-MM-DD-<uid4>
-kb_type: judge
 title: "<Benchmark 或评测主题> Judge 实战经验总结"
-benchmark_or_topic: "<benchmark>"
 date: "YYYY-MM-DD"
-domains:
-  - <domain>
-sources: []
-status: active
 ---
 
 # <Benchmark 或评测主题> Judge 实战经验总结（YYYY-MM-DD）

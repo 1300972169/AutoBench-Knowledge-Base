@@ -1,33 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-bizfinbench-v2
-source_id: src-bizfinbench-v2
 title: 'BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation'
 short_name: BizFinBench.v2
 year: 2026
-authors_or_org: HiThink Research (同花顺) & Shanghai University of Finance and Economics
-source_type: benchmark
-domains:
-- finance
-raw_categories:
-- 01-财务-Benchmark
-relevance: 4
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: HiThink Research (同花顺) & Shanghai University of Finance and Economics
+topic: question
+category: 01-财务-Benchmark
+one_liner: 28,860 题中美金融基准，采用全规则判分与含滑点手续费的实时模拟盘评估。
+links:
   paper: https://arxiv.org/abs/2601.06401
   code: https://github.com/HiThink-Research/BizFinBench.v2
   blog: https://hithink-research.github.io/BizFinBench.v2/
   dataset: https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2
-  social: ''
-one_liner: 28,860 题中美金融基准，采用全规则判分与含滑点手续费的实时模拟盘评估。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: question
-judge_dimensions:
-- question
-- rule-based-quality
 ---
 
 # BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation

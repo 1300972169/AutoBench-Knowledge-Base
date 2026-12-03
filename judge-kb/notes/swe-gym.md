@@ -1,35 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-swe-gym
-source_id: src-swe-gym
 title: Training Software Engineering Agents and Verifiers with SWE-Gym
 short_name: SWE-Gym
 year: 2025
-authors_or_org: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)
-source_type: data-env-synthesis
-domains:
-- code
-- long-horizon
-raw_categories:
-- 06-Code-Benchmark
-- 21-数据合成相关工作
-relevance: 4
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)
+topic: rule-based-quality
+category: 06-Code-Benchmark
+one_liner: 真实仓库级 SWE 环境，展示 ORM Verifier 推理扩展能力，并警示 Git 历史泄漏作弊风险。
+links:
   paper: https://arxiv.org/abs/2412.21139
   code: https://github.com/SWE-Gym/SWE-Gym
-  blog: ''
   dataset: https://huggingface.co/SWE-Gym
-  social: ''
-one_liner: 真实仓库级 SWE 环境，展示 ORM Verifier 推理扩展能力，并警示 Git 历史泄漏作弊风险。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rule-based-quality
-judge_dimensions:
-- rule-based-quality
-- calibration
 ---
 
 # Training Software Engineering Agents and Verifiers with SWE-Gym

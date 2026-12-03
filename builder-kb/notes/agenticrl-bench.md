@@ -1,39 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-agenticrl-bench
-source_id: src-agenticrl-bench
 title: 'AgenticRL-Bench: Can Agents Do Agentic RL?'
 short_name: AgenticRL-Bench
 year: 2026
-authors_or_org: The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)
-source_type: benchmark
-domains:
-- auto-research
-- infra
-- code
-- long-horizon
-raw_categories:
-- 17-Auto-Research-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
-  paper: ''
+authors: The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)
+topic: probe-filtering
+category: 17-Auto-Research-Benchmark
+one_liner: 基于真实 Agentic-RL 故障与训练任务构建的 22 题 Harbor 基准，含难度校准与去等待噪声方法。
+links:
   code: https://github.com/eigent-ai/agenticrl-bench
   blog: https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench
   dataset: https://huggingface.co/datasets/EigentAI/agenticrl-bench
-  social: ''
-one_liner: 基于真实 Agentic-RL 故障与训练任务构建的 22 题 Harbor 基准，含难度校准与去等待噪声方法。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: probe-filtering
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # AgenticRL-Bench: Can Agents Do Agentic RL?

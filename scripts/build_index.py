@@ -41,24 +41,30 @@ def parse_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
     return meta, parts[1]
 
 
-def format_links(urls: dict[str, Any] | None) -> str:
-    if not urls:
+def format_links(links: dict[str, Any] | None) -> str:
+    if not links:
         return ""
     parts = []
     for k, label in [("paper", "论文"), ("code", "代码"), ("blog", "博客"), ("dataset", "数据"), ("social", "原帖")]:
-        u = str(urls.get(k) or "").strip()
+        u = str(links.get(k) or "").strip()
         if u and u.startswith(("http://", "https://")):
             parts.append(f"[{label}]({u})")
     return " · ".join(parts)
 
 
-def get_primary_topic(meta: dict[str, Any], kb_type: str) -> str:
-    key = "primary_dimension" if kb_type == "judge" else "primary_stage"
-    val = meta.get("primary_topic") or meta.get(key) or "general"
+def get_topic(meta: dict[str, Any]) -> str:
+    val = meta.get("topic") or "general"
     return str(val).strip()
 
 
-def scan_kb(kb_dir: Path, kb_type: str) -> dict[str, Any]:
+def get_category(meta: dict[str, Any]) -> str:
+    cat = meta.get("category")
+    if isinstance(cat, list) and cat:
+        return str(cat[0]).strip()
+    return str(cat or "其他").strip()
+
+
+def scan_kb(kb_dir: Path) -> dict[str, Any]:
     notes = []
     for p in sorted((kb_dir / "notes").glob("*.md")):
         if p.name == "README.md":
@@ -78,7 +84,7 @@ def scan_kb(kb_dir: Path, kb_type: str) -> dict[str, Any]:
 
     topics: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for n in notes:
-        topics[get_primary_topic(n, kb_type)].append(n)
+        topics[get_topic(n)].append(n)
 
     return {"notes": notes, "experiences": exp_notes, "topics": dict(topics)}
 
@@ -124,14 +130,14 @@ def render_kb_readme(kb_type: str, kb_data: dict[str, Any]) -> str:
     ])
 
     for key in ordered_topics(set(kb_data["topics"].keys()), known):
-        matched = sorted(kb_data["topics"][key], key=lambda x: (-int(x.get("relevance", 0)), x["short_name"].lower()))
+        matched = sorted(kb_data["topics"][key], key=lambda x: str(x.get("short_name", x["title"])).lower())
         heading = known.get(key, key)
         lines.append(f"### {heading}")
         lines.append("")
         for n in matched:
             fname = Path(n["path"]).name
             short_name = n.get("short_name", n["title"])
-            ext = format_links(n.get("primary_urls"))
+            ext = format_links(n.get("links"))
             ext_part = f"（{ext}）" if ext else ""
             lines.append(f"- **[{short_name}](./notes/{fname})**{ext_part} — {n['one_liner']}")
         lines.append("")
@@ -170,8 +176,7 @@ def render_kb_notes_readme(kb_type: str, notes: list[dict[str, Any]]) -> str:
     label = "Judge KB" if kb_type == "judge" else "Builder KB"
     by_cat: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for n in notes:
-        cats = n.get("raw_categories") or ["其他"]
-        by_cat[cats[0]].append(n)
+        by_cat[get_category(n)].append(n)
 
     lines = [
         f"# {label} · 文献笔记目录",
@@ -180,14 +185,14 @@ def render_kb_notes_readme(kb_type: str, notes: list[dict[str, Any]]) -> str:
         "",
     ]
     for cat in sorted(by_cat.keys()):
-        items = sorted(by_cat[cat], key=lambda x: (-int(x.get("relevance", 0)), x["short_name"].lower()))
+        items = sorted(by_cat[cat], key=lambda x: str(x.get("short_name", x["title"])).lower())
         cat_md = f"../../Material-Collection/{cat}.md"
         lines.append(f"## [{cat}]({cat_md})")
         lines.append("")
         for n in items:
             fname = Path(n["path"]).name
             short_name = n.get("short_name", n["title"])
-            ext = format_links(n.get("primary_urls"))
+            ext = format_links(n.get("links"))
             ext_part = f"（{ext}）" if ext else ""
             lines.append(f"- **[{short_name}](./{fname})**{ext_part} — {n['one_liner']}")
         lines.append("")
@@ -195,8 +200,8 @@ def render_kb_notes_readme(kb_type: str, notes: list[dict[str, Any]]) -> str:
 
 
 def main() -> None:
-    builder_data = scan_kb(REPO_ROOT / "builder-kb", "builder")
-    judge_data = scan_kb(REPO_ROOT / "judge-kb", "judge")
+    builder_data = scan_kb(REPO_ROOT / "builder-kb")
+    judge_data = scan_kb(REPO_ROOT / "judge-kb")
 
     (REPO_ROOT / "builder-kb" / "README.md").write_text(render_kb_readme("builder", builder_data), encoding="utf-8")
     (REPO_ROOT / "builder-kb" / "experiences" / "README.md").write_text(

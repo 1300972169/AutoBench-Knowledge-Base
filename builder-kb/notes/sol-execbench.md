@@ -1,37 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-sol-execbench
-source_id: src-sol-execbench
 title: 'SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Against Hardware Limits'
 short_name: SOL-ExecBench
 year: 2026
-authors_or_org: Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)
-source_type: benchmark
-domains:
-- infra
-- code
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)
+topic: difficulty-scaling
+category: 09-Infra-Benchmark
+one_liner: 从 124 个前沿模型分层抽取 235 个 B200 算子任务，用对抗 Agent 探针排雷规格漏洞。
+links:
   paper: https://arxiv.org/abs/2603.19173
   code: https://github.com/NVIDIA/sol-execbench
   blog: https://research.nvidia.com/benchmarks/sol-execbench
   dataset: https://huggingface.co/datasets/nvidia/SOL-ExecBench
-  social: ''
-one_liner: 从 124 个前沿模型分层抽取 235 个 B200 算子任务，用对抗 Agent 探针排雷规格漏洞。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: difficulty-scaling
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Against Hardware Limits

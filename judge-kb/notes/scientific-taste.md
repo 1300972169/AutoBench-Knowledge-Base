@@ -1,34 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-scientific-taste
-source_id: src-scientific-taste
 title: AI Can Learn Scientific Taste
 short_name: Scientific Taste (RLCF)
 year: 2026
-authors_or_org: Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)
-source_type: auto-research
-domains:
-- auto-research
-- general
-raw_categories:
-- 20-AutoResearch-相关工作
-relevance: 5
-verification_paradigm: preference-evolution
-evidence_level: verified-primary
-primary_urls:
+authors: Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)
+topic: calibration
+category: 20-AutoResearch-相关工作
+one_liner: 用 72 万对引用偏序训练 Scientific Judge，跨时间与学科泛化，强调双序互换一致率。
+links:
   paper: https://arxiv.org/abs/2603.14473
   code: https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste
   blog: https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/
   dataset: https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste
-  social: ''
-one_liner: 用 72 万对引用偏序训练 Scientific Judge，跨时间与学科泛化，强调双序互换一致率。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: calibration
-judge_dimensions:
-- question
-- calibration
 ---
 
 # AI Can Learn Scientific Taste

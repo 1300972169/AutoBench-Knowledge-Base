@@ -1,35 +1,6 @@
 ---
-object_type: ExperienceNote
-id: exp-builder-kb-bootstrap-2026-12-03-7f3a
-kb_type: builder
-title: "首批 35 篇文献调研总结（Builder 视角）"
-benchmark_or_topic: kb-bootstrap
-date: "2026-12-03"
-domains:
-  - general
-  - infra
-  - finance
-  - code
-  - cowork
-  - office
-  - retrieval
-  - multimodal
-sources:
-  - bnote-envopt
-  - bnote-benchharness
-  - bnote-autobenchmark-meta-ram
-  - bnote-coworkenv
-  - bnote-finmathbench
-  - bnote-sol-execbench
-  - bnote-rsibench-infra
-  - bnote-freshstack
-  - bnote-widesearch
-  - bnote-vidore-v3
-  - bnote-metabench
-  - bnote-mediastormbench-cameralog
-  - bnote-evocowork
-  - bnote-autoautoresearch
-status: active
+title: 首批 35 篇文献调研总结（Builder 视角）
+date: '2026-12-03'
 ---
 
 # 首批 35 篇文献调研总结（Builder 视角，2026-12-03）

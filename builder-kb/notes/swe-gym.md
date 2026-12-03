@@ -1,36 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-swe-gym
-source_id: src-swe-gym
 title: Training Software Engineering Agents and Verifiers with SWE-Gym
 short_name: SWE-Gym
 year: 2025
-authors_or_org: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)
-source_type: data-env-synthesis
-domains:
-- code
-- long-horizon
-raw_categories:
-- 06-Code-Benchmark
-- 21-数据合成相关工作
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)
+topic: env-runtime
+category: 06-Code-Benchmark
+one_liner: 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
+links:
   paper: https://arxiv.org/abs/2412.21139
   code: https://github.com/SWE-Gym/SWE-Gym
-  blog: ''
   dataset: https://huggingface.co/SWE-Gym
-  social: ''
-one_liner: 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: env-runtime
-builder_stages:
-- env-runtime
-- ground-truth
-- probe-filtering
 ---
 
 # Training Software Engineering Agents and Verifiers with SWE-Gym

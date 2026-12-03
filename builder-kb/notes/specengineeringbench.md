@@ -1,36 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-specengineeringbench
-source_id: src-specengineeringbench
 title: 'SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specification Engineers'
 short_name: SpecEngineeringBench
 year: 2026
-authors_or_org: TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)
-source_type: benchmark
-domains:
-- code
-- long-horizon
-raw_categories:
-- 06-Code-Benchmark
-relevance: 4
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)
+topic: task-framing
+category: 06-Code-Benchmark
+one_liner: 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
+links:
   paper: https://arxiv.org/abs/2611.32973
   code: https://github.com/TokenWave-AI/SpecEngineeringBench
   blog: https://tokenwave-ai.github.io/SpecEngineeringBench-Page/
   dataset: https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench
-  social: ''
-one_liner: 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: task-framing
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- difficulty-scaling
 ---
 
 # SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specification Engineers

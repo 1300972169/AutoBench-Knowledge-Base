@@ -1,35 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-specengineeringbench
-source_id: src-specengineeringbench
 title: 'SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specification Engineers'
 short_name: SpecEngineeringBench
 year: 2026
-authors_or_org: TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)
-source_type: benchmark
-domains:
-- code
-- long-horizon
-raw_categories:
-- 06-Code-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)
+topic: question
+category: 06-Code-Benchmark
+one_liner: 揭示高测试通过率/覆盖率与真实缺陷检出率严重脱钩（67.4% 测试直接把错代码当真值）。
+links:
   paper: https://arxiv.org/abs/2611.32973
   code: https://github.com/TokenWave-AI/SpecEngineeringBench
   blog: https://tokenwave-ai.github.io/SpecEngineeringBench-Page/
   dataset: https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench
-  social: ''
-one_liner: 揭示高测试通过率/覆盖率与真实缺陷检出率严重脱钩（67.4% 测试直接把错代码当真值）。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: question
-judge_dimensions:
-- question
-- solvability
-- rule-based-quality
 ---
 
 # SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specification Engineers

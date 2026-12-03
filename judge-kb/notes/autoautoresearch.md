@@ -1,35 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-autoautoresearch
-source_id: src-autoautoresearch
 title: '(auto)²-research: SoTA on Karpathy''s NanoChat Benchmark'
 short_name: AutoAutoResearch (rekursiv.ai)
 year: 2026
-authors_or_org: rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)
-source_type: auto-research
-domains:
-- auto-research
-- infra
-- code
-raw_categories:
-- 20-AutoResearch-相关工作
-relevance: 4
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
-  paper: ''
+authors: rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)
+topic: calibration
+category: 20-AutoResearch-相关工作
+one_liner: 多智能体自主研究系统，用认识论图库留存负结果，并警示继承配方会混淆真实增益。
+links:
   code: https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat
   blog: https://rekursiv.ai/blog/autoautoresearch/
-  dataset: ''
-  social: ''
-one_liner: 多智能体自主研究系统，用认识论图库留存负结果，并警示继承配方会混淆真实增益。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: calibration
-judge_dimensions:
-- rule-based-quality
-- calibration
 ---
 
 # (auto)²-research: SoTA on Karpathy's NanoChat Benchmark

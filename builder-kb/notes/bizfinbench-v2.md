@@ -1,34 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-bizfinbench-v2
-source_id: src-bizfinbench-v2
 title: 'BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation'
 short_name: BizFinBench.v2
 year: 2026
-authors_or_org: HiThink Research (同花顺) & Shanghai University of Finance and Economics
-source_type: benchmark
-domains:
-- finance
-raw_categories:
-- 01-财务-Benchmark
-relevance: 4
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: HiThink Research (同花顺) & Shanghai University of Finance and Economics
+topic: ground-truth
+category: 01-财务-Benchmark
+one_liner: 源自真实中美股市查询的双语金融评测集，覆盖 8 类离线问答与 2 类在线决策任务。
+links:
   paper: https://arxiv.org/abs/2601.06401
   code: https://github.com/HiThink-Research/BizFinBench.v2
   blog: https://hithink-research.github.io/BizFinBench.v2/
   dataset: https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2
-  social: ''
-one_liner: 源自真实中美股市查询的双语金融评测集，覆盖 8 类离线问答与 2 类在线决策任务。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: ground-truth
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
 ---
 
 # BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation

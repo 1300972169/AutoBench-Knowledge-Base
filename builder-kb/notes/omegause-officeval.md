@@ -1,37 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-omegause-officeval
-source_id: src-omegause-officeval
 title: 'OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite Tasks with Economic Grounding'
 short_name: OmegaUse-OfficeVal
 year: 2026
-authors_or_org: Baidu Inc. Agent Frontier Team (Jingbo Zhou, Yusai Zhao, Hua Wu et al.)
-source_type: benchmark
-domains:
-- cowork
-- office
-- long-horizon
-- multimodal
-raw_categories:
-- 07-Cowork-和多轮交互-Benchmark
-relevance: 4
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: Baidu Inc. Agent Frontier Team (Jingbo Zhou, Yusai Zhao, Hua Wu et al.)
+topic: task-framing
+category: 07-Cowork-和多轮交互-Benchmark
+one_liner: 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
+links:
   paper: https://arxiv.org/abs/2607.27155
   code: https://github.com/baidu-frontier-research/OmegaUse-OfficeVal
   blog: https://omegause-officeval.github.io/
   dataset: https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal
-  social: ''
-one_liner: 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: task-framing
-builder_stages:
-- task-framing
-- ground-truth
-- difficulty-scaling
 ---
 
 # OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite Tasks with Economic Grounding

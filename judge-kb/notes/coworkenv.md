@@ -1,35 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-coworkenv
-source_id: src-coworkenv
 title: 'CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Agents'
 short_name: CoworkEnv
 year: 2026
-authors_or_org: HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)
-source_type: data-env-synthesis
-domains:
-- cowork
-- long-horizon
-raw_categories:
-- 07-Cowork-和多轮交互-Benchmark
-- 21-数据合成相关工作
-relevance: 4
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)
+topic: solvability
+category: 07-Cowork-和多轮交互-Benchmark
+one_liner: 多服务 Cowork 合成环境，用三联判分门控与教师三桶过滤保证任务可解与判准一致。
+links:
   paper: https://arxiv.org/abs/2610.24960
   code: https://github.com/HKUST-KnowComp/CoworkEnv
   blog: https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1
-  dataset: ''
-  social: ''
-one_liner: 多服务 Cowork 合成环境，用三联判分门控与教师三桶过滤保证任务可解与判准一致。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: solvability
-judge_dimensions:
-- solvability
-- rule-based-quality
 ---
 
 # CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Agents

@@ -1,38 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-evocowork
-source_id: src-evocowork
 title: 'EvoCowork: A Benchmark for Real-World Office Tasks'
 short_name: EvoCowork
 year: 2026
-authors_or_org: PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)
-source_type: benchmark
-domains:
-- cowork
-- office
-- auto-research
-raw_categories:
-- 07-Cowork-和多轮交互-Benchmark
-- 14-Office-Task-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)
+topic: rubric
+category: 07-Cowork-和多轮交互-Benchmark
+one_liner: 240 题 Office 交付物基准，发现白盒代码检查与盲审人工误差在四模态上排序完全相反。
+links:
   paper: https://arxiv.org/abs/2610.14828
   code: https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark
-  blog: ''
-  dataset: ''
-  social: ''
-one_liner: 240 题 Office 交付物基准，发现白盒代码检查与盲审人工误差在四模态上排序完全相反。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rubric
-judge_dimensions:
-- rubric
-- solvability
-- rule-based-quality
-- calibration
 ---
 
 # EvoCowork: A Benchmark for Real-World Office Tasks

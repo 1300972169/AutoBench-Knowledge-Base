@@ -1,37 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-bankertoolbench
-source_id: src-bankertoolbench
 title: 'BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking Workflows'
 short_name: BankerToolBench
 year: 2026
-authors_or_org: Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)
-source_type: benchmark
-domains:
-- finance
-- office
-- long-horizon
-raw_categories:
-- 01-财务-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)
+topic: task-framing
+category: 01-财务-Benchmark
+one_liner: 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
+links:
   paper: https://arxiv.org/abs/2604.11304
   code: https://github.com/Handshake-AI-Research/bankertoolbench
   blog: https://joinhandshake.com/research/benchmarks/bankertool-bench/
   dataset: https://huggingface.co/datasets/handshake-ai-research/bankertoolbench
-  social: ''
-one_liner: 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: task-framing
-builder_stages:
-- task-framing
-- env-runtime
-- ground-truth
-- probe-filtering
 ---
 
 # BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking Workflows

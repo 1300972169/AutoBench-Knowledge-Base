@@ -1,37 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-deepsearchqa
-source_id: src-deepsearchqa
 title: 'DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents'
 short_name: DeepSearchQA
 year: 2026
-authors_or_org: Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)
-source_type: benchmark
-domains:
-- retrieval
-- long-horizon
-- general
-raw_categories:
-- 12-知识检索-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)
+topic: rubric
+category: 12-知识检索-Benchmark
+one_liner: 900 题多步查全基准，用集合 F1 与独立“多余答案”状态识别模型撒大网对冲行为。
+links:
   paper: https://arxiv.org/abs/2601.20975
   code: https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md
   blog: https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/
   dataset: https://huggingface.co/datasets/google/deepsearchqa
-  social: ''
-one_liner: 900 题多步查全基准，用集合 F1 与独立“多余答案”状态识别模型撒大网对冲行为。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rubric
-judge_dimensions:
-- question
-- rubric
-- solvability
-- rule-based-quality
 ---
 
 # DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents

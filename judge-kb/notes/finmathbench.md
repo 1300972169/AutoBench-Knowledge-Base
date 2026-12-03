@@ -1,33 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-finmathbench
-source_id: src-finmathbench
 title: 'FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs'' Math Reasoning Capabilities in Finance'
 short_name: FinMathBench
 year: 2026
-authors_or_org: Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu
-source_type: data-env-synthesis
-domains:
-- finance
-raw_categories:
-- 01-财务-Benchmark
-relevance: 3
-verification_paradigm: deterministic-code
-evidence_level: verified-primary
-primary_urls:
+authors: Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu
+topic: solvability
+category: 01-财务-Benchmark
+one_liner: 金融数学题库生成器的 6 道生成期可计算性与格式硬校验规则。
+links:
   paper: https://doi.org/10.1609/aaai.v40i37.40358
   code: https://github.com/ant-research/FinMathBench
-  blog: ''
-  dataset: ''
-  social: ''
-one_liner: 金融数学题库生成器的 6 道生成期可计算性与格式硬校验规则。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: solvability
-judge_dimensions:
-- solvability
-- rule-based-quality
 ---
 
 # FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs' Math Reasoning Capabilities in Finance

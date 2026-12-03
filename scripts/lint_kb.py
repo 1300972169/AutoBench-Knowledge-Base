@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = REPO_ROOT / "Material-Collection"
 
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
-DATE_SUFFIX_RE = re.compile(r"^[a-z0-9-]+_\d{4}-\d{2}-\d{2}_[a-z0-9]{4}\.md$")
+EXP_NAME_RE = re.compile(r"^[a-z0-9-]+_(\d{4}-\d{2}-\d{2})_[a-z0-9]{4}\.md$")
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | None]:
@@ -69,23 +69,21 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
-    all_ids: dict[str, Path] = {}
-    bnote_ids: set[str] = set()
-    jnote_ids: set[str] = set()
-    unique_source_ids: set[str] = set()
-    bexp_ids: set[str] = set()
-    jexp_ids: set[str] = set()
+    bnote_count = 0
+    jnote_count = 0
+    bexp_count = 0
+    jexp_count = 0
+    unique_works: set[str] = set()
     content_files: list[Path] = []
-    parsed: list[tuple[Path, dict[str, Any]]] = []
 
     scan_specs = [
-        ("ReadingNote", "builder", REPO_ROOT / "builder-kb" / "notes", False),
-        ("ExperienceNote", "builder", REPO_ROOT / "builder-kb" / "experiences", True),
-        ("ReadingNote", "judge", REPO_ROOT / "judge-kb" / "notes", False),
-        ("ExperienceNote", "judge", REPO_ROOT / "judge-kb" / "experiences", True),
+        ("note", "builder", REPO_ROOT / "builder-kb" / "notes"),
+        ("exp", "builder", REPO_ROOT / "builder-kb" / "experiences"),
+        ("note", "judge", REPO_ROOT / "judge-kb" / "notes"),
+        ("exp", "judge", REPO_ROOT / "judge-kb" / "experiences"),
     ]
 
-    for expected_type, expected_kb, base, require_date in scan_specs:
+    for kind, kb, base in scan_specs:
         if not base.exists():
             errors.append(f"[MISSING DIR] {base.relative_to(REPO_ROOT)}")
             continue
@@ -95,56 +93,55 @@ def main() -> int:
             content_files.append(md_path)
             rel = md_path.relative_to(REPO_ROOT)
 
-            if require_date and not DATE_SUFFIX_RE.match(md_path.name):
-                errors.append(f"[NAMING] {rel}: must match <name>_YYYY-MM-DD_<uid4>.md (e.g. infra-bench_2026-12-10_a3f9.md)")
-
             meta, _, err = parse_frontmatter(md_path)
             if err or meta is None:
                 errors.append(f"[FRONTMATTER] {rel}: {err}")
                 continue
-            parsed.append((md_path, meta))
 
-            obj_type = meta.get("object_type")
-            if obj_type != expected_type:
-                errors.append(f"[TYPE] {rel}: expected {expected_type}, got {obj_type!r}")
-            if meta.get("kb_type") != expected_kb:
-                errors.append(f"[KB_TYPE] {rel}: expected {expected_kb!r}, got {meta.get('kb_type')!r}")
+            if kind == "note":
+                unique_works.add(md_path.stem)
+                if kb == "builder":
+                    bnote_count += 1
+                else:
+                    jnote_count += 1
 
-            obj_id = meta.get("id")
-            if not obj_id or not isinstance(obj_id, str):
-                errors.append(f"[ID] {rel}: missing/invalid id")
-            elif obj_id in all_ids:
-                errors.append(f"[DUP ID] {obj_id} in {rel} and {all_ids[obj_id].relative_to(REPO_ROOT)}")
+                for req in ("title", "short_name", "topic", "category", "one_liner"):
+                    val = meta.get(req)
+                    if not isinstance(val, str) or not val.strip():
+                        errors.append(f"[SCHEMA] {rel}: missing non-empty '{req}'")
+
+                cat = str(meta.get("category") or "").strip()
+                if cat and not (RAW_ROOT / f"{cat}.md").exists():
+                    errors.append(f"[CATEGORY] {rel}: Material-Collection/{cat}.md does not exist")
+
+                links = meta.get("links")
+                if links is not None:
+                    if not isinstance(links, dict):
+                        errors.append(f"[SCHEMA] {rel}: 'links' must be a mapping")
+                    else:
+                        for lk, lv in links.items():
+                            if not isinstance(lv, str) or not lv.strip().startswith(("http://", "https://")):
+                                errors.append(f"[SCHEMA] {rel}: invalid URL in links.{lk}")
+
             else:
-                all_ids[obj_id] = md_path
+                if kb == "builder":
+                    bexp_count += 1
+                else:
+                    jexp_count += 1
 
-            if obj_type == "ReadingNote":
-                unique_source_ids.add(str(meta.get("source_id", "")))
-                (jnote_ids if expected_kb == "judge" else bnote_ids).add(str(obj_id))
-                for req in ("source_id", "title", "short_name", "one_liner"):
-                    if not meta.get(req):
-                        errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
-                topic_key = "primary_dimension" if expected_kb == "judge" else "primary_stage"
-                topic_val = meta.get("primary_topic") or meta.get(topic_key)
-                if not isinstance(topic_val, str) or not topic_val.strip():
-                    errors.append(f"[SCHEMA] {rel}: missing non-empty 'primary_topic' or '{topic_key}'")
+                m = EXP_NAME_RE.match(md_path.name)
+                if not m:
+                    errors.append(f"[NAMING] {rel}: must match <name>_YYYY-MM-DD_<uid4>.md (e.g. infra-bench_2026-12-10_a3f9.md)")
 
-            elif obj_type == "ExperienceNote":
-                (jexp_ids if expected_kb == "judge" else bexp_ids).add(str(obj_id))
-                for req in ("title", "benchmark_or_topic", "date"):
-                    if not meta.get(req):
+                for req in ("title", "date"):
+                    if not str(meta.get(req) or "").strip():
                         errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
-                if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(meta.get("date", ""))):
+
+                date_val = str(meta.get("date") or "").strip()
+                if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_val):
                     errors.append(f"[FORMAT] {rel}: date must be YYYY-MM-DD")
-
-    # Referential integrity inside each KB
-    for md_path, meta in parsed:
-        rel = md_path.relative_to(REPO_ROOT)
-        if meta.get("object_type") == "ExperienceNote":
-            valid_notes = jnote_ids if meta.get("kb_type") == "judge" else bnote_ids
-            for sid in meta.get("sources") or []:
-                if sid not in valid_notes:
-                    errors.append(f"[REF] {rel}: source '{sid}' not found in {meta.get('kb_type')}-kb/notes/")
+                elif m and m.group(1) != date_val:
+                    errors.append(f"[DATE MISMATCH] {rel}: filename date ({m.group(1)}) != frontmatter date ({date_val})")
 
     # Link & orphan checks
     index_targets: set[Path] = set()
@@ -174,13 +171,13 @@ def main() -> int:
                 cells = [c.strip() for c in l.strip().strip("|").split("|")]
                 if len(cells) >= 2 and cells[1]:
                     raw_unique.add(cells[1].split(":")[0].strip().lower())
-    if len(unique_source_ids) < len(raw_unique):
-        warnings.append(f"[COVERAGE] {len(unique_source_ids)} unique covered works vs {len(raw_unique)} in Material-Collection/")
+    if len(unique_works) < len(raw_unique):
+        warnings.append(f"[COVERAGE] {len(unique_works)} unique covered works vs {len(raw_unique)} in Material-Collection/")
 
     print("=== AutoBench Dual-KB Lint Report ===")
-    print(f"Unique Works Covered: {len(unique_source_ids)} / {len(raw_unique)} (Material-Collection)")
-    print(f"Builder KB:           {len(bnote_ids)} notes | {len(bexp_ids)} experiences")
-    print(f"Judge KB:             {len(jnote_ids)} notes | {len(jexp_ids)} experiences")
+    print(f"Unique Works Covered: {len(unique_works)} / {len(raw_unique)} (Material-Collection)")
+    print(f"Builder KB:           {bnote_count} notes | {bexp_count} experiences")
+    print(f"Judge KB:             {jnote_count} notes | {jexp_count} experiences")
     print(f"Warnings:             {len(warnings)}")
     print(f"Errors:               {len(errors)}")
     for w in warnings:

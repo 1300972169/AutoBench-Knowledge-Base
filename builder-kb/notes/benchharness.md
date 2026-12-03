@@ -1,36 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-benchharness
-source_id: src-benchharness
 title: 'BenchHarness: Benchmark Everything Everywhere All at Once'
 short_name: BenchHarness
 year: 2026
-authors_or_org: CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)
-source_type: auto-benchmark
-domains:
-- multimodal
-- general
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 5
-verification_paradigm: llm-judge
-evidence_level: verified-primary
-primary_urls:
+authors: CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)
+topic: task-framing
+category: 19-Auto-Benchmark-相关工作
+one_liner: 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
+links:
   paper: https://arxiv.org/abs/2606.06462
   code: https://github.com/Shiyun-x/Benchmark-Agent
   blog: https://benchmarkagent.github.io/
-  dataset: ''
-  social: ''
-one_liner: 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: task-framing
-builder_stages:
-- task-framing
-- ground-truth
-- difficulty-scaling
-- probe-filtering
 ---
 
 # BenchHarness: Benchmark Everything Everywhere All at Once

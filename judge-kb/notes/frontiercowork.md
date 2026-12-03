@@ -1,40 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-frontiercowork
-source_id: src-frontiercowork
 title: 'FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work'
 short_name: FrontierCowork
 year: 2026
-authors_or_org: Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)
-source_type: benchmark
-domains:
-- cowork
-- office
-- long-horizon
-- multimodal
-raw_categories:
-- 07-Cowork-和多轮交互-Benchmark
-- 08-Long-Horizon-Benchmark
-- 14-Office-Task-Benchmark
-relevance: 5
-verification_paradigm: hybrid-rule-plus-rubric
-evidence_level: verified-primary
-primary_urls:
+authors: Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)
+topic: question
+category: 07-Cowork-和多轮交互-Benchmark
+one_liner: 120 题 6 域专业工作基准，采用 Excel 原地改数重算与独立盲审验证真实交付物。
+links:
   paper: https://arxiv.org/abs/2611.41685
   code: https://github.com/nf202/FrontierCowork
-  blog: ''
-  dataset: ''
-  social: ''
-one_liner: 120 题 6 域专业工作基准，采用 Excel 原地改数重算与独立盲审验证真实交付物。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: question
-judge_dimensions:
-- question
-- rubric
-- solvability
-- rule-based-quality
 ---
 
 # FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work

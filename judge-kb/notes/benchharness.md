@@ -1,35 +1,15 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-benchharness
-source_id: src-benchharness
 title: 'BenchHarness: Benchmark Everything Everywhere All at Once'
 short_name: BenchHarness
 year: 2026
-authors_or_org: CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)
-source_type: auto-benchmark
-domains:
-- multimodal
-- general
-raw_categories:
-- 19-Auto-Benchmark-相关工作
-relevance: 4
-verification_paradigm: llm-judge
-evidence_level: verified-primary
-primary_urls:
+authors: CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)
+topic: solvability
+category: 19-Auto-Benchmark-相关工作
+one_liner: 多模态自动造题框架，在 16 套基准上达 98.2% 人工核验正确率，并前置验真错题。
+links:
   paper: https://arxiv.org/abs/2606.06462
   code: https://github.com/Shiyun-x/Benchmark-Agent
   blog: https://benchmarkagent.github.io/
-  dataset: ''
-  social: ''
-one_liner: 多模态自动造题框架，在 16 套基准上达 98.2% 人工核验正确率，并前置验真错题。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: solvability
-judge_dimensions:
-- question
-- rubric
-- solvability
 ---
 
 # BenchHarness: Benchmark Everything Everywhere All at Once

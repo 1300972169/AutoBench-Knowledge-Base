@@ -1,36 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: builder
-id: bnote-kernelbench
-source_id: src-kernelbench
 title: 'KernelBench: Can LLMs Write Efficient GPU Kernels?'
 short_name: KernelBench
 year: 2025
-authors_or_org: Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)
-source_type: benchmark
-domains:
-- infra
-- code
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)
+topic: difficulty-scaling
+category: 09-Infra-Benchmark
+one_liner: 按 4 级难度组织 PyTorch 到 GPU Kernel 的优化任务，支持基于执行反馈的多轮迭代。
+links:
   paper: https://arxiv.org/abs/2502.10517
   code: https://github.com/ScalingIntelligence/KernelBench
   blog: https://scalingintelligence.stanford.edu/blogs/kernelbench/
   dataset: https://huggingface.co/datasets/ScalingIntelligence/KernelBench
-  social: ''
-one_liner: 按 4 级难度组织 PyTorch 到 GPU Kernel 的优化任务，支持基于执行反馈的多轮迭代。
-status: active
-ingested_at: '2026-12-03'
-primary_stage: difficulty-scaling
-builder_stages:
-- task-framing
-- env-runtime
-- difficulty-scaling
-- probe-filtering
 ---
 
 # KernelBench: Can LLMs Write Efficient GPU Kernels?

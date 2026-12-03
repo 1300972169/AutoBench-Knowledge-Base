@@ -1,37 +1,16 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-sol-execbench
-source_id: src-sol-execbench
 title: 'SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Against Hardware Limits'
 short_name: SOL-ExecBench
 year: 2026
-authors_or_org: Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)
-source_type: benchmark
-domains:
-- infra
-- code
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
+authors: Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)
+topic: rule-based-quality
+category: 09-Infra-Benchmark
+one_liner: 用硬件光速上界 SOL Score 替代相对加速比，并基于 589 例真实作弊构建工业级防作弊沙箱。
+links:
   paper: https://arxiv.org/abs/2603.19173
   code: https://github.com/NVIDIA/sol-execbench
   blog: https://research.nvidia.com/benchmarks/sol-execbench
   dataset: https://huggingface.co/datasets/nvidia/SOL-ExecBench
-  social: ''
-one_liner: 用硬件光速上界 SOL Score 替代相对加速比，并基于 589 例真实作弊构建工业级防作弊沙箱。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rule-based-quality
-judge_dimensions:
-- question
-- rubric
-- solvability
-- rule-based-quality
-- calibration
 ---
 
 # SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Against Hardware Limits

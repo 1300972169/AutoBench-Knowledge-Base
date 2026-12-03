@@ -1,38 +1,14 @@
 ---
-object_type: ReadingNote
-kb_type: judge
-id: jnote-rsibench-infra
-source_id: src-rsibench-infra
 title: 'RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale?'
 short_name: RSIBench-Infra
 year: 2026
-authors_or_org: Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)
-source_type: benchmark
-domains:
-- infra
-- auto-research
-- long-horizon
-raw_categories:
-- 09-Infra-Benchmark
-relevance: 5
-verification_paradigm: execution-sandbox
-evidence_level: verified-primary
-primary_urls:
-  paper: https://arxiv.org/abs/2611.24395
-  code: ''
-  blog: https://rsibench-infra.github.io
-  dataset: ''
-  social: ''
+authors: Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)
+topic: rule-based-quality
+category: 09-Infra-Benchmark
 one_liner: 20 个生产级推理/训练系统任务，用 OCI 镜像层三作业隔离、正负控训练门控与系统级 SOL 评分。
-status: active
-ingested_at: '2026-12-03'
-primary_dimension: rule-based-quality
-judge_dimensions:
-- question
-- rubric
-- solvability
-- rule-based-quality
-- calibration
+links:
+  paper: https://arxiv.org/abs/2611.24395
+  blog: https://rsibench-infra.github.io
 ---
 
 # RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale?
