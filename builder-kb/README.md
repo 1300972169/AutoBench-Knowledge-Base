@@ -6,13 +6,13 @@
 
 - `2026-12-03` · [冷启动总结：35 篇文献中的 Builder 观察](./auto-research/kb-bootstrap_2026-12-03.md)
 
-全部记录见 [auto-research/](./auto-research/_index.md)，新增总结参考 [TEMPLATE.md](./auto-research/TEMPLATE.md)。
+全部记录见 [auto-research/](./auto-research/README.md)，新增总结参考 [TEMPLATE.md](./auto-research/TEMPLATE.md)。
 
 ---
 
 ## 文献笔记索引
 
-共 35 篇，按主题浏览；按原始调研方向查看见 [notes/](./notes/_index.md)。
+共 35 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)。
 
 ### 任务提炼与规格设计
 

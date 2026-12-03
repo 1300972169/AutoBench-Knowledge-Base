@@ -1,6 +1,6 @@
 # Judge KB · 文献笔记目录
 
-共 35 篇，按原始调研方向排列；按主题浏览见 [上一级索引](../_index.md)。
+共 35 篇，按原始调研方向排列；按主题浏览见 [上一级索引](../README.md)。
 
 ## [01-财务-Benchmark](../../Material-Collection/01-财务-Benchmark.md)
 

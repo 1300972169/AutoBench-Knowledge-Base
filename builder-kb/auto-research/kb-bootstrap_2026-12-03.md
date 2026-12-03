@@ -34,7 +34,7 @@ status: active
 
 # 冷启动总结：35 篇文献中的 Builder 观察（2026-12-03）
 
-整理自首批 35 篇 Builder 相关论文与开源项目，按主题查阅完整笔记见 [Builder KB 索引](../_index.md)。
+整理自首批 35 篇 Builder 相关论文与开源项目，按主题查阅完整笔记见 [Builder KB 索引](../README.md)。
 
 ## 1. 实证中最反复出现的有效机制
 

@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Lightweight structural lint for AutoBench Dual Knowledge Base.
-
-Validates structural integrity (YAML syntax, unique IDs, date-suffix naming for
-auto-research notes, self-containment between judge-kb and builder-kb, relative
-links, orphan detection, Material-Collection coverage) WITHOUT imposing closed
-topic/stage taxonomies.
-"""
+"""Lightweight structural lint for AutoBench Dual Knowledge Base."""
 
 from __future__ import annotations
 
@@ -97,7 +91,7 @@ def main() -> int:
             errors.append(f"[MISSING DIR] {base.relative_to(REPO_ROOT)}")
             continue
         for md_path in sorted(base.rglob("*.md")):
-            if md_path.name in ("_index.md", "TEMPLATE.md"):
+            if md_path.name in ("README.md", "TEMPLATE.md"):
                 continue
             content_files.append(md_path)
             rel = md_path.relative_to(REPO_ROOT)
@@ -132,8 +126,9 @@ def main() -> int:
                     if not meta.get(req):
                         errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
                 topic_key = "primary_dimension" if expected_kb == "judge" else "primary_stage"
-                if not isinstance(meta.get(topic_key), str) or not meta[topic_key].strip():
-                    errors.append(f"[SCHEMA] {rel}: '{topic_key}' must be a non-empty string")
+                topic_val = meta.get("primary_topic") or meta.get(topic_key)
+                if not isinstance(topic_val, str) or not topic_val.strip():
+                    errors.append(f"[SCHEMA] {rel}: missing non-empty 'primary_topic' or '{topic_key}'")
 
             elif obj_type == "AutoResearchNote":
                 (jar_ids if expected_kb == "judge" else bar_ids).add(str(obj_id))
@@ -143,7 +138,7 @@ def main() -> int:
                 if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(meta.get("date", ""))):
                     errors.append(f"[FORMAT] {rel}: date must be YYYY-MM-DD")
 
-    # Referential integrity inside each self-contained KB
+    # Referential integrity inside each KB
     for md_path, meta in parsed:
         rel = md_path.relative_to(REPO_ROOT)
         if meta.get("object_type") == "AutoResearchNote":
@@ -154,7 +149,7 @@ def main() -> int:
 
     # Link & orphan checks
     index_targets: set[Path] = set()
-    docs = [REPO_ROOT / "README.md", REPO_ROOT / "INDEX.md", REPO_ROOT / "AGENTS.md"]
+    docs = [REPO_ROOT / "README.md", REPO_ROOT / "AGENTS.md"]
     for folder in ("Material-Collection", "judge-kb", "builder-kb"):
         p = REPO_ROOT / folder
         if p.exists():
@@ -164,12 +159,12 @@ def main() -> int:
         if not doc.exists() or doc.name == "TEMPLATE.md":
             continue
         targets = lint_links(doc, errors)
-        if doc.name in ("INDEX.md", "_index.md"):
+        if doc.name == "README.md":
             index_targets.update(targets)
 
     for cf in content_files:
         if cf.resolve() not in index_targets:
-            errors.append(f"[ORPHAN] {cf.relative_to(REPO_ROOT)} not linked from any INDEX.md or _index.md")
+            errors.append(f"[ORPHAN] {cf.relative_to(REPO_ROOT)} not linked from any README.md")
 
     # Material-Collection union coverage check
     raw_unique: set[str] = set()

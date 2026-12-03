@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build root index.json and human-readable Markdown indexes for judge-kb/ and builder-kb/."""
+"""Build root index.json and folder README.md indexes for judge-kb/ and builder-kb/."""
 
 from __future__ import annotations
 
@@ -55,10 +55,26 @@ def format_links(urls: dict[str, Any] | None) -> str:
     return " · ".join(parts)
 
 
+def get_primary_topic(meta: dict[str, Any], kb_type: str) -> str:
+    key = "primary_dimension" if kb_type == "judge" else "primary_stage"
+    val = meta.get("primary_topic") or meta.get(key) or "general"
+    return str(val).strip()
+
+
+def get_all_topics(meta: dict[str, Any], kb_type: str) -> list[str]:
+    key = "judge_dimensions" if kb_type == "judge" else "builder_stages"
+    pt = get_primary_topic(meta, kb_type)
+    raw = list(meta.get("topics") or meta.get(key) or [])
+    result = [str(t).strip() for t in raw if str(t).strip()]
+    if pt and pt not in result:
+        result.insert(0, pt)
+    return result
+
+
 def scan_kb(kb_dir: Path, kb_type: str) -> dict[str, Any]:
     notes = []
     for p in sorted((kb_dir / "notes").glob("*.md")):
-        if p.name == "_index.md":
+        if p.name == "README.md":
             continue
         meta, _ = parse_frontmatter(p)
         meta["path"] = p.relative_to(REPO_ROOT).as_posix()
@@ -66,28 +82,20 @@ def scan_kb(kb_dir: Path, kb_type: str) -> dict[str, Any]:
 
     ar_notes = []
     for p in sorted((kb_dir / "auto-research").glob("*.md")):
-        if p.name in ("_index.md", "TEMPLATE.md"):
+        if p.name in ("README.md", "TEMPLATE.md"):
             continue
         meta, _ = parse_frontmatter(p)
         meta["path"] = p.relative_to(REPO_ROOT).as_posix()
         ar_notes.append(meta)
     ar_notes.sort(key=lambda x: (str(x.get("date", "")), x["path"]), reverse=True)
 
-    primary_key = "primary_dimension" if kb_type == "judge" else "primary_stage"
-    all_key = "judge_dimensions" if kb_type == "judge" else "builder_stages"
-
     primary_map: dict[str, list[str]] = defaultdict(list)
     all_map: dict[str, list[str]] = defaultdict(list)
     for n in notes:
-        pt = str(n.get(primary_key) or "general").strip()
+        pt = get_primary_topic(n, kb_type)
         primary_map[pt].append(n["id"])
-        tags = list(n.get(all_key) or [])
-        if pt not in tags:
-            tags.insert(0, pt)
-        for t in tags:
-            t_str = str(t).strip()
-            if t_str:
-                all_map[t_str].append(n["id"])
+        for t in get_all_topics(n, kb_type):
+            all_map[t].append(n["id"])
 
     return {
         "notes": notes,
@@ -101,7 +109,7 @@ def ordered_topics(keys: set[str], known: dict[str, str]) -> list[str]:
     return [k for k in known if k in keys] + sorted(k for k in keys if k not in known)
 
 
-def render_kb_index(kb_type: str, kb_data: dict[str, Any]) -> str:
+def render_kb_readme(kb_type: str, kb_data: dict[str, Any]) -> str:
     notes = kb_data["notes"]
     ar_notes = kb_data["auto_research"]
     is_judge = kb_type == "judge"
@@ -113,7 +121,6 @@ def render_kb_index(kb_type: str, kb_data: dict[str, Any]) -> str:
         else "任务设计、环境合成、真值构造与筛选相关文献和实战经验。"
     )
     known = KNOWN_JUDGE_TOPICS if is_judge else KNOWN_BUILDER_TOPICS
-    primary_key = "primary_dimension" if is_judge else "primary_stage"
 
     lines = [
         f"# {title}",
@@ -128,19 +135,19 @@ def render_kb_index(kb_type: str, kb_data: dict[str, Any]) -> str:
         lines.append(f"- `{a.get('date', '')}` · [{a['title']}](./auto-research/{fname})")
     lines.extend([
         "",
-        "全部记录见 [auto-research/](./auto-research/_index.md)，新增总结参考 [TEMPLATE.md](./auto-research/TEMPLATE.md)。",
+        "全部记录见 [auto-research/](./auto-research/README.md)，新增总结参考 [TEMPLATE.md](./auto-research/TEMPLATE.md)。",
         "",
         "---",
         "",
         "## 文献笔记索引",
         "",
-        f"共 {len(notes)} 篇，按主题浏览；按原始调研方向查看见 [notes/](./notes/_index.md)。",
+        f"共 {len(notes)} 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)。",
         "",
     ])
 
     topic_keys = ordered_topics(set(kb_data["index_by_primary_topic"].keys()), known)
     for key in topic_keys:
-        matched = [n for n in notes if str(n.get(primary_key) or "general").strip() == key]
+        matched = [n for n in notes if get_primary_topic(n, kb_type) == key]
         matched.sort(key=lambda x: (-int(x.get("relevance", 0)), x["short_name"].lower()))
         heading = known.get(key, key)
         lines.append(f"### {heading}")
@@ -156,7 +163,7 @@ def render_kb_index(kb_type: str, kb_data: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_ar_index(kb_type: str, ar_notes: list[dict[str, Any]]) -> str:
+def render_ar_readme(kb_type: str, ar_notes: list[dict[str, Any]]) -> str:
     label = "Judge KB" if kb_type == "judge" else "Builder KB"
     lines = [
         f"# {label} · Auto-Research 总结",
@@ -171,7 +178,7 @@ def render_ar_index(kb_type: str, ar_notes: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def render_kb_notes_index(kb_type: str, notes: list[dict[str, Any]]) -> str:
+def render_kb_notes_readme(kb_type: str, notes: list[dict[str, Any]]) -> str:
     label = "Judge KB" if kb_type == "judge" else "Builder KB"
     by_cat: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for n in notes:
@@ -181,7 +188,7 @@ def render_kb_notes_index(kb_type: str, notes: list[dict[str, Any]]) -> str:
     lines = [
         f"# {label} · 文献笔记目录",
         "",
-        f"共 {len(notes)} 篇，按原始调研方向排列；按主题浏览见 [上一级索引](../_index.md)。",
+        f"共 {len(notes)} 篇，按原始调研方向排列；按主题浏览见 [上一级索引](../README.md)。",
         "",
     ]
     for cat in sorted(by_cat.keys()):
@@ -200,8 +207,8 @@ def render_kb_notes_index(kb_type: str, notes: list[dict[str, Any]]) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build root index.json and Markdown indexes.")
-    parser.add_argument("--write-indexes", action="store_true", help="Regenerate all _index.md files")
+    parser = argparse.ArgumentParser(description="Build root index.json and folder README.md indexes.")
+    parser.add_argument("--write-indexes", action="store_true", help="Regenerate all folder README.md indexes")
     args = parser.parse_args()
 
     judge_data = scan_kb(REPO_ROOT / "judge-kb", "judge")
@@ -209,7 +216,7 @@ def main() -> None:
 
     unique_sources = {n["source_id"] for n in judge_data["notes"]} | {n["source_id"] for n in builder_data["notes"]}
     payload = {
-        "schema_version": "4.2.0",
+        "schema_version": "4.3.0",
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "stats": {
             "unique_works_covered": len(unique_sources),
@@ -228,21 +235,21 @@ def main() -> None:
     print(f"Wrote index.json ({payload['stats']})")
 
     if args.write_indexes:
-        (REPO_ROOT / "judge-kb" / "_index.md").write_text(render_kb_index("judge", judge_data), encoding="utf-8")
-        (REPO_ROOT / "judge-kb" / "auto-research" / "_index.md").write_text(
-            render_ar_index("judge", judge_data["auto_research"]), encoding="utf-8"
+        (REPO_ROOT / "judge-kb" / "README.md").write_text(render_kb_readme("judge", judge_data), encoding="utf-8")
+        (REPO_ROOT / "judge-kb" / "auto-research" / "README.md").write_text(
+            render_ar_readme("judge", judge_data["auto_research"]), encoding="utf-8"
         )
-        (REPO_ROOT / "judge-kb" / "notes" / "_index.md").write_text(
-            render_kb_notes_index("judge", judge_data["notes"]), encoding="utf-8"
+        (REPO_ROOT / "judge-kb" / "notes" / "README.md").write_text(
+            render_kb_notes_readme("judge", judge_data["notes"]), encoding="utf-8"
         )
-        (REPO_ROOT / "builder-kb" / "_index.md").write_text(render_kb_index("builder", builder_data), encoding="utf-8")
-        (REPO_ROOT / "builder-kb" / "auto-research" / "_index.md").write_text(
-            render_ar_index("builder", builder_data["auto_research"]), encoding="utf-8"
+        (REPO_ROOT / "builder-kb" / "README.md").write_text(render_kb_readme("builder", builder_data), encoding="utf-8")
+        (REPO_ROOT / "builder-kb" / "auto-research" / "README.md").write_text(
+            render_ar_readme("builder", builder_data["auto_research"]), encoding="utf-8"
         )
-        (REPO_ROOT / "builder-kb" / "notes" / "_index.md").write_text(
-            render_kb_notes_index("builder", builder_data["notes"]), encoding="utf-8"
+        (REPO_ROOT / "builder-kb" / "notes" / "README.md").write_text(
+            render_kb_notes_readme("builder", builder_data["notes"]), encoding="utf-8"
         )
-        print("Wrote clean human-readable Markdown indexes.")
+        print("Wrote folder README.md indexes for judge-kb/ and builder-kb/.")
 
 
 if __name__ == "__main__":
