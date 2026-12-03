@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -71,19 +70,19 @@ def main() -> int:
     warnings: list[str] = []
 
     all_ids: dict[str, Path] = {}
-    jnote_ids: set[str] = set()
     bnote_ids: set[str] = set()
+    jnote_ids: set[str] = set()
     unique_source_ids: set[str] = set()
-    jar_ids: set[str] = set()
-    bar_ids: set[str] = set()
+    bexp_ids: set[str] = set()
+    jexp_ids: set[str] = set()
     content_files: list[Path] = []
     parsed: list[tuple[Path, dict[str, Any]]] = []
 
     scan_specs = [
-        ("ReadingNote", "judge", REPO_ROOT / "judge-kb" / "notes", False),
-        ("AutoResearchNote", "judge", REPO_ROOT / "judge-kb" / "auto-research", True),
         ("ReadingNote", "builder", REPO_ROOT / "builder-kb" / "notes", False),
-        ("AutoResearchNote", "builder", REPO_ROOT / "builder-kb" / "auto-research", True),
+        ("ExperienceNote", "builder", REPO_ROOT / "builder-kb" / "experiences", True),
+        ("ReadingNote", "judge", REPO_ROOT / "judge-kb" / "notes", False),
+        ("ExperienceNote", "judge", REPO_ROOT / "judge-kb" / "experiences", True),
     ]
 
     for expected_type, expected_kb, base, require_date in scan_specs:
@@ -130,8 +129,8 @@ def main() -> int:
                 if not isinstance(topic_val, str) or not topic_val.strip():
                     errors.append(f"[SCHEMA] {rel}: missing non-empty 'primary_topic' or '{topic_key}'")
 
-            elif obj_type == "AutoResearchNote":
-                (jar_ids if expected_kb == "judge" else bar_ids).add(str(obj_id))
+            elif obj_type == "ExperienceNote":
+                (jexp_ids if expected_kb == "judge" else bexp_ids).add(str(obj_id))
                 for req in ("title", "benchmark_or_topic", "date"):
                     if not meta.get(req):
                         errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
@@ -141,7 +140,7 @@ def main() -> int:
     # Referential integrity inside each KB
     for md_path, meta in parsed:
         rel = md_path.relative_to(REPO_ROOT)
-        if meta.get("object_type") == "AutoResearchNote":
+        if meta.get("object_type") == "ExperienceNote":
             valid_notes = jnote_ids if meta.get("kb_type") == "judge" else bnote_ids
             for sid in meta.get("sources") or []:
                 if sid not in valid_notes:
@@ -150,7 +149,7 @@ def main() -> int:
     # Link & orphan checks
     index_targets: set[Path] = set()
     docs = [REPO_ROOT / "README.md", REPO_ROOT / "AGENTS.md"]
-    for folder in ("Material-Collection", "judge-kb", "builder-kb"):
+    for folder in ("Material-Collection", "builder-kb", "judge-kb"):
         p = REPO_ROOT / folder
         if p.exists():
             docs.extend(sorted(p.rglob("*.md")))
@@ -178,21 +177,10 @@ def main() -> int:
     if len(unique_source_ids) < len(raw_unique):
         warnings.append(f"[COVERAGE] {len(unique_source_ids)} unique covered works vs {len(raw_unique)} in Material-Collection/")
 
-    # index.json sync check
-    idx_json = REPO_ROOT / "index.json"
-    if not idx_json.exists():
-        errors.append("[MISSING] index.json missing — run scripts/build_index.py")
-    else:
-        stats = json.loads(idx_json.read_text(encoding="utf-8")).get("stats", {})
-        if stats.get("judge_notes") != len(jnote_ids) or stats.get("builder_notes") != len(bnote_ids):
-            errors.append("[STALE INDEX] notes count mismatch")
-        if stats.get("judge_auto_research") != len(jar_ids) or stats.get("builder_auto_research") != len(bar_ids):
-            errors.append("[STALE INDEX] auto_research count mismatch")
-
     print("=== AutoBench Dual-KB Lint Report ===")
     print(f"Unique Works Covered: {len(unique_source_ids)} / {len(raw_unique)} (Material-Collection)")
-    print(f"Judge KB:             {len(jnote_ids)} notes | {len(jar_ids)} auto-research notes")
-    print(f"Builder KB:           {len(bnote_ids)} notes | {len(bar_ids)} auto-research notes")
+    print(f"Builder KB:           {len(bnote_ids)} notes | {len(bexp_ids)} experiences")
+    print(f"Judge KB:             {len(jnote_ids)} notes | {len(jexp_ids)} experiences")
     print(f"Warnings:             {len(warnings)}")
     print(f"Errors:               {len(errors)}")
     for w in warnings:

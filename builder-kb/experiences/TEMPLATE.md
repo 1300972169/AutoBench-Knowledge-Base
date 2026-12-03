@@ -1,8 +1,8 @@
 ---
-object_type: AutoResearchNote
-id: ar-builder-<benchmark-slug>-YYYY-MM-DD
+object_type: ExperienceNote
+id: exp-builder-<benchmark-slug>-YYYY-MM-DD
 kb_type: builder
-title: "<Benchmark 名称> 造题与环境合成 Auto-Research 总结"
+title: "<Benchmark 名称> 造题与环境合成经验总结"
 benchmark_or_topic: "<benchmark-slug>"
 date: "YYYY-MM-DD"
 domains:
@@ -11,9 +11,9 @@ sources: []
 status: active
 ---
 
-# <Benchmark 名称> 造题与环境合成 Auto-Research 总结（YYYY-MM-DD）
+# <Benchmark 名称> 造题与环境合成经验总结（YYYY-MM-DD）
 
-> 放入 `builder-kb/auto-research/`，文件名以日期作为后缀：`<benchmark-or-topic>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）。
+> 放入 `builder-kb/experiences/`，文件名以日期作为后缀：`<benchmark-or-topic>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）。
 
 ## 1. 本次构建概况
 - **目标领域与原始数据**：

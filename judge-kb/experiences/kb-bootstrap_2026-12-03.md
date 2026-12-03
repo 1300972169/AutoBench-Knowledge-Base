@@ -1,6 +1,6 @@
 ---
-object_type: AutoResearchNote
-id: ar-judge-kb-bootstrap-2026-12-03
+object_type: ExperienceNote
+id: exp-judge-kb-bootstrap-2026-12-03
 kb_type: judge
 title: "冷启动总结：35 篇文献中的 Judge 观察"
 benchmark_or_topic: kb-bootstrap

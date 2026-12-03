@@ -1,0 +1,11 @@
+# Builder KB · 实验经验
+
+每次完成一次 Benchmark 构建流程后，都在本目录新增一篇经验总结，记录本次有效策略、废题与环境踩坑及可复用要点。
+
+- **命名规范**：`<benchmark-name>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）
+- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)
+- **更新索引**：新增后在仓库根目录运行 `python3 scripts/build_index.py`
+
+## 经验列表
+
+- `2026-12-03` · [冷启动总结：35 篇文献中的 Builder 观察](./kb-bootstrap_2026-12-03.md)

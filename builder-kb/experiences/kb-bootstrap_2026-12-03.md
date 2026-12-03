@@ -1,6 +1,6 @@
 ---
-object_type: AutoResearchNote
-id: ar-builder-kb-bootstrap-2026-12-03
+object_type: ExperienceNote
+id: exp-builder-kb-bootstrap-2026-12-03
 kb_type: builder
 title: "冷启动总结：35 篇文献中的 Builder 观察"
 benchmark_or_topic: kb-bootstrap
@@ -62,5 +62,5 @@ status: active
 ## 4. 后续实验待探索问题
 
 1. **成本与区分度甜点**：结合真实 Grounding 语料与多基线行为探针，最低多少构建成本即可达到稳定的高区分度？
-2. **跨任务泛化**：造题经验沉淀到 `builder-kb/auto-research/` 后，哪些经验在跨领域迁移时依然有效、哪些只对单域生效？
+2. **跨任务泛化**：造题经验沉淀到 `builder-kb/experiences/` 后，哪些经验在跨领域迁移时依然有效、哪些只对单域生效？
 3. **后续回写约定**：每次造完一个新 Benchmark 后，在本目录新增 `<benchmark>_YYYY-MM-DD.md`，重点记录**候选到入库的真实留存率、有效合成策略、废题根因与踩坑教训**。

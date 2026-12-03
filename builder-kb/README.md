@@ -1,12 +1,12 @@
 # Builder KB
 
-任务设计、环境合成、真值构造与筛选相关文献和实战经验。
+任务设计、环境合成、真值构造与筛选相关文献和实验经验。
 
-## Auto-Research 与实战总结
+## 实验经验
 
-- `2026-12-03` · [冷启动总结：35 篇文献中的 Builder 观察](./auto-research/kb-bootstrap_2026-12-03.md)
+- `2026-12-03` · [冷启动总结：35 篇文献中的 Builder 观察](./experiences/kb-bootstrap_2026-12-03.md)
 
-全部记录见 [auto-research/](./auto-research/README.md)，新增总结参考 [TEMPLATE.md](./auto-research/TEMPLATE.md)。
+全部记录与更新说明见 [experiences/](./experiences/README.md)，新增经验参考 [TEMPLATE.md](./experiences/TEMPLATE.md)。
 
 ---
 

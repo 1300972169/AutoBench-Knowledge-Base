@@ -1,8 +1,8 @@
 ---
-object_type: AutoResearchNote
-id: ar-judge-<benchmark-slug>-YYYY-MM-DD
+object_type: ExperienceNote
+id: exp-judge-<benchmark-slug>-YYYY-MM-DD
 kb_type: judge
-title: "<Benchmark 或评测主题> Judge 实战与 Auto-Research 总结"
+title: "<Benchmark 或评测主题> Judge 实战经验总结"
 benchmark_or_topic: "<benchmark-slug>"
 date: "YYYY-MM-DD"
 domains:
@@ -11,9 +11,9 @@ sources: []
 status: active
 ---
 
-# <Benchmark 或评测主题> Judge 实战与 Auto-Research 总结（YYYY-MM-DD）
+# <Benchmark 或评测主题> Judge 实战经验总结（YYYY-MM-DD）
 
-> 放入 `judge-kb/auto-research/`，文件名以日期作为后缀：`<benchmark-or-topic>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）。
+> 放入 `judge-kb/experiences/`，文件名以日期作为后缀：`<benchmark-or-topic>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）。
 
 ## 1. 本次任务概况
 - **评测对象与规模**：
