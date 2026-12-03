@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = REPO_ROOT / "Material-Collection"
 
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
-DATE_SUFFIX_RE = re.compile(r"^[a-z0-9-]+_\d{4}-\d{2}-\d{2}(_\d{4})?\.md$")
+DATE_SUFFIX_RE = re.compile(r"^[a-z0-9-]+_\d{4}-\d{2}-\d{2}_[a-z0-9]{4}\.md$")
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | None]:
@@ -96,7 +96,7 @@ def main() -> int:
             rel = md_path.relative_to(REPO_ROOT)
 
             if require_date and not DATE_SUFFIX_RE.match(md_path.name):
-                errors.append(f"[NAMING] {rel}: must end with _YYYY-MM-DD.md (or _YYYY-MM-DD_HHMM.md)")
+                errors.append(f"[NAMING] {rel}: must match <name>_YYYY-MM-DD_<uid4>.md (e.g. infra-bench_2026-12-10_a3f9.md)")
 
             meta, _, err = parse_frontmatter(md_path)
             if err or meta is None:

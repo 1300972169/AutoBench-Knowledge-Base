@@ -1,6 +1,6 @@
 ---
 object_type: ExperienceNote
-id: exp-judge-<benchmark-slug>-YYYY-MM-DD
+id: exp-judge-<benchmark-slug>-YYYY-MM-DD-<uid4>
 kb_type: judge
 title: "<Benchmark 或评测主题> Judge 实战经验总结"
 benchmark_or_topic: "<benchmark-slug>"
@@ -13,7 +13,7 @@ status: active
 
 # <Benchmark 或评测主题> Judge 实战经验总结（YYYY-MM-DD）
 
-> 放入 `judge-kb/experiences/`，文件名以日期作为后缀：`<benchmark-or-topic>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）。
+> 放入 `judge-kb/experiences/`，文件命名格式：`<benchmark-name>_YYYY-MM-DD_<4位UID>.md`（如 `infra-bench_2026-12-10_a3f9.md`）。
 
 ## 1. 本次任务概况
 - **评测对象与规模**：

@@ -2,10 +2,10 @@
 
 每次完成一次 Benchmark 评测或 Judge 校准流程后，都在本目录新增一篇经验总结，记录本次有效判准、拦截的作弊/误判案例及校准教训。
 
-- **命名规范**：`<benchmark-name>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）
+- **命名规范**：`<benchmark-name>_YYYY-MM-DD_<4位UID>.md`（4 位小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`）
 - **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)
 - **更新索引**：新增后在仓库根目录运行 `python3 scripts/build_index.py`
 
 ## 经验列表
 
-- `2026-12-03` · [首批 35 篇文献调研总结（Judge 视角）](./kb-bootstrap_2026-12-03.md)
+- `2026-12-03` · [首批 35 篇文献调研总结（Judge 视角）](./kb-bootstrap_2026-12-03_9c4e.md)

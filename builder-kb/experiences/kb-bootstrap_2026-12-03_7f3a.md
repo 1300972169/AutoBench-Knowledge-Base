@@ -1,6 +1,6 @@
 ---
 object_type: ExperienceNote
-id: exp-builder-kb-bootstrap-2026-12-03
+id: exp-builder-kb-bootstrap-2026-12-03-7f3a
 kb_type: builder
 title: "首批 35 篇文献调研总结（Builder 视角）"
 benchmark_or_topic: kb-bootstrap

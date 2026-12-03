@@ -152,7 +152,7 @@ def render_experiences_readme(kb_type: str, exp_notes: list[dict[str, Any]]) -> 
         "",
         intro,
         "",
-        "- **命名规范**：`<benchmark-name>_YYYY-MM-DD.md`（同日多次可用 `_YYYY-MM-DD_HHMM.md`）",
+        "- **命名规范**：`<benchmark-name>_YYYY-MM-DD_<4位UID>.md`（4 位小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`）",
         "- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)",
         "- **更新索引**：新增后在仓库根目录运行 `python3 scripts/build_index.py`",
         "",

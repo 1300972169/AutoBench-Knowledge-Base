@@ -31,12 +31,12 @@ AutoBench-Knowledge-Base/
 README.md（仓库总入口）
   │
   ├──► builder-kb/README.md（造题知识库入口）
-  │      ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD.md（历次造题经验）
+  │      ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md（历次造题经验）
   │      ├──► 按主题分组的文献列表   ──►  notes/<slug>.md + 论文 / 代码 / 博客外链
   │      └──► notes/README.md（按调研方向浏览）──► Material-Collection/
   │
   └──► judge-kb/README.md（评测知识库入口）
-         ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD.md（历次评测经验）
+         ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md（历次评测经验）
          ├──► 按主题分组的文献列表   ──►  notes/<slug>.md + 论文 / 代码 / 博客外链
          └──► notes/README.md（按调研方向浏览）──► Material-Collection/
 ```
@@ -52,4 +52,4 @@ python3 scripts/lint_kb.py
 
 - **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向的清单中添加链接（或按需新建方向文件）并提交 PR。
 - **补充阅读笔记**：按内容用途在 `builder-kb/notes/` 和/或 `judge-kb/notes/` 新增对应视角的笔记，随后运行 `build_index.py` 更新索引。
-- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，以日期作为后缀新增一篇经验（如 `infra-bench_2026-12-10.md`）。
+- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，按日期和 4 位 UID 命名新增一篇经验（如 `infra-bench_2026-12-10_a3f9.md`）。

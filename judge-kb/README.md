@@ -4,7 +4,7 @@
 
 ## 实验经验
 
-- `2026-12-03` · [首批 35 篇文献调研总结（Judge 视角）](./experiences/kb-bootstrap_2026-12-03.md)
+- `2026-12-03` · [首批 35 篇文献调研总结（Judge 视角）](./experiences/kb-bootstrap_2026-12-03_9c4e.md)
 
 全部记录与更新说明见 [experiences/](./experiences/README.md)，新增经验参考 [TEMPLATE.md](./experiences/TEMPLATE.md)。
 
