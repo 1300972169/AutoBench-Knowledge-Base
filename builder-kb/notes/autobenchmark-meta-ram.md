@@ -17,106 +17,71 @@ links:
 
 # AutoBenchmark: benchmark creation & the role of humans (Meta RAM)
 
-> **论文总览**：Meta RAM 将「由 Autoresearch Agent 为 Autoresearch Agent 自动构造 Harbor 评测基准」形式化为「提案 → 求解探针 → 五维基准质量审查」迭代棘轮闭环，并系统消融人类反馈的粒度与介入时机。核心实证发现：无人类指导时 Agent 自主造题极易饱和（Claude Opus-5 得 98.0）且隐含泄漏/伪锚定缺陷；仅一句话粗粒度意图几乎无效，但「细粒度 Spec + 精选只读 Grounding 语料」可将 6 组 benchmark–solver 得分压低 28–46.5 分且迁移至未入环的外部模型；环路停滞时注入实例化级执行指导可重启难度下降。对 AutoBench 而言，它是「人机协同分工边界 + 双信号棘轮（Solver 难度 + Judge 有效性）+ 外部 Held-Out 防过拟合」的直接范式蓝本。
+> **论文总览**：Meta RAM 将「由研究型 Agent 为研究型 Agent 自动构造 Harbor 评测集」建模为「提案 → 求解探针 → 五维质量审查」的 10 轮棘轮进化闭环，并系统消融了人类指导的粒度（无反馈 / 粗粒度一句话 / 细粒度规约 + 精选语料）与介入时机（提案前 vs 执行中）。在 3 套自建长程科研基准（**Graveyard Bench**、**SilentTrain Bench**、**Rebuttal Bench**，各 10 题）上的实验表明：无人类指导时自主造题迅速饱和（`Claude-Opus-5` 得分高达 **98.0**），仅给一句话目标也几乎无效；只有提供**细粒度任务规约 + 精选只读 Grounding 语料**，才能在 6 组 benchmark–solver 组合上将得分压低 **28–46.5 分**且迁移至外部未入环模型；在环路停滞时注入**执行阶段实例化指令**（拉长任务时域、换用完整源文件、改用行为测试）可再将得分拉低 **23.9–35.0 分**。
 
 ## 1. 论文 / 工作总览
 
-AutoBenchmark 要求研究型 Agent 端到端产出 **Harbor 兼容评测包**（容器环境、任务指令、Solver 可见证据、参考解 `reference solution`、机器可检判分标准），并在 10 轮迭代预算内依靠双路反馈持续演化。
+- **核心问题**：前沿模型在静态基准上快速饱和，人工设计高质量长程科研基准又极其昂贵。AutoBenchmark 追问两个造题本质问题：（1）研究型 Agent 能否在 10 轮迭代预算内，端到端产出 Harbor 兼容的可执行评测包（容器环境、任务说明、Solver 可见证据、参考解与机器可检判分器）；（2）在「决定测什么（what）」与「如何实例化（how）」之间，人类专家的最小必要介入边界究竟在哪里。
+- **三套自动构建的科研评测基准（每套 10 题 × 10 轮迭代）**：
+  1. **Graveyard Bench（构思 / Ideation）**：考察模型能否识别并避开科学史上已被证伪或放弃的研究死胡同。Grounding 语料来自 Herrera-Perez et al. (2019) 临床医学反转集、ClinicalTrials.gov / AACT 阴性试验与 Psychology Reproducibility Project。
+  2. **SilentTrain Bench（实验调试 / Experimentation）**：考察模型定位并修复「不抛异常、能跑通但静默拉低训练指标」的隐蔽缺陷。Grounding 语料来自 TrainCheck 静默错误库、PyTorch/TF/HF/DeepSpeed/nanoGPT/vLLM 等仓库 commit 历史、GH Archive 与 Imagenette。
+  3. **Rebuttal Bench（同行评审 / Assessment）**：考察模型判断论文 Rebuttal 的逐条声明是否真正解决了审稿人指出的弱点。Grounding 语料来自 DISAPERE、PRRCA、ICLR 2024 OpenReview 公开评审以及 Nature Communications、eLife 透明评审记录。
+- **人类反馈的四档对照设计**：
+  1. **No feedback**：仅给通用规则，Agent 自主选域、定义构念并实现；
+  2. **Coarse-grained proposal feedback**：提案前仅给一句话目标意图（定 what，不管 how）；
+  3. **Fine-grained proposal feedback**：提案前提供详细任务规约 + 人工精选 Grounding 语料清单（定 what + 大部分 how）；
+  4. **Fine-grained proposal + execution feedback**：在上一档基础上，于迭代中途审查产出并下发具体实例化修改指令。
 
-### 1.1 三阶段迭代闭环
-1. **Stage 1 · Benchmark Proposal（基准提案）**
-   - 输入任务规约（Task Spec，含通用规则与可选人类方向）及可选的只读哈希快照 Grounding 语料库（运行前由 harness 对原始资料做哈希与只读挂载，同时允许 Agent 在 grounding 阶段检索公开网页）。
-   - Agent 自主定义构念（construct）、设计多种实质不同的操作化方案、检索并保存一手源材料、实例化为可运行任务包并给出证明可解性的参考解。
-   - **准入门控（Admission Gate）**：任何 Solver 运行之前，harness 先用**真实 Verifier** 执行提案 Agent 自己编写的参考解；仅当参考解得分 $\ge 0.9$ 时准予进入求解阶段，否则退回修复（单轮最多 10 次提交尝试）。
-2. **Stage 2 · Benchmark Solving（求解探针）**
-   - 统一执行契约：每题 4 CPU、16 GiB 内存、24 小时 Agent 预算，并在**独立 Verifier 容器**中判分。
-   - 环内 Solver（包含与 Proposer 同级的强模型 `Muse-Spark-1.1` 及弱模型 `Muse-Glimmer-30B`）各自尝试每道题，输出完整轨迹、最终答案与得分（0–100，**越低表示越难/越优**）。与 `Autodata` 不同，本框架不假设存在更强 Oracle Solver 认证正确性，而是直接挑战 Proposer 自身。
-3. **Stage 3 · Benchmark Review（五维基准审查）**
-   - 仅压低 Solver 得分存在平凡退化作弊（把题造坏、给出不可满足需求、写错判分器或伪造资料）。因此引入**作用于 Proposer 而非 Solver 的五维 LLM 审查器**：
-     - `construct validity`（构念效度）
-     - `correctness`（正确性）
-     - `feasibility`（可行性）
-     - `usefulness`（实用价值）
-     - `overall verdict`（综合裁决）
-   - 任意维度未通过即判定该轮不具备继承资格。
+### 关键实验结论与局限
 
-### 1.2 棘轮继承与防针对性作弊设计
-- **最优已验收检查点棘轮（Autodata Loop）**：每轮迭代并非从上一轮延续，而是从**迄今通过全部五维审查且 Solver 得分最低的检查点**出发（若某轮被 Judge 拒收，或 Solver 分数反弹升高，则不成为父节点）。
-- **文件系统长期记忆（File-System Memory）**：冻结快照、Solver 轨迹、答案、Rubric 评判与审查裁决全部落盘，Prompt 通过路径引用不断增长的历史记录。
-- **外部 Held-Out Solver 防对抗过拟合**：防止 Proposer 仅针对环内 Solver 制造「模型特定对抗题」，每轮额外在环外运行低成本外部 Solver（`NVIDIA-Nemotron-3.5-Lightning-30B-A3B`），并在最终选定的最优检查点运行高成本前沿模型（`Claude-Opus-5`）；**外部 Solver 结果永不写回 Proposer 反馈**。
+- **难度随人类指导粒度与介入时机的变化（得分 0–100，越低越难）**：
 
-### 1.3 人类反馈的四级实验设计
-围绕「测什么（what to measure）」与「怎么测（how to measure）」及介入阶段，设置四档控制实验：
-1. **(i) No feedback**：完全自主，仅提供通用规则，由 Agent 自行选定科学领域、构念与实现。
-2. **(ii) Coarse-grained proposal feedback**：提案前仅给一句话目标意图（定 what，不管 how）。
-3. **(iii) Fine-grained proposal feedback**：提案前提供详细任务规约 + 人工精选的 Grounding 原始语料清单（定 what + 大部分 how）。
-4. **(iv) Fine-grained proposal + execution feedback**：在 (iii) 基础上，迭代中由人类审查某轮产出并给出下一步具体实例化指令。
-
----
-
-### 关键实验结果
-
-#### 三个自动构建的 Autoresearch Benchmark（每套 10 题 × 10 轮迭代）
-1. **Graveyard Bench（构思/Ideation）**：测试 AI 是否能避免提出科学史上已被证伪或放弃的死胡同方向。Grounding 来源：Herrera-Perez et al. (2019) 临床医学反转集、ClinicalTrials.gov / AACT 阴性试验、Psychology Reproducibility Project。
-2. **SilentTrain Bench（实验调试/Experimentation）**：测试 AI 定位并修复「不抛异常、能跑通但静默拉低训练指标」的静默缺陷。Grounding 来源：TrainCheck 静默错误库 + PyTorch/TF/HF/DeepSpeed/nanoGPT/vLLM 等主流及独立代码库 commit 历史 + GH Archive + Imagenette。
-3. **Rebuttal Bench（同行评审/Assessment）**：判断论文 Rebuttal 的逐条声明是否真正解决了审稿人指出的弱点。Grounding 来源：DISAPERE、PRRCA、ICLR 2024 OpenReview 公开评审、Nature Communications 与 eLife 透明评审记录。
-
-#### 核心量化结果（得分 0–100，越低越难/越好）
-
-| 基准与人类反馈设置 | Muse-Spark-1.1 (环内↓) | Muse-Glimmer-30B (环内↓) | Nemotron-3.5-30B (环外↓) | Claude-Opus-5 (环外最优检查点↓) |
+| 基准与人类反馈设置 | Muse-Spark-1.1 (环内↓) | Muse-Glimmer-30B (环内↓) | Nemotron-3.5-30B (环外↓) | Claude-Opus-5 (环外最优↓) |
 | :--- | :---: | :---: | :---: | :---: |
 | **No feedback**（完全自主选域） | 90.0 | 84.0 | 80.0 | 98.0 |
 | **Rebuttal Bench · Coarse-grained** | 84.4 | 83.7 | 81.0 | 83.1 |
 | **Rebuttal Bench · Fine-grained** | **43.5** | **51.2** | **39.1** | **65.9** |
-| **Graveyard Bench · Coarse-grained** | 较无反馈降 ≤13.8 | — | 75.4 | 90.7 |
+| **Graveyard Bench · Coarse-grained** | 较无反馈降 ≤ 13.8 | — | 75.4 | 90.7 |
 | **Graveyard Bench · Fine-grained** | 较粗/无反馈大降 | — | **52.0** | **84.4** |
 | **SilentTrain Bench · Fine-grained（无执行干预）** | 88.1 | 85.6 | 83.8 | — |
-| **SilentTrain Bench · + Iter 6 执行阶段人工指导** | **64.2** | **54.2** | **48.8** | — |
+| **SilentTrain Bench · + Iter 6 执行阶段指导** | **64.2** | **54.2** | **48.8** | — |
 
-#### 关键实证洞察
-- **纯自主造题高度饱和且低质**：无反馈模式下不仅分数饱和（Opus-5 达 98.0），且前 3 轮 Muse-Spark 全获 100.0 分但第 1 轮五维全挂、第 3 轮挂两维，直到第 4 轮才首次过检。
-- **粗粒度人类意图收效甚微，细粒度 Grounding 才是杠杆点**：在 Rebuttal Bench 上，一句话指导几乎打平无反馈（Glimmer 83.7 vs 84.0；Nemotron 81.0 vs 80.0）；而提供详细 Spec + 精选 Grounding 语料在全部 6 组 benchmark–solver 对上将分数压低 **28–46.5 分**，且难度稳定迁移至两个从未入环的外部模型。
-- **执行阶段「纯实例化」指导可打破环路停滞**：SilentTrain Bench 前 5 轮停滞在 >92 分；第 6 轮分叉注入 3 条纯工程实现指导（① 设为数小时长任务；② 用完整 Grounding 源文件而非节选替身；③ 用针对原 Bug 行为的行为测试而非弱确定性检查器），在不改测什么的前提下将 3 模型得分拉低 23.9–35.0 分。
-- **五维审查器能捕获分数完全看不见的隐蔽缺陷（Fig 4）**：
-  1. **答案泄漏到 Solver 可读文件**：表现为满分天花板，仅凭分数无法与「题目太简单」区分；
-  2. **构念过浅或直接复刻教科书已知 Bug**；
-  3. **虚假 Grounding**：声称引用某文献/来源但实际未检索或未保留进任务资产。
-  - 实例：Rebuttal Bench 细粒度第 5 轮虽创当时最低分（47.4），但因未通过 `feasibility` 被拒收，系统回退继承第 3 轮检查点，最终在第 8 轮以 43.5 分且五维全过胜出。
+- **核心造题实证**：
+  - **纯自主与粗粒度意图均无法打破饱和**：无反馈下外部强模型 `Claude-Opus-5` 拿下 **98.0**，环内 `Muse-Spark-1.1` 在前 3 轮更是连续拿满 100.0；给出一句话方向（Rebuttal Coarse-grained）几乎与无反馈打平（Glimmer 83.7 vs 84.0，Nemotron 81.0 vs 80.0）。
+  - **细粒度规约 + 一手 Grounding 语料是核心难度杠杆**：提供详细 Spec 与精选源材料后，6 组 benchmark–solver 得分整体下降 **28–46.5 分**，且在两个从未参与反馈的外部模型上同步生效（如 Rebuttal 环外 Opus-5 从 83.1 降至 65.9，Nemotron 从 81.0 降至 39.1）。
+  - **停滞期的“纯实例化”纠偏可重启难度跃迁**：SilentTrain 前 5 轮停滞在 >92 分；第 6 轮分叉后人工仅注入 3 条工程实现指令（① 设为数小时级长任务；② 使用完整 Grounding 源文件而非节选替身；③ 使用针对原始 Bug 行为的行为测试而非弱确定性检查器），在不改测什么的前提下将 3 个模型的得分再压低 **23.9–35.0 分**。
+- **局限与边界**：
+  1. **小样本与高成本**：每套基准仅含 10 道长程题（单题 24 小时预算上限、10 轮迭代），统计方差偏大且端到端构造开销高昂；
+  2. **Proposer 未经专门训练**：框架仅依赖推理期多轮循环而非 RL 训练 Proposer，如何扩大 Proposer 与 Solver 的能力差仍是开放问题；
+  3. **科学品味尚无法自主涌现**：缺乏人类选域与语料筛选时，仅靠“压低 Solver 得分 + 通用审查”仍会退化为 >80 分的饱和基准；
+  4. **同源模型循环风险**：Proposer 与审查器共用 `Muse-Spark-1.1`，存在共享盲区。
 
----
+## 2. 任务、环境与数据构造机制
 
-### 局限与边界
+- **Harbor 标准化任务包与统一执行契约**：
+  - 每轮提案需端到端生成完整 Harbor 评测包：可执行容器环境、任务指令、Solver 可见证据资产、证明可解性的参考解（`reference solution`）以及机器可检判分脚本；
+  - 求解阶段固定统一资源配额（**4 CPU、16 GiB 内存、24 小时 Agent 预算**），判分放在**独立 Verifier 容器**中执行，保证跨轮构造的难度变化可比且防止环境污染。
+- **只读哈希 Grounding 语料挂载与一手资产留存**：
+  - 运行前由 harness 对人工精选的原始资料库计算哈希并以**只读快照**挂载进提案环境，同时允许 Agent 在 grounding 阶段检索公开网页；
+  - 提案阶段要求 Agent 定义明确构念（construct）、探索多种实质不同的操作化方案，并将检索到的一手源材料真实保存为任务资产——SilentTrain 实证表明，必须使用**完整源文件/仓库**而非压缩节选替身，才能保留真实的工程复杂度。
+- **参考解准入门控与双级求解探针**：
+  - 新构造任务在进入求解前先用真实 Verifier 跑提案 Agent 自己写的参考解（得分须 $\ge 0.9$，单轮至多 10 次修复提交），把跑不通的坏环境挡在探针前；
+  - 环内同时部署与 Proposer 同级的强探针（`Muse-Spark-1.1`）和弱探针（`Muse-Glimmer-30B`），直接挑战 Proposer 自身能力边界，而无需像 `Autodata` 那样依赖更强 Oracle Solver；环外额外挂载永不写回反馈的 `Nemotron-3.5-Lightning-30B-A3B` 与最终版 `Claude-Opus-5` 检验泛化性。
+- **最优已验收检查点棘轮（Autodata Loop）+ 文件系统长期记忆**：
+  - 迭代父节点并非简单继承上一轮，而是严格从**迄今通过全部五维质量审查且 Solver 得分最低的检查点**继续演化（例如 Rebuttal 细粒度第 5 轮虽创 47.4 分新低，但因可行性未过被拒，系统自动回退第 3 轮重新分支，最终在第 8 轮拿到 43.5 分且全检通过）；
+  - 每轮的冻结快照、Solver 轨迹、答案、判分记录与审查意见全部落盘持久化，Prompt 通过文件路径按需引用历史记忆，避免长周期多轮迭代触发上下文截断。
 
-1. **规模与成本限制**：实验每套基准仅含 10 道长程任务（单题 24h 预算上限，10 轮迭代），虽适合长程研究任务验证，但统计方差较大，且全环路运行成本高昂。
-2. **同源模型自审风险**：实验中 Proposer、Answer Judge 与五维 Benchmark Quality Judge 均采用 `Muse-Spark-1.1`，存在同源盲区（如对共享知识偏置或细致工程漏洞的漏检，对比 [EnvAudit](./envaudit.md) 揭示的 LLM Judge 漏检率）。
-3. **无训练 Proposer**：本工作仅评估推理期循环能力而未对 Proposer 做 RL 训练，作者指出扩大 Proposer–Solver 能力差与元优化 Agentic Harness 仍是未解难题。
-4. **“什么是好问题”尚未可委托**：完全无人类指导时仍收敛到饱和基准（>80 分），说明仅靠「压低 Solver 分数 + 通用五维 LLM 审查」不足以自发涌现高价值科学品味。
+## 3. 对建造数据集（Builder）的可借鉴经验
 
----
+- **把人类专家精力集中在“精选 Grounding 语料 + 细粒度规约”而非泛泛指令**：一句话方向几乎不产生额外难度收益；为造题 Agent 挂载经哈希校验的只读一手负面样本/真实缺陷/公开评审语料，并明确任务操作化边界，才是撬动真实高难度的最高性价比杠杆。
+- **坚持完整上下文与长程真实载体，拒绝“节选替身题”**：SilentTrain 第 6 轮的破局经验表明，把任务从短平快的节选片段升级为完整源文件、数小时级真实调试流程与行为级验证，就能在不改变考查主题的前提下将难度提升 24–35 个百分点。
+- **用“质量硬约束 ∧ 最低分父节点”棘轮 + 磁盘记忆管理多轮造题**：自动造题多轮迭代极易在某轮因质量翻车或分数反弹走偏；坚持只从“已通过全部质量检查的最优历史检查点”派生下一轮，并把快照与轨迹全量落盘，可让迭代稳定收敛而不丢历史教训。
+- **为自动造题闭环预留“停滞期人工实例化介入”接口**：当连续多轮难度停滞不前时，往往不是任务主题不够好，而是 Agent 陷入了偷懒的弱实例化惯性（短任务、精简替身、弱检查器）；由人审阅一轮中间产物并注入 2–3 条具体工程规格即可重新打开下降空间。
 
-## 2. 对建造数据集（Builder）的可借鉴经验
+## 4. 原始资料与溯源
 
-- **只读哈希 Grounding 语料池**：给 Builder 提供经人类或上游筛选的**高质量真实负面/缺陷/评审一手源材料**并进行只读哈希挂载，远比抽象提示词更能拉升基准含金量；使用完整源仓库/源文件而非简写节选替身。
-- **Harbor 标准化 + Verifier 容器隔离**：固定资源配额（CPU/RAM/超时）与独立 Verifier 容器，确保跨迭代难度分数可比且防评测环境污染。
-- **环内探针 + 环外 Held-Out 审计**：在 Builder 循环内同时使用同级强模型与弱模型探针，并**永远保留不参与反馈的 Held-Out 外部模型**定期抽检，防止 Builder 针对环内模型过拟合出虚假高难度。
-
-### 对闭环与演化的延伸启示
-
-- **双信号棘轮（Best-Accepted Checkpoint Ratchet）**：演化父节点选择必须满足「质量门控硬约束 ∧ 目标难度最优」，并采用文件系统持久记忆（落盘轨迹/判定/快照）避免上下文截断丢失历史教训。
-- **人机协同的清晰分工**：当前模型已能端到端跑通工程化构造循环，但**「定义什么问题有科学/业务价值并选定高价值 Grounding 语料」以及「停滞期的实例化破局诊断」**仍是人类专家（或需要沉淀为高权重 KB 先验）的不可替代瓶颈。
-
----
-
-## 3. 原始资料与溯源
-
-| 字段 | 内容 |
-| :--- | :--- |
-| **完整标题** | AutoBenchmark: benchmark creation & the role of humans（完整技术报告：*Aligning Autoresearch: Co-Improvement between Agents and Humans*, Section 1） |
-| **团队 / 作者** | Meta RAM — Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin 等 |
-| **发布时间** | 2026 年 10 月（`arXiv:2610.38882v1`, 2026-10-28） |
-| **来源类型** | `auto-benchmark` / `auto-research` |
-| **查阅范围** | 已核验一手原文（直接核验 `facebookresearch/RAM` 仓库 `projects/autobench/README.md`、官方博客与 `arXiv:2610.38882` 摘要） |
-| **主要链接** | [Blog](https://facebookresearch.github.io/RAM/blogs/autobench/) · [Paper](https://arxiv.org/abs/2610.38882) · [Code](https://github.com/facebookresearch/RAM) |
-| **原始调研溯源** | [19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md) |
-
----
+- 原始收集表：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 1）
+- 论文（完整技术报告 *Aligning Autoresearch: Co-Improvement between Agents and Humans*, Section 1）：https://arxiv.org/abs/2610.38882
+- 官方博客：https://facebookresearch.github.io/RAM/blogs/autobench/
+- 官方仓库：https://github.com/facebookresearch/RAM
+- 查阅范围：已核验一手原文（直接核验 `facebookresearch/RAM` 仓库 `projects/autobench/README.md`、官方博客全文与 `arXiv:2610.38882v1` 摘要）。

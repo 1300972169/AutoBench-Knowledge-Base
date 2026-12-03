@@ -17,106 +17,68 @@ links:
 
 # BenchHarness: Benchmark Everything Everywhere All at Once
 
-> **论文总览**：BenchHarness（`arXiv:2606.06462`，v1 名为 *Benchmark Agent*，2026-11-25 更新的 v2 正式定名 *BenchHarness* 并新增反馈精炼闭环）面向「给定自然语言评测需求 + 目标题量，如何复用既有标注数据集自动化定制多模态防饱和 Benchmark」这一核心工程问题，提出了仿脑–小脑分层架构：**Benchmark Planner（设计–锚定–配额三 Agent 闭环）+ Benchmark Executor（单样本提案–设计–工具合成–初审修复–终审闭环）+ Refinement with Feedback（Guidance Agent 对比错题与正例生成下一轮构造指导）**。在 16 套多模态基准（3,200 题，覆盖图–文、音–文、图–音–文）上，人工审查达到 99.1% 证据对应、99.6% 任务对齐与 98.2% 题目正确率；更关键的是，它能把原始准确率已饱和在 80–100% 的旧数据样本重铸为新题，使同批模型得分下降 **5.8–72.7 pp** 且模型间区分度扩大 **+2.9 至 +27.3 pp**。这是 AutoBench `Builder KB` 中「多 Agent 需求拆解、Dataset Card 检索锚定、确定性工具变换与失败对比精炼」的教科书级系统设计。
+> **论文总览**：BenchHarness（`arXiv:2606.06462`，v1 原名 *Benchmark Agent*，2026 年 11 月 v2 正式定名 *BenchHarness* 并引入反馈精炼闭环）聚焦「给定自然语言评测需求与目标题量，如何复用既有标注数据集自动化重铸防饱和多模态基准」这一工程问题。系统采用仿脑–小脑分层多 Agent 架构（**Benchmark Planner** 负责需求拆解、数据源锚定与配额规划，**Benchmark Executor** 负责单样本提案、细案设计、参数化确定性工具合成与质检补货，**Guidance Agent** 负责对比错题与正例生成精炼指令），在 `General-Bench` 数据池上以 **0.2–0.3 分钟/题**（较人工 5–6 分钟/题提速约 **20×**）构造出 **16 套跨模态基准共 3,200 题**。经 BenchHarness 重铸后，原本已饱和在 **80.0%–100.0%** 准确率的旧数据样本，使同批模型得分下降 **5.8–72.7 pp**，模型间区分度扩大 **+2.9 至 +27.3 pp**，且终审通过率达 **76.7%**（显著高于单 Agent 裸调工具的 **18.8%**）。
 
 ## 1. 论文 / 工作总览
 
-BenchHarness 采用**大脑（Benchmark Planner）–小脑（Benchmark Executor）分层多 Agent 架构**，并共享一套参数化多模态工具库与可断点续跑的磁盘缓存目录。
+- **核心问题**：多模态基准面临双重瓶颈——手工从零采集标注耗时高昂（5–6 分钟/题），而大量既有公开标注数据集对现代前沿模型已完全饱和（准确率达 80%–100%）。如何将自然语言评测目标可靠地落地为可复用旧数据、可控加难且高良率的定制基准，是端到端自动造题的关键挑战。
+- **分层三段式架构与实测覆盖**：
+  - **Benchmark Planner（大脑）**：由 Design、Grounding、Allocation 三个 Agent 组成带上游回退的闭环，将宽泛需求转为已核实可行的数据源蓝图与题量配额；
+  - **Benchmark Executor（小脑）**：受生成契约与规则账本约束，对每条原始样本执行「提案 → 设计 → 确定性工具合成 → 初审/修复/终审 + 自动补货」；
+  - **Refinement with Feedback（v2 精炼环）**：用反馈模型试跑初版基准，对比已核实的真错题与相近正例，产出子任务级构造指南后从原始样本池重新构题。
+  - **主实验规模（v2）**：默认采用 `GPT-6.1-Sol` 骨干与 `General-Bench` 语料池，构建 **16 套基准 × 200 题 = 3,200 题**，覆盖 7 套 Image–Text、5 套 Audio–Text 与 4 套 Image–Audio–Text（如 Visual Answerability、Textual Misdirection、Diagnostic Evidence、Target-Speaker Tracking、Lyric Interference、Scene Misdirection 等）。
 
-### 1.1 Benchmark Planner（高层规格与数据锚定）
-将自然语言评测目标 $R$ 与目标题量转化为可执行构造计划 $\mathcal{B} = \{(s_i, \mathcal{G}_i)\}_{i=1}^N$，其中 $\mathcal{G}_i$ 由配额元组 $(d_{i,j}, b_{i,j}, q_{i,j})$ 构成：
-1. **Design Agent（需求拆解）**：调用 `Proposer` 头脑风暴候选子任务，并用 `Revise` / `Discard` 剔除冗余或评测价值模糊的子任务，形成清晰可测的子任务集 $\mathcal{S} = \{s_i\}$。
-2. **Grounding Agent（数据集检索、抽样验证与蓝图规划）**：
-   - **Dataset Search**：先由 `Preference` 工具刻画理想数据源的模态、标注结构与领域，再用 `Search` 检索本地 Dataset Card 库（底层结合 BM25 + TF-IDF 余弦相似度双通道检索原生任务描述与素材元数据）；
-   - **Material Assessment**：调用 `Assess` 实际抽检代表性原始样本以回答具体可行性疑问；
-   - **Blueprint Development**：调用 `Plan` 结合素材特征与 Executor 工具说明撰写数据集级蓝图 $b_{i,j}$（v1 中还包含对齐度、鲁棒性与信号保留度三维 Score-and-Filter 剪枝）。
-   - **闭环回退硬约束**：必须满足 $\forall s_i \in \mathcal{S}$ 均存在至少一个已验收的 $(d_{i,j}, b_{i,j})$；任一子任务无法锚定时退回 Design Agent 修订规格。
-3. **Allocation Agent（全局配额求解）**：通过 `Allocation` → `Diagnose`（识别容量瓶颈或配额冲突）→ `Adjustment` 闭环分配各子任务与数据源的样本配额 $q_{i,j}$；仍无法满足时回退上游重设计/重锚定。
+### 关键实验结论与局限
 
-### 1.2 Benchmark Executor（受控样本构造与质检补货）
-对每个已分配的原始样本执行 4 阶段流水线，同时严格受蓝图 $b_{i,j}$ 与任务契约约束（见源码 `generation_contracts.py`、`rule_ledger.py`、`argument_repair.py`）：
-1. **Proposal（多方案提案）**：针对单条原始样本探索 2–3 种改造方向，可触发定向 Web Search 补充外部实证知识（如狗品种历史牧羊角色、画作流派关联史实）。
-2. **Design（样本级细案）**：明确输入素材、题干、答案依据、目标能力依赖路径，以及选择题中「正确答案与强干扰项的区分逻辑」。
-3. **Generation（确定性工具合成）**：调用共享非 LLM 参数化工具库生成真实多模态输入并留存佐证材料：
-   - **音频工具**：多音色/语速/音量可控 TTS、多轨语音拼接与重叠混音（speech segment mixing）、低/中/高三档环境噪声注入、带英文人声伴奏的背景音乐混音（JamendoLyrics）、STT；
-   - **视觉与程序工具**：1–5 级图像退化（空间模糊、光度畸变、压缩伪影、遮挡、噪声）以及文件转码、元数据编辑、结构化字段修补等确定性变换器。
-4. **Quality Review & Quota Replenishment（初审 → 单次修复 → 独立终审 + 补货）**：
-   - `Initial Review` 审查任务对齐、答案有效性与格式合规；有问题则送 `Repair` 单次定点修复；最终由独立 `Final Review` 决定收录与否。
-   - 若通过率不足目标题量，自动从未用原始样本池中补充多轮抽取直至达标。
+- **旧数据重铸破除饱和与拉大区分度（v2 Table 2–3, Fig 5–6）**：
+  - **配对降分与扩距**：在 6 套拥有原生准确率的任务上，同一批模型在原始源样本上准确率达 **80.0%–100.0%**，经 BenchHarness 变换重铸后得分下降 **5.8–72.7 pp**，模型对之间的绝对分差扩大 **+2.9 至 +27.3 pp**；
+  - **高难度与单调尺缩**：7 套 Image–Text 基准上 9 个开源模型中有 8 个均分低于 65%，且 `Qwen3-VL-8B→32B`、`Qwen3.5-9B→27B` 跨 7 套基准严格单调上升，`GPT-6.1-Sol` vs `GPT-5.6-Sol`、`Gemini-3.8-Flash` vs `3.6-Flash` 清晰分层；9 套含音频基准上 5 个 Omni 模型均分全部低于 65%（最高 `Qwen3.8-Omni-Flash` 62.9%），4 个 Qwen Omni 模型在全部 9 套基准上排名完全一致；
+  - **造题产出品质与速度**：16 套基准人工复核达 **99.1%** 证据对应、**99.6%** 任务对齐与 **98.2%** 题目正确率；单题构造耗时 **0.2–0.3 分钟**（对比人工 5–6 分钟提速 ~20×）。
+- **构造流水线组件消融（v2 Table 4–5，GPT-6.1-Sol 骨干，3 套跨模态代表基准均值）**：
 
-### 1.3 Refinement with Feedback（v2 新增：模型错题对比精炼闭环）
-在初始基准 $\mathcal{E}^{(0)}$ 构建完成后，利用目标反馈模型（图–文用 `Qwen3.8-27B`，含音频用 `Qwen3.8-Omni-Flash`）试跑，启动 **Guidance Agent**（0–2 轮）：
-1. **Response Analysis（四阶段严谨归因）**：筛选正确对照组（controls）→ 先核验模型答错题的参考答案与证据本身是否无误（防把烂题当难题）→ **将确认有效的错题与结构相近的答对题做对照**，提炼真正导致模型失误的线索或交互机制；
-2. **Guidance Development & Review**：撰写并审查子任务级构造指南 $g_i^{(t)}$（若无充分有效错题证据则显式输出 `insufficient_evidence` 与空指导）；
-3. **重新构造与复测**：Executor 基于 $g_i^{(t)}$ 从原始样本池重新构题并再次走完整质检流程，生成强化版 $\mathcal{E}^{(t)}$。
-
----
-
-### 关键实验结果
-
-**主实验配置（v2）**：以 `GPT-6.1-Sol` 为默认构造骨干、`General-Bench` 为默认数据集池，构建 **16 套定制基准 × 200 题 = 3,200 题**（7 套 Image–Text、5 套 Audio–Text、4 套 Image–Audio–Text；如 Visual Answerability、Textual Misdirection、Diagnostic Evidence、Target-Speaker Tracking、Lyric Interference、Scene Misdirection 等）。
-
-#### 基准质量评估（v2 Table 1：16 基准汇总）
-- **人工独立双盲审查**（每套抽 50 题由 2 名审稿人独立判 Pass/Fail，采用严格并集规则「任一人判 Fail 即 Fail」；并对全部 200 题在 GPT-6.1-Sol 辅助下由人类做最终正确性裁决）：
-  - **Evidence Correspondence（证据对应）**：均值 **99.1%**（9/16 基准达 100.0%）；
-  - **Task Alignment（任务对齐）**：均值 **99.6%**（7/16 基准达 100.0%）；
-  - **Item Correctness（题目与标准答案正确率）**：均值 **98.2%**（范围 96.0%–100.0%）。
-- **双模型 LLM-as-Judge**（`GPT-6.1-Sol` + `Seed-2.1-Turbo` 等权平均，1–5 分映射至 100 分制）：Format Quality、Evidence Correspondence、Task Alignment、Answer Validity 四维均值介于 **98.3–99.9**，且在低分/失败样本上与人类审查呈现高度一致性（Fig 4）。
-- **效率对比（v1 Table 5）**：人工造题 5–6 min/题 vs 系统自动构造 **0.2–0.3 min/题**（~20× 提速）。
-
-#### 破除饱和与模型区分度（v2 Table 2, Table 3, Fig 5 & Fig 6）
-- **旧数据重铸打破饱和（6 套有原生准确率任务的配对对比）**：同一批模型在原始源样本上准确率已高达 **80.0%–100.0%**，经 BenchHarness 重构为新题后得分下降 **5.8–72.7 pp**，模型对之间的绝对分数差距扩大 **+2.9 至 +27.3 pp**。
-- **高难度与单调尺缩一致性**：
-  - 7 套 Image–Text 基准上，9 个开源模型中有 8 个均分低于 65%（如 Qwen3-VL-8B→32B、Qwen3.5-9B→27B 均呈现跨 7 套基准的严格单调尺缩；闭源强模型 GPT-6.1-Sol vs GPT-5.6-Sol、Gemini-3.8-Flash vs 3.6-Flash 亦清晰拉开差距）；
-  - 9 套含音频基准上，5 个 Omni 模型均分全部低于 65%（最高 `Qwen3.8-Omni-Flash` 62.9%，4 个 Qwen Omni 模型在全部 9 套基准上排名完全一致）。
-
-#### 骨干模型对比与组件消融（v2 Table 4 & Table 5，3 套跨模态代表基准）
-
-| 消融设置（GPT-6.1-Sol 骨干，3 套基准均值） | Task Align. | Answer Valid. | Final Review 通过率 (%) | 核心归因 |
+| 消融设置 | Task Align. | Answer Valid. | Final Review 通过率 (%) | 对造题流水线的核心归因 |
 | :--- | :---: | :---: | :---: | :--- |
-| **Full BenchHarness** | **99.6** | **98.9** | **76.7%** | 全流程协同最高产率与最高对齐 |
-| w/o Refinement（0 轮模型反馈） | 99.6 | 99.5 | 67.7% | 精炼不仅调难，也通过对比诊断提升终审通过率（+9.0 pp） |
-| w/o Grounding（仅 BM25/TF-IDF 裸检索） | 93.8 | 94.6 | 53.2% | 去掉样本抽检与蓝图规划后通过率骤降 23.5 pp |
-| w/o Design（单任务不拆解） | 83.9 | 93.6 | 41.0% | 复杂需求不拆子任务导致 Scene Misdirection 对齐跌至 68.8 |
-| **w/o Executor（换轻量单 Agent 调工具）** | **90.1** | **95.4** | **18.8%** | **最关键瓶颈**：去掉「提案→设计→生成→修复」结构化流程后产率暴跌至不足 1/4 |
+| **Full BenchHarness** | **99.6** | **98.9** | **76.7%** | 规划、锚定、结构化执行与反馈精炼协同，良率与对齐双高 |
+| w/o Refinement（0 轮反馈） | 99.6 | 99.5 | 67.7% | 错题对比精炼既拉升难度，也使终审通过率提升 +9.0 pp |
+| w/o Grounding（仅裸检索） | 93.8 | 94.6 | 53.2% | 跳过样本抽检与蓝图规划导致终审良率骤降 23.5 pp |
+| w/o Design（单任务不拆解） | 83.9 | 93.6 | 41.0% | 复杂需求未拆正交子任务，Scene Misdirection 对齐跌至 68.8 |
+| **w/o Executor（单 Agent 调工具）** | **90.1** | **95.4** | **18.8%** | **最大良率瓶颈**：去掉四阶段受控执行后产率暴跌至不足 1/4 |
 
-- **跨骨干对比（Direct Generation → BenchHarness，4 种开源/闭源骨干均值）**：Task Alignment 从 **78.2 → 92.1**（+13.9），Answer Validity 从 **91.2 → 95.8**（+4.6），所有骨干均分 $\ge 85.4$，证明是 Harness 流程而非单一模型决定了造题质量。
+- **跨骨干普适性**：在 4 种开源/闭源骨干模型上，相比直接生成（Direct Generation），接入 BenchHarness 流程后 Task Alignment 均值从 **78.2 升至 92.1（+13.9）**，Answer Validity 从 **91.2 升至 95.8（+4.6）**，所有骨干均分 $\ge 85.4$，说明造题质量主要由 Harness 编排而非单个最强模型决定。
+- **局限与边界**：
+  1. **数据源与工具库边界约束**：方法核心是“改造既有标注数据集”，若目标领域缺乏高质量基础语料卡或所需变换超出预置多模态工具集，构造能力将直接受限（Appendix E）；
+  2. **仅覆盖静态 QA / 多选题**：尚未延伸至 [AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md) 或 [EnvAudit](./envaudit.md) 这类需要长期容器沙箱与多步环境状态交互的任务形态；
+  3. **单一反馈模型的潜在过拟合**：精炼阶段仅用 `Qwen3.8-27B` / `Qwen3.8-Omni-Flash` 试跑，若迭代轮数增加需引入外部 Held-Out 模型防止定向过拟合。
 
----
+## 2. 任务、环境与数据构造机制
 
-### 局限与边界
+- **Benchmark Planner：带强制回退的三 Agent 规划闭环**
+  将自然语言目标 $R$ 与总题量编译为可执行构造计划 $\mathcal{B} = \{(s_i, \mathcal{G}_i)\}_{i=1}^N$，其中每个子任务配额组 $\mathcal{G}_i$ 由数据源、蓝图与题量元组 $(d_{i,j}, b_{i,j}, q_{i,j})$ 构成：
+  1. **Design Agent（正交子任务拆解）**：先用 `Proposer` 发散候选子任务，再用 `Revise` / `Discard` 删除冗余或模糊项，产出清晰可测的子任务集 $\mathcal{S} = \{s_i\}$；
+  2. **Grounding Agent（双通道检索 + 样本抽检 + 蓝图起草）**：先由 `Preference` 描述理想数据源的模态、标注结构与领域，再用 `Search` 通过 **BM25 + TF-IDF 余弦相似度**双通道检索本地 Dataset Card 库；接着调用 `Assess` **实际抽取代表性原始样本**核验可行性疑问；最后用 `Plan` 结合素材特性与 Executor 工具规格撰写数据集级蓝图 $b_{i,j}$（v1 还配套对齐度、鲁棒性与信号保留度三维 Score-and-Filter 剪枝）。硬性回退约束规定：每个 $s_i \in \mathcal{S}$ 必须至少锚定一个已验收的 $(d_{i,j}, b_{i,j})$，否则退回 Design Agent 修订规格；
+  3. **Allocation Agent（全局配额求解）**：经 `Allocation → Diagnose → Adjustment` 循环排查容量瓶颈与配额冲突；若池容量不足则回退上游重设计或重锚定。
+- **Benchmark Executor：四阶段受控样本合成 + 参数化非 LLM 工具库**
+  对每条已分配样本严格按蓝图 $b_{i,j}$ 与代码级契约（`generation_contracts.py`、`rule_ledger.py`、`argument_repair.py`）执行，所有中间产物按子阶段落盘缓存以支持断点续跑：
+  1. **Proposal（多方案探索 + 定向取证）**：对单条原始样本提出 2–3 种改造方向，按需触发定向 Web Search 补全外部实证事实（如犬种历史牧羊角色、画作流派关联史实）；
+  2. **Design（样本级细案）**：明确输入素材、题干、答案依据、目标能力依赖路径，以及选择题中正确答案与强干扰项的区分逻辑；
+  3. **Generation（非 LLM 确定性多模态变换）**：调用共享参数化工具库合成真实多模态素材并保留佐证文件：
+     - *音频工具*：可控音色/语速/音量的 TTS、多轨语音拼接与重叠混音（speech segment mixing）、低/中/高三档环境噪声注入、带英文人声伴奏的背景音乐混音（JamendoLyrics）、STT；
+     - *视觉与程序工具*：1–5 级图像退化（空间模糊、光度畸变、压缩伪影、遮挡、噪声），以及文件转码、元数据编辑、结构化字段修补等确定性程序变换；
+  4. **Quality Review & 自动补货**：过 `Initial Review → 单次定点 Repair → 独立 Final Review` 后决定收录；若通过数未达配额 $q_{i,j}$，自动从未使用的原始样本池续抽补货直至凑满目标题量。
+- **Refinement with Feedback：错题/正例对照驱动的二次构造（v2 新增）**
+  在初版基准 $\mathcal{E}^{(0)}$ 上运行反馈模型（图文用 `Qwen3.8-27B`，含音频用 `Qwen3.8-Omni-Flash`），启动 0–2 轮 **Guidance Agent**：先筛选答对控制组并核实答错题本身的参考答案与证据无误，再将**有效错题与结构相近的答对题配对对比**，提炼引发模型失误的具体交互线索，撰写出子任务级构造指南 $g_i^{(t)}$（证据不足则输出 `insufficient_evidence` 与空指南），最后交由 Executor 从原始样本池按 $g_i^{(t)}$ 重新造题并重走全量质检生成 $\mathcal{E}^{(t)}$。
 
-1. **高度依赖已有标注数据源池与工具库覆盖度**：BenchHarness 的核心范式是“复用并变换既有标注数据集（如 General-Bench）”；若目标域无高质量基础语料卡片，或所需变换超出预置工具集，系统能力会直接受限（Appendix E）。
-2. **题型以静态多选题/QA 为主，非交互式代码/容器沙箱**：相较 [AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md) 与 [EnvAudit](./envaudit.md) 的 Harbor 长期执行容器环境，BenchHarness 产出的仍是静态多模态 QA/单选评估项，尚未覆盖多步工具交互与动态环境状态校验。
-3. **音频质检存在模态退化**：LLM-as-Judge 与 Guidance Agent 在审查音频题时读的是**转写文本 + 音频合成参数**而非原生波形（仅待测模型接收真实音频），可能漏检声学合成失真或人声被背景音过度掩蔽导致的不可听问题。
-4. **单反馈模型精炼的潜在过拟合风险**：Refinement 阶段仅依赖单一 Qwen3.8 模型反馈，尽管跨模型评测显示了良好泛化，但若轮数增多，仍需类似 [AutoBenchmark](./autobenchmark-meta-ram.md) 的外部 Held-Out 审计防定向过拟合；此外作者亦承认轻量人类终审仍有价值。
+## 3. 对建造数据集（Builder）的可借鉴经验
 
----
+- **先拆子任务再抽检真样本，无数据支撑立刻回退需求**：面对宽泛造题需求，必须经由「Design 拆解 → Dataset Card 检索 → 真实样本 `Assess` 抽检 → Blueprint 起草」并强制保留回退链路；跳过 `Assess` 与蓝图规划直接裸检索（`w/o Grounding`）会让终审良率直接掉 23.5 pp。
+- **结构化 Executor 状态机是造题良率的生命线**：将单样本构造强制拆为「2–3 方案 Proposal + 外网取证 → 显式干扰项 Design → 参数化工具合成 → 初审/单次修复/终审 + 自动补货」，把终审通过率从单 Agent 的 **18.8%** 推高至 **76.7%**；同时配合子阶段磁盘缓存与显式规则账本（`generation_contracts.py`、`rule_ledger.py`），确保大规模造题可断点复现、可定位参数错误。
+- **用确定性多模态变换重铸已饱和老数据，低成本打破天花板**：不必执着于从零采集全新素材；借助可控的重叠说话人混音、带歌词伴奏干扰、1–5 级图像退化与跨模态误导等确定性工具，即可把准确率 80%–100% 的旧标注数据重铸为压低 5.8–72.7 pp、拉大区分度且保持单调尺缩的高价值新题。
+- **用“已验真错题 vs 相近正例”对照而非盲目加难驱动迭代**：精炼造题指导前必须先确认错题本身无标答瑕疵，再对比正反例提炼可复现的机制级构造方法，证据不足宁返回空指南也不硬造低质规则。
 
-## 2. 对建造数据集（Builder）的可借鉴经验
+## 4. 原始资料与溯源
 
-- **Design–Grounding–Allocation 闭环回退**：面对宽泛自然语言需求 $Q$，先拆正交可测子任务、再拿真实 Dataset Card 做**样本级可行性抽检（Assess）与蓝图起草（Plan）**，若某子任务在 $D_{\text{raw}}$ 中无数据支撑则立即回退修订需求，彻底杜绝“空中楼阁式造题”。
-- **结构化 Executor 流水线是良率生命线**：消融证实 `w/o Executor` 会让 Final Review 通过率从 **76.7% 暴跌至 18.8%**！AutoBench Builder 绝不能把数据源和工具一股脑丢给单轮自由 Agent，必须强制拆成「2–3 备选 Proposal + 外部检索取证 → 显式 Design（含干扰项区分依据）→ 参数化工具 Generation → Initial Review → Repair → 独立 Final Review」六步受控状态机，并配未使用样本自动补货机制。
-- **旧标注数据重铸 + 错题/正例对比精炼**：
-  - 无需从零采集昂贵数据，利用参数化多模态干扰/退化/误导工具（重叠说话人、歌词干扰、跨模态误导评论、图像可控退化、隐式线索外链推理）即可把已饱和数据集（80–100%）改造成低分高区分度新题；
-  - `Guidance Agent` 在精炼难度前**必须先核验错题本身标答无误**，再将「已核实错题」与「相近答对控制组」对比提炼机理指导（无充分证据则宁缺毋滥返回空指导），完美防止把噪声错题放大成废题。
-
-### 对闭环与演化的延伸启示
-
-- **可恢复缓存 + 契约化规则账本（Rule Ledger）**：仓库工程实现将中间产物按子阶段落盘缓存，并显式维护生成契约与参数修复模块（`generation_contracts.py`、`rule_ledger.py`、`argument_repair.py`），使长程造题与跨轮精炼可断点复现、可审计归因。
-
----
-
-## 3. 原始资料与溯源
-
-| 字段 | 内容 |
-| :--- | :--- |
-| **完整标题** | Benchmark Everything Everywhere All at Once（系统名：BenchHarness；v1 原名 Benchmark Agent） |
-| **作者 / 机构** | Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue（CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei） |
-| **发布时间** | 2026 年 6 月（v1: 2026-06-04；v2 重大更新版: 2026-11-25，`arXiv:2606.06462v2`） |
-| **来源类型** | `auto-benchmark`（多模态端到端自动化造题 Harness） |
-| **查阅范围** | 已核验一手原文（直接全文精读 `arXiv:2606.06462v2` 与 `v1` HTML，并核验 GitHub `Shiyun-x/Benchmark-Agent` README 及源码目录结构） |
-| **主要链接** | [Paper](https://arxiv.org/abs/2606.06462) · [Code](https://github.com/Shiyun-x/Benchmark-Agent) · [Project Page](https://benchmarkagent.github.io/) |
-| **原始调研溯源** | [19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md) |
-
----
+- 原始收集表：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 7）
+- 论文（v1: 2026-06-04；v2 重大更新版: 2026-11-25）：https://arxiv.org/abs/2606.06462
+- 官方仓库：https://github.com/Shiyun-x/Benchmark-Agent
+- 项目主页：https://benchmarkagent.github.io/
+- 查阅范围：已核验一手原文（直接全文精读 `arXiv:2606.06462v2` 与 `v1` HTML，并核验 GitHub `Shiyun-x/Benchmark-Agent` 仓库 README 及核心模块源码结构）。
