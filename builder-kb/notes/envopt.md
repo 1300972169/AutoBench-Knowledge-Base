@@ -3,7 +3,10 @@ title: 'EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training'
 short_name: EnvOpt
 year: 2026
 authors: Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)
-topic: env-runtime
+tags:
+- 自动造题闭环
+- 沙箱与 Runtime
+- 行为探针与筛选
 category: 21-数据合成相关工作
 one_liner: 用 World→Scene→Task 单一真值源与行为探针闭环造境，将有效任务率从 21.4% 提至 58.5%。
 links:

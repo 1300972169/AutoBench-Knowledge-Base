@@ -3,7 +3,9 @@ title: Training Software Engineering Agents and Verifiers with SWE-Gym
 short_name: SWE-Gym
 year: 2025
 authors: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
+- 行为探针与筛选
 category: 06-Code-Benchmark
 one_liner: 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
 links:

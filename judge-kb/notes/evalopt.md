@@ -3,7 +3,10 @@ title: 'EvalOpt: Evolving Evaluators for Open-Ended Tasks with Human Feedback (M
 short_name: EvalOpt (Microsoft AgentOpt)
 year: 2026
 authors: Microsoft, Fudan, USC, XJTU, SJTU, Yale (Muzhao Tian, Anzhe Cheng, Zezi Zeng, Yifan Yang, Yan Li, Xin Gao, Zisu Huang, Jingwen Xu, Mingxi Cheng, Bei Liu, Kai Qiu, Qi Dai, Dong Chen, Yue Dong, Xiaoqing Zheng, Chong Luo)
-topic: calibration
+tags:
+- Judge 校准与对齐
+- Rubric 设计
+- 开放域与交付物评审
 category: 19-Auto-Benchmark-相关工作
 one_liner: 用跨源分歧采样与实现/效果双分离检验演化开放域评估器，回滚时保留诊断，19 域一致率达 69.6%。
 links:

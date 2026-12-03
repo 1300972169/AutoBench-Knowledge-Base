@@ -3,7 +3,8 @@ title: Agent 环境合成收敛为 Recipe + Runtime 环境合成讨论
 short_name: Recipe + Runtime 环境合成
 year: 2026
 authors: 小红书技术社区讨论（具体作者受短链失效/平台访问限制暂不可核验）
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
 category: 21-数据合成相关工作
 one_liner: 关于“Recipe + Runtime”环境合成范式的小红书讨论（原短链 404，仅保留背景整理）。
 links:

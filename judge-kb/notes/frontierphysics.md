@@ -3,7 +3,10 @@ title: 'FrontierPhysics: Evaluating Agents for End-to-End Physics Research'
 short_name: FrontierPhysics
 year: 2026
 authors: BenchFlow, UC Berkeley, Caltech, Harvard, UW, Stanford et al. (Bingran You, Wenjun Ke, Ria Rosenauer, Bo Liu, Gerbrand Ceder, Hartmut Haeffner et al.)
-topic: calibration
+tags:
+- Judge 校准与对齐
+- 开放域与交付物评审
+- Rubric 设计
 category: 15-Math-Physics-Benchmark
 one_liner: 结合确定性检验与 Agent-as-Judge 门控，经 168 次审计、33 篇原稿 96.2% 校准与跨模型重评。
 links:

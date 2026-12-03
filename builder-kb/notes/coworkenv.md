@@ -3,7 +3,10 @@ title: 'CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Ag
 short_name: CoworkEnv
 year: 2026
 authors: HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
+- 自动造题闭环
+- 行为探针与筛选
 category: 07-Cowork-和多轮交互-Benchmark
 one_liner: 能力驱动的 12 服务 Harbor 环境合成框架，同一套环境同时支撑 SFT 与在线 RL 训练。
 links:

@@ -3,7 +3,10 @@ title: 'WideSearch: Benchmarking Agentic Broad Info-Seeking'
 short_name: WideSearch
 year: 2025
 authors: Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)
-topic: difficulty-scaling
+tags:
+- 检索语料构建
+- 真实轨迹挖矿
+- 难度与抗饱和
 category: 12-知识检索-Benchmark
 one_liner: 单题平均 44 网页、上千单元格的宽搜索表格基准，SOTA 整表成功率仍不足 5.1%。
 links:

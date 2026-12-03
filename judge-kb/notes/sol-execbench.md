@@ -3,7 +3,9 @@ title: 'SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Ag
 short_name: SOL-ExecBench
 year: 2026
 authors: Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)
-topic: rule-based-quality
+tags:
+- 性能与抗饱和指标
+- 反作弊与隔离
 category: 09-Infra-Benchmark
 one_liner: 用硬件光速上界 SOL Score 替代相对加速比，并基于 589 例真实作弊构建工业级防作弊沙箱。
 links:

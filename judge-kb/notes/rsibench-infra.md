@@ -3,7 +3,10 @@ title: 'RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructur
 short_name: RSIBench-Infra
 year: 2026
 authors: Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)
-topic: rule-based-quality
+tags:
+- 反作弊与隔离
+- 性能与抗饱和指标
+- 可解性与判分器自检
 category: 09-Infra-Benchmark
 one_liner: 20 个生产级推理/训练系统任务，用 OCI 镜像层三作业隔离、正负控训练门控与系统级 SOL 评分。
 links:

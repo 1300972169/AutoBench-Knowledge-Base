@@ -3,7 +3,8 @@ title: 'gBench: Performance and Capability Benchmarks for Open Models'
 short_name: gBench
 year: 2026
 authors: Google DeepMind (Luciano Martins, Frank Li)
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
 category: 19-Auto-Benchmark-相关工作
 one_liner: 面向多套件与长程 Agent 的工程化评测运行时，含进度心跳中继与无密钥泄漏沙箱架构。
 links:

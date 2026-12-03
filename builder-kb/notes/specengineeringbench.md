@@ -3,7 +3,9 @@ title: 'SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specificati
 short_name: SpecEngineeringBench
 year: 2026
 authors: TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)
-topic: task-framing
+tags:
+- 任务设计
+- 真值与参考解
 category: 06-Code-Benchmark
 one_liner: 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
 links:

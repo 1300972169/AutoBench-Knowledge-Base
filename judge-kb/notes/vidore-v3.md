@@ -3,7 +3,9 @@ title: 'ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation 
 short_name: ViDoRe V3
 year: 2026
 authors: António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)
-topic: question
+tags:
+- 题目真实性与去泄漏
+- Judge 校准与对齐
 category: 12-知识检索-Benchmark
 one_liner: 多模态企业 RAG 基准，用 6-LLM 闭卷分层、高召回预筛与 5 次重复稳定性压测校准裁判。
 links:

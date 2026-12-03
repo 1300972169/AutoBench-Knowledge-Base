@@ -3,7 +3,9 @@ title: '(auto)²-research: SoTA on Karpathy''s NanoChat Benchmark'
 short_name: AutoAutoResearch (rekursiv.ai)
 year: 2026
 authors: rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)
-topic: probe-filtering
+tags:
+- 多智能体与实验编排
+- 自动造题闭环
 category: 20-AutoResearch-相关工作
 one_liner: 开源多智能体实验框架（Trackinizer + Configgle + sagent），3 天跑 6,164 场实验刷新 NanoChat。
 links:

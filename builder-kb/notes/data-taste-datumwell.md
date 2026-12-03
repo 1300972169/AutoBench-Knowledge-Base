@@ -3,7 +3,8 @@ title: 什么是好的数据 Taste? (Allen @ DatumWell)
 short_name: 数据 Taste (DatumWell)
 year: 2026
 authors: Allen (@allen_datumwell, DatumWell Founder)
-topic: task-framing
+tags:
+- 任务设计
 category: 21-数据合成相关工作
 one_liner: DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
 links:

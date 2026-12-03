@@ -3,7 +3,10 @@ title: 'FrontierCode 2.0: Evaluating Coding Agents Against Production Code Merge
 short_name: FrontierCode 2.0
 year: 2026
 authors: The Cognition Team
-topic: rubric
+tags:
+- Rubric 设计
+- 反作弊与隔离
+- Judge 校准与对齐
 category: 06-Code-Benchmark
 one_liner: 以六类混合裁判、Blocker 硬门控、Hack Report 校准与联网防作弊扫描实现 Tech-Lead 级判分。
 links:

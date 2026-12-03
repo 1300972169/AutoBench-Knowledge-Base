@@ -3,7 +3,10 @@ title: 'FrontierCode 2.0: Evaluating Coding Agents Against Production Code Merge
 short_name: FrontierCode 2.0
 year: 2026
 authors: The Cognition Team
-topic: task-framing
+tags:
+- 任务设计
+- 真实轨迹挖矿
+- 难度与抗饱和
 category: 06-Code-Benchmark
 one_liner: 20+ 开源维护者构建的 132 题生产代码可合并性基准，以精简欠规格指令与 80% 改写参考解防饱和。
 links:

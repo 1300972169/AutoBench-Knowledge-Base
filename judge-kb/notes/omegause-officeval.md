@@ -3,7 +3,10 @@ title: 'OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite
 short_name: OmegaUse-OfficeVal
 year: 2026
 authors: Baidu Inc. Agent Frontier Team (Jingbo Zhou, Yusai Zhao, Hua Wu et al.)
-topic: rubric
+tags:
+- Rubric 设计
+- 确定性验证
+- 开放域与交付物评审
 category: 07-Cowork-和多轮交互-Benchmark
 one_liner: 100 题办公基准，以可用性硬熔断、对称返工负权与工时/市场价加权构建纯代码判分器。
 links:

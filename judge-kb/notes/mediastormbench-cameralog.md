@@ -3,7 +3,9 @@ title: 'MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera''s Lo
 short_name: MediaStormBench-CameraLog
 year: 2026
 authors: MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)
-topic: question
+tags:
+- 题目真实性与去泄漏
+- 反作弊与隔离
 category: 22-多模态与影视媒体-Benchmark
 one_liner: 影视 Log 曲线识别基准，用缺选项拒答与跨机身解耦探针检验模型是否真看懂画面。
 links:

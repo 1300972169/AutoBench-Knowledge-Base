@@ -3,7 +3,10 @@ title: 'GDPx: Measuring Frontier Model Capabilities Across the Most Valuable Dom
 short_name: GDPx (SemiAnalysis)
 year: 2026
 authors: SemiAnalysis (Max Kan, Andrew Megalaa, Dylan Patel) & 14 Specialized Data Partners
-topic: rule-based-quality
+tags:
+- 反作弊与隔离
+- 可解性与判分器自检
+- 确定性验证
 category: 08-Long-Horizon-Benchmark
 one_liner: 以首轮一次性通过 Agentic QA 防刷检，并汇集 11 域防作弊确定性/扰动/统计/对齐判分体系。
 links:

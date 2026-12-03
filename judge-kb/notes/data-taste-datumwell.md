@@ -3,7 +3,9 @@ title: 什么是好的数据 Taste? (Allen @ DatumWell)
 short_name: 数据 Taste (DatumWell)
 year: 2026
 authors: Allen (@allen_datumwell, DatumWell Founder)
-topic: question
+tags:
+- 题目真实性与去泄漏
+- Rubric 设计
 category: 21-数据合成相关工作
 one_liner: DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
 links:

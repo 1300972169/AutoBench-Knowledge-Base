@@ -3,7 +3,9 @@ title: 'BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking W
 short_name: BankerToolBench
 year: 2026
 authors: Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)
-topic: task-framing
+tags:
+- 任务设计
+- 沙箱与 Runtime
 category: 01-财务-Benchmark
 one_liner: 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
 links:

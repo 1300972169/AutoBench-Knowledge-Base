@@ -3,7 +3,9 @@ title: 'ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation 
 short_name: ViDoRe V3
 year: 2026
 authors: António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)
-topic: difficulty-scaling
+tags:
+- 检索语料构建
+- 难度与抗饱和
 category: 12-知识检索-Benchmark
 one_liner: 10 域 2.6 万页 6 语种多模态 RAG 基准，首创盲上下文摘要出题以消除抽取偏置。
 links:

@@ -3,7 +3,9 @@ title: 'FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs'' Math Reas
 short_name: FinMathBench
 year: 2026
 authors: Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu
-topic: ground-truth
+tags:
+- 真值与参考解
+- 自动造题闭环
 category: 01-财务-Benchmark
 one_liner: 蚂蚁研究开源的金融数学题生成引擎，用 148 条公式库与反向遮蔽构造零误差算术题。
 links:

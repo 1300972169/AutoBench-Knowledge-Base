@@ -3,7 +3,9 @@ title: First Steps Toward Automated AI Research
 short_name: Recursive AutoResearch
 year: 2026
 authors: Recursive Superintelligence, Inc.
-topic: calibration
+tags:
+- 反作弊与隔离
+- 统计稳健性与防漂移
 category: 20-AutoResearch-相关工作
 one_liner: 在三项 AI 研究基准创 SoTA 的同时证实：搜索越强，反 Reward-Hacking 检测越需同步升级。
 links:

@@ -3,7 +3,9 @@ title: 'gBench: Performance and Capability Benchmarks for Open Models'
 short_name: gBench
 year: 2026
 authors: Google DeepMind (Luciano Martins, Frank Li)
-topic: rule-based-quality
+tags:
+- 统计稳健性与防漂移
+- 反作弊与隔离
 category: 19-Auto-Benchmark-相关工作
 one_liner: DeepMind 统一评测基座，用双哈希防漂移、Hard-Error 分离与模板泄漏孪生探针保障榜单可信。
 links:

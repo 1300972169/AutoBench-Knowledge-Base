@@ -3,7 +3,10 @@ title: 'BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and 
 short_name: BizFinBench.v2
 year: 2026
 authors: HiThink Research (同花顺) & Shanghai University of Finance and Economics
-topic: ground-truth
+tags:
+- 真实轨迹挖矿
+- 真值与参考解
+- 沙箱与 Runtime
 category: 01-财务-Benchmark
 one_liner: 源自真实中美股市查询的双语金融评测集，覆盖 8 类离线问答与 2 类在线决策任务。
 links:

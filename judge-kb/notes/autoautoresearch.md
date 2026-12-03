@@ -3,7 +3,9 @@ title: '(auto)²-research: SoTA on Karpathy''s NanoChat Benchmark'
 short_name: AutoAutoResearch (rekursiv.ai)
 year: 2026
 authors: rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)
-topic: calibration
+tags:
+- 统计稳健性与防漂移
+- 确定性验证
 category: 20-AutoResearch-相关工作
 one_liner: 多智能体自主研究系统，用认识论图库留存负结果，并警示继承配方会混淆真实增益。
 links:

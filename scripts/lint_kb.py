@@ -14,7 +14,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = REPO_ROOT / "Material-Collection"
 
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+NOTE_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9.-]*\.md$")
 EXP_NAME_RE = re.compile(r"^[a-z0-9-]+_(\d{4}-\d{2}-\d{2})_[a-z0-9]{4}\.md$")
+VALID_LINK_KEYS = {"paper", "code", "blog", "dataset", "social"}
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | None]:
@@ -105,10 +107,19 @@ def main() -> int:
                 else:
                     jnote_count += 1
 
-                for req in ("title", "short_name", "topic", "category", "one_liner"):
+                if not NOTE_NAME_RE.match(md_path.name):
+                    errors.append(f"[NAMING] {rel}: note filename must use lowercase letters, digits, hyphens, or dots")
+
+                for req in ("title", "short_name", "category", "one_liner"):
                     val = meta.get(req)
                     if not isinstance(val, str) or not val.strip():
                         errors.append(f"[SCHEMA] {rel}: missing non-empty '{req}'")
+
+                tags = meta.get("tags")
+                if not isinstance(tags, list) or not tags or not all(isinstance(t, str) and t.strip() for t in tags):
+                    errors.append(f"[SCHEMA] {rel}: 'tags' must be a non-empty list of strings")
+                elif len({t.strip() for t in tags}) != len(tags):
+                    errors.append(f"[SCHEMA] {rel}: duplicate entries in 'tags'")
 
                 cat = str(meta.get("category") or "").strip()
                 if cat and not (RAW_ROOT / f"{cat}.md").exists():
@@ -120,6 +131,8 @@ def main() -> int:
                         errors.append(f"[SCHEMA] {rel}: 'links' must be a mapping")
                     else:
                         for lk, lv in links.items():
+                            if lk not in VALID_LINK_KEYS:
+                                errors.append(f"[SCHEMA] {rel}: unsupported links key '{lk}' (allowed: {', '.join(sorted(VALID_LINK_KEYS))})")
                             if not isinstance(lv, str) or not lv.strip().startswith(("http://", "https://")):
                                 errors.append(f"[SCHEMA] {rel}: invalid URL in links.{lk}")
 

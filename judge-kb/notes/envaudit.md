@@ -3,7 +3,9 @@ title: 'EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environment
 short_name: EnvAudit
 year: 2026
 authors: Shreshth Rajan (Harvard)
-topic: rule-based-quality
+tags:
+- 反作弊与隔离
+- 可解性与判分器自检
 category: 19-Auto-Benchmark-相关工作
 one_liner: 揭示 SWE-bench 28.5% 作弊漏洞与 LLM 测试 61.9% 缺陷率，用金标准门控与变异测试验判分器。
 links:

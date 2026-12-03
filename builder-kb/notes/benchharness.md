@@ -3,7 +3,10 @@ title: 'BenchHarness: Benchmark Everything Everywhere All at Once'
 short_name: BenchHarness
 year: 2026
 authors: CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)
-topic: task-framing
+tags:
+- 自动造题闭环
+- 任务设计
+- 难度与抗饱和
 category: 19-Auto-Benchmark-相关工作
 one_liner: 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
 links:

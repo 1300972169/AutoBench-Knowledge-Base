@@ -3,7 +3,10 @@ title: 'GDPx: Measuring Frontier Model Capabilities Across the Most Valuable Dom
 short_name: GDPx (SemiAnalysis)
 year: 2026
 authors: SemiAnalysis (Max Kan, Andrew Megalaa, Dylan Patel) & 14 Specialized Data Partners
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
+- 任务设计
+- 难度与抗饱和
 category: 08-Long-Horizon-Benchmark
 one_liner: 联合 14 家垂直环境厂商构建的 11 域 206 题长程基准，以高 ROI 真实仿真环境替代单轮无环境问答。
 links:

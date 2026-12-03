@@ -3,7 +3,9 @@ title: 'SpecEngineeringBench: Evaluating Coding Agents as Autonomous Specificati
 short_name: SpecEngineeringBench
 year: 2026
 authors: TokenWave AI, University of Tokyo et al. (Xingjian Wang, Jiaheng Liu, Ge Zhang et al.)
-topic: question
+tags:
+- 题目真实性与去泄漏
+- 可解性与判分器自检
 category: 06-Code-Benchmark
 one_liner: 揭示高测试通过率/覆盖率与真实缺陷检出率严重脱钩（67.4% 测试直接把错代码当真值）。
 links:

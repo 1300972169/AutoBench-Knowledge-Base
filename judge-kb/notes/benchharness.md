@@ -3,7 +3,9 @@ title: 'BenchHarness: Benchmark Everything Everywhere All at Once'
 short_name: BenchHarness
 year: 2026
 authors: CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)
-topic: solvability
+tags:
+- 可解性与判分器自检
+- 题目真实性与去泄漏
 category: 19-Auto-Benchmark-相关工作
 one_liner: 多模态自动造题框架，在 16 套基准上达 98.2% 人工核验正确率，并前置验真错题。
 links:

@@ -3,7 +3,9 @@ title: 'BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and 
 short_name: BizFinBench.v2
 year: 2026
 authors: HiThink Research (同花顺) & Shanghai University of Finance and Economics
-topic: question
+tags:
+- 确定性验证
+- 题目真实性与去泄漏
 category: 01-财务-Benchmark
 one_liner: 28,860 题中美金融基准，采用全规则判分与含滑点手续费的实时模拟盘评估。
 links:

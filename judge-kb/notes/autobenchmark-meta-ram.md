@@ -3,7 +3,9 @@ title: 'AutoBenchmark: benchmark creation & the role of humans (Meta RAM)'
 short_name: AutoBenchmark (Meta RAM)
 year: 2026
 authors: Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)
-topic: question
+tags:
+- 题目真实性与去泄漏
+- Judge 校准与对齐
 category: 19-Auto-Benchmark-相关工作
 one_liner: Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
 links:

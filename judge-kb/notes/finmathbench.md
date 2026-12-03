@@ -3,7 +3,9 @@ title: 'FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs'' Math Reas
 short_name: FinMathBench
 year: 2026
 authors: Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu
-topic: solvability
+tags:
+- 可解性与判分器自检
+- 确定性验证
 category: 01-财务-Benchmark
 one_liner: 金融数学题库生成器的 6 道生成期可计算性与格式硬校验规则。
 links:

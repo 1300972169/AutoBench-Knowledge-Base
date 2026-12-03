@@ -3,7 +3,9 @@ title: Training Software Engineering Agents and Verifiers with SWE-Gym
 short_name: SWE-Gym
 year: 2025
 authors: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)
-topic: rule-based-quality
+tags:
+- 反作弊与隔离
+- 确定性验证
 category: 06-Code-Benchmark
 one_liner: 真实仓库级 SWE 环境，展示 ORM Verifier 推理扩展能力，并警示 Git 历史泄漏作弊风险。
 links:

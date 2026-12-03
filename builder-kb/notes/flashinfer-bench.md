@@ -3,7 +3,9 @@ title: 'FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems'
 short_name: FlashInfer-Bench
 year: 2026
 authors: Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
+- 真实轨迹挖矿
 category: 09-Infra-Benchmark
 one_liner: 定义 FlashInfer Trace 四元组协议，通过 apply() 将生成算子零侵入接入 SGLang/vLLM 实测。
 links:

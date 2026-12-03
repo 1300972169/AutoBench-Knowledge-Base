@@ -3,7 +3,10 @@ title: 'FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Pr
 short_name: FrontierCowork
 year: 2026
 authors: Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)
-topic: question
+tags:
+- 可解性与判分器自检
+- 开放域与交付物评审
+- 题目真实性与去泄漏
 category: 07-Cowork-和多轮交互-Benchmark
 one_liner: 120 题 6 域专业工作基准，采用 Excel 原地改数重算与独立盲审验证真实交付物。
 links:

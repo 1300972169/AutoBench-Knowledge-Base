@@ -3,7 +3,9 @@ title: 'MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation'
 short_name: MultiKernelBench
 year: 2025
 authors: Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (南京大学; 浙江大学)
-topic: rule-based-quality
+tags:
+- 反作弊与隔离
+- 确定性验证
 category: 09-Infra-Benchmark
 one_liner: 覆盖 GPU/NPU/TPU 的 285 题跨平台算子基准，结合 AST 白黑名单检测防调包作弊。
 links:

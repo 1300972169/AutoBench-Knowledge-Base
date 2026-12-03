@@ -3,7 +3,9 @@ title: 'WideSearch: Benchmarking Agentic Broad Info-Seeking'
 short_name: WideSearch
 year: 2025
 authors: Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)
-topic: rubric
+tags:
+- Rubric 设计
+- Judge 校准与对齐
 category: 12-知识检索-Benchmark
 one_liner: 200 题宽表查全基准，用主键语义对齐与列级混合评分，逐题校准至人机一致率 >95%。
 links:

@@ -3,7 +3,10 @@ title: 'Embodied First Exam: A Unified Evaluation Framework for Coding Agents in
 short_name: Embodied First Exam
 year: 2026
 authors: Northwestern, CMU, UC Berkeley, UW, Stanford, UNC, TAMU, UT Austin (Kangrui Wang, Qineng Wang, Changhe Chen, Guanya Shi, Ruohan Zhang, Manling Li et al.)
-topic: rule-based-quality
+tags:
+- 反作弊与隔离
+- 可解性与判分器自检
+- 确定性验证
 category: 23-具身智能与机器人-Benchmark
 one_liner: 入库前红队攻防验判分器、HTTP 服务隔离与稳定窗口防瞬态误判，量化 Harness 最高 12pp 偏差。
 links:

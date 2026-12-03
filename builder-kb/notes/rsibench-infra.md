@@ -3,7 +3,9 @@ title: 'RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructur
 short_name: RSIBench-Infra
 year: 2026
 authors: Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
+- 难度与抗饱和
 category: 09-Infra-Benchmark
 one_liner: 面向最高 32 卡集群与多模态模型的跨栈系统优化基准，附 5 题单卡 Lite 轻量版。
 links:

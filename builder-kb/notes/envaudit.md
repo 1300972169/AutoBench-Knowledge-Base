@@ -3,7 +3,9 @@ title: 'EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environment
 short_name: EnvAudit
 year: 2026
 authors: Shreshth Rajan (Harvard)
-topic: probe-filtering
+tags:
+- 行为探针与筛选
+- 沙箱与 Runtime
 category: 19-Auto-Benchmark-相关工作
 one_liner: 自动化审计与加固 RL/代码评测环境的工具链，以双模式作弊探针排查坏题与坏环境。
 links:

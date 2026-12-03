@@ -3,7 +3,9 @@ title: 'DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agent
 short_name: DeepSearchQA
 year: 2026
 authors: Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)
-topic: rubric
+tags:
+- Rubric 设计
+- 反作弊与隔离
 category: 12-知识检索-Benchmark
 one_liner: 900 题多步查全基准，用集合 F1 与独立“多余答案”状态识别模型撒大网对冲行为。
 links:

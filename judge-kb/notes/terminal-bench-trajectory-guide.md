@@ -3,7 +3,9 @@ title: 大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-
 short_name: 大bench时代生存指南 (JamesZhu1102)
 year: 2026
 authors: James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)
-topic: rule-based-quality
+tags:
+- 可解性与判分器自检
+- 题目真实性与去泄漏
 category: 19-Auto-Benchmark-相关工作
 one_liner: 强调判分器须过“破坏参考解防漏判 + 盲解防误判”双向体检（原 X 帖受限，二手交叉整理）。
 links:

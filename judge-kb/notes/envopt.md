@@ -3,7 +3,10 @@ title: 'EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training'
 short_name: EnvOpt
 year: 2026
 authors: Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)
-topic: calibration
+tags:
+- 确定性验证
+- 可解性与判分器自检
+- Judge 校准与对齐
 category: 21-数据合成相关工作
 one_liner: 微软 AgentOpt 环境闭环中的状态优先 Checker、零免费分 Guard 与白盒契约验收体系。
 links:

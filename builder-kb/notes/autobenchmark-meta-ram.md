@@ -3,7 +3,10 @@ title: 'AutoBenchmark: benchmark creation & the role of humans (Meta RAM)'
 short_name: AutoBenchmark (Meta RAM)
 year: 2026
 authors: Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)
-topic: task-framing
+tags:
+- 自动造题闭环
+- 任务设计
+- 难度与抗饱和
 category: 19-Auto-Benchmark-相关工作
 one_liner: Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
 links:

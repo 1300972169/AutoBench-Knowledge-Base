@@ -3,7 +3,9 @@ title: 'CoworkEnv: Synthesizing Training Environments for Long-Horizon Cowork Ag
 short_name: CoworkEnv
 year: 2026
 authors: HKUST (KnowComp), CUHK, HKBU (Zhongwei Xie, Zhaowei Wang, Yangqiu Song et al.)
-topic: solvability
+tags:
+- 可解性与判分器自检
+- 确定性验证
 category: 07-Cowork-和多轮交互-Benchmark
 one_liner: 多服务 Cowork 合成环境，用三联判分门控与教师三桶过滤保证任务可解与判准一致。
 links:

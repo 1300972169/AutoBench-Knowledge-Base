@@ -3,7 +3,9 @@ title: 'FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems'
 short_name: FlashInfer-Bench
 year: 2026
 authors: Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)
-topic: rule-based-quality
+tags:
+- 反作弊与隔离
+- 确定性验证
 category: 09-Infra-Benchmark
 one_liner: 基于真实 LLM 推理 Trace 的 Kernel 基准，提供三态数值校验与双模 CUDA 进程隔离。
 links:

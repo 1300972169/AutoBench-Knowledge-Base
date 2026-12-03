@@ -3,7 +3,9 @@ title: 'EvoCowork: A Benchmark for Real-World Office Tasks'
 short_name: EvoCowork
 year: 2026
 authors: PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
+- 难度与抗饱和
 category: 07-Cowork-和多轮交互-Benchmark
 one_liner: 240 题四模态 Harbor 办公基准，揭示单模态进化增益难以直接迁移到跨文件协同任务。
 links:

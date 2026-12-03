@@ -3,7 +3,9 @@ title: 'MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera''s Lo
 short_name: MediaStormBench-CameraLog
 year: 2026
 authors: MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)
-topic: ground-truth
+tags:
+- 真值与参考解
+- 难度与抗饱和
 category: 22-多模态与影视媒体-Benchmark
 one_liner: 影视飓风实战基准，由单一厂商公式代码库同步派生正负样本、合成色卡与解析基线。
 links:

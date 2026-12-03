@@ -3,7 +3,8 @@ title: 'Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards'
 short_name: Soft-SVeRL (Cohere Labs)
 year: 2026
 authors: Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)
-topic: ground-truth
+tags:
+- 真值与参考解
 category: 19-Auto-Benchmark-相关工作
 one_liner: 用离线原子 Checklist 软奖励替代严格二元判分，并借保守 Replay 稳定自验证 RL 训练。
 links:

@@ -3,7 +3,10 @@ title: 'AgenticRL-Bench: Can Agents Do Agentic RL?'
 short_name: AgenticRL-Bench
 year: 2026
 authors: The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)
-topic: probe-filtering
+tags:
+- 真实轨迹挖矿
+- 沙箱与 Runtime
+- 行为探针与筛选
 category: 17-Auto-Research-Benchmark
 one_liner: 基于真实 Agentic-RL 故障与训练任务构建的 22 题 Harbor 基准，含难度校准与去等待噪声方法。
 links:

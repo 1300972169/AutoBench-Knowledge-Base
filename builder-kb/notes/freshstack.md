@@ -3,7 +3,9 @@ title: 'FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Te
 short_name: FreshStack
 year: 2025
 authors: Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)
-topic: ground-truth
+tags:
+- 检索语料构建
+- 真值与参考解
 category: 12-知识检索-Benchmark
 one_liner: 面向新兴技术域的自动 RAG 造题方案，用 GitHub 固定快照与多检索器池化将成本压至约 270 美元。
 links:

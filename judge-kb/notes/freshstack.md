@@ -3,7 +3,9 @@ title: 'FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Te
 short_name: FreshStack
 year: 2025
 authors: Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)
-topic: solvability
+tags:
+- Rubric 设计
+- 可解性与判分器自检
 category: 12-知识检索-Benchmark
 one_liner: 用 Grading-Notes 拆解原子要点并剔除含未支撑要点题，结合覆盖度与严格准确度评测 RAG。
 links:

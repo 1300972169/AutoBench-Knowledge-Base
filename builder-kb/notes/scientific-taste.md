@@ -3,7 +3,9 @@ title: AI Can Learn Scientific Taste
 short_name: Scientific Taste (RLCF)
 year: 2026
 authors: Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)
-topic: probe-filtering
+tags:
+- 多智能体与实验编排
+- 行为探针与筛选
 category: 20-AutoResearch-相关工作
 one_liner: 以同领域同期引用偏序与同作者去混淆筛选偏好数据，并用对比式 GRPO 提升研究立意。
 links:

@@ -3,7 +3,10 @@ title: 'KernelBench: Can LLMs Write Efficient GPU Kernels?'
 short_name: KernelBench
 year: 2025
 authors: Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)
-topic: rule-based-quality
+tags:
+- 性能与抗饱和指标
+- 反作弊与隔离
+- 确定性验证
 category: 09-Infra-Benchmark
 one_liner: 250 题 GPU Kernel 基准，确立可执行 Oracle、可调加速阈值 fast_p 与静态防作弊检查。
 links:

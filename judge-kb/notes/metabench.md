@@ -3,7 +3,8 @@ title: 'metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Langua
 short_name: metabench
 year: 2025
 authors: Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)
-topic: calibration
+tags:
+- 统计稳健性与防漂移
 category: 19-Auto-Benchmark-相关工作
 one_liner: 用 1D-IRT 与 Fisher 信息把 2.8 万题压至 <3%（858 题），以 0.58% RMSE 高保真还原总榜。
 links:

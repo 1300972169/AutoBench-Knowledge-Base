@@ -3,7 +3,9 @@ title: 'BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep S
 short_name: BrowseComp-Plus
 year: 2026
 authors: Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)
-topic: ground-truth
+tags:
+- 检索语料构建
+- 真值与参考解
 category: 12-知识检索-Benchmark
 one_liner: 10 万篇固定网页快照 + 困难负例语料构造范式，保障深度搜索基准长期可复现。
 links:

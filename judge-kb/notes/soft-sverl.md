@@ -3,7 +3,9 @@ title: 'Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards'
 short_name: Soft-SVeRL (Cohere Labs)
 year: 2026
 authors: Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)
-topic: rubric
+tags:
+- Rubric 设计
+- Judge 校准与对齐
 category: 19-Auto-Benchmark-相关工作
 one_liner: 理论刻画原子 Checklist 的偏差-方差权衡，揭示同源自裁判必然触发 Always-Yes 坍塌。
 links:

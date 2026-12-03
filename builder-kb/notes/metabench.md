@@ -3,7 +3,9 @@ title: 'metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Langua
 short_name: metabench
 year: 2025
 authors: Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)
-topic: probe-filtering
+tags:
+- 行为探针与筛选
+- 难度与抗饱和
 category: 19-Auto-Benchmark-相关工作
 one_liner: 基于 6,875 个模型作答构建的稀疏评测选点方法，配互斥 A/B 双集与选项置换防记忆。
 links:

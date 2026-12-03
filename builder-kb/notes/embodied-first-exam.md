@@ -3,7 +3,9 @@ title: 'Embodied First Exam: A Unified Evaluation Framework for Coding Agents in
 short_name: Embodied First Exam
 year: 2026
 authors: Northwestern, CMU, UC Berkeley, UW, Stanford, UNC, TAMU, UT Austin (Kangrui Wang, Qineng Wang, Changhe Chen, Guanya Shi, Ruohan Zhang, Manling Li et al.)
-topic: env-runtime
+tags:
+- 沙箱与 Runtime
+- 难度与抗饱和
 category: 23-具身智能与机器人-Benchmark
 one_liner: 覆盖 35 套件 47 机器人 1,156 题的 Harbor 具身统一框架，以三档物理约束评测编码智能体控制边界。
 links:

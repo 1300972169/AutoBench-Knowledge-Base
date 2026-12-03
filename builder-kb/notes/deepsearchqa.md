@@ -3,7 +3,10 @@ title: 'DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agent
 short_name: DeepSearchQA
 year: 2026
 authors: Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)
-topic: ground-truth
+tags:
+- 检索语料构建
+- 真值与参考解
+- 难度与抗饱和
 category: 12-知识检索-Benchmark
 one_liner: Google DeepMind 构造的 17 域时间锚定因果链查全题集，65% 为多元素集合答案。
 links:

@@ -3,7 +3,9 @@ title: 'KernelBench: Can LLMs Write Efficient GPU Kernels?'
 short_name: KernelBench
 year: 2025
 authors: Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)
-topic: difficulty-scaling
+tags:
+- 难度与抗饱和
+- 沙箱与 Runtime
 category: 09-Infra-Benchmark
 one_liner: 按 4 级难度组织 PyTorch 到 GPU Kernel 的优化任务，支持基于执行反馈的多轮迭代。
 links:

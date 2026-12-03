@@ -3,7 +3,9 @@ title: 'TritonBench: Benchmarking Large Language Model Capabilities for Generati
 short_name: TritonBench
 year: 2025
 authors: Jianling Li, Shangzhan Li, Zhenye Gao, Qi Shi, Yuxuan Li, Zefan Wang, Jiacheng Huang, Haojie Wang, Jianrong Wang, Xu Han, Zhiyuan Liu, Maosong Sun (清华大学; 天津大学; 哈尔滨工业大学; 香港科技大学(广州))
-topic: solvability
+tags:
+- 性能与抗饱和指标
+- 确定性验证
 category: 09-Infra-Benchmark
 one_liner: Triton 算子双通道基准，引入多分支正确性检验与硬件峰值 GPU Efficiency 指标。
 links:

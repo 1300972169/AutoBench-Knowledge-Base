@@ -3,7 +3,9 @@ title: First Steps Toward Automated AI Research
 short_name: Recursive AutoResearch
 year: 2026
 authors: Recursive Superintelligence, Inc.
-topic: probe-filtering
+tags:
+- 多智能体与实验编排
+- 难度与抗饱和
 category: 20-AutoResearch-相关工作
 one_liner: 并行多线自动化 AI 研究系统，总结了三项适合自动化研究迭代的基准选型标准。
 links:

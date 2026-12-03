@@ -3,7 +3,10 @@ title: 'SOL-ExecBench: Speed-of-Light Benchmarking for Real-World GPU Kernels Ag
 short_name: SOL-ExecBench
 year: 2026
 authors: Edward Lin, Sahil Modi, Siva Kumar Sastry Hari, Qijing Huang, Zhifan Ye, ..., Tianqi Chen, Vinod Grover, Eric Chung, Luis Ceze, Christos Kozyrakis, Humphrey Shi (NVIDIA)
-topic: difficulty-scaling
+tags:
+- 难度与抗饱和
+- 行为探针与筛选
+- 沙箱与 Runtime
 category: 09-Infra-Benchmark
 one_liner: 从 124 个前沿模型分层抽取 235 个 B200 算子任务，用对抗 Agent 探针排雷规格漏洞。
 links:

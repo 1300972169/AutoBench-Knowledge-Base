@@ -3,7 +3,9 @@ title: 大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-
 short_name: 大bench时代生存指南 (JamesZhu1102)
 year: 2026
 authors: James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)
-topic: task-framing
+tags:
+- 真实轨迹挖矿
+- 任务设计
 category: 19-Auto-Benchmark-相关工作
 one_liner: 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
 links:

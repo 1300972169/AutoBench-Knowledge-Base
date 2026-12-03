@@ -3,7 +3,10 @@ title: 'BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking W
 short_name: BankerToolBench
 year: 2026
 authors: Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)
-topic: rubric
+tags:
+- Rubric 设计
+- 开放域与交付物评审
+- Judge 校准与对齐
 category: 01-财务-Benchmark
 one_liner: 100 项投行多文件任务，配备专家加权 Rubric 与沙箱裁判 Gandalf，一致率超人类标注者。
 links:

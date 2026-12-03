@@ -3,7 +3,9 @@ title: 'FrontierPhysics: Evaluating Agents for End-to-End Physics Research'
 short_name: FrontierPhysics
 year: 2026
 authors: BenchFlow, UC Berkeley, Caltech, Harvard, UW, Stanford et al. (Bingran You, Wenjun Ke, Ria Rosenauer, Bo Liu, Gerbrand Ceder, Hartmut Haeffner et al.)
-topic: task-framing
+tags:
+- 任务设计
+- 行为探针与筛选
 category: 15-Math-Physics-Benchmark
 one_liner: 42 位物理研究者基于本人原研项目构建的 56 题端到端科研基准，经 182→56 专家双审漏斗筛选。
 links:

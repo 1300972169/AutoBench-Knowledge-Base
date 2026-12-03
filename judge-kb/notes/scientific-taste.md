@@ -3,7 +3,9 @@ title: AI Can Learn Scientific Taste
 short_name: Scientific Taste (RLCF)
 year: 2026
 authors: Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)
-topic: calibration
+tags:
+- Judge 校准与对齐
+- 题目真实性与去泄漏
 category: 20-AutoResearch-相关工作
 one_liner: 用 72 万对引用偏序训练 Scientific Judge，跨时间与学科泛化，强调双序互换一致率。
 links:

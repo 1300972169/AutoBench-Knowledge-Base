@@ -3,7 +3,9 @@ title: 'OmegaUse-OfficeVal: Benchmarking LLM Agents on Long-Horizon Office-Suite
 short_name: OmegaUse-OfficeVal
 year: 2026
 authors: Baidu Inc. Agent Frontier Team (Jingbo Zhou, Yusai Zhao, Hua Wu et al.)
-topic: task-framing
+tags:
+- 任务设计
+- 难度与抗饱和
 category: 07-Cowork-和多轮交互-Benchmark
 one_liner: 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
 links:

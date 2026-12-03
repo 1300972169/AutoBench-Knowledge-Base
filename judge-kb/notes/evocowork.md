@@ -3,7 +3,10 @@ title: 'EvoCowork: A Benchmark for Real-World Office Tasks'
 short_name: EvoCowork
 year: 2026
 authors: PKU (OpenDCAI), SYSU, SJTU, MUC, Beihang, USTC (Zhou Liu, Xingyan Chen, Wentao Zhang et al.)
-topic: rubric
+tags:
+- 可解性与判分器自检
+- 开放域与交付物评审
+- Judge 校准与对齐
 category: 07-Cowork-和多轮交互-Benchmark
 one_liner: 240 题 Office 交付物基准，发现白盒代码检查与盲审人工误差在四模态上排序完全相反。
 links:

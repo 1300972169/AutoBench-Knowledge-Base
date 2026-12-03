@@ -3,7 +3,10 @@ title: 'FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Pr
 short_name: FrontierCowork
 year: 2026
 authors: Tsinghua University (Zheng Jiang, Fang Niu, Lifeng Sun et al.)
-topic: task-framing
+tags:
+- 任务设计
+- 沙箱与 Runtime
+- 难度与抗饱和
 category: 07-Cowork-和多轮交互-Benchmark
 one_liner: 涵盖 6 大专业领域 21 种任务形态的 Harbor 基准，用六道专家门禁确保挑战真实性。
 links:

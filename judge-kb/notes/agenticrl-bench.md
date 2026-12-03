@@ -3,7 +3,10 @@ title: 'AgenticRL-Bench: Can Agents Do Agentic RL?'
 short_name: AgenticRL-Bench
 year: 2026
 authors: The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)
-topic: rule-based-quality
+tags:
+- 反作弊与隔离
+- 可解性与判分器自检
+- 性能与抗饱和指标
 category: 17-Auto-Research-Benchmark
 one_liner: 22 题 Agentic-RL 基准，揭示 91% 失败尝试自称完成，附环境线索 Lint 与红队审判实践。
 links:

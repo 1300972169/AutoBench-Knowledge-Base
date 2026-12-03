@@ -3,7 +3,9 @@ title: 'BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep S
 short_name: BrowseComp-Plus
 year: 2026
 authors: Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)
-topic: solvability
+tags:
+- 题目真实性与去泄漏
+- Judge 校准与对齐
 category: 12-知识检索-Benchmark
 one_liner: 将 BrowseComp 锚定到 10 万篇人工核验固定语料，用开源 Judge 解耦推理与检索贡献。
 links:
