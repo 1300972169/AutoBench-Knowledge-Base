@@ -18,7 +18,7 @@
 
 ---
 
-## 一、各领域 Benchmark（序号 1 – 18、22）
+## 一、各领域 Benchmark
 
 | 序号 | 调研方向 |
 | :---: | :--- |
@@ -44,7 +44,7 @@
 
 ---
 
-## 二、Auto Benchmark、AutoResearch 与数据合成（序号 19 – 21）
+## 二、Auto Benchmark、AutoResearch 与数据合成
 
 | 序号 | 调研方向 |
 | :---: | :--- |

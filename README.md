@@ -9,12 +9,12 @@ AutoBench-Knowledge-Base/
 ├── builder-kb/                    # 造题与环境合成知识库
 │   ├── README.md                  # Builder KB 入口，展示实验经验列表与按主题分组的文献索引
 │   ├── experiences/               # 每次造完 Benchmark 后记录的实验经验（含更新说明与模板）
-│   └── notes/                     # 35 篇 Builder 视角阅读笔记（论文总览 + 造题经验）
+│   └── notes/                     # Builder 视角阅读笔记（论文总览 + 造题经验）
 ├── judge-kb/                      # 评测与校准知识库
 │   ├── README.md                  # Judge KB 入口，展示实验经验列表与按主题分组的文献索引
 │   ├── experiences/               # 每次评测或校准后记录的实验经验（含更新说明与模板）
-│   └── notes/                     # 35 篇 Judge 视角阅读笔记（论文总览 + 评测经验）
-├── Material-Collection/           # 原始调研清单：22 个方向的论文、Benchmark、仓库、博客与社媒链接
+│   └── notes/                     # Judge 视角阅读笔记（论文总览 + 评测经验）
+├── Material-Collection/           # 原始调研清单：各方向的论文、Benchmark、仓库、博客与社媒链接
 ├── scripts/
 │   ├── build_index.py             # 根据笔记头部元数据，自动生成并更新各级 README.md 索引
 │   └── lint_kb.py                 # 检查断链、命名格式、两库独立性与材料覆盖率
