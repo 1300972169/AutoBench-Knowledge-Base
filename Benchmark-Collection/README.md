@@ -19,7 +19,7 @@
 
 ---
 
-## 一、各领域 Benchmark 调研（序号 1 – 18）
+## 一、各领域 Benchmark 调研（序号 1 – 18、22）
 
 | 序号 | 调研方向（点击进入提交文件） | 数量 | 截止时间 | 备注 |
 | :---: | :--- | :---: | :---: | :--- |
@@ -41,6 +41,7 @@
 | 16 | [AI for Science Benchmark](./16-AI-for-Science-Benchmark.md) | 2 – 5 篇 | 12月3日 |  |
 | 17 | [Auto Research Benchmark](./17-Auto-Research-Benchmark.md) | 2 – 5 篇 | 12月3日 |  |
 | 18 | [Safety Benchmark](./18-Safety-Benchmark.md) | 2 – 5 篇 | 12月3日 |  |
+| 22 | [多模态与影视媒体 Benchmark](./22-多模态与影视媒体-Benchmark.md) | 2 – 5 篇 | 12月3日 |  |
 
 ---
 
