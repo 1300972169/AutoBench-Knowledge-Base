@@ -1,24 +1,12 @@
 # 12. 知识检索 Benchmark
 
-- **数量要求**：2 – 5 篇
-- **截止时间**：12月3日
-- **提交方式**：通过提交 PR 的方式合到本仓库来进行提交
-- **Benchmark 的质量和论文要求**（满足其一即可）：
-  - 高引用、高影响力
-  - 知名团队、大厂发布的 benchmark
-  - LLM tech report 里常用的评测 benchmark
-- **提交内容**（以下至少有一项）：
-  1. 论文链接
-  2. Tech blog 的链接
-  3. X 上介绍工作的链接
-  4. Hugging Face 链接
-  5. benchmark 的 GitHub 仓库链接
+收录标准与提交方式见 [Material-Collection/README.md](./README.md)。
 
-## 提交列表
+## 收录列表
 
 引用与 GitHub Star 统计于 2026 年 12 月 1 日。引用采用 OpenAlex 单条论文记录。Star 采用 GitHub 仓库总数，共享仓库在对应行标明范围。
 
-| 序号 | Benchmark 名称 | 论文链接 | Tech blog 的链接 | X 上介绍工作的链接 | Hugging Face 链接 | benchmark 的 GitHub 仓库链接 | 认领人 | 备注 |
+| 序号 | Benchmark 名称 | 论文链接 | Tech blog 的链接 | X 上介绍工作的链接 | Hugging Face 链接 | benchmark 的 GitHub 仓库链接 | 提交人 | 备注 |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
 | 1 | BrowseComp-Plus | [ACL 2026](https://aclanthology.org/2026.acl-long.1023/) | [作者项目页](https://texttron.github.io/BrowseComp-Plus/) | | [数据](https://huggingface.co/datasets/Tevatron/browsecomp-plus) | [评测代码](https://github.com/texttron/BrowseComp-Plus) | ZiqinAi | 滑铁卢大学、CSIRO、昆士兰大学、卡内基梅隆大学等，2025 年 8 月首次公开。给定 830 道复杂检索问题和约 10 万篇固定网页，评估短答案正确率、证据召回与搜索开销。NVIDIA 的 Nemotron 3.5 发布评测采用，Databricks KARL 和 HarnessOpt-Bench 也复用。后者在固定模型下测得起始与最佳现成流程分别为 46.2% 和 70.1%。 [NVIDIA 发布评测](https://huggingface.co/blog/nvidia/nemotron-retriever-world-class-agentic-retrieval) · [KARL](https://arxiv.org/html/2603.05218#S2) · [HarnessOpt-Bench](https://arxiv.org/html/2608.06301#A2) · **引用** [预印本 274](https://openalex.org/W4416176141)、[正式版 61](https://openalex.org/W7166830541)（分列） · **395 Star**（专用仓库） · [作者榜单](https://huggingface.co/spaces/Tevatron/BrowseComp-Plus) |
 | 2 | DeepSearchQA | [2026 年论文](https://arxiv.org/abs/2601.20975) | [Google 发布博客](https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/) | | [数据](https://huggingface.co/datasets/google/deepsearchqa) | [Google gbench 评分文档](https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md) | ZiqinAi | Google DeepMind，2025 年 12 月随 Gemini Deep Research 首次发布。900 道多步搜索题，输出完整答案集合，报告集合 F1 与完全正确率。Google Gemini Deep Research、Moonshot Kimi K2.6 的发布评测采用，Artificial Analysis 搜索 API 指数也收录。 [Kimi 模型卡](https://huggingface.co/moonshotai/Kimi-K2.6) · [Artificial Analysis](https://artificialanalysis.ai/agents/search-api/) · **引用** [79](https://openalex.org/W7126157955) · **323 Star**（Google gbench 通用评测仓库） · [Kaggle 官方榜单](https://www.kaggle.com/benchmarks/google/dsqa/leaderboard) · [Parallel 综合榜](https://parallel.ai/leaderboard)（DeepSearchQA 贡献一个子项） |

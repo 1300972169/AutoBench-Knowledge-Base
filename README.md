@@ -50,6 +50,6 @@ python3 scripts/build_index.py
 python3 scripts/lint_kb.py
 ```
 
-- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向表格添加链接并提 PR（任务认领见 [在线认领表](https://docs.qq.com/sheet/DTVhCZ1RjVUJreGN5?tab=BB08J2)）。
+- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向的清单中添加链接（或按需新建方向文件）并提交 PR。
 - **补充阅读笔记**：按内容用途在 `builder-kb/notes/` 和/或 `judge-kb/notes/` 新增对应视角的笔记，随后运行 `build_index.py` 更新索引。
 - **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，以日期作为后缀新增一篇经验（如 `infra-bench_2026-12-10.md`）。
