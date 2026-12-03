@@ -143,6 +143,11 @@ def main() -> int:
                 elif m and m.group(1) != date_val:
                     errors.append(f"[DATE MISMATCH] {rel}: filename date ({m.group(1)}) != frontmatter date ({date_val})")
 
+    # Check required generated ranking files exist
+    for rfile in (REPO_ROOT / "builder-kb" / "RANKING.md", REPO_ROOT / "judge-kb" / "RANKING.md"):
+        if not rfile.exists():
+            errors.append(f"[MISSING FILE] {rfile.relative_to(REPO_ROOT)}")
+
     # Link & orphan checks
     index_targets: set[Path] = set()
     docs = [REPO_ROOT / "README.md", REPO_ROOT / "CONTRIBUTING.md", REPO_ROOT / "AGENTS.md"]

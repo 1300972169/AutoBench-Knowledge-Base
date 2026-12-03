@@ -2,8 +2,8 @@
 
 ## 检索方式
 
-- 造题与环境合成任务：从 [`builder-kb/README.md`](builder-kb/README.md) 进入，先看 `builder-kb/experiences/` 近期经验，再按主题挑选相关 `builder-kb/notes/` 精读。
-- 评测、核验与校准任务：从 [`judge-kb/README.md`](judge-kb/README.md) 进入，先看 `judge-kb/experiences/` 近期经验，再按主题挑选相关 `judge-kb/notes/` 精读。
+- 造题与环境合成任务：从 [`builder-kb/README.md`](builder-kb/README.md) 进入，先看 `builder-kb/experiences/` 近期经验和 [`builder-kb/RANKING.md`](builder-kb/RANKING.md) 高频引用文献，再按主题挑选相关 `builder-kb/notes/` 精读。
+- 评测、核验与校准任务：从 [`judge-kb/README.md`](judge-kb/README.md) 进入，先看 `judge-kb/experiences/` 近期经验和 [`judge-kb/RANKING.md`](judge-kb/RANKING.md) 高频引用文献，再按主题挑选相关 `judge-kb/notes/` 精读。
 
 ## 维护流程
 
@@ -38,6 +38,7 @@
 - 每次完成一次 Benchmark 构建流程后，在 `builder-kb/experiences/` 新增 `<benchmark>_YYYY-MM-DD_<uid4>.md`（模板见 [`builder-kb/experiences/TEMPLATE.md`](builder-kb/experiences/TEMPLATE.md)）。
 - 每次完成一次 Benchmark 评测或 Judge 校准流程后，在 `judge-kb/experiences/` 新增 `<benchmark>_YYYY-MM-DD_<uid4>.md`（模板见 [`judge-kb/experiences/TEMPLATE.md`](judge-kb/experiences/TEMPLATE.md)）。
 - `<uid4>` 为 4 位随机小写字母或数字（如 `a3f9`），避免同日或并行提交发生文件名冲突；头部只需填 `title` 和 `date`，正文如实记录有效做法与失败踩坑。
+- 在经验文档末尾保留 `## 引用文献`（或 `## 5. 引用文献`）小节，逐行以相对链接列出本次实际参考或采纳的笔记（如 `- [EnvOpt](../notes/envopt.md)`），运行 `build_index.py` 后会自动统计并更新 `RANKING.md`。
 
 ### 3. 索引同步与检查
 

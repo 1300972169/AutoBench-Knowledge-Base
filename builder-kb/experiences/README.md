@@ -3,7 +3,7 @@
 每次完成一次 Benchmark 构建流程后，都在本目录新增一篇经验总结，记录本次有效策略、废题与环境踩坑及可复用要点。
 
 - **命名规范**：`<benchmark-name>_YYYY-MM-DD_<4位UID>.md`（4 位小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`）
-- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)
+- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)（文末 `## 引用文献` 列出本次参考的笔记，会自动计入 [RANKING.md](../RANKING.md)）
 - **更新索引**：新增后在仓库根目录运行 `python3 scripts/build_index.py`
 
 ## 经验列表

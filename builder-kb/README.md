@@ -12,7 +12,7 @@
 
 ## 文献笔记索引
 
-共 35 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)。
+共 35 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。
 
 ### 任务提炼与规格设计
 

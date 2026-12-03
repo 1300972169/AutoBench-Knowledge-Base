@@ -19,3 +19,7 @@ date: "YYYY-MM-DD"
 
 ## 4. 下一步待探索与复用要点
 - 列出 3–5 条下次同类评测可直接参考的要点或待验证问题。
+
+## 5. 引用文献
+<!-- 列出本次实际参考或采用的知识库笔记，每行一条；scripts/build_index.py 会据此自动统计 RANKING.md 引用排行 -->
+- [EvalOpt](../notes/evalopt.md)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build Markdown README.md indexes for builder-kb/ and judge-kb/ from YAML frontmatter."""
+"""Build Markdown README.md indexes and RANKING.md citation leaderboards for builder-kb/ and judge-kb/."""
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,10 @@ KNOWN_BUILDER_TOPICS: dict[str, str] = {
     "probe-filtering": "行为探针与筛选",
 }
 
+CITE_SECTION_RE = re.compile(r"^##\s+(?:\d+\.\s*)?引用文献\s*$", re.M)
+NEXT_H2_RE = re.compile(r"^##\s+", re.M)
+NOTE_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\((?:\.\./notes/|notes/)([a-zA-Z0-9._-]+\.md)(?:#[^)]*)?\)")
+
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
     text = path.read_text(encoding="utf-8")
@@ -39,6 +44,21 @@ def parse_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
     if not isinstance(meta, dict):
         raise ValueError(f"Invalid YAML frontmatter object in {path.relative_to(REPO_ROOT)}")
     return meta, parts[1]
+
+
+def extract_cited_notes(body: str) -> set[str]:
+    """Extract unique note filenames linked inside the bottom '## 引用文献' section."""
+    m = CITE_SECTION_RE.search(body)
+    if not m:
+        return set()
+    section = body[m.end():]
+    nxt = NEXT_H2_RE.search(section)
+    if nxt:
+        section = section[:nxt.start()]
+    cleaned = re.sub(r"```.*?```", "", section, flags=re.DOTALL)
+    cleaned = re.sub(r"<!--.*?-->", "", cleaned, flags=re.DOTALL)
+    cleaned = re.sub(r"`[^`\n]+`", "", cleaned)
+    return {match.group(1) for match in NOTE_LINK_RE.finditer(cleaned)}
 
 
 def format_links(links: dict[str, Any] | None) -> str:
@@ -66,27 +86,52 @@ def get_category(meta: dict[str, Any]) -> str:
 
 def scan_kb(kb_dir: Path) -> dict[str, Any]:
     notes = []
+    notes_by_fname: dict[str, dict[str, Any]] = {}
     for p in sorted((kb_dir / "notes").glob("*.md")):
         if p.name == "README.md":
             continue
         meta, _ = parse_frontmatter(p)
         meta["path"] = p.relative_to(REPO_ROOT).as_posix()
+        meta["filename"] = p.name
         notes.append(meta)
+        notes_by_fname[p.name] = meta
 
     exp_notes = []
+    citations: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    counted_exps = 0
     for p in sorted((kb_dir / "experiences").glob("*.md")):
         if p.name in ("README.md", "TEMPLATE.md"):
             continue
-        meta, _ = parse_frontmatter(p)
+        meta, body = parse_frontmatter(p)
         meta["path"] = p.relative_to(REPO_ROOT).as_posix()
+        meta["filename"] = p.name
         exp_notes.append(meta)
+
+        # Exclude initial literature survey bootstrap summaries from empirical citation counts
+        if p.name.startswith("kb-bootstrap_"):
+            continue
+        counted_exps += 1
+        for note_fname in sorted(extract_cited_notes(body)):
+            if note_fname in notes_by_fname:
+                citations[note_fname].append(meta)
+
     exp_notes.sort(key=lambda x: (str(x.get("date", "")), x["path"]), reverse=True)
+    for cite_list in citations.values():
+        cite_list.sort(key=lambda x: (str(x.get("date", "")), x["filename"]), reverse=True)
 
     topics: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for n in notes:
+        n["citation_count"] = len(citations.get(n["filename"], []))
         topics[get_topic(n)].append(n)
 
-    return {"notes": notes, "experiences": exp_notes, "topics": dict(topics)}
+    return {
+        "notes": notes,
+        "notes_by_fname": notes_by_fname,
+        "experiences": exp_notes,
+        "topics": dict(topics),
+        "citations": dict(citations),
+        "counted_exps": counted_exps,
+    }
 
 
 def ordered_topics(keys: set[str], known: dict[str, str]) -> list[str]:
@@ -115,7 +160,7 @@ def render_kb_readme(kb_type: str, kb_data: dict[str, Any]) -> str:
         "",
     ]
     for e in exp_notes:
-        fname = Path(e["path"]).name
+        fname = e["filename"]
         lines.append(f"- `{e.get('date', '')}` · [{e['title']}](./experiences/{fname})")
     lines.extend([
         "",
@@ -125,24 +170,81 @@ def render_kb_readme(kb_type: str, kb_data: dict[str, Any]) -> str:
         "",
         "## 文献笔记索引",
         "",
-        f"共 {len(notes)} 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)。",
+        f"共 {len(notes)} 篇，按主题归类；按原始调研方向查看见 [notes/](./notes/README.md)，按实战引用查看见 [RANKING.md](./RANKING.md)。",
         "",
     ])
 
     for key in ordered_topics(set(kb_data["topics"].keys()), known):
-        matched = sorted(kb_data["topics"][key], key=lambda x: str(x.get("short_name", x["title"])).lower())
+        matched = sorted(
+            kb_data["topics"][key],
+            key=lambda x: (-int(x.get("citation_count", 0)), str(x.get("short_name", x["title"])).lower()),
+        )
         heading = known.get(key, key)
         lines.append(f"### {heading}")
         lines.append("")
         for n in matched:
-            fname = Path(n["path"]).name
+            fname = n["filename"]
             short_name = n.get("short_name", n["title"])
             ext = format_links(n.get("links"))
             ext_part = f"（{ext}）" if ext else ""
-            lines.append(f"- **[{short_name}](./notes/{fname})**{ext_part} — {n['one_liner']}")
+            c = int(n.get("citation_count", 0))
+            cite_part = f" `[被引 {c} 次]`" if c > 0 else ""
+            lines.append(f"- **[{short_name}](./notes/{fname})**{ext_part}{cite_part} — {n['one_liner']}")
         lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
+
+
+def render_ranking_md(kb_type: str, kb_data: dict[str, Any]) -> str:
+    is_judge = kb_type == "judge"
+    label = "Judge KB" if is_judge else "Builder KB"
+    known = KNOWN_JUDGE_TOPICS if is_judge else KNOWN_BUILDER_TOPICS
+    citations: dict[str, list[dict[str, Any]]] = kb_data["citations"]
+    notes_by_fname: dict[str, dict[str, Any]] = kb_data["notes_by_fname"]
+    counted_exps: int = kb_data["counted_exps"]
+
+    ranked = sorted(
+        [(fname, exps) for fname, exps in citations.items() if exps],
+        key=lambda item: (-len(item[1]), str(notes_by_fname[item[0]].get("short_name", "")).lower()),
+    )
+
+    lines = [
+        f"# {label} · 文献引用排行",
+        "",
+        "按实战实验经验（`experiences/`）中底部 `## 引用文献` 列表的引用次数自动统计，同一篇实验记录对同一篇文献计 1 次。返回总索引见 [README.md](./README.md)。",
+        "",
+    ]
+
+    if not ranked:
+        example = "- [EvalOpt](../notes/evalopt.md)" if is_judge else "- [EnvOpt](../notes/envopt.md)"
+        lines.extend([
+            "暂无实战引用记录。",
+            "",
+            f"在 `experiences/` 新增实验经验时，在文末 `## 引用文献` 下列出本次参考的笔记链接（如 `{example}`），运行 `python3 scripts/build_index.py` 即可自动生成并更新排行。",
+            "",
+        ])
+        return "\n".join(lines)
+
+    lines.extend([
+        f"已统计 **{counted_exps}** 篇实战实验记录，共引用 **{len(ranked)}** 篇文献：",
+        "",
+        "| 排名 | 文献 | 主题 | 引用次数 | 引用来源 |",
+        "| :---: | :--- | :--- | :---: | :--- |",
+    ])
+
+    for idx, (fname, exps) in enumerate(ranked, 1):
+        note = notes_by_fname[fname]
+        short_name = note.get("short_name", note["title"])
+        topic_key = get_topic(note)
+        topic_label = known.get(topic_key, topic_key)
+        exp_links = "、".join(
+            f"[{e.get('title', e['filename'])} (`{e.get('date', '')}`)](./experiences/{e['filename']})"
+            for e in exps
+        )
+        lines.append(f"| {idx} | **[{short_name}](./notes/{fname})** | {topic_label} | {len(exps)} | {exp_links} |")
+
+    lines.append("")
+    return "\n".join(lines)
 
 
 def render_experiences_readme(kb_type: str, exp_notes: list[dict[str, Any]]) -> str:
@@ -159,14 +261,14 @@ def render_experiences_readme(kb_type: str, exp_notes: list[dict[str, Any]]) -> 
         intro,
         "",
         "- **命名规范**：`<benchmark-name>_YYYY-MM-DD_<4位UID>.md`（4 位小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`）",
-        "- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)",
+        "- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)（文末 `## 引用文献` 列出本次参考的笔记，会自动计入 [RANKING.md](../RANKING.md)）",
         "- **更新索引**：新增后在仓库根目录运行 `python3 scripts/build_index.py`",
         "",
         "## 经验列表",
         "",
     ]
     for e in exp_notes:
-        fname = Path(e["path"]).name
+        fname = e["filename"]
         lines.append(f"- `{e.get('date', '')}` · [{e.get('title', fname)}](./{fname})")
     lines.append("")
     return "\n".join(lines)
@@ -190,7 +292,7 @@ def render_kb_notes_readme(kb_type: str, notes: list[dict[str, Any]]) -> str:
         lines.append(f"## [{cat}]({cat_md})")
         lines.append("")
         for n in items:
-            fname = Path(n["path"]).name
+            fname = n["filename"]
             short_name = n.get("short_name", n["title"])
             ext = format_links(n.get("links"))
             ext_part = f"（{ext}）" if ext else ""
@@ -204,6 +306,7 @@ def main() -> None:
     judge_data = scan_kb(REPO_ROOT / "judge-kb")
 
     (REPO_ROOT / "builder-kb" / "README.md").write_text(render_kb_readme("builder", builder_data), encoding="utf-8")
+    (REPO_ROOT / "builder-kb" / "RANKING.md").write_text(render_ranking_md("builder", builder_data), encoding="utf-8")
     (REPO_ROOT / "builder-kb" / "experiences" / "README.md").write_text(
         render_experiences_readme("builder", builder_data["experiences"]), encoding="utf-8"
     )
@@ -212,6 +315,7 @@ def main() -> None:
     )
 
     (REPO_ROOT / "judge-kb" / "README.md").write_text(render_kb_readme("judge", judge_data), encoding="utf-8")
+    (REPO_ROOT / "judge-kb" / "RANKING.md").write_text(render_ranking_md("judge", judge_data), encoding="utf-8")
     (REPO_ROOT / "judge-kb" / "experiences" / "README.md").write_text(
         render_experiences_readme("judge", judge_data["experiences"]), encoding="utf-8"
     )
@@ -220,7 +324,7 @@ def main() -> None:
     )
 
     print(
-        f"Updated Markdown indexes: builder-kb ({len(builder_data['notes'])} notes, {len(builder_data['experiences'])} experiences), "
+        f"Updated Markdown indexes & rankings: builder-kb ({len(builder_data['notes'])} notes, {len(builder_data['experiences'])} experiences), "
         f"judge-kb ({len(judge_data['notes'])} notes, {len(judge_data['experiences'])} experiences)."
     )
 

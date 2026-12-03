@@ -8,15 +8,17 @@ AutoBench 的造题与评测知识库，由两个独立的知识库（**Builder 
 AutoBench-Knowledge-Base/
 ├── builder-kb/                    # 造题知识库
 │   ├── README.md                  # 造题知识库索引页
+│   ├── RANKING.md                 # 文献引用排行（按实战引用次数统计）
 │   ├── experiences/               # 历次造题的实战经验
 │   └── notes/                     # 文献阅读笔记（偏造题方法）
 ├── judge-kb/                      # 评测知识库
 │   ├── README.md                  # 评测知识库索引页
+│   ├── RANKING.md                 # 文献引用排行（按实战引用次数统计）
 │   ├── experiences/               # 历次评测的实战经验
 │   └── notes/                     # 文献阅读笔记（偏评测方法）
 ├── Material-Collection/           # 原始资料链接汇总（论文、仓库、博客等）
 ├── scripts/
-│   ├── build_index.py             # 自动更新各级 README 索引
+│   ├── build_index.py             # 自动更新各级 README 索引与引用排行
 │   └── lint_kb.py                 # 检查链接和格式规范
 ├── CONTRIBUTING.md                # 贡献指南与 PR 提交流程
 └── AGENTS.md                      # 供 Agent 使用的查阅与维护说明
@@ -32,11 +34,13 @@ AutoBench-Knowledge-Base/
 README.md（仓库总入口）
   │
   ├──► builder-kb/README.md（造题知识库入口）
+  │      ├──► RANKING.md（文献实战引用排行）
   │      ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md（历次造题经验）
   │      ├──► 按主题分组的文献列表   ──►  notes/<paper_name>.md + 论文 / 代码 / 博客外链
   │      └──► notes/README.md（按调研方向浏览）──► Material-Collection/
   │
   └──► judge-kb/README.md（评测知识库入口）
+         ├──► RANKING.md（文献实战引用排行）
          ├──► experiences/README.md  ──►  <benchmark>_YYYY-MM-DD_<uid4>.md（历次评测经验）
          ├──► 按主题分组的文献列表   ──►  notes/<paper_name>.md + 论文 / 代码 / 博客外链
          └──► notes/README.md（按调研方向浏览）──► Material-Collection/
