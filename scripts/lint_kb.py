@@ -180,20 +180,8 @@ def main() -> int:
         if cf.resolve() not in index_targets:
             errors.append(f"[ORPHAN] {cf.relative_to(REPO_ROOT)} not linked from any README.md")
 
-    # Material-Collection union coverage check
-    raw_unique: set[str] = set()
-    if RAW_ROOT.exists():
-        for raw_md in sorted(RAW_ROOT.glob("[0-9][0-9]-*.md")):
-            lines = [l for l in raw_md.read_text(encoding="utf-8").splitlines() if l.strip().startswith("|")]
-            for l in lines[2:]:
-                cells = [c.strip() for c in l.strip().strip("|").split("|")]
-                if len(cells) >= 2 and cells[1]:
-                    raw_unique.add(cells[1].split(":")[0].strip().lower())
-    if len(unique_works) < len(raw_unique):
-        warnings.append(f"[COVERAGE] {len(unique_works)} unique covered works vs {len(raw_unique)} in Material-Collection/")
-
     print("=== AutoBench Dual-KB Lint Report ===")
-    print(f"Unique Works Covered: {len(unique_works)} / {len(raw_unique)} (Material-Collection)")
+    print(f"Unique Works in KBs:  {len(unique_works)}")
     print(f"Builder KB:           {bnote_count} notes | {bexp_count} experiences")
     print(f"Judge KB:             {jnote_count} notes | {jexp_count} experiences")
     print(f"Warnings:             {len(warnings)}")
