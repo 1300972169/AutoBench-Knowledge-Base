@@ -1,50 +1,39 @@
-# AGENTS.md — AutoBench Knowledge Base Operating Contract (Layer 0)
+# AGENTS.md — 知识库检索与维护操作指南
 
-> **Token-minimal entrypoint for all AutoBench Agents (`Creator`, `Builder`, `Judge`, `Editor`, and `Auto-Research`).**
-> Do **NOT** bulk-load `Benchmark-Collection/` or all files under `kb/sources/` at startup. Always navigate **top-down (L0 → L1 → L2 → L3)** via progressive disclosure.
-
----
-
-## 1. Knowledge Base Layer Map
-
-```text
-AutoBench-Knowledge-Base/
-├── AGENTS.md                  # [L0] You are here: routing rules & read/write boundaries
-├── SCHEMA.md                  # [L0] Object schemas, Judge vs Builder boundary, Ingest/Evolve/Lint ops
-├── kb/
-│   ├── INDEX.md               # [L1] Master navigation map & coverage stats
-│   ├── index.json             # [L1] Machine-queryable catalog (auto-built from YAML frontmatter)
-│   ├── log.md                 # [L1] Append-only chronological ledger of KB operations
-│   ├── sources/               # [L2] Per-work Agent-readable summaries (SourceCard, 1 file per work)
-│   ├── judge-kb/              # [L2] Dual KB #1 — Evaluation, rubric, anti-hack & calibration patterns
-│   ├── builder-kb/            # [L2] Dual KB #2 — Task, environment, oracle & probe synthesis recipes
-│   └── research/              # [L2] Cross-paper Auto-Research syntheses, audits & open hypotheses
-├── Benchmark-Collection/      # [L3] IMMUTABLE raw human-contributed survey tables (source of truth)
-└── scripts/                   # Deterministic index builder & schema/link linter
-```
+> 本文件供自动化流程按需检索与持续沉淀经验使用。读取时遵循**由浅入深（`INDEX.md` / `index.json` → 各层 `_index.md` → 具体文档）**，避免一次性全量加载 `notes/` 下的全部文件。
 
 ---
 
-## 2. Role-Based Progressive Disclosure Routing
+## 1. 三级存储定位与读写边界
 
-Follow the strict read/write boundary for your active agent role:
-
-| Agent Role | Start Here (L1) | Drill Down On Demand (L2) | Write Scope |
-| :--- | :--- | :--- | :--- |
-| **`Judge Agent`** | [`kb/judge-kb/_index.md`](kb/judge-kb/_index.md) or filter `kb/index.json` by `object_type == "JudgePattern"` | Only load `kb/judge-kb/<dimension>/*.md` matching active evaluation dimensions & high `weight`; check `kb/sources/` only for concrete rubric/verifier precedents. | **Read-only** (stateless per evaluation run; never mutate KB directly). |
-| **`Builder Agent`** | [`kb/builder-kb/_index.md`](kb/builder-kb/_index.md) or filter `kb/index.json` by `object_type == "BuilderPattern"` | Only load `kb/builder-kb/<stage>/*.md` matching target synthesis phase & domain; consult `kb/research/03-benchmark-dianping-audit.md` and relevant `kb/sources/` for domain templates. | **Read-only** on KB (writes synthesized benchmark artifacts outside KB). |
-| **`Editor Agent`** | [`kb/INDEX.md`](kb/INDEX.md) + [`kb/log.md`](kb/log.md) | Load specific `JudgePattern` (Phase-1 calibration) or `BuilderPattern` (Phase-2 production) cards implicated by Judge reports & execution traces. | **Calibration phase (`1 < t ≤ N`)**: `kb/judge-kb/` + `kb/log.md`.<br>**Production phase (`t > N`)**: `kb/builder-kb/` + `kb/log.md` (`kb/judge-kb/` is **FROZEN**). |
-| **`Creator / Auto-Research Agent`** | [`kb/INDEX.md`](kb/INDEX.md) + [`kb/sources/_index.md`](kb/sources/_index.md) + [`kb/research/_index.md`](kb/research/_index.md) | Diff `Benchmark-Collection/` against `kb/sources/`; read primary papers/repos; compile `SourceCard`, distill `JudgePattern`/`BuilderPattern`, update `kb/research/`. | Full write on `kb/` (never overwrite `Benchmark-Collection/`). Must run `scripts/build_index.py` and `scripts/lint_kb.py`. |
+| 层级 | 目录 | 读写约定 |
+| :--- | :--- | :--- |
+| **L1 原始材料层** | `Material-Collection/` | 原始链接收集表；新增文献链接可通过 PR 追加行，不覆写已有条目。 |
+| **L2 阅读笔记层** | `notes/` | 每项原始材料对应 1 篇结构化阅读笔记（`<slug>.md`），溯源 `Material-Collection/` 与原始外链。 |
+| **L3 可编辑知识与经验层** | `judge-kb/`、`builder-kb/`、`research/` | **核心可编辑区**：`core/` 存放跨任务复用的方法与判准；`experiences/` 存放每次构建/评测 Benchmark 后追加的带时间后缀经验总结。 |
 
 ---
 
-## 3. Non-Negotiable Rules
+## 2. 按任务快速路由
 
-1. **Raw Layer Immutability**: `Benchmark-Collection/` is the human-contributed raw collection layer. Agents may read and cite it, but **never overwrite or delete** human rows in `Benchmark-Collection/`.
-2. **Strict Judge vs. Builder Separation**:
-   - **`Judge KB`** answers: *"How do we evaluate, verify, audit, and align whether a benchmark/task/verifier is valid, realistic, solvable, and un-hackable?"*
-   - **`Builder KB`** answers: *"How do we construct, synthesize, containerize, scale difficulty, and filter high-signal tasks and environments from raw data and requirements?"*
-   - Full boundary rules and cross-link conventions live in [`SCHEMA.md`](SCHEMA.md).
-3. **Evidence Grounding**: Every claim, metric, or mechanism written into `kb/` must cite a concrete `SourceCard` (`src-*`) or primary URL. When a source is partially inaccessible (e.g. paywalled or login-gated social post), explicitly tag `evidence_level: partial-access` and never fabricate details.
-4. **Git Ratchet & Diagnostic Preservation**: Every meaningful KB evolution must append a structured entry to `kb/log.md` and pass `python3 scripts/lint_kb.py`. When rolling back an ineffective rule edit (following `EvalOpt` / `autoresearch` principles), **preserve the diagnostic failure note** in the card's `演化与校准笔记` section so future iterations do not repeat failed edits.
-5. **Standard Relative Links**: Always use standard relative Markdown links (e.g. `[EvalOpt](../sources/evalopt.md)`) rather than unresolvable wiki-links so both GitHub Web UI and automated link checkers validate 100% of graph edges.
+- **做评测 / 设计判分器 / 排查作弊与校准**：先读 [`judge-kb/_index.md`](judge-kb/_index.md) → 按需打开 `judge-kb/core/` 对应维度卡片与 `judge-kb/experiences/` 近期实战总结。
+- **做造题 / 环境合成 / 行为探针与筛选**：先读 [`builder-kb/_index.md`](builder-kb/_index.md) → 按需打开 `builder-kb/core/` 对应阶段卡片与 `builder-kb/experiences/` 近期实战总结。
+- **查找某领域标杆基准或跨文献结论**：先读 [`research/_index.md`](research/_index.md) 或按领域过滤 [`index.json`](index.json) 后再读对应 `notes/<slug>.md`。
+
+---
+
+## 3. 每次造完 Benchmark 后的经验回写流程
+
+每次完成一个新 Benchmark 的构造、评测或校准后，按以下 4 步将经验沉淀回仓库：
+
+1. **撰写带时间后缀的经验总结**（必填）：
+   - 造题与环境合成经验 → 参照 [`builder-kb/experiences/TEMPLATE.md`](builder-kb/experiences/TEMPLATE.md) 新建 `builder-kb/experiences/<benchmark-slug>_YYYY-MM-DD.md`（同日多次提交可用 `_YYYY-MM-DD_HHMM.md`）。
+   - 判分、防作弊与校准经验 → 参照 [`judge-kb/experiences/TEMPLATE.md`](judge-kb/experiences/TEMPLATE.md) 新建 `judge-kb/experiences/<benchmark-slug>_YYYY-MM-DD.md`。
+   - 必须如实记录**有效做法（What Worked）**与**失败踩坑/回滚原因（What Failed）**，避免后续重复试错。
+2. **按需更新 `core/`**（仅限跨任务通用结论）：若某条经验在多个 Benchmark 反复成立，可修订 `judge-kb/core/` 或 `builder-kb/core/` 对应卡片的正文与权重；仅属单次业务特例的内容留在 `experiences/` 中即可，不要污染 `core/`。
+3. **禁止盲目编造**：任何引用的外部论文/帖子如存在访问受限情况，如实标注 `evidence_level: partial-access`，严禁杜撰数据。
+4. **重编索引并校验**：提交前必须执行并通过：
+   ```bash
+   python3 scripts/build_index.py --write-indexes
+   python3 scripts/lint_kb.py
+   ```

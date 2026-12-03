@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build machine-readable kb/index.json (with backlinks) and kb/sources/_index.md
-from YAML frontmatter across the compiled AutoBench Knowledge Base.
+"""Build root index.json (with backlinks) and auto-generated _index.md files
+for notes/, judge-kb/experiences/, and builder-kb/experiences/.
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ from typing import Any
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-KB_ROOT = REPO_ROOT / "kb"
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
@@ -33,22 +32,25 @@ def parse_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
 
 def collect_kb_objects() -> dict[str, list[dict[str, Any]]]:
     buckets: dict[str, list[dict[str, Any]]] = {
-        "SourceCard": [],
+        "ReadingNote": [],
         "JudgePattern": [],
         "BuilderPattern": [],
+        "ExperienceSummary": [],
         "ResearchSynthesis": [],
     }
     scan_dirs = [
-        KB_ROOT / "sources",
-        KB_ROOT / "judge-kb",
-        KB_ROOT / "builder-kb",
-        KB_ROOT / "research",
+        REPO_ROOT / "notes",
+        REPO_ROOT / "judge-kb" / "core",
+        REPO_ROOT / "judge-kb" / "experiences",
+        REPO_ROOT / "builder-kb" / "core",
+        REPO_ROOT / "builder-kb" / "experiences",
+        REPO_ROOT / "research",
     ]
     for base in scan_dirs:
         if not base.exists():
             continue
         for md_path in sorted(base.rglob("*.md")):
-            if md_path.name == "_index.md":
+            if md_path.name in ("_index.md", "TEMPLATE.md"):
                 continue
             meta, _ = parse_frontmatter(md_path)
             obj_type = meta.get("object_type")
@@ -61,7 +63,7 @@ def collect_kb_objects() -> dict[str, list[dict[str, Any]]]:
 
 
 def build_index_payload(buckets: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
-    sources = sorted(buckets["SourceCard"], key=lambda x: x["id"])
+    notes = sorted(buckets["ReadingNote"], key=lambda x: x["id"])
     judge_patterns = sorted(
         buckets["JudgePattern"],
         key=lambda x: (x.get("dimension", ""), -float(x.get("weight", 0.0)), x["id"]),
@@ -70,169 +72,181 @@ def build_index_payload(buckets: dict[str, list[dict[str, Any]]]) -> dict[str, A
         buckets["BuilderPattern"],
         key=lambda x: (x.get("stage", ""), -float(x.get("weight", 0.0)), x["id"]),
     )
+    experiences = sorted(
+        buckets["ExperienceSummary"],
+        key=lambda x: (str(x.get("date", "")), x["path"]),
+        reverse=True,
+    )
     research = sorted(buckets["ResearchSynthesis"], key=lambda x: x["path"])
 
-    backlinks: dict[str, dict[str, list[str]]] = defaultdict(lambda: {"judge_patterns": [], "builder_patterns": []})
+    backlinks: dict[str, dict[str, list[str]]] = defaultdict(
+        lambda: {"judge_patterns": [], "builder_patterns": [], "experiences": []}
+    )
     for jp in judge_patterns:
         for src_id in jp.get("sources", []) or []:
             backlinks[src_id]["judge_patterns"].append(jp["id"])
     for bp in builder_patterns:
         for src_id in bp.get("sources", []) or []:
             backlinks[src_id]["builder_patterns"].append(bp["id"])
+    for exp in experiences:
+        for src_id in exp.get("sources", []) or []:
+            backlinks[src_id]["experiences"].append(exp["id"])
 
     domain_counts = Counter()
     evidence_counts = Counter()
     target_counts = Counter()
-    for s in sources:
-        for d in s.get("domains", []) or []:
+    for n in notes:
+        for d in n.get("domains", []) or []:
             domain_counts[d] += 1
-        evidence_counts[s.get("evidence_level", "unknown")] += 1
-        for t in s.get("kb_target", []) or []:
+        evidence_counts[n.get("evidence_level", "unknown")] += 1
+        for t in n.get("kb_target", []) or []:
             target_counts[t] += 1
 
-    judge_dim_counts = Counter(jp.get("dimension", "unknown") for jp in judge_patterns)
-    builder_stage_counts = Counter(bp.get("stage", "unknown") for bp in builder_patterns)
-
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "2.0.0",
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "stats": {
-            "total_sources": len(sources),
+            "total_notes": len(notes),
             "total_judge_patterns": len(judge_patterns),
             "total_builder_patterns": len(builder_patterns),
+            "total_judge_experiences": sum(1 for e in experiences if e.get("kb_type") == "judge"),
+            "total_builder_experiences": sum(1 for e in experiences if e.get("kb_type") == "builder"),
             "total_research_syntheses": len(research),
-            "sources_by_kb_target": dict(sorted(target_counts.items())),
-            "sources_by_domain": dict(sorted(domain_counts.items())),
-            "sources_by_evidence_level": dict(sorted(evidence_counts.items())),
-            "judge_patterns_by_dimension": dict(sorted(judge_dim_counts.items())),
-            "builder_patterns_by_stage": dict(sorted(builder_stage_counts.items())),
+            "notes_by_kb_target": dict(sorted(target_counts.items())),
+            "notes_by_domain": dict(sorted(domain_counts.items())),
+            "notes_by_evidence_level": dict(sorted(evidence_counts.items())),
+            "judge_patterns_by_dimension": dict(sorted(Counter(jp.get("dimension", "") for jp in judge_patterns).items())),
+            "builder_patterns_by_stage": dict(sorted(Counter(bp.get("stage", "") for bp in builder_patterns).items())),
         },
-        "sources": sources,
+        "notes": notes,
         "judge_patterns": judge_patterns,
         "builder_patterns": builder_patterns,
+        "experiences": experiences,
         "research_syntheses": research,
         "backlinks": {k: v for k, v in sorted(backlinks.items())},
     }
 
 
-def render_sources_index(sources: list[dict[str, Any]], backlinks: dict[str, dict[str, list[str]]]) -> str:
+def render_notes_index(notes: list[dict[str, Any]], backlinks: dict[str, dict[str, list[str]]]) -> str:
     by_cat: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for s in sources:
-        cats = s.get("raw_categories") or ["uncategorized"]
-        # Use primary (first) raw category for grouped listing; note multi-category tags inline
-        by_cat[cats[0]].append(s)
+    for n in notes:
+        cats = n.get("raw_categories") or ["uncategorized"]
+        by_cat[cats[0]].append(n)
 
     lines: list[str] = [
-        "# Sources Index（36 项文献与基准分层索引 · Layer 1）",
+        "# Reading Notes Index（逐篇阅读笔记索引 · Layer 2）",
         "",
-        "> **给 Agent 的导航说明**：本页汇总全部已编译的 `SourceCard`（覆盖 `Benchmark-Collection/` 全部 36 项独立工作）。请先根据 `KB 定向（Judge / Builder / Meta）`、`相关性评分 (J/B/R)` 与一行摘要筛选目标文献，再按需打开对应 `kb/sources/<slug>.md` 精读。",
+        "> 本目录汇总 [`Material-Collection/`](../Material-Collection/README.md) 中全部去重工作的结构化阅读笔记。可先按 `KB 定向（Judge / Builder / Meta）`、相关性评分 `(J/B/R)` 与一行摘要筛选，再进入单篇笔记精读。",
         "",
-        f"- **总计已编译文献**：**{len(sources)} 篇**",
-        f"- **面向 Judge KB（含交叉）**：**{sum(1 for s in sources if 'judge' in (s.get('kb_target') or []))} 篇**",
-        f"- **面向 Builder KB（含交叉）**：**{sum(1 for s in sources if 'builder' in (s.get('kb_target') or []))} 篇**",
-        f"- **面向 Auto-Research 元方法（含交叉）**：**{sum(1 for s in sources if 'meta' in (s.get('kb_target') or []))} 篇**",
+        f"- **总计已整理笔记**：**{len(notes)} 篇**",
+        f"- **对 Judge KB 有参考价值**：**{sum(1 for n in notes if 'judge' in (n.get('kb_target') or []))} 篇**",
+        f"- **对 Builder KB 有参考价值**：**{sum(1 for n in notes if 'builder' in (n.get('kb_target') or []))} 篇**",
+        f"- **涉及 Auto-Research 元方法**：**{sum(1 for n in notes if 'meta' in (n.get('kb_target') or []))} 篇**",
         "",
         "---",
         "",
         "## 一、高优先级核心读物速查（Relevance ≥ 4）",
         "",
-        "### Judge 校准与评测核验核心（`judge ≥ 4`）",
+        "### Judge 评测与校准高相关（`judge ≥ 4`）",
         "",
     ]
-
-    top_judge = sorted(
-        [s for s in sources if (s.get("relevance_scores") or {}).get("judge", 0) >= 4],
+    for n in sorted(
+        [x for x in notes if (x.get("relevance_scores") or {}).get("judge", 0) >= 4],
         key=lambda x: (-x["relevance_scores"]["judge"], -x["relevance_scores"].get("builder", 0), x["id"]),
-    )
-    for s in top_judge:
-        fname = Path(s["path"]).name
-        scores = s["relevance_scores"]
-        lines.append(
-            f"- [**{s['short_name']}**](./{fname}) (`J:{scores['judge']} B:{scores['builder']} R:{scores['autoresearch']}`) — {s['one_liner']}"
-        )
+    ):
+        fname = Path(n["path"]).name
+        sc = n["relevance_scores"]
+        lines.append(f"- [**{n['short_name']}**](./{fname}) (`J:{sc['judge']} B:{sc['builder']} R:{sc['autoresearch']}`) — {n['one_liner']}")
 
-    lines.extend([
-        "",
-        "### Builder 造题与环境合成核心（`builder ≥ 4`）",
-        "",
-    ])
-    top_builder = sorted(
-        [s for s in sources if (s.get("relevance_scores") or {}).get("builder", 0) >= 4],
+    lines.extend(["", "### Builder 造题与环境合成高相关（`builder ≥ 4`）", ""])
+    for n in sorted(
+        [x for x in notes if (x.get("relevance_scores") or {}).get("builder", 0) >= 4],
         key=lambda x: (-x["relevance_scores"]["builder"], -x["relevance_scores"].get("judge", 0), x["id"]),
-    )
-    for s in top_builder:
-        fname = Path(s["path"]).name
-        scores = s["relevance_scores"]
-        lines.append(
-            f"- [**{s['short_name']}**](./{fname}) (`J:{scores['judge']} B:{scores['builder']} R:{scores['autoresearch']}`) — {s['one_liner']}"
-        )
+    ):
+        fname = Path(n["path"]).name
+        sc = n["relevance_scores"]
+        lines.append(f"- [**{n['short_name']}**](./{fname}) (`J:{sc['judge']} B:{sc['builder']} R:{sc['autoresearch']}`) — {n['one_liner']}")
 
-    lines.extend([
-        "",
-        "### Auto-Research 与闭环演进核心（`autoresearch ≥ 4`）",
-        "",
-    ])
-    top_ar = sorted(
-        [s for s in sources if (s.get("relevance_scores") or {}).get("autoresearch", 0) >= 4],
+    lines.extend(["", "### Auto-Research 与闭环演进高相关（`autoresearch ≥ 4`）", ""])
+    for n in sorted(
+        [x for x in notes if (x.get("relevance_scores") or {}).get("autoresearch", 0) >= 4],
         key=lambda x: (-x["relevance_scores"]["autoresearch"], x["id"]),
-    )
-    for s in top_ar:
-        fname = Path(s["path"]).name
-        scores = s["relevance_scores"]
-        lines.append(
-            f"- [**{s['short_name']}**](./{fname}) (`J:{scores['judge']} B:{scores['builder']} R:{scores['autoresearch']}`) — {s['one_liner']}"
-        )
+    ):
+        fname = Path(n["path"]).name
+        sc = n["relevance_scores"]
+        lines.append(f"- [**{n['short_name']}**](./{fname}) (`J:{sc['judge']} B:{sc['builder']} R:{sc['autoresearch']}`) — {n['one_liner']}")
 
-    lines.extend([
-        "",
-        "---",
-        "",
-        "## 二、按原始调研方向全量目录",
-        "",
-    ])
-
+    lines.extend(["", "---", "", "## 二、按原始材料分类全量目录", ""])
     for cat in sorted(by_cat.keys()):
         items = sorted(by_cat[cat], key=lambda x: x["id"])
         lines.append(f"### {cat}")
         lines.append("")
-        lines.append("| 文献（点击进入 SourceCard） | 类型 | KB 定向 | 相关性 (J/B/R) | 验证范式 | 证据等级 | 反向引用 | 一句话摘要（Agent 速览） |")
+        lines.append("| 笔记入口 | 类型 | KB 定向 | 相关性 (J/B/R) | 验证范式 | 证据等级 | 反向引用 | 一句话摘要 |")
         lines.append("| :--- | :--- | :--- | :---: | :--- | :---: | :---: | :--- |")
-        for s in items:
-            fname = Path(s["path"]).name
-            scores = s.get("relevance_scores") or {}
-            jbr = f"{scores.get('judge','-')}/{scores.get('builder','-')}/{scores.get('autoresearch','-')}"
-            targets = ", ".join(s.get("kb_target") or [])
-            bl = backlinks.get(s["id"], {"judge_patterns": [], "builder_patterns": []})
+        for n in items:
+            fname = Path(n["path"]).name
+            sc = n.get("relevance_scores") or {}
+            jbr = f"{sc.get('judge','-')}/{sc.get('builder','-')}/{sc.get('autoresearch','-')}"
+            targets = ", ".join(n.get("kb_target") or [])
+            bl = backlinks.get(n["id"], {"judge_patterns": [], "builder_patterns": [], "experiences": []})
             bl_str = f"J:{len(bl['judge_patterns'])} B:{len(bl['builder_patterns'])}"
-            one_liner = str(s.get("one_liner", "")).replace("|", "\\|")
-            short_name = str(s.get("short_name", s["title"])).replace("|", "\\|")
+            one_liner = str(n.get("one_liner", "")).replace("|", "\\|")
+            short_name = str(n.get("short_name", n["title"])).replace("|", "\\|")
             lines.append(
-                f"| [{short_name}](./{fname}) | `{s.get('source_type','')}` | `{targets}` | {jbr} | `{s.get('verification_paradigm','')}` | `{s.get('evidence_level','')}` | {bl_str} | {one_liner} |"
+                f"| [{short_name}](./{fname}) | `{n.get('source_type','')}` | `{targets}` | {jbr} | `{n.get('verification_paradigm','')}` | `{n.get('evidence_level','')}` | {bl_str} | {one_liner} |"
             )
         lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
 
 
+def render_experiences_index(kb_type: str, experiences: list[dict[str, Any]]) -> str:
+    subset = [e for e in experiences if e.get("kb_type") == kb_type]
+    label = "Judge KB" if kb_type == "judge" else "Builder KB"
+    action_desc = "完成评测、校准或防作弊审计" if kb_type == "judge" else "完成一个新 Benchmark 的构造与验证"
+    lines = [
+        f"# {label} 实战经验总结时间线（`experiences/`）",
+        "",
+        f"> 每次{action_desc}后，在此目录新增一篇**以日期为后缀**的经验总结（`<benchmark-or-topic>_YYYY-MM-DD.md`），模板见 [`TEMPLATE.md`](./TEMPLATE.md)。新增后运行 `python3 scripts/build_index.py --write-indexes` 自动刷新本表。",
+        "",
+        "| 日期 | 经验总结 | 主题 / Benchmark | 适用领域 | 关联核心模式数 |",
+        "| :---: | :--- | :--- | :--- | :---: |",
+    ]
+    for e in subset:
+        fname = Path(e["path"]).name
+        title_safe = str(e.get("title", fname)).replace("|", "\\|")
+        domains = ", ".join(e.get("domains") or [])
+        rel_cnt = len(e.get("related_patterns") or [])
+        lines.append(
+            f"| `{e.get('date', '')}` | [{title_safe}](./{fname}) | `{e.get('benchmark_or_topic', '')}` | `{domains}` | {rel_cnt} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build AutoBench KB machine index and sources index.")
-    parser.add_argument("--write-sources-index", action="store_true", help="Also regenerate kb/sources/_index.md")
+    parser = argparse.ArgumentParser(description="Build AutoBench KB index.json and layer _index.md files.")
+    parser.add_argument("--write-indexes", action="store_true", help="Regenerate notes/_index.md and experiences/_index.md")
     args = parser.parse_args()
 
     buckets = collect_kb_objects()
     payload = build_index_payload(buckets)
 
-    index_json_path = KB_ROOT / "index.json"
+    index_json_path = REPO_ROOT / "index.json"
     index_json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {index_json_path.relative_to(REPO_ROOT)} ({payload['stats']})")
+    print(f"Wrote index.json ({payload['stats']})")
 
-    if args.write_sources_index:
-        sources_idx_path = KB_ROOT / "sources" / "_index.md"
-        sources_idx_path.write_text(
-            render_sources_index(payload["sources"], payload["backlinks"]),
-            encoding="utf-8",
+    if args.write_indexes:
+        (REPO_ROOT / "notes" / "_index.md").write_text(
+            render_notes_index(payload["notes"], payload["backlinks"]), encoding="utf-8"
         )
-        print(f"Wrote {sources_idx_path.relative_to(REPO_ROOT)}")
+        (REPO_ROOT / "judge-kb" / "experiences" / "_index.md").write_text(
+            render_experiences_index("judge", payload["experiences"]), encoding="utf-8"
+        )
+        (REPO_ROOT / "builder-kb" / "experiences" / "_index.md").write_text(
+            render_experiences_index("builder", payload["experiences"]), encoding="utf-8"
+        )
+        print("Wrote notes/_index.md, judge-kb/experiences/_index.md, builder-kb/experiences/_index.md")
 
 
 if __name__ == "__main__":

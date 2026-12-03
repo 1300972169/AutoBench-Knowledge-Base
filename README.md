@@ -1,54 +1,53 @@
 # AutoBench Knowledge Base
 
-`AutoBench-Knowledge-Base` 是 **AutoBench（A System for Synthesizing High-Quality Benchmarks）** 的结构化知识库仓库，用于沉淀垂域评测基准调研、论文结构化摘要、可复用的评判与造题方法论以及跨文献综合研究结论。
+`AutoBench-Knowledge-Base` 是 **AutoBench（A System for Synthesizing High-Quality Benchmarks）** 的三级结构化知识库，涵盖原始调研材料、逐篇阅读笔记、可复用的 `Judge KB` / `Builder KB` 方法论，以及每次构建 Benchmark 后按时间沉淀的实战经验总结。
 
-## 核心内容与功能
+## 三级存储结构
 
-| 模块 | 路径 | 说明 |
-| :--- | :--- | :--- |
-| **Judge KB（评判知识库）** | [`kb/judge-kb/`](./kb/judge-kb/_index.md) | 覆盖题目真实性、Rubric 设计、可解性核验、规则质量与反 Reward-Hacking、以及人类偏序校准的 **12 条原子判准**，带先验权重与可执行检查清单。 |
-| **Builder KB（造题知识库）** | [`kb/builder-kb/`](./kb/builder-kb/_index.md) | 覆盖任务与规格建模、环境与容器合成、参考答案与交叉核验、难度爬坡与抗饱和、以及行为探针筛选的 **12 条合成配方**。 |
-| **文献精读索引（Sources）** | [`kb/sources/`](./kb/sources/_index.md) | 对仓库内全部 **36 项**基准、论文与工具的结构化精读卡片，提供一行摘要、相关性评分与 Judge/Builder 定向拆解。 |
-| **综合研究报告（Research）** | [`kb/research/`](./kb/research/_index.md) | 包含 Auto-Research 闭环架构综述、Judge/Builder 边界与配对矩阵、22 套垂域基准「大众点评」横评，以及 6 条待验证研究假设（`H1–H6`）。 |
-| **机器索引与校验工具** | [`kb/index.json`](./kb/index.json) · [`scripts/`](./scripts/) | 从 YAML Frontmatter 自动生成带反向引用的 JSON 索引，并提供 Schema、链接完整性与覆盖率的确定性校验。 |
-| **原始调研收集表** | [`Benchmark-Collection/`](./Benchmark-Collection/README.md) | 22 个方向的原始调研清单与链接汇总表，持续接收各方向新基准与论文补充。 |
+| 层级 | 目录 | 内容与功能 |
+| :---: | :--- | :--- |
+| **第 1 层 · 原始材料** | [`Material-Collection/`](./Material-Collection/README.md) | 22 个方向的原始资料索引表，收录 Benchmark、方法论文、开源仓库、技术博客、Twitter/X 与小红书经验链接。 |
+| **第 2 层 · 阅读笔记** | [`notes/`](./notes/_index.md) | 全部 **36 项**工作的逐篇结构化阅读笔记与分层索引，给出核心方法、评测/造题机制及对 Judge 与 Builder 的定向拆解。 |
+| **第 3 层 · 经验与方法库** | [`judge-kb/`](./judge-kb/_index.md) | **评判知识库（可编辑）**：含 5 个评判维度的 **12 篇核心判准**（`core/`）与按时间后缀持续追加的**评测/校准经验总结**（`experiences/`）。 |
+| | [`builder-kb/`](./builder-kb/_index.md) | **造题知识库（可编辑）**：含 5 个合成阶段的 **12 篇造题配方**（`core/`）与每次造完 Benchmark 后按时间后缀追加的**构造经验总结**（`experiences/`）。 |
+| | [`research/`](./research/_index.md) | **跨库综合研究**：含 Auto-Research 闭环综述、Judge/Builder 边界矩阵、22 套垂域基准「大众点评」横评与待验证假设（`H1–H6`）。 |
 
-## 目录结构
+## 目录树
 
 ```text
 AutoBench-Knowledge-Base/
-├── README.md                  # 仓库功能与使用说明
-├── AGENTS.md                  # 自动化检索与按需加载路由规则
-├── SCHEMA.md                  # 知识对象 YAML 规范与维护流程
-├── kb/
-│   ├── INDEX.md               # 全库总目录
-│   ├── index.json             # 机器可查索引（自动生成）
-│   ├── log.md                 # 知识库更新日志
-│   ├── sources/               # 36 篇文献与基准结构化卡片 + _index.md
-│   ├── judge-kb/              # 5 个评判维度 × 12 条判准卡片 + _index.md
-│   ├── builder-kb/            # 5 个合成阶段 × 12 条造题卡片 + _index.md
-│   └── research/              # 4 篇跨文献综合报告 + _index.md
-├── Benchmark-Collection/      # 22 个方向的原始调研提交表
+├── README.md                  # 仓库功能说明
+├── INDEX.md                   # 全库总目录
+├── index.json                 # 自动编译的机器可查索引（含反向引用）
+├── AGENTS.md                  # 按需读取与经验总结提交流程
+├── SCHEMA.md                  # 知识对象 YAML 规范与命名约定
+├── Material-Collection/       # [L1] 22 个方向的原始材料收集表
+├── notes/                     # [L2] 36 篇逐篇阅读笔记 + _index.md
+├── judge-kb/                  # [L3] 评判知识库（core/ 核心判准 + experiences/ 时间后缀总结）
+├── builder-kb/                # [L3] 造题知识库（core/ 核心配方 + experiences/ 时间后缀总结）
+├── research/                  # [L3] 跨文献综合研究报告（时间后缀命名）
 └── scripts/
-    ├── build_index.py         # 编译 kb/index.json 与 kb/sources/_index.md
-    └── lint_kb.py             # 校验 Frontmatter、引用完整性与相对链接
+    ├── build_index.py         # 自动编译 index.json 及各级 _index.md
+    └── lint_kb.py             # 校验 YAML Schema、时间后缀命名、引用与链接完整性
 ```
 
 ## 快速使用
 
-- **按目录浏览**：从 [`kb/INDEX.md`](./kb/INDEX.md) 进入全库总览，或直接打开 [`kb/judge-kb/_index.md`](./kb/judge-kb/_index.md)、[`kb/builder-kb/_index.md`](./kb/builder-kb/_index.md)、[`kb/research/_index.md`](./kb/research/_index.md)。
-- **程序化查询**：直接读取 [`kb/index.json`](./kb/index.json)，可按 `object_type`、`kb_target`、`dimension`、`stage`、`domains`、`weight` 及 `backlinks` 过滤定位对应文档路径。
-- **构建索引与校验**：
+- **按目录检索**：从 [`INDEX.md`](./INDEX.md) 浏览全库，或按需直接进入 [`judge-kb/_index.md`](./judge-kb/_index.md)、[`builder-kb/_index.md`](./builder-kb/_index.md)、[`notes/_index.md`](./notes/_index.md)、[`research/_index.md`](./research/_index.md)。
+- **程序化查询**：读取 [`index.json`](./index.json)，可按 `object_type`、`kb_target`、`dimension`、`stage`、`domains`、`date` 与 `backlinks` 快速过滤目标文档。
+- **提交新的实战经验总结**：每次完成一个 Benchmark 的构造或评测后，参照 [`judge-kb/experiences/TEMPLATE.md`](./judge-kb/experiences/TEMPLATE.md) 或 [`builder-kb/experiences/TEMPLATE.md`](./builder-kb/experiences/TEMPLATE.md)，以**时间作为后缀**新增文件（如 `infra-bench_2026-12-10.md`）并运行索引构建与校验。
+
+## 索引构建与校验
 
 ```bash
-# 重新编译 kb/index.json 与 kb/sources/_index.md
-python3 scripts/build_index.py --write-sources-index
+# 重新编译 index.json、notes/_index.md 与 experiences/_index.md
+python3 scripts/build_index.py --write-indexes
 
-# 校验全库 YAML Schema、引用完整性、相对链接与覆盖率
+# 校验全库 Schema、时间后缀命名、引用完整性、相对链接与覆盖率
 python3 scripts/lint_kb.py
 ```
 
 ## 参与贡献
 
-1. **补充新基准或论文**：在 [`Benchmark-Collection/`](./Benchmark-Collection/README.md) 对应序号的 Markdown 表格中新增条目并提交 Pull Request（任务认领见 [在线认领表](https://docs.qq.com/sheet/DTVhCZ1RjVUJreGN5?tab=BB08J2)）。
-2. **新增或修订知识卡片**：参照 [`SCHEMA.md`](./SCHEMA.md) 编写或更新 `kb/` 下对应卡片，提交前运行 `build_index.py` 与 `lint_kb.py` 确保零报错，并在 [`kb/log.md`](./kb/log.md) 追加一条更新记录。
+1. **补充新材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 对应方向表格中添加论文、仓库或经验帖链接并提交 PR（分工见 [在线认领表](https://docs.qq.com/sheet/DTVhCZ1RjVUJreGN5?tab=BB08J2)）。
+2. **补充阅读笔记或经验总结**：参照 [`SCHEMA.md`](./SCHEMA.md) 在 `notes/`、`judge-kb/experiences/` 或 `builder-kb/experiences/` 下新增文档，提交前运行 `build_index.py` 与 `lint_kb.py` 确保零报错。

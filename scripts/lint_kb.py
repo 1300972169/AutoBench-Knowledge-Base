@@ -2,12 +2,13 @@
 """Deterministic Lint for AutoBench Knowledge Base.
 
 Checks:
-1. Valid YAML frontmatter & required fields/enums for all L2 objects.
-2. Global ID uniqueness and referential integrity (sources & cross-pattern links).
-3. All relative Markdown links across root docs and kb/**/*.md resolve cleanly.
-4. Coverage check: every unique work in Benchmark-Collection/ maps to a SourceCard.
-5. Orphan check: every L2 card is referenced from its layer's _index.md or kb/INDEX.md.
-6. kb/index.json validity and sync check.
+1. Valid YAML frontmatter & required fields/enums across notes/, judge-kb/, builder-kb/, research/.
+2. Date-suffix naming contract (*_YYYY-MM-DD.md or *_YYYY-MM-DD_HHMM.md) for experiences/ & research/.
+3. Global ID uniqueness and referential integrity (sources & cross-pattern links).
+4. All relative Markdown links across the repository resolve cleanly.
+5. Coverage check: every unique work in Material-Collection/ maps to a ReadingNote in notes/.
+6. Orphan check: every content document is referenced from an INDEX.md or _index.md.
+7. index.json validity and count sync check.
 """
 
 from __future__ import annotations
@@ -21,8 +22,7 @@ from typing import Any
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-KB_ROOT = REPO_ROOT / "kb"
-RAW_ROOT = REPO_ROOT / "Benchmark-Collection"
+RAW_ROOT = REPO_ROOT / "Material-Collection"
 
 ALLOWED_SOURCE_TYPES = {
     "benchmark",
@@ -56,6 +56,7 @@ ALLOWED_STATUSES = {"active", "frozen", "experimental", "deprecated"}
 ALLOWED_RESEARCH_TYPES = {"landscape", "taxonomy", "benchmark-audit", "hypotheses"}
 
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+DATE_SUFFIX_RE = re.compile(r"^[a-z0-9-]+_\d{4}-\d{2}-\d{2}(_\d{4})?\.md$")
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | None]:
@@ -76,7 +77,6 @@ def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | Non
 
 def lint_links(md_path: Path, errors: list[str]) -> set[Path]:
     text = md_path.read_text(encoding="utf-8")
-    # Strip fenced code blocks and inline code spans to avoid false positives on example links
     cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
     cleaned = re.sub(r"`[^`\n]+`", "", cleaned)
     resolved_targets: set[Path] = set()
@@ -89,9 +89,7 @@ def lint_links(md_path: Path, errors: list[str]) -> set[Path]:
             continue
         target = (md_path.parent / target_path_str).resolve()
         if not target.exists():
-            errors.append(
-                f"[BROKEN LINK] {md_path.relative_to(REPO_ROOT)} -> {raw_target}"
-            )
+            errors.append(f"[BROKEN LINK] {md_path.relative_to(REPO_ROOT)} -> {raw_target}")
         else:
             resolved_targets.add(target)
     return resolved_targets
@@ -102,30 +100,38 @@ def main() -> int:
     warnings: list[str] = []
 
     all_ids: dict[str, Path] = {}
-    source_ids: set[str] = set()
+    note_ids: set[str] = set()
     judge_ids: set[str] = set()
     builder_ids: set[str] = set()
+    exp_ids: set[str] = set()
+    research_ids: set[str] = set()
 
-    l2_files: list[Path] = []
+    content_files: list[Path] = []
     parsed_cards: list[tuple[Path, dict[str, Any]]] = []
 
-    scan_dirs = [
-        ("SourceCard", KB_ROOT / "sources"),
-        ("JudgePattern", KB_ROOT / "judge-kb"),
-        ("BuilderPattern", KB_ROOT / "builder-kb"),
-        ("ResearchSynthesis", KB_ROOT / "research"),
+    scan_specs = [
+        ("ReadingNote", REPO_ROOT / "notes", False),
+        ("JudgePattern", REPO_ROOT / "judge-kb" / "core", False),
+        ("ExperienceSummary", REPO_ROOT / "judge-kb" / "experiences", True),
+        ("BuilderPattern", REPO_ROOT / "builder-kb" / "core", False),
+        ("ExperienceSummary", REPO_ROOT / "builder-kb" / "experiences", True),
+        ("ResearchSynthesis", REPO_ROOT / "research", True),
     ]
 
-    for expected_type, base in scan_dirs:
+    for expected_type, base, require_date_suffix in scan_specs:
         if not base.exists():
             errors.append(f"[MISSING DIR] {base.relative_to(REPO_ROOT)}")
             continue
         for md_path in sorted(base.rglob("*.md")):
-            if md_path.name == "_index.md":
+            if md_path.name in ("_index.md", "TEMPLATE.md"):
                 continue
-            l2_files.append(md_path)
+            content_files.append(md_path)
             rel = md_path.relative_to(REPO_ROOT)
-            meta, body, err = parse_frontmatter(md_path)
+
+            if require_date_suffix and not DATE_SUFFIX_RE.match(md_path.name):
+                errors.append(f"[NAMING] {rel}: filename must end with _YYYY-MM-DD.md (or _YYYY-MM-DD_HHMM.md)")
+
+            meta, _, err = parse_frontmatter(md_path)
             if err or meta is None:
                 errors.append(f"[FRONTMATTER] {rel}: {err}")
                 continue
@@ -143,8 +149,8 @@ def main() -> int:
             else:
                 all_ids[obj_id] = md_path
 
-            if obj_type == "SourceCard":
-                source_ids.add(str(obj_id))
+            if obj_type == "ReadingNote":
+                note_ids.add(str(obj_id))
                 for req in ("title", "short_name", "year", "authors_or_org", "source_type", "domains", "raw_categories", "kb_target", "relevance_scores", "verification_paradigm", "evidence_level", "one_liner", "status"):
                     if req not in meta:
                         errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
@@ -207,19 +213,32 @@ def main() -> int:
                 if not (meta.get("sources") or []):
                     errors.append(f"[EVIDENCE] {rel}: BuilderPattern must cite at least one source")
 
+            elif obj_type == "ExperienceSummary":
+                exp_ids.add(str(obj_id))
+                for req in ("kb_type", "title", "benchmark_or_topic", "date", "domains", "status"):
+                    if req not in meta:
+                        errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
+                expected_kb = "judge" if "judge-kb" in rel.parts else "builder"
+                if meta.get("kb_type") != expected_kb:
+                    errors.append(f"[ENUM] {rel}: kb_type={meta.get('kb_type')!r}, expected {expected_kb!r}")
+                if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(meta.get("date", ""))):
+                    errors.append(f"[FORMAT] {rel}: date must be YYYY-MM-DD")
+
             elif obj_type == "ResearchSynthesis":
+                research_ids.add(str(obj_id))
                 for req in ("title", "research_type", "kb_target", "sources_covered", "status"):
                     if req not in meta:
                         errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
                 if meta.get("research_type") not in ALLOWED_RESEARCH_TYPES:
                     errors.append(f"[ENUM] {rel}: invalid research_type {meta.get('research_type')!r}")
 
-    # Referential integrity check
+    # Referential integrity
+    all_pattern_ids = judge_ids | builder_ids
     for md_path, meta in parsed_cards:
         rel = md_path.relative_to(REPO_ROOT)
-        if meta.get("object_type") in ("JudgePattern", "BuilderPattern"):
+        if meta.get("object_type") in ("JudgePattern", "BuilderPattern", "ExperienceSummary"):
             for sid in meta.get("sources") or []:
-                if sid not in source_ids:
+                if sid not in note_ids:
                     errors.append(f"[REF] {rel}: unknown source id '{sid}'")
         if meta.get("object_type") == "JudgePattern":
             for bid in meta.get("related_builder_patterns") or []:
@@ -229,60 +248,73 @@ def main() -> int:
             for jid in meta.get("related_judge_patterns") or []:
                 if jid not in judge_ids:
                     errors.append(f"[REF] {rel}: unknown related_judge_pattern '{jid}'")
+        if meta.get("object_type") == "ExperienceSummary":
+            for pid in meta.get("related_patterns") or []:
+                if pid not in all_pattern_ids:
+                    errors.append(f"[REF] {rel}: unknown related_pattern '{pid}'")
 
     # Link validation & orphan detection
     index_linked_targets: set[Path] = set()
-    docs_to_link_check = [
+    docs_to_check = [
         REPO_ROOT / "README.md",
         REPO_ROOT / "AGENTS.md",
         REPO_ROOT / "SCHEMA.md",
-    ] + sorted(KB_ROOT.rglob("*.md"))
+        REPO_ROOT / "INDEX.md",
+    ]
+    for folder in ("Material-Collection", "notes", "judge-kb", "builder-kb", "research"):
+        p = REPO_ROOT / folder
+        if p.exists():
+            docs_to_check.extend(sorted(p.rglob("*.md")))
 
-    for doc in docs_to_link_check:
-        if not doc.exists():
+    for doc in docs_to_check:
+        if not doc.exists() or doc.name == "TEMPLATE.md":
             continue
         targets = lint_links(doc, errors)
         if doc.name in ("INDEX.md", "_index.md"):
             index_linked_targets.update(targets)
 
-    for l2 in l2_files:
-        if l2.resolve() not in index_linked_targets:
-            errors.append(f"[ORPHAN] {l2.relative_to(REPO_ROOT)} is not linked from any INDEX.md or _index.md")
+    for cf in content_files:
+        if cf.resolve() not in index_linked_targets:
+            errors.append(f"[ORPHAN] {cf.relative_to(REPO_ROOT)} is not linked from any INDEX.md or _index.md")
 
-    # Raw coverage check
+    # Material-Collection coverage check
     raw_unique: set[str] = set()
-    for raw_md in sorted(RAW_ROOT.glob("[0-9][0-9]-*.md")):
-        lines = [l for l in raw_md.read_text(encoding="utf-8").splitlines() if l.strip().startswith("|")]
-        for l in lines[2:]:
-            cells = [c.strip() for c in l.strip().strip("|").split("|")]
-            if len(cells) >= 2 and cells[1]:
-                raw_unique.add(cells[1].split(":")[0].strip().lower())
-    if len(source_ids) < len(raw_unique):
+    if RAW_ROOT.exists():
+        for raw_md in sorted(RAW_ROOT.glob("[0-9][0-9]-*.md")):
+            lines = [l for l in raw_md.read_text(encoding="utf-8").splitlines() if l.strip().startswith("|")]
+            for l in lines[2:]:
+                cells = [c.strip() for c in l.strip().strip("|").split("|")]
+                if len(cells) >= 2 and cells[1]:
+                    raw_unique.add(cells[1].split(":")[0].strip().lower())
+    if len(note_ids) < len(raw_unique):
         warnings.append(
-            f"[COVERAGE] {len(source_ids)} SourceCards vs {len(raw_unique)} unique raw entries in Benchmark-Collection/"
+            f"[COVERAGE] {len(note_ids)} ReadingNotes vs {len(raw_unique)} unique entries in Material-Collection/"
         )
 
-    # Check kb/index.json exists & matches count
-    idx_json = KB_ROOT / "index.json"
+    # Check index.json sync
+    idx_json = REPO_ROOT / "index.json"
     if not idx_json.exists():
-        errors.append("[MISSING] kb/index.json does not exist — run scripts/build_index.py")
+        errors.append("[MISSING] index.json does not exist — run scripts/build_index.py")
     else:
         data = json.loads(idx_json.read_text(encoding="utf-8"))
         stats = data.get("stats", {})
-        if stats.get("total_sources") != len(source_ids):
-            errors.append(f"[STALE INDEX] kb/index.json has {stats.get('total_sources')} sources, disk has {len(source_ids)}")
+        if stats.get("total_notes") != len(note_ids):
+            errors.append(f"[STALE INDEX] index.json has {stats.get('total_notes')} notes, disk has {len(note_ids)}")
         if stats.get("total_judge_patterns") != len(judge_ids):
-            errors.append(f"[STALE INDEX] kb/index.json has {stats.get('total_judge_patterns')} judge patterns, disk has {len(judge_ids)}")
+            errors.append(f"[STALE INDEX] index.json has {stats.get('total_judge_patterns')} judge patterns, disk has {len(judge_ids)}")
         if stats.get("total_builder_patterns") != len(builder_ids):
-            errors.append(f"[STALE INDEX] kb/index.json has {stats.get('total_builder_patterns')} builder patterns, disk has {len(builder_ids)}")
+            errors.append(f"[STALE INDEX] index.json has {stats.get('total_builder_patterns')} builder patterns, disk has {len(builder_ids)}")
+        if stats.get("total_judge_experiences", 0) + stats.get("total_builder_experiences", 0) != len(exp_ids):
+            errors.append("[STALE INDEX] index.json experience count out of sync")
 
     print("=== AutoBench KB Lint Report ===")
-    print(f"SourceCards:       {len(source_ids)} (raw unique works: {len(raw_unique)})")
-    print(f"JudgePatterns:     {len(judge_ids)}")
-    print(f"BuilderPatterns:   {len(builder_ids)}")
-    print(f"ResearchSyntheses: {sum(1 for _, m in parsed_cards if m.get('object_type') == 'ResearchSynthesis')}")
-    print(f"Warnings:          {len(warnings)}")
-    print(f"Errors:            {len(errors)}")
+    print(f"ReadingNotes:       {len(note_ids)} (Material-Collection unique: {len(raw_unique)})")
+    print(f"JudgePatterns:      {len(judge_ids)}")
+    print(f"BuilderPatterns:    {len(builder_ids)}")
+    print(f"ExperienceSummaries:{len(exp_ids)}")
+    print(f"ResearchSyntheses:  {len(research_ids)}")
+    print(f"Warnings:           {len(warnings)}")
+    print(f"Errors:             {len(errors)}")
     for w in warnings:
         print("  WARN:", w)
     for e in errors:

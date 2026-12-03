@@ -1,65 +1,47 @@
 # SCHEMA.md — AutoBench Knowledge Base Specification
 
-本规范定义了 `AutoBench-Knowledge-Base` 的四层目录结构、四类知识对象（`SourceCard` / `JudgePattern` / `BuilderPattern` / `ResearchSynthesis`）的 YAML Frontmatter 字段协议、`Judge KB` 与 `Builder KB` 的切分边界，以及标准维护操作（`Ingest` / `Query` / `Evolve` / `Lint`）。
+本规范定义 `AutoBench-Knowledge-Base` 的三级存储结构、`Judge KB` 与 `Builder KB` 的内容切分、五类知识对象的 YAML Frontmatter 字段以及经验总结的时间后缀命名约定。
 
 ---
 
-## 1. 四层架构（Progressive Disclosure Hierarchy）
+## 1. 三级存储架构
 
-| 层级 | 路径 | 面向读者 | 职责与 Token 策略 |
-| :---: | :--- | :--- | :--- |
-| **L0 契约层** | `AGENTS.md`, `SCHEMA.md` | 所有 Agent 启动必读 | 定义路由规则、读写权限、对象 Schema 与操作协议（极低 Token 开销）。 |
-| **L1 索引层** | `kb/INDEX.md`, `kb/index.json`, `kb/*/_index.md`, `kb/log.md` | 检索与规划阶段的 Agent | 提供全库目录、一行摘要、维度/阶段矩阵与机器可查 JSON，决定下一步只读哪些 L2 文件。 |
-| **L2 编译层** | `kb/sources/`, `kb/judge-kb/`, `kb/builder-kb/`, `kb/research/` | 按需精读的 Agent | 沉淀结构化论文卡片、原子级 Judge/Builder 方法论（含动态 `weight`）与跨论文 Auto-Research 综合报告。 |
-| **L3 原始层** | `Benchmark-Collection/` | 人类贡献者 & Creator Agent | 不可变的人类 PR 调研收集表（Source of Truth）；继续承接团队各方向 PR，不破坏既有路径。 |
-
----
-
-## 2. `Judge KB` 与 `Builder KB` 的严格边界
-
-在 AutoBench 的两阶段数据飞轮中，`Judge KB` 会在前 $N=3$ 轮校准后**冻结**，随后全自动迭代 `Builder KB` 与 `Builder Agent System`。因此必须从知识入库起就清晰拆分两类知识，避免评判标准与造题技巧混杂导致“既当裁判又当选手”的闭环失真。
-
-### 2.1 `kb/judge-kb/`（评价、核验与校准知识库）
-回答的核心问题：**“如何判断一个 Benchmark、一道题或一个判分器本身是否好、是否对齐人类偏好、是否可解且防作弊？”**
-
-按 AutoBench 四维评价体系 + 校准元方法拆为 5 个子目录：
-
-| 目录 | 对应维度 (`dimension`) | 核心涵盖内容 |
-| :--- | :--- | :--- |
-| `01-question-alignment/` | `question` ($s^{(1)}$ · Direction) | 题目是否源自真实业务痛点与高频工作流、避免玩具题/脱离场景、跨领域任务真实性判准。 |
-| `02-rubric-design/` | `rubric` ($s^{(2)}$ · Direction) | 原子级 Checklist / Rubric 拆解、加权评分（工时/价值加权）、开放域与交付物评审规范、防套话/格式偏置。 |
-| `03-solvability-verification/` | `solvability` ($s^{(3)}$ · Quality) | 题干信息完备性检查、歧义排查、标准答案正确性与推理链路可复现性核验。 |
-| `04-rule-based-quality-and-antihack/` | `rule-based-quality` ($s^{(4)}$ · Quality) | 评测代码正确性、容器/ENV 信息泄漏排查（Git 历史/日志/环境变量）、计时隔离、Reward Hacking 自动化审计。 |
-| `05-judge-calibration-and-meta-eval/` | `calibration` (Meta) | 人类偏序对齐校准、分歧驱动主动偏好采样（如 `EvalOpt`）、`CHECK`/`CONFIRM` 双验证与回滚保诊断、Judge 一致率度量。 |
-
-### 2.2 `kb/builder-kb/`（造题、环境与数据合成知识库）
-回答的核心问题：**“给定需求 $Q$ 与原始数据 $D_{\text{raw}}$，如何构造高质量、高区分度、可执行、难被捷径破解的题目、环境与参考解？”**
-
-按 Benchmark 生产生命周期拆为 5 个子目录：
-
-| 目录 | 对应阶段 (`stage`) | 核心涵盖内容 |
-| :--- | :--- | :--- |
-| `01-task-and-spec-framing/` | `task-framing` | 从真实 Agent 轨迹/生产工单/专业流程提炼高价值任务、需求规格（Spec）建模、多轮协作与动态干扰注入。 |
-| `02-environment-and-runtime-synthesis/` | `env-runtime` | `World → Scene → Task` 单一真值源派生、`Recipe + Runtime` 环境合成、Harbor/Docker/OCI 标准化容器封装。 |
-| `03-ground-truth-and-cross-verification/` | `ground-truth` | 多路数据源交叉核验与信息差设题、先验规则反向设题、公式/程序化可计算参考解生成、状态优先 Checker 同步派生。 |
-| `04-difficulty-and-saturation-breaking/` | `difficulty-scaling` | 预算差与高优化空间任务（如 Speed-of-Light 连续加速比）、饱和主指标转测效率/轮数/Token、稀有高价值稀疏子集构建。 |
-| `05-behavior-probe-and-filtering/` | `probe-filtering` | 白盒正负例契约测试（`validation_cases`）、多强弱基线行为探针（Behavior Probe）剔除全对/全错/不可解废题、分布与方差控制。 |
-
-### 2.3 跨界内容归属原则
-- 一篇论文往往**同时贡献** Judge 与 Builder 资产（例如 `EnvOpt` 的状态优先 Checker 与白盒契约测试进入 `Judge KB`，其 `World→Scene→Task` 派生与行为探针闭环进入 `Builder KB`）。
-- 归属规则：**源论文只保留一份规范 `SourceCard`（在 `kb/sources/`）**，再分别将可复用模式拆解沉淀到 `kb/judge-kb/` 与 `kb/builder-kb/` 的原子卡片中，并通过 `sources` 字段双向溯源。
-- 关于 **Auto-Research 闭环框架本身**（如搜索策略、科学品味学习、双库耦合博弈、跨 Benchmark 横向评级“大众点评”），统一沉淀到 `kb/research/`。
+| 层级 | 目录 | 职责说明 |
+| :---: | :--- | :--- |
+| **L1 原始材料层** | `Material-Collection/` | 22 个方向的原始调研表格，统一汇集 Benchmark、论文、开源仓库、技术博客、Twitter/X 与小红书等原始链接。 |
+| **L2 阅读笔记层** | `notes/` | 每项去重独立工作对应一份结构化阅读笔记（`ReadingNote`），提供高密度摘要及对 `Judge KB` / `Builder KB` 的定向拆解。 |
+| **L3 可编辑经验与方法层** | `judge-kb/`、`builder-kb/`、`research/` | 沉淀可复用的核心专题（`core/`）、每次造完 Benchmark 后追加的时间后缀实战总结（`experiences/`），以及跨文献综合研究报告（`research/`）。 |
 
 ---
 
-## 3. 四类对象 Schema（YAML Frontmatter 规范）
+## 2. `Judge KB` 与 `Builder KB` 的切分边界
 
-所有 `kb/` 下的 L2 文档必须包含合法的 YAML Frontmatter，由 `scripts/lint_kb.py` 自动校验并由 `scripts/build_index.py` 编译到 `kb/index.json`。
+### 2.1 `judge-kb/`（评判、核验与校准知识库）
+聚焦**“如何判断一个 Benchmark、一道题或一个判分器本身是否好、是否对齐人类偏好、是否可解且防作弊”**：
+- `core/01-question-alignment/`（`dimension: question`）：题目真实性、工作流溯源与反提示泄漏
+- `core/02-rubric-design/`（`dimension: rubric`）：原子 Checklist、硬熔断、返工负权与混合判分路由
+- `core/03-solvability-verification/`（`dimension: solvability`）：参考解门禁、证据闭环与等价解防误杀
+- `core/04-rule-based-quality-and-antihack/`（`dimension: rule-based-quality`）：白盒契约/变异测试、沙箱物理隔离、硬件反作弊与防漂移
+- `core/05-judge-calibration-and-meta-eval/`（`dimension: calibration`）：人类偏序校准、分歧采样、隔离冻结与去偏控制
+- `experiences/`：按时间后缀持续追加的评测与校准实战经验总结（`<topic-or-benchmark>_YYYY-MM-DD.md`）
 
-### 3.1 `SourceCard`（`kb/sources/<slug>.md`）
+### 2.2 `builder-kb/`（造题、环境与数据合成知识库）
+聚焦**“给定需求与原始数据，如何构造高保真、可执行、高区分度、低废题率的题目、环境与参考解”**：
+- `core/01-task-and-spec-framing/`（`stage: task-framing`）：轨迹挖矿切片、构念蓝图与 Grounding、结构化执行状态机
+- `core/02-environment-and-runtime-synthesis/`（`stage: env-runtime`）：单一真值源派生、Recipe+Runtime 容器封装、上下文隔离与静态快照
+- `core/03-ground-truth-and-cross-verification/`（`stage: ground-truth`）：程序/公式 Oracle 逆向设题、多源信息差与交叉池化核验
+- `core/04-difficulty-and-saturation-breaking/`（`stage: difficulty-scaling`）：连续物理上界与预算差、旧基准重铸与效率指标加压
+- `core/05-behavior-probe-and-filtering/`（`stage: probe-filtering`）：多模型行为探针分桶、IRT 稀疏精选与 Held-Out 防过拟合
+- `experiences/`：每次构造完一个 Benchmark 后追加的实战经验总结（`<benchmark-slug>_YYYY-MM-DD.md`）
+
+---
+
+## 3. 五类对象 YAML Frontmatter 规范
+
+### 3.1 `ReadingNote`（`notes/<slug>.md`）
 ```yaml
 ---
-object_type: SourceCard
+object_type: ReadingNote
 id: src-<slug>
 title: "完整标题"
 short_name: "简短常用名"
@@ -90,59 +72,80 @@ primary_urls:
   blog: ""
   dataset: ""
   social: ""
-one_liner: "一句话高密度摘要（供 Agent 在 L1 索引快速判断是否钻取阅读）"
+one_liner: "一句话高密度摘要"
 status: active
 ingested_at: "2026-12-03"
 ---
 ```
 
-### 3.2 `JudgePattern`（`kb/judge-kb/<pillar>/<slug>.md`）
+### 3.2 `JudgePattern`（`judge-kb/core/<dimension>/<slug>.md`）
 ```yaml
 ---
 object_type: JudgePattern
 id: jkb-<slug>
-title: "可执行的评判/校准模式名称"
+title: "评判或校准模式名称"
 dimension: question | rubric | solvability | rule-based-quality | calibration
 priority: P0 | P1 | P2
-weight: 0.85            # 初始先验权重 [0.0, 1.0]，供 Editor Agent 在校准期动态调整
+weight: 0.90            # [0.0, 1.0]
 confidence: high | medium | exploratory
 status: active          # active | frozen | experimental | deprecated
 applicable_domains:
   - general
 trigger_conditions:
-  - "触发加载本条判准的明确条件"
+  - "适用触发条件"
 sources:
   - src-evalopt
 related_builder_patterns:
-  - bkb-single-source-of-truth-derivation
+  - bkb-single-source-of-truth-world-scene-task
 last_updated: "2026-12-03"
 ---
 ```
 
-### 3.3 `BuilderPattern`（`kb/builder-kb/<stage>/<slug>.md`）
+### 3.3 `BuilderPattern`（`builder-kb/core/<stage>/<slug>.md`）
 ```yaml
 ---
 object_type: BuilderPattern
 id: bkb-<slug>
-title: "可执行的造题/环境合成模式名称"
+title: "造题或环境合成模式名称"
 stage: task-framing | env-runtime | ground-truth | difficulty-scaling | probe-filtering
 priority: P0 | P1 | P2
-weight: 0.85            # 初始先验权重 [0.0, 1.0]，供 Editor Agent 在生产期动态调整
+weight: 0.90            # [0.0, 1.0]
 confidence: high | medium | exploratory
-status: active          # active | experimental | deprecated
+status: active
 applicable_domains:
   - general
 trigger_conditions:
-  - "触发加载本条配方的明确条件"
+  - "适用触发条件"
 sources:
   - src-envopt
 related_judge_patterns:
-  - jkb-whitebox-contract-and-antihack-audit
+  - jkb-whitebox-contract-and-mutation-audit
 last_updated: "2026-12-03"
 ---
 ```
 
-### 3.4 `ResearchSynthesis`（`kb/research/<slug>.md`）
+### 3.4 `ExperienceSummary`（`{judge-kb,builder-kb}/experiences/<name>_YYYY-MM-DD.md`）
+- **命名规则**：必须以日期作为文件名后缀，匹配 `^[a-z0-9-]+_\d{4}-\d{2}-\d{2}(_\d{4})?\.md$`（由 `scripts/lint_kb.py` 强制校验）。
+```yaml
+---
+object_type: ExperienceSummary
+id: exp-<judge|builder>-<slug>-YYYY-MM-DD
+kb_type: judge | builder
+title: "经验总结标题"
+benchmark_or_topic: "<benchmark-slug>"
+date: "YYYY-MM-DD"
+domains:
+  - general
+related_patterns:
+  - jkb-...   # 或 bkb-...
+sources:
+  - src-...
+status: active
+---
+```
+
+### 3.5 `ResearchSynthesis`（`research/<topic>_YYYY-MM-DD.md`）
+- **命名规则**：同样以日期作为文件名后缀（`<topic>_YYYY-MM-DD.md`）。
 ```yaml
 ---
 object_type: ResearchSynthesis
@@ -161,19 +164,11 @@ last_updated: "2026-12-03"
 
 ---
 
-## 4. 标准维护工作流
+## 4. 校验与索引同步
 
-1. **`Ingest`（新文献入库 — `Creator Agent`）**
-   - 当 `Benchmark-Collection/` 合并新 PR 后，识别尚未生成 `SourceCard` 的新工作。
-   - 优先抓取并精读原始论文（arXiv/ACL/NeurIPS）、官方 GitHub README/文档或博客，生成 `kb/sources/<slug>.md`。
-   - 抽取其中对 `Judge KB` 与 `Builder KB` 的增量启示，更新或新增对应 Pattern 卡片的 `sources` 列表与实证段落。
-   - 运行 `python3 scripts/build_index.py && python3 scripts/lint_kb.py`，向 `kb/log.md` 追加 `## [YYYY-MM-DD] ingest | ...` 记录。
-2. **`Query & Synthesize`（研究提问与复利沉淀 — `Auto-Research`）**
-   - 严禁绕过索引全量扫描。先读 `kb/INDEX.md` / `kb/index.json` 与子目录 `_index.md`，再按需精读 L2 卡片。
-   - 高价值的横向对比、矛盾发现或新架构设计，必须反写沉淀至 `kb/research/`，而非停留在临时对话中。
-3. **`Evolve`（飞轮演化 — `Editor Agent`）**
-   - **Judge 校准阶段（$1 < t \le N$）**：根据人工各维度偏序真值与 `Judge Agent` 预测偏差，调整 `kb/judge-kb/` 中的检查项与 `weight`；若某次修改未提升人类偏序一致率而回滚，需将失败诊断写入卡片的「演化与校准笔记」避免重复试错；校准收敛后将所有 `JudgePattern` 的 `status` 置为 `frozen`。
-   - **Benchmark 生产阶段（$t > N$）**：在 `Judge KB` 冻结前提下，根据 `Judge` 多维评分/报告与 `Builder` 运行 Trace，把跨任务长期通用经验写回 `kb/builder-kb/`（调整配方与 `weight`），把当前任务短期调整直接作用于 `Builder Agent System` 的提示词与上下文。
-4. **`Lint`（知识库体检 — 自动化 + 周期性 Agent 审计）**
-   - **确定性体检**：执行 `python3 scripts/lint_kb.py`，校验 Frontmatter 完整性、枚举值合法性、所有相对链接可达性、`sources` ID 存在性、`Benchmark-Collection/` 覆盖率与孤立文件检测。
-   - **语义体检**：由 Agent 周期性检查矛盾观点、过期权重、低证据支撑条目与值得新立项的研究假设，结果记录到 `kb/log.md` 与 `kb/research/04-open-tensions-and-hypotheses.md`。
+所有新增或修改提交前，运行：
+```bash
+python3 scripts/build_index.py --write-indexes
+python3 scripts/lint_kb.py
+```
+`lint_kb.py` 会自动检查 YAML 合法性、枚举值、ID 唯一性、跨文档引用存在性、`experiences/` 与 `research/` 的时间后缀命名规范、全库相对链接可达性、孤立文件以及 `Material-Collection/` 的覆盖率。
