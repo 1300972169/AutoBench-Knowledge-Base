@@ -41,10 +41,10 @@ BankerToolBench（BTB）聚焦单一高价值职业——**初级投资银行家
   4. **Grounding & Fabrication（13%）**：明知数据缺失却为完成任务直接捏造临床试验数据或报价。
 - **上下文、Harness 与 RL 后训练发现**：
   - 叠加领域知识上下文与格式规范上下文显著提分，验证“隐性行业惯例缺失”是核心短板；
-  - 对比 OpenCode / OpenHands / Goose 三个 Harbor Harness：**质量差异极小（≤2 分），但成本与耗时差异巨大**（OpenHands 跑 GPT-5.2 耗时 1771s / 成本 $2.32，是 OpenCode 977s / $1.10 的两倍以上，原因在于 OpenHands 倾向写庞大单体脚本陷入 debug 死循环，Goose 则过度重复调工具）；
+  - 对比 OpenCode / OpenHands / Goose 三个 Harbor Harness：**质量差异极小（≤2 分），但成本与耗时差异巨大**（OpenHands 跑 GPT-5.2 耗时 1771s / 成本 \$2.32，是 OpenCode 977s / \$1.10 的两倍以上，原因在于 OpenHands 倾向写庞大单体脚本陷入 debug 死循环，Goose 则过度重复调工具）；
   - **可爬坡的 RL 奖励信号（Section 6.6）**：仅以 Rubric 平均分为唯一奖励，在 80 训练/20 留出任务上用冻结 1,600 条离线轨迹跑 **Dr. GRPO** 与 **DPO**（剔除零方差任务以对抗 >85% 轨迹得分 <0.1 的稀疏奖励），`Qwen3-4B` 从 0.01 提至 **0.13（13×）**，`Qwen3-32B` 从 0.03 提至 **0.14（~5×）**，且人工检查未发现 Reward Hacking。
 - **局限与边界**：
-  1. **非纯确定性判分与重资源依赖**：依赖付费裁判模型 API（Gemini 3 Flash，每题约 $0.50）、Docker 环境及 30–50 GB 磁盘空间；Instruction Following 类 Rubric 裁判 FPR 仍达 39.6%。
+  1. **非纯确定性判分与重资源依赖**：依赖付费裁判模型 API（Gemini 3 Flash，每题约 \$0.50）、Docker 环境及 30–50 GB 磁盘空间；Instruction Following 类 Rubric 裁判 FPR 仍达 39.6%。
   2. **单人静态环境简化**：以美国市场与公开标准化数据为主，剥离了真实投行中的团队多轮修改协同、保密交易信息与内部模板生态。
 
 ## 2. 评测与验证机制
@@ -55,7 +55,7 @@ BankerToolBench（BTB）聚焦单一高价值职业——**初级投资银行家
 - **Agent-as-a-Judge 交付物核验器：Gandalf the Grader**：
   - 针对传统“序列化文本再判分（serialize-then-grade）”会**抹平 Excel 公式为静态数值**的致命缺陷，BTB 基于 OpenHands 开源了代理式判分器 **Gandalf**（默认模型 `gemini/gemini-3-flash-preview`），与被测 Agent 共享同一沙箱软件栈与 MCP 工具，**主动写脚本用 `openpyxl` / XML 检查单元格是否为真实动态公式、验证 Data Table 敏感性表结构、解析 PPT 布局与校验财务勾稽关系**（如资产负债表是否配平）。
   - **独立 Meta-Eval 校准数据（Appendix D，13 任务共 1,356 条标准，2 名专家盲评 + 第 3 名仲裁形成共识）**：
-    - Gandalf 对人类共识准确率 **88.22% ± 0.44%**（F1 **0.901**，Precision 0.872，Recall 0.933，FPR 18.61%，Cohen's **$\kappa = 0.756 \pm 0.010$**），**超越两名人类投行专家之间的原始一致率（84.6%，$\kappa=0.692$）**；跨 3 次重复运行标准差仅 0.4 个百分点，单任务判分成本仅 **$0.50**（406s），相对 `Gemini 3 Pro`（86.5%, $2.03）和 `Claude Sonnet 4.6`（89.5%, $2.72）呈帕累托最优。
+    - Gandalf 对人类共识准确率 **88.22% ± 0.44%**（F1 **0.901**，Precision 0.872，Recall 0.933，FPR 18.61%，Cohen's **$\kappa = 0.756 \pm 0.010$**），**超越两名人类投行专家之间的原始一致率（84.6%，$\kappa=0.692$）**；跨 3 次重复运行标准差仅 0.4 个百分点，单任务判分成本仅 **\$0.50**（406s），相对 `Gemini 3 Pro`（86.5%, \$2.03）和 `Claude Sonnet 4.6`（89.5%, \$2.72）呈帕累托最优。
     - 分维度精度揭示弱项：`Technical Correctness`（91.5%）、`Client Readiness`（90.0%）高，但 `Instruction Following` 的 FPR 偏高（39.6%），`Internal Consistency`（84.9%）与 `Transparency`（84.4%）次之。
 - **人类可用度锚定与偏序对齐验证（Appendix A.4 & A.5）**：
   - 邀请 21 名投行家在脱离 Rubric 的条件下独立评估 AI 交付物“能否直接发给 VP/MD”（1–5 分）：**0% 被评为 5 分（Sendable as-is）**；将 4–5 分定为 Acceptable，以相对风险（Relative Risk）校准出可解释阈值 **$T=0.8$**（$RR=3.35$，逼近人类评分者间 $RR=3.68$）。

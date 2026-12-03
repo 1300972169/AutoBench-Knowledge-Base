@@ -29,8 +29,6 @@ links:
 
 **形式化任务定义**：每道题由二元组 $(Q, S)$ 构成，其中 $Q$ 为自然语言宽搜索查询，$S = \{C_1, \dots, C_m\}$ 为预定义 Markdown 表格列头 Schema（含严格输出格式与缺失值约定，如 `"NA"`）。Agent 需在实时 Web 环境下完成两大子挑战：(1) **实体集完备发现（Entity Set Identification）**，找齐满足条件的所有实体 $E = \{e_1, \dots, e_n\}$；(2) **属性逐格填充（Attribute Filling）**，填满 $n \times m$ 表格 $T_{\text{agent}}$。
 
-### 关键实验结论与局限
-
 ### 核心实验结论（Tables 2 & 5, Figure 7）
 1. **整表零失误极难：顶尖 Agent 仅 ≤ 5.1%，单人人类仅 20.0%**：
    - **Single Agent（配 Bing Search + 网页阅读工具，Avg@4）**：OpenAI o3 领跑，SR **4.5%**（Pass@4 9.0%）、Row F1 **34.0%**、Item F1 52.6%；Claude Sonnet 4 (Thinking) SR 2.3%、Item F1 **57.9%**；Doubao-Seed-1.6 (Thinking) SR 2.6%；Gemini 2.5 Pro SR 1.5%；Kimi K2 SR 1.1%；DeepSeek-R1 SR 0.4%。

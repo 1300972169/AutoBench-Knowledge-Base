@@ -19,22 +19,23 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python
-        id: setup
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install dependencies
+        id: install
         run: python3 -m pip install --quiet pyyaml
 
-      - name: Check README indexes are up to date
+      - name: Check generated indexes and rankings are up to date
         run: |
           python3 scripts/build_index.py
-          if ! git -c core.quotePath=false diff --exit-code --stat; then
-            echo "::error::README 索引未同步，请在仓库根目录运行 python3 scripts/build_index.py 并提交更新后的文件。"
+          if [ -n "$(git -c core.quotePath=false status --porcelain)" ]; then
+            git -c core.quotePath=false status --short
+            echo "::error::自动生成的 README.md 或 RANKING.md 未同步，请在仓库根目录运行 python3 scripts/build_index.py 并提交更新后的文件。"
             exit 1
           fi
 
       - name: Run KB lint
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 scripts/lint_kb.py

@@ -17,7 +17,7 @@ links:
 
 # FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents
 
-> **论文总览**：现有 IR/RAG 基准（BEIR、MS MARCO、Natural Questions、CodeSearchNet）面临“短搜索框式浅问题、专为检索人为简化、静态陈旧与榜单过拟合/污染”三重顽疾。滑铁卢大学与 Databricks 提出的 **FreshStack**（NeurIPS 2025 Datasets & Benchmarks Track）是一套**可定期刷新、跨领域复用的全自动基准构造框架**：从 2023 年后兴起的 5 个小众技术领域（LangChain、YOLO v7/v8、Laravel 10/11、Angular 16/17/18、Godot4）抽取 Stack Overflow 高赞采纳问答（共 672 题，平均题干长达 350–500 tokens 且含代码/报错日志），克隆关联 GitHub 仓库固定快照切片建库（合计约 27.2 万文档块），用 GPT-4o 自动将标准答案拆解为原子事实点（**Nuggets**，均值 3.0–3.5 个/题），再通过**多模型融合 + 答案/Nugget 驱动 Oracle 池化**构建候选池并用 GPT-4o 做二元 Nugget-level Support 标注。全流程 5 域总 API 成本仅 **$260–$275**（人工同等标注需 1,000+ 小时 / $19K–$20K），并采用多样性敏感指标 **`α-nDCG@10`、`Coverage@20`、`Recall@50`** 与端到端 RAG 指标 **`A_strict`**；揭示了单一稠密检索器远落后于 Oracle 上界、4 模型融合稳定领先、以及主流 Reranker（Voyage `rerank-2`）在 5 域中的 2 域（Laravel、Angular）反而掉点等关键现象。
+> **论文总览**：现有 IR/RAG 基准（BEIR、MS MARCO、Natural Questions、CodeSearchNet）面临“短搜索框式浅问题、专为检索人为简化、静态陈旧与榜单过拟合/污染”三重顽疾。滑铁卢大学与 Databricks 提出的 **FreshStack**（NeurIPS 2025 Datasets & Benchmarks Track）是一套**可定期刷新、跨领域复用的全自动基准构造框架**：从 2023 年后兴起的 5 个小众技术领域（LangChain、YOLO v7/v8、Laravel 10/11、Angular 16/17/18、Godot4）抽取 Stack Overflow 高赞采纳问答（共 672 题，平均题干长达 350–500 tokens 且含代码/报错日志），克隆关联 GitHub 仓库固定快照切片建库（合计约 27.2 万文档块），用 GPT-4o 自动将标准答案拆解为原子事实点（**Nuggets**，均值 3.0–3.5 个/题），再通过**多模型融合 + 答案/Nugget 驱动 Oracle 池化**构建候选池并用 GPT-4o 做二元 Nugget-level Support 标注。全流程 5 域总 API 成本仅 **\$260–\$275**（人工同等标注需 1,000+ 小时 / \$19K–\$20K），并采用多样性敏感指标 **`α-nDCG@10`、`Coverage@20`、`Recall@50`** 与端到端 RAG 指标 **`A_strict`**；揭示了单一稠密检索器远落后于 Oracle 上界、4 模型融合稳定领先、以及主流 Reranker（Voyage `rerank-2`）在 5 域中的 2 域（Laravel、Angular）反而掉点等关键现象。
 
 ## 1. 论文 / 工作总览
 
@@ -27,8 +27,6 @@ links:
 3. **静态、非小众引发污染、过拟合与陈旧化**：一旦公开，热点通用领域迅速被预训练吸收并被榜单刷穿（如 BEIR）。
 
 **核心思路**：与其静态发布一次性题库，不如打造一套**低成本、可持续按季度刷新的全自动基准生成框架（FreshStack）**——锚定 **2023 年以后出现或大幅版本迭代的小众技术生态**，将真实问答社区（Stack Overflow 采纳答案）与官方源码/文档库（GitHub 仓库树快照）桥接起来，并把传统的“粗粒度问题-文档相关性判断”细化为**原子事实点级别的二元支撑判定（Nugget-level Support）**。
-
-### 关键实验结论与局限
 
 ### 核心实验结论（Tables 2, 4, 5, 7）
 1. **池化方法对比：Oracle Nuggets 显著领先，词法 BM25 不可替代（Table 2）**：
@@ -80,7 +78,7 @@ FreshStack 的核心评估革新是从“传统文档独立相关性”转向**�
 ### 对闭环与校准的延伸启示
 
 - **Reranker 失效边界的自动化探索靶点**：FreshStack 明确暴露出商用顶级重排器在特定编程语言/框架（PHP/Laravel、TypeScript/Angular）叠加于强稠密检索器时出现系统性负优化，为 Auto-Research 系统在“自适应路由（何时跳过 Reranker）/ 多语言代码重排微调”方向提供了现成的高信噪比验证靶场。
-- **Living Benchmark 运维机制**：证明只要把单批自动化构建成本压到 $300 以内，AutoBench 就可从“静态题库一次性发布”进化为“随模型知识截止日滚动淘汰旧域、自动吸纳新兴工具/框架域”的常青评测流水线。
+- **Living Benchmark 运维机制**：证明只要把单批自动化构建成本压到 \$300 以内，AutoBench 就可从“静态题库一次性发布”进化为“随模型知识截止日滚动淘汰旧域、自动吸纳新兴工具/框架域”的常青评测流水线。
 
 ## 4. 原始资料与溯源
 

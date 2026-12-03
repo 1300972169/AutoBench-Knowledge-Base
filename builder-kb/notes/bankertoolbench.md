@@ -40,10 +40,10 @@ BankerToolBench（BTB）聚焦单一高价值职业——**初级投资银行家
   4. **Grounding & Fabrication（13%）**：明知数据缺失却为完成任务直接捏造临床试验数据或报价。
 - **上下文、Harness 与 RL 后训练发现**：
   - 叠加领域知识上下文与格式规范上下文显著提分，验证“隐性行业惯例缺失”是核心短板；
-  - 对比 OpenCode / OpenHands / Goose 三个 Harbor Harness：**质量差异极小（≤2 分），但成本与耗时差异巨大**（OpenHands 跑 GPT-5.2 耗时 1771s / 成本 $2.32，是 OpenCode 977s / $1.10 的两倍以上，原因在于 OpenHands 倾向写庞大单体脚本陷入 debug 死循环，Goose 则过度重复调工具）；
+  - 对比 OpenCode / OpenHands / Goose 三个 Harbor Harness：**质量差异极小（≤2 分），但成本与耗时差异巨大**（OpenHands 跑 GPT-5.2 耗时 1771s / 成本 \$2.32，是 OpenCode 977s / \$1.10 的两倍以上，原因在于 OpenHands 倾向写庞大单体脚本陷入 debug 死循环，Goose 则过度重复调工具）；
   - **可爬坡的 RL 奖励信号（Section 6.6）**：仅以 Rubric 平均分为唯一奖励，在 80 训练/20 留出任务上用冻结 1,600 条离线轨迹跑 **Dr. GRPO** 与 **DPO**（剔除零方差任务以对抗 >85% 轨迹得分 <0.1 的稀疏奖励），`Qwen3-4B` 从 0.01 提至 **0.13（13×）**，`Qwen3-32B` 从 0.03 提至 **0.14（~5×）**，且人工检查未发现 Reward Hacking。
 - **局限与边界**：
-  1. **非纯确定性判分与重资源依赖**：依赖付费裁判模型 API（Gemini 3 Flash，每题约 $0.50）、Docker 环境及 30–50 GB 磁盘空间；Instruction Following 类 Rubric 裁判 FPR 仍达 39.6%。
+  1. **非纯确定性判分与重资源依赖**：依赖付费裁判模型 API（Gemini 3 Flash，每题约 \$0.50）、Docker 环境及 30–50 GB 磁盘空间；Instruction Following 类 Rubric 裁判 FPR 仍达 39.6%。
   2. **单人静态环境简化**：以美国市场与公开标准化数据为主，剥离了真实投行中的团队多轮修改协同、保密交易信息与内部模板生态。
 
 ## 2. 任务、环境与数据构造机制

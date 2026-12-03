@@ -26,8 +26,6 @@ links:
 - **对比 `BenchBuilder`（Arena-Auto-Hard）**：后者依赖 LLM 标注员按 7 条先验启发式规则打分挑题，易引入裁判模型先验偏置；metabench **完全数据驱动**，仅依据大规模 LLM 群体逐题作答分布建模题目统计信息量。
 - **对比 `tinyBenchmarks`（Polo et al., 2024）**：后者仅基于 395 个 LLM 拟合高达 15 维的多维 IRT（参数量远超观测样本量，拟合不稳定）并用 k-means 聚类挑题（易漏覆能力区间）；metabench 采用 **> 5,000 个 LLM + 交叉验证精选 1 维 IRT + 覆盖全能力分位点的 Fisher 信息筛选 + 跨基准协同 GAM 重构**，在 MMLU 与 Open LLM Leaderboard 上将 MAE 压至 **0.969% / 0.437%**，较 tinyBenchmarks 误差减半。
 
-### 关键实验结论与局限
-
 ### 核心实验结论（Tables 2, 3, 6, 7, 8, 11）
 1. **不到 3% 题量达成亚百分点级总榜还原，全面击败 10,000 次随机最优子集（Table 2 & Table 8）**：
    - **metabench-A（858 / 28,632 = 2.997%）**：单基准边际模型平均测试 RMSE **1.60%**；启用跨基准联合 GAM 后平均 RMSE 降至 **1.24%**（ARC 1.166%、GSM8K 1.555%、HellaSwag 0.999%、MMLU 1.430%、TruthfulQA 1.104%、WinoGrande 1.195%；对应 MAE 仅 0.663%–1.172%），**6 项全部 100% 击败 10,000 次同等规模随机抽样的最优值（`% BTR = 100`）**。
@@ -86,4 +84,4 @@ metabench 给出了一套高度通用、数学严密的**五步稀疏基准蒸�
 - 原始调研汇总条目：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 2，metabench）
 - 正式论文（ICLR 2025 / arXiv:2407.12844v2）：<https://arxiv.org/abs/2407.12844> · <https://openreview.net/forum?id=4T33izzFpK>
 - 核实后的官方代码与数据集仓库：<https://github.com/adkipnis/metabench> · <https://huggingface.co/datasets/HCAI/metabench> · 完整原始作答数据归档：<https://zenodo.org/records/12819251>
-  - *溯源勘误注*：原始汇总表 `19-Auto-Benchmark-相关工作.md` 所列 `github.com/kipgparker/metabench`（HTTP 404）与 `huggingface.co/datasets/metabench/metabench`（HTTP 401）已失效或有误；本卡 `primary_urls` 已核实并修正为 ICLR 2025 论文正文发布的可访问官方地址。
+  - *溯源勘误注*：早期外部整理链接中曾误作 `github.com/kipgparker/metabench`（HTTP 404）与 `huggingface.co/datasets/metabench/metabench`（HTTP 401）；现已按 ICLR 2025 论文正文核实并统一修正为官方可访问地址（`adkipnis/metabench` 与 `HCAI/metabench`）。

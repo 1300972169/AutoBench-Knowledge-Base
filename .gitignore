@@ -3,3 +3,7 @@ __pycache__/
 .DS_Store
 .raw_cache/
 raw/
+.venv/
+venv/
+.vscode/
+.idea/

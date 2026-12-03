@@ -31,8 +31,6 @@ DeepSearchQA 在两者之间开辟了**“客观可验证的完备集合答案�
 
 所有题目被构造为**因果依赖链（Causal Chain）**：下一步搜索依赖上一步筛选得到的实体集合（例如先按 2023 房价筛城市 → 再按绿地率取 Top 5 → 再按就业率取 Top 3 → 再剔除清洁空气区），同时通过**严格结果导向（Outcome-based）**评估，不限定 Agent 内部架构与搜索轨迹。
 
-### 关键实验结论与局限
-
 ### 核心实验结论（Table 4，Kaggle 独立评测）
 1. **迭代型深研 Agent 显著领先单体推理模型，但“最后一英里”鸿沟普遍存在**：
    - **Gemini Deep Research Agent**：Fully Correct **66.09% ± 3.16**，Fully Incorrect **9.95% ± 2.00**，Extraneous 10.30%，集合 **F1 = 81.90%**；

@@ -36,7 +36,7 @@ BizFinBench.v2 提出**“核心业务能力（离线）+ 在线表现（实时�
 | **Stakeholder Feature Perception (SFP)** | User Sentiment Analysis | SA | 离线 | 4,000 | 3,326 | 结合用户画像/持仓/交易与大盘新闻量化用户情绪分 |
 | | Financial Report Analysis | FRA | 离线 | 2,000 | 19,681 | 对比 2–5 家完整财报（技术/基本面/新闻）做行业排名（仅中文市场） |
 | **Real-time Market Discernment (RMD)** | Stock Price Prediction | SPP | 在线（截断评测） | 4,049 | 5,510 | 100 只中美热门股（2025.11.05–12.24），用前 1 月多维数据预测当日收盘价 |
-| | Portfolio Asset Allocation | PAA | 在线模拟交易 | 无限（按频次） | — | 2025.11.19–2026.03.30 交易日每小时决策一次，初始资金 $10,000 |
+| | Portfolio Asset Allocation | PAA | 在线模拟交易 | 无限（按频次） | — | 2025.11.19–2026.03.30 交易日每小时决策一次，初始资金 \$10,000 |
 
 ### 关键实验结论与局限
 

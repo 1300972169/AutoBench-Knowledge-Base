@@ -20,13 +20,13 @@ LINK_LABELS: list[tuple[str, str]] = [
     ("social", "原帖"),
 ]
 
-CITE_SECTION_RE = re.compile(r"^##\s+(?:\d+\.\s*)?引用文献\s*$", re.M)
+CITE_SECTION_RE = re.compile(r"^#{2,3}\s+(?:\d+[.、]\s*)?引用文献(?:\s*[（(][^）)]*[）)])?\s*$", re.M)
 NEXT_H2_RE = re.compile(r"^##\s+", re.M)
-NOTE_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\((?:\.\./notes/|notes/)([a-zA-Z0-9._-]+\.md)(?:#[^)]*)?\)")
+NOTE_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\((?:\./)?\.\./notes/([a-zA-Z0-9._-]+\.md)(?:#[^)]*)?\)")
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     if not text.startswith("---\n"):
         raise ValueError(f"Missing YAML frontmatter in {path.relative_to(REPO_ROOT)}")
     parts = text.split("\n---\n", 1)
@@ -39,11 +39,18 @@ def parse_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
 
 
 def github_anchor(heading: str) -> str:
-    """Compute GitHub-compatible Markdown heading anchor."""
+    """Compute GitHub-compatible Markdown heading anchor (matching github-slugger)."""
     slug = heading.strip().lower()
     slug = re.sub(r"[^\w\s-]", "", slug)
-    slug = re.sub(r"\s+", "-", slug)
-    return slug
+    return slug.replace(" ", "-")
+
+
+def clean_inline(text: Any) -> str:
+    return " ".join(str(text or "").split())
+
+
+def escape_cell(text: Any) -> str:
+    return clean_inline(text).replace("|", "\\|")
 
 
 def extract_cited_notes(body: str) -> set[str]:
@@ -162,7 +169,8 @@ def render_kb_readme(kb_type: str, kb_data: dict[str, Any]) -> str:
     ]
     for e in exp_notes:
         fname = e["filename"]
-        lines.append(f"- `{e.get('date', '')}` · [{e['title']}](./experiences/{fname})")
+        exp_title = clean_inline(e.get("title") or fname)
+        lines.append(f"- `{e.get('date', '')}` · [{exp_title}](./experiences/{fname})")
     lines.extend([
         "",
         "全部记录与更新说明见 [experiences/](./experiences/README.md)，新增经验参考 [TEMPLATE.md](./experiences/TEMPLATE.md)。",
@@ -180,18 +188,19 @@ def render_kb_readme(kb_type: str, kb_data: dict[str, Any]) -> str:
     for tag in ordered_tags:
         matched = sorted(
             by_tag[tag],
-            key=lambda x: (-int(x.get("citation_count", 0)), str(x.get("short_name", x["title"])).lower()),
+            key=lambda x: (-int(x.get("citation_count", 0)), str(x.get("short_name") or x.get("title") or x["filename"]).lower()),
         )
         lines.append(f"### {tag}")
         lines.append("")
         for n in matched:
             fname = n["filename"]
-            short_name = n.get("short_name", n["title"])
+            short_name = clean_inline(n.get("short_name") or n.get("title") or fname)
+            one_liner = clean_inline(n.get("one_liner"))
             ext = format_links(n.get("links"))
             ext_part = f"（{ext}）" if ext else ""
             c = int(n.get("citation_count", 0))
             cite_part = f" `[被引 {c} 次]`" if c > 0 else ""
-            lines.append(f"- **[{short_name}](./notes/{fname})**{ext_part}{cite_part} — {n['one_liner']}")
+            lines.append(f"- **[{short_name}](./notes/{fname})**{ext_part}{cite_part} — {one_liner}")
         lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
@@ -206,13 +215,13 @@ def render_ranking_md(kb_type: str, kb_data: dict[str, Any]) -> str:
 
     ranked = sorted(
         [(fname, exps) for fname, exps in citations.items() if exps],
-        key=lambda item: (-len(item[1]), str(notes_by_fname[item[0]].get("short_name", "")).lower()),
+        key=lambda item: (-len(item[1]), str(notes_by_fname[item[0]].get("short_name") or "").lower()),
     )
 
     lines = [
         f"# {label} · 文献引用排行",
         "",
-        "按实战实验经验（`experiences/`）中底部 `## 引用文献` 列表的引用次数自动统计，同一篇实验记录对同一篇文献计 1 次。返回总索引见 [README.md](./README.md)。",
+        "按实战实验经验（`experiences/`）中底部 `## 引用文献` 列表的引用次数自动统计，同一篇实验记录对同一篇文献计 1 次（初期文献调研综述 `kb-bootstrap_*` 不计入）。返回总索引见 [README.md](./README.md)。",
         "",
     ]
 
@@ -235,10 +244,10 @@ def render_ranking_md(kb_type: str, kb_data: dict[str, Any]) -> str:
 
     for idx, (fname, exps) in enumerate(ranked, 1):
         note = notes_by_fname[fname]
-        short_name = note.get("short_name", note["title"])
-        tag_str = "、".join(note.get("tags") or [])
+        short_name = escape_cell(note.get("short_name") or note.get("title") or fname)
+        tag_str = escape_cell("、".join(note.get("tags") or []))
         exp_links = "、".join(
-            f"[{e.get('title', e['filename'])} (`{e.get('date', '')}`)](./experiences/{e['filename']})"
+            f"[{escape_cell(e.get('title') or e['filename'])} (`{e.get('date', '')}`)](./experiences/{e['filename']})"
             for e in exps
         )
         lines.append(f"| {idx} | **[{short_name}](./notes/{fname})** | {tag_str} | {len(exps)} | {exp_links} |")
@@ -260,8 +269,8 @@ def render_experiences_readme(kb_type: str, exp_notes: list[dict[str, Any]]) -> 
         "",
         intro,
         "",
-        "- **命名规范**：`<benchmark-name>_YYYY-MM-DD_<4位UID>.md`（4 位小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`）",
-        "- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)（文末 `## 引用文献` 列出本次参考的笔记，会自动计入 [RANKING.md](../RANKING.md)）",
+        "- **命名规范**：`<benchmark>_YYYY-MM-DD_<uid4>.md`（`<uid4>` 为 4 位随机小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`）",
+        "- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)（文末 `## 引用文献` 列出本次参考的笔记，会自动计入 [RANKING.md](../RANKING.md)；初期调研综述 `kb-bootstrap_*` 不计入实战引用榜）",
         "- **更新索引**：新增后在仓库根目录运行 `python3 scripts/build_index.py`",
         "",
         "## 经验列表",
@@ -269,7 +278,8 @@ def render_experiences_readme(kb_type: str, exp_notes: list[dict[str, Any]]) -> 
     ]
     for e in exp_notes:
         fname = e["filename"]
-        lines.append(f"- `{e.get('date', '')}` · [{e.get('title', fname)}](./{fname})")
+        exp_title = clean_inline(e.get("title") or fname)
+        lines.append(f"- `{e.get('date', '')}` · [{exp_title}](./{fname})")
     lines.append("")
     return "\n".join(lines)
 
@@ -287,16 +297,17 @@ def render_kb_notes_readme(kb_type: str, notes: list[dict[str, Any]]) -> str:
         "",
     ]
     for cat in sorted(by_cat.keys()):
-        items = sorted(by_cat[cat], key=lambda x: str(x.get("short_name", x["title"])).lower())
+        items = sorted(by_cat[cat], key=lambda x: str(x.get("short_name") or x.get("title") or x["filename"]).lower())
         cat_md = f"../../Material-Collection/{cat}.md"
         lines.append(f"## [{cat}]({cat_md})")
         lines.append("")
         for n in items:
             fname = n["filename"]
-            short_name = n.get("short_name", n["title"])
+            short_name = clean_inline(n.get("short_name") or n.get("title") or fname)
+            one_liner = clean_inline(n.get("one_liner"))
             ext = format_links(n.get("links"))
             ext_part = f"（{ext}）" if ext else ""
-            lines.append(f"- **[{short_name}](./{fname})**{ext_part} — {n['one_liner']}")
+            lines.append(f"- **[{short_name}](./{fname})**{ext_part} — {one_liner}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 

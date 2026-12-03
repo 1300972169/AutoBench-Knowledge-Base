@@ -70,7 +70,7 @@ links:
 - **有效可学习任务率跃升（Learnable Task Rate，Fig. 4b）**：存在 GRPO 组内奖励方差的任务占比从 Codex-Vanilla 的 **21.4%** 提升至 EnvOpt 的 **58.5%**（**+37.1 pp，2.7×**）。
 - **行为分析覆盖率与压缩率（Fig. 4a）**：尽管 TBM 仅用较弱的 GPT-5.5，其任务模式覆盖率与失败机制覆盖率分别比 GPT-6 Astra 的 Codex-Vanilla 高出 **+18.4 pp** 与 **+23.2 pp**（BFCL-v4 上最高达 +26.6 pp / +31.9 pp），且报告篇幅反而短 **12%–29%**。
 - **单模块消融（Qwen3-4B，Fig. 5）**：`TBM-only`、`TCR-only`、`IEC-only` 单独启用均优于 Codex-Vanilla（$\tau^2$-Bench 上 TCR 最强，BFCL/AppWorld 上 TBM 最强），完整 EnvOpt 在全部 3 个基准上超出最强单模块 **+1.98 ~ +6.00 pp**，验证三模块互补性。
-- **跨基准联合优化与 OOD 迁移（Fig. 6）**：用单一共享环境池联合优化 3 个基准时，EnvOpt 在 4B/8B 上三基准全正增益（均值 **+7.56 pp** / **+6.58 pp**，Codex-Vanilla 仅 −/3.17 pp），且零反馈迁移至未见 OOD 基准 **ACEBench**（+0.56 pp / +4.17 pp）和 **API-Bank**（+5.87 pp / +1.13 pp）。
+- **跨基准联合优化与 OOD 迁移（Fig. 6）**：用单一共享环境池联合优化 3 个基准时，EnvOpt 在 4B/8B 上三基准全正增益（均值 **+7.56 pp** / **+6.58 pp**；Codex-Vanilla 在 4B 上有两项低于未训练基线，8B 均值仅 +3.17 pp），且零反馈迁移至未见 OOD 基准 **ACEBench**（+0.56 pp / +4.17 pp）和 **API-Bank**（+5.87 pp / +1.13 pp）。
 - **自适应演进显著击败 3 倍静态规模**：即便 AWM/EnvScaler 使用 ~3 倍任务数（3K vs 960），在所有尺寸上均值几乎无增益甚至下降，证明“一次性静态造海量环境”无法替代随策略能力同步演化的动态环境优化。
 
 ### 局限与边界

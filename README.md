@@ -28,7 +28,7 @@ AutoBench-Knowledge-Base/
 
 ## 索引结构
 
-各级目录的 `README.md` 既是说明页也是索引页，由 [`scripts/build_index.py`](./scripts/build_index.py) 自动生成，点开目录就能顺着层级找到对应的经验和笔记：
+`builder-kb/` 和 `judge-kb/` 下的各级 `README.md` 与 `RANKING.md` 均由 [`scripts/build_index.py`](./scripts/build_index.py) 自动生成（根目录与 `Material-Collection/README.md` 手动维护），点开目录就能顺着层级找到对应的经验和笔记：
 
 ```text
 README.md（仓库总入口）

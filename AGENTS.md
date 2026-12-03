@@ -9,11 +9,11 @@
 
 ### 1. `Material-Collection/` 新增材料后的入库
 
-当 `Material-Collection/` 新增论文、Benchmark、仓库或经验帖后（跨领域工作归入最主要的一个方向表即可）：
+当 `Material-Collection/` 新增论文、Benchmark、仓库或经验帖后（同一篇跨领域工作可按需要列在多个方向表中，对应笔记的 `category` 选最主要的一个方向即可）：
 
 1. **判断归属视角**：评估该材料对造题（Builder）、评价（Judge）是否有参考价值；若两侧都有价值，则在两个 KB 下分别建笔记，若只对一侧有用，则只放对应一侧。
 2. **撰写视角化阅读笔记**：
-   - 文件名统一用小写字母与短横线（如 `frontiercode-2.md`），同一篇工作在两库中保持同名：
+   - 文件名统一用小写字母、数字与短横线（如 `frontiercode-2.md`），同一篇工作在两库中保持同名：
      - Builder 侧放 `builder-kb/notes/<paper_name>.md`：推荐 4 节结构（`1. 论文 / 工作总览`、`2. 任务、环境与数据构造机制`、`3. 对建造数据集（Builder）的可借鉴经验`、`4. 原始资料与溯源`，回链 `../../Material-Collection/<方向>.md`）。
      - Judge 侧放 `judge-kb/notes/<paper_name>.md`：推荐 4 节结构（`1. 论文 / 工作总览`、`2. 评测与验证机制`、`3. 对评价数据集（Judge）的可借鉴经验`、`4. 原始资料与溯源`，回链 `../../Material-Collection/<方向>.md`）。
    - 笔记头部 YAML 格式如下：

@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import datetime
 import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import yaml
 
@@ -15,12 +17,14 @@ RAW_ROOT = REPO_ROOT / "Material-Collection"
 
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 NOTE_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9.-]*\.md$")
-EXP_NAME_RE = re.compile(r"^[a-z0-9-]+_(\d{4}-\d{2}-\d{2})_[a-z0-9]{4}\.md$")
+EXP_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*_(\d{4}-\d{2}-\d{2})_[a-z0-9]{4}\.md$")
 VALID_LINK_KEYS = {"paper", "code", "blog", "dataset", "social"}
+ALLOWED_NOTE_KEYS = {"title", "short_name", "year", "authors", "tags", "category", "one_liner", "links"}
+ALLOWED_EXP_KEYS = {"title", "date"}
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | None]:
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     if not text.startswith("---\n"):
         return None, text, "missing leading '---'"
     parts = text.split("\n---\n", 1)
@@ -36,8 +40,9 @@ def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | Non
 
 
 def lint_links(md_path: Path, errors: list[str]) -> set[Path]:
-    text = md_path.read_text(encoding="utf-8")
+    text = md_path.read_text(encoding="utf-8").replace("\r\n", "\n")
     cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    cleaned = re.sub(r"<!--.*?-->", "", cleaned, flags=re.DOTALL)
     cleaned = re.sub(r"`[^`\n]+`", "", cleaned)
     resolved: set[Path] = set()
     rel_src = md_path.relative_to(REPO_ROOT)
@@ -48,28 +53,28 @@ def lint_links(md_path: Path, errors: list[str]) -> set[Path]:
         raw_target = match.group(1).strip()
         if not raw_target or raw_target.startswith(("http://", "https://", "mailto:", "#")):
             continue
-        target_str = raw_target.split("#", 1)[0].strip()
+        target_str = unquote(raw_target.split("#", 1)[0].strip())
         if not target_str:
             continue
         target = (md_path.parent / target_str).resolve()
         if not target.exists():
             errors.append(f"[BROKEN LINK] {rel_src} -> {raw_target}")
-        else:
-            resolved.add(target)
-            try:
-                rel_tgt = target.relative_to(REPO_ROOT)
-                if in_judge and rel_tgt.parts[0] == "builder-kb":
-                    errors.append(f"[CROSS-KB LEAK] {rel_src} links into builder-kb ({raw_target})")
-                if in_builder and rel_tgt.parts[0] == "judge-kb":
-                    errors.append(f"[CROSS-KB LEAK] {rel_src} links into judge-kb ({raw_target})")
-            except ValueError:
-                pass
+            continue
+        try:
+            rel_tgt = target.relative_to(REPO_ROOT)
+        except ValueError:
+            errors.append(f"[EXTERNAL RELATIVE LINK] {rel_src} -> {raw_target} resolves outside repo")
+            continue
+        resolved.add(target)
+        if in_judge and rel_tgt.parts[0] == "builder-kb":
+            errors.append(f"[CROSS-KB LEAK] {rel_src} links into builder-kb ({raw_target})")
+        if in_builder and rel_tgt.parts[0] == "judge-kb":
+            errors.append(f"[CROSS-KB LEAK] {rel_src} links into judge-kb ({raw_target})")
     return resolved
 
 
 def main() -> int:
     errors: list[str] = []
-    warnings: list[str] = []
 
     bnote_count = 0
     jnote_count = 0
@@ -89,7 +94,10 @@ def main() -> int:
         if not base.exists():
             errors.append(f"[MISSING DIR] {base.relative_to(REPO_ROOT)}")
             continue
-        for md_path in sorted(base.rglob("*.md")):
+        for sub in sorted(base.iterdir()):
+            if sub.is_dir():
+                errors.append(f"[UNEXPECTED SUBDIR] {sub.relative_to(REPO_ROOT)}: subdirectories are not indexed")
+        for md_path in sorted(base.glob("*.md")):
             if md_path.name in ("README.md", "TEMPLATE.md"):
                 continue
             content_files.append(md_path)
@@ -110,15 +118,23 @@ def main() -> int:
                 if not NOTE_NAME_RE.match(md_path.name):
                     errors.append(f"[NAMING] {rel}: note filename must use lowercase letters, digits, hyphens, or dots")
 
-                for req in ("title", "short_name", "category", "one_liner"):
+                unknown_keys = set(meta.keys()) - ALLOWED_NOTE_KEYS
+                if unknown_keys:
+                    errors.append(f"[SCHEMA] {rel}: unknown frontmatter keys {sorted(unknown_keys)}")
+
+                for req in ("title", "short_name", "authors", "category", "one_liner"):
                     val = meta.get(req)
                     if not isinstance(val, str) or not val.strip():
                         errors.append(f"[SCHEMA] {rel}: missing non-empty '{req}'")
 
+                year = meta.get("year")
+                if not re.match(r"^\d{4}$", str(year or "").strip()):
+                    errors.append(f"[SCHEMA] {rel}: missing/invalid 4-digit 'year'")
+
                 tags = meta.get("tags")
                 if not isinstance(tags, list) or not tags or not all(isinstance(t, str) and t.strip() for t in tags):
                     errors.append(f"[SCHEMA] {rel}: 'tags' must be a non-empty list of strings")
-                elif len({t.strip() for t in tags}) != len(tags):
+                elif len({t.strip().lower() for t in tags}) != len(tags):
                     errors.append(f"[SCHEMA] {rel}: duplicate entries in 'tags'")
 
                 cat = str(meta.get("category") or "").strip()
@@ -142,19 +158,26 @@ def main() -> int:
                 else:
                     jexp_count += 1
 
+                unknown_keys = set(meta.keys()) - ALLOWED_EXP_KEYS
+                if unknown_keys:
+                    errors.append(f"[SCHEMA] {rel}: unknown frontmatter keys {sorted(unknown_keys)}")
+
                 m = EXP_NAME_RE.match(md_path.name)
                 if not m:
-                    errors.append(f"[NAMING] {rel}: must match <name>_YYYY-MM-DD_<uid4>.md (e.g. infra-bench_2026-12-10_a3f9.md)")
+                    errors.append(f"[NAMING] {rel}: must match <benchmark>_YYYY-MM-DD_<uid4>.md (e.g. infra-bench_2026-12-10_a3f9.md)")
 
                 for req in ("title", "date"):
                     if not str(meta.get(req) or "").strip():
                         errors.append(f"[SCHEMA] {rel}: missing required key '{req}'")
 
                 date_val = str(meta.get("date") or "").strip()
-                if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_val):
-                    errors.append(f"[FORMAT] {rel}: date must be YYYY-MM-DD")
-                elif m and m.group(1) != date_val:
-                    errors.append(f"[DATE MISMATCH] {rel}: filename date ({m.group(1)}) != frontmatter date ({date_val})")
+                try:
+                    datetime.date.fromisoformat(date_val)
+                except ValueError:
+                    errors.append(f"[FORMAT] {rel}: date must be a valid calendar YYYY-MM-DD")
+                else:
+                    if m and m.group(1) != date_val:
+                        errors.append(f"[DATE MISMATCH] {rel}: filename date ({m.group(1)}) != frontmatter date ({date_val})")
 
     # Check required generated ranking files exist
     for rfile in (REPO_ROOT / "builder-kb" / "RANKING.md", REPO_ROOT / "judge-kb" / "RANKING.md"):
@@ -163,6 +186,7 @@ def main() -> int:
 
     # Link & orphan checks
     index_targets: set[Path] = set()
+    mc_index_targets: set[Path] = set()
     docs = [REPO_ROOT / "README.md", REPO_ROOT / "CONTRIBUTING.md", REPO_ROOT / "AGENTS.md"]
     for folder in ("Material-Collection", "builder-kb", "judge-kb"):
         p = REPO_ROOT / folder
@@ -175,19 +199,23 @@ def main() -> int:
         targets = lint_links(doc, errors)
         if doc.name == "README.md":
             index_targets.update(targets)
+            if doc.parent == RAW_ROOT:
+                mc_index_targets.update(targets)
 
     for cf in content_files:
         if cf.resolve() not in index_targets:
             errors.append(f"[ORPHAN] {cf.relative_to(REPO_ROOT)} not linked from any README.md")
 
+    if RAW_ROOT.exists():
+        for raw_md in sorted(RAW_ROOT.glob("[0-9][0-9]-*.md")):
+            if raw_md.resolve() not in mc_index_targets:
+                errors.append(f"[ORPHAN] {raw_md.relative_to(REPO_ROOT)} not linked from Material-Collection/README.md")
+
     print("=== AutoBench Dual-KB Lint Report ===")
     print(f"Unique Works in KBs:  {len(unique_works)}")
     print(f"Builder KB:           {bnote_count} notes | {bexp_count} experiences")
     print(f"Judge KB:             {jnote_count} notes | {jexp_count} experiences")
-    print(f"Warnings:             {len(warnings)}")
     print(f"Errors:               {len(errors)}")
-    for w in warnings:
-        print("  WARN:", w)
     for e in errors:
         print("  ERR: ", e)
     return 1 if errors else 0

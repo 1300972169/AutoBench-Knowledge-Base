@@ -6,7 +6,7 @@
 
 - **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 中添加论文、Benchmark、仓库、博客或社媒链接（具体格式见该目录 README）。
 - **补充阅读笔记**：根据材料对造题或评测的参考价值，在 [`builder-kb/notes/`](./builder-kb/notes/README.md) 和/或 [`judge-kb/notes/`](./judge-kb/notes/README.md) 新增对应视角的阅读笔记（包含论文总览、相关机制与可借鉴经验）。
-- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，按 `<benchmark>_YYYY-MM-DD_<4位UID>.md`（如 `infra-bench_2026-12-10_a3f9.md`）新增一篇实验经验总结。
+- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，按 `<benchmark>_YYYY-MM-DD_<uid4>.md`（如 `infra-bench_2026-12-10_a3f9.md`）新增一篇实验经验总结。
 - **问题反馈与改进**：通过 Issue 提出错漏、断链或改进建议，或直接提 PR 修正。
 
 ## 提交 Pull Request
@@ -29,22 +29,25 @@ git remote add upstream https://github.com/Prism-Shadow/AutoBench-Knowledge-Base
 git checkout -b feat/your-topic
 ```
 
-4. **修改内容并更新索引**：
+4. **修改内容并同步上游最新代码**：
 
-完成编辑后，在仓库根目录运行脚本更新各级 `README.md` 索引并检查链接与格式（需要 Python 3 与 `pyyaml`）：
+编辑完成后，先拉取上游最新 `main` 并变基，避免并行 PR 在自动生成索引上产生冲突：
+
+```bash
+git fetch upstream
+git rebase upstream/main
+```
+
+5. **刷新索引、检查格式并提交**：
+
+在仓库根目录运行脚本更新 `builder-kb/` 与 `judge-kb/` 下的 `README.md` / `RANKING.md` 并执行检查（需要 Python 3 与 `pyyaml`）：
 
 ```bash
 python3 scripts/build_index.py
 python3 scripts/lint_kb.py
-```
-
-5. **提交改动并同步上游最新代码**：
-
-```bash
-git add .
+git status
+git add <本次修改与更新的文件>
 git commit -m "简明描述本次更新内容"
-git fetch upstream
-git rebase upstream/main
 git push -u origin feat/your-topic
 ```
 

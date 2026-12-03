@@ -22,7 +22,7 @@ links:
 - **已核验的 DatumWell 公开工程实践背景**（来自 `datumwell.io` 公开页面与 2026 年 11 月博客，作为作者背景语境，**不直接等同于 X Article 原文内容**）：
   - **核心定位**：“Data Shapes Intelligence”——面向 AI 训练与评测提供数据集、基准、定制化数据处理与标注服务及统一机器人模型 API（RoboRouter）。
   - **细粒度结构化标注与验证示例**：如在 MuJoCo 堆叠数据集（Foam Tower，200 条轨迹覆盖 30 种场景配置）中显式加入**释放后 2 秒物理稳定性检查**；在 EgoHome 第一人称家庭视频标注中按**左右手独立时间轴 + 亚秒级动作切分 + 3D Hand Pose** 进行精细标注。
-  - **性价比帕累托前沿评测**：其公开评测博客（2026-11-14 / 11-22）披露 DatumWell Annotation 在 EgoHome / Perceptron 公开榜单上报告 Subtask PSJ（0.763–0.782）与 Hand Caption PSJ（0.672–0.708），评测成本约 **$4.50 / 视频小时**，位于该榜单成本-质量帕累托前沿。
+  - **性价比帕累托前沿评测**：其公开评测博客（2026-11-14 / 11-22）披露 DatumWell Annotation 在 EgoHome / Perceptron 公开榜单上报告 Subtask PSJ（0.763–0.782）与 Hand Caption PSJ（0.672–0.708），评测成本约 **\$4.50 / 视频小时**，位于该榜单成本-质量帕累托前沿。
 - **待补充项**：原 X Article 对“什么是好的数据 Taste”的具体框架拆解、正反例清单与原则条目需人工导出全文后补录。
 
 ### 关键实验发现
