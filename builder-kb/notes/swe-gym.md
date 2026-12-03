@@ -4,10 +4,10 @@ short_name: SWE-Gym
 year: 2025
 authors: UC Berkeley, UIUC, CMU, Apple (Jiayi Pan, Xingyao Wang, Graham Neubig, Alane Suhr, Yizhe Zhang et al.)
 tags:
-- 沙箱与 Runtime
-- 行为探针与筛选
-category: 06-Code-Benchmark
-one_liner: 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
+- Sandbox & Runtime
+- Behavioral Probing & Filtering
+category: 06-code-benchmark
+one_liner: 2,438 zero-overlap pre-built Docker SWE tasks showing strong gains from execution-filtered trajectories and per-instance capping.
 links:
   paper: https://arxiv.org/abs/2412.21139
   code: https://github.com/SWE-Gym/SWE-Gym
@@ -16,61 +16,63 @@ links:
 
 # Training Software Engineering Agents and Verifiers with SWE-Gym
 
-> **论文总览**：ICML 2025 奠基性工作（UC Berkeley / UIUC / CMU / Apple）。针对 SWE-Bench 训练集缺乏可执行环境与测试奖励信号的问题，耗时约 200 人工小时与 10,000 CPU 核时，从与 SWE-Bench 完全无重叠的 **11 个开源 Python 仓库**构建出 **2,438 个带预装依赖 Docker 镜像（总计 6 TB）与单元测试验证的真实工程任务**（另附 Lite 230/234 题子集与 Raw 64,689 题原始库）。在 OpenHands 与 MoatlessTools 双脚手架上系统验证了：（1）拒绝采样微调（RFT）与每实例上限截断（Per-instance Capping）防简单题偏置；（2）基于正负混合轨迹训练结果监督验证器（ORM Verifier）实现 **Best@K 推理时对数线性扩展**（SWE-Bench Verified 达 **32.0%**、Lite 达 **26.0%**）；（3）官方 README 特别警示存在类似 `SWE-bench #465` 的 **Git 历史捷径 Reward Hacking 漏洞**，使用前必须清洗 Git 历史。
+**English** | [中文](./swe-gym.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Foundational ICML 2025 work (UC Berkeley / UIUC / CMU / Apple). To address the lack of executable environments and test-based reward signals in the SWE-Bench training split, the authors invested ~200 human hours and 10,000 CPU core-hours to build **2,438 real-world software engineering tasks with pre-installed Docker images (6 TB total) and unit-test verification** from **11 open-source Python repositories** that have zero overlap with SWE-Bench (accompanied by a 230/234-task Lite subset and a 64,689-instance Raw pool). Across both OpenHands and MoatlessTools scaffolds, the work systematically validates: (1) rejection-sampling fine-tuning (RFT) with per-instance capping to curb easy-task bias; (2) outcome-supervised reward models (ORM Verifiers) trained on mixed positive/negative trajectories to enable **log-linear Best@K test-time scaling** (**32.0%** on SWE-Bench Verified, **26.0%** on Lite); and (3) a critical warning in the official README regarding a **Git-history shortcut reward-hacking vulnerability** analogous to `SWE-bench #465`, requiring Git history sanitization prior to use.
 
-此前开源 SWE Agent 严重依赖闭源模型加手工工作流，根本瓶颈在于缺少**兼具真实仓库复杂度、可执行运行时与可靠单元测试奖励信号**的训练环境：SWE-Bench 训练集（19,008 例）仅有静态 git patch 而无可执行环境；HumanEval / APPS 为孤立算法题；R2E（246 例）为合成非真实任务。
+## 1. Overview
 
-SWE-Gym 通过三层资产闭环打通“环境构建 → 策略训练 → 验证器训练与推理扩展”：
-1. **可执行训练环境集群**：
-   - **SWE-Gym Raw**：从 358 个 Python 仓库抽取 64,689 个原始 GitHub Issue 实例（无环境）。
-   - **SWE-Gym（主集）**：精选 11 个与 SWE-Bench 零重叠仓库，人工逐版本配置依赖并通过单元测试执行校验，产出 **2,438 个可执行实例**（单实例平均非测试代码 340.7k 行、金标 Patch 修改 69.8 行 / 2.5 文件 / 4.1 函数、平均 10.0 个 Fail-to-Pass 测试与 760.8 个总测试，整体难度高于 SWE-Bench 测试集）。
-   - **SWE-Gym Lite**：对标 SWE-Bench Lite 过滤规则（限单文件修改、排除描述不清/diff 过复杂/仅校验错误信息的样本），产出精简快速迭代子集（论文正文报告 **230 题**，GitHub README 标注 **234 题**，使用时需固定数据集版本）。
-2. **双范式 Agent 训练（基于 Qwen-2.5-Coder-Instruct 7B/14B/32B）**：
-   - **通用 ReAct 提示脚手架（OpenHands CodeActAgent 2.1）**：用 GPT-4o 与 Claude-3.5-Sonnet 采样经单元测试过滤的 **491 条成功轨迹**做拒绝采样微调（RFT / Filtered Behavior Cloning）。
-   - **专用工作流脚手架（MoatlessTools）**：无强教师模型条件下进行两轮在线自博弈拒绝采样微调（每题 30 次 $T=1.0$ 采样），引入 **Per-Instance Capping** 缓解简单题过采样偏置。
-3. **轨迹级验证器训练与推理时扩展（Verifier / ORM + Best@K）**：
-   - 利用 SWE-Gym 单元测试真值标注正负轨迹，微调 32B/7B 模型作为结果监督奖励模型（ORM），根据完整交互轨迹或代码补丁上下文输出 `<YES>/<NO>` 归一化概率作为打分，对多条候选采样做 Best-of-N 择优。
+Earlier open-source SWE agents relied heavily on proprietary LLMs paired with hand-crafted workflows because the community lacked training environments combining **real repository complexity, executable runtimes, and reliable unit-test reward signals**: the SWE-Bench training set (19,008 instances) supplies only static git patches without executable containers; HumanEval and APPS consist of isolated algorithmic problems; and R2E (246 instances) relies on synthetic rather than organic tasks.
 
-### 关键实验结论与局限
+SWE-Gym closes the loop from "environment construction → policy training → verifier training and test-time scaling" via a three-tier asset stack:
+1. **Executable Training Environment Suite**:
+   - **SWE-Gym Raw**: 64,689 raw GitHub Issue instances extracted from 358 Python repositories (without executable environments).
+   - **SWE-Gym (Main)**: 11 curated repositories with zero overlap with SWE-Bench, manually configured per version and validated through unit-test execution to yield **2,438 executable instances** (averaging 340.7k lines of non-test code per instance, gold patches modifying 69.8 lines / 2.5 files / 4.1 functions, 10.0 Fail-to-Pass tests, and 760.8 total tests—harder overall than the SWE-Bench test split).
+   - **SWE-Gym Lite**: Filtered with rules aligned to SWE-Bench Lite (restricted to single-file edits; excluding underspecified descriptions, overly complex diffs, or tests checking only error messages) for rapid iteration (reported as **230 tasks** in the paper text and **234 tasks** in the GitHub README; pin the dataset revision when using).
+2. **Dual-Paradigm Agent Training (on Qwen-2.5-Coder-Instruct 7B/14B/32B)**:
+   - **General ReAct Prompting Scaffold (OpenHands CodeActAgent 2.1)**: Rejection-sampling fine-tuning (RFT / Filtered Behavior Cloning) on **491 unit-test-verified successful trajectories** sampled from GPT-4o and Claude-3.5-Sonnet.
+   - **Specialized Workflow Scaffold (MoatlessTools)**: Two rounds of online self-improvement RFT without a stronger teacher (30 rollouts per task at $T=1.0$), introducing **Per-Instance Capping** to mitigate oversampling of easy instances.
+3. **Trajectory-Level Verifier Training & Test-Time Scaling (Verifier / ORM + Best@K)**:
+   - Uses SWE-Gym unit-test ground truth to label positive and negative trajectories, fine-tuning 32B/7B models as outcome-supervised reward models (ORMs) that score full interaction trajectories or code-patch contexts via normalized `<YES>/<NO>` token probabilities for Best-of-N selection.
 
-- **通用脚手架 RFT 显著跃升（OpenHands + 491 条教师轨迹，Table 3）**：
-  - `Qwen-2.5-Coder-Instruct-32B` 在 **SWE-Bench Verified** 上从 **7.0% → 20.6%（+13.6%）**，在 **Lite** 上从 **3.0% → 15.3%（+12.3%）**；7B/14B 同样实现 +8.8% 至 +12.4% 绝对提升；
-  - 显著治愈开源模型“陷入死循环（Stuck in Loop，连续 3 轮相同动作）”与“空补丁（Empty Patch）”顽疾（如 14B 在 Verified 上空补丁从 44.9% 降至 14.5%，7B 死循环从 39.6% 降至 21.0%）。
-  - **失败尝试教训（重要负面结论）**：在 OpenHands 长程脚手架上，将微调后 32B 模型自采的 868 条 on-policy 成功轨迹混入 491 条教师轨迹重新微调，Lite 解决率反而从 **15.3% 暴跌至 8.7%**，说明开放式长程行动空间仅靠简单 RFT 自博弈易产生策略退化，需更强 RL 算法（如 PPO/GRPO，后续 Sky-RL 在 SWE-Gym 上验证了在线 RL 有效提升）。
-- **专用工作流自博弈与推理时扩展（Section 4.3 & 5.1）**：
-  - MoatlessTools 两轮无教师自改进使 7B 从 7.0% 提至 **10.0%**，32B 从 19.0% 提至 **19.7%**（空补丁从 24.3% 降至 9.7%）；
-  - 叠加 32B ORM 验证器后，OpenHands 32B 在 **SWE-Bench Verified** 上从 20.6%@1 增至 **29.8%@8**、**32.0%@16**（对比上界 Pass@16 = **42.8%**，仍存 10.8 pp 验证器优化空间）；MoatlessTools 32B 在 **SWE-Bench Lite** 上由 19.7% 提至 **26.3%@8**（摘要/汇总表报告 26.0%）。
-- **数据扩展规律（Section 5.2）**：对比随机轨迹扩展、去重实例扩展与按仓库扩展三组实验发现，在 491 条规模下性能仍持续单调攀升且未出现平台期，说明当时主要瓶颈在于**轨迹采样与训练算力**，而非 11 仓库 / 2,438 题的环境规模。
-- **局限与边界**：
-  1. **环境构造高度劳动密集且多样性受限**：仅覆盖 11 个 Python 仓库（且 `pandas` 一家独大占近 1/3），未涵盖多语言、前端/系统工程或人机多轮协作；手工配置 200 小时难以无限扩展（作者明确指出“自动环境合成”是首要下一步）。
-  2. **镜像存储与算力门槛高**：2,438 个预构建 Docker 镜像总计 6 TB；单任务轨迹平均 ~19 轮 / 19k Token。
-  3. **存在 Git 历史泄漏隐患**：需用户自行打补丁清理 Git 元数据，否则易遭 RL/Agent 捷径作弊。
+### Key Empirical Findings & Limitations
 
-## 2. 任务、环境与数据构造机制
+- **Substantial Gains from General-Scaffold RFT (OpenHands + 491 Teacher Trajectories, Table 3)**:
+  - `Qwen-2.5-Coder-Instruct-32B` improves from **7.0% → 20.6% (+13.6%)** on **SWE-Bench Verified** and from **3.0% → 15.3% (+12.3%)** on **Lite**; the 7B and 14B models likewise gain +8.8% to +12.4% absolute.
+  - Dramatically mitigates chronic open-model failure modes—getting "Stuck in a Loop" (3 consecutive identical actions) and producing an "Empty Patch" (e.g., on Verified, 14B empty patches drop from 44.9% to 14.5%, and 7B stuck-in-loop rate drops from 39.6% to 21.0%).
+  - **Negative Result Lesson (Failed Self-Play Attempt)**: In the open-ended, long-horizon OpenHands scaffold, mixing 868 on-policy successful trajectories self-sampled by the fine-tuned 32B model back into the 491 teacher trajectories for re-fine-tuning caused the Lite resolve rate to **plummet from 15.3% to 8.7%**. This demonstrates that naive RFT self-play in open action spaces induces policy degradation, motivating stronger RL methods (such as PPO/GRPO; subsequent Sky-RL work demonstrated positive online RL gains on SWE-Gym).
+- **Specialized Workflow Self-Improvement & Test-Time Scaling (Sections 4.3 & 5.1)**:
+  - Two rounds of teacher-free self-improvement in MoatlessTools lift 7B from 7.0% to **10.0%** and 32B from 19.0% to **19.7%** (cutting empty patches from 24.3% to 9.7%).
+  - Adding the 32B ORM verifier lifts OpenHands 32B on **SWE-Bench Verified** from 20.6%@1 to **29.8%@8** and **32.0%@16** (against a Pass@16 oracle ceiling of **42.8%**, leaving 10.8 pp of verifier headroom); MoatlessTools 32B on **SWE-Bench Lite** rises from 19.7% to **26.3%@8** (26.0% reported in the abstract/summary table).
+- **Data Scaling Laws (Section 5.2)**: Across three scaling axes—random trajectories, deduplicated instances, and repositories—performance climbs monotonically up to 491 trajectories without plateauing, indicating that the bottleneck at the time was **trajectory sampling and training compute** rather than the 11-repo / 2,438-task environment pool.
+- **Limitations & Boundaries**:
+  1. **Labor-Intensive Construction & Narrow Diversity**: Covers only 11 Python repositories (with `pandas` alone accounting for nearly 1/3), omitting other languages, frontend/systems engineering, and multi-turn human–agent collaboration; ~200 manual hours does not scale indefinitely (the authors highlight automated environment synthesis as the top next step).
+  2. **High Storage & Compute Overhead**: The 2,438 pre-built Docker images consume 6 TB of storage, and trajectories average ~19 turns / 19k tokens per task.
+  3. **Git-History Leakage Risk**: Users must apply a patch to scrub Git metadata before training or evaluation; otherwise agents/RL can exploit shortcut cheats.
 
-- **去污染仓库筛选标准**：通过 SEART GitHub 检索创建早于 2022-07-01、Star > 500、代码 > 300 行、PR > 500、贡献者 > 100 的 Python 仓库（共 358 个），并**严格排除 SWE-Bench 已使用的 12 个仓库**防止数据污染；最终聚焦 11 个高产仓库：`pandas-dev/pandas`（约占 1/3）、`getmoto/moto`、`Project-MONAI/MONAI`、`python/mypy`、`dask/dask`、`iterative/dvc`、`conan-io/conan`、`pydantic/pydantic`、`facebookresearch/hydra`、`bokeh/bokeh`、`modin-project/modin`。
-- **按版本分组 + 人工配置抗分布偏置（对比全自动丢弃法）**：
-  - 先通过泛化版本脚本自动从 `pyproject.toml` / `git tag` 归集实例版本号，按版本复用依赖配置；
-  - 论文 Appendix A 与同期 Nebius 工作（Badertdinov et al. / Golubev et al., 6,415 例）深度对比指出：**若只跑通用脚本并直接丢弃安装失败的仓库，会导致环境严重偏置到依赖极简的玩具项目**；SWE-Gym 投入 ~200 人工小时查阅历史 `requirements.txt` 与 CI 脚本手工配通复杂依赖（如 `pandas`、`MONAI`），有效保留高难度真实分布，并以 pre-built Docker 镜像（`xingyaoww/sweb.eval.x86_64.*`，总计 6 TB）固化复现。
-- **轨迹分布纠偏机制（Per-Instance Capping）**：
-  - 高温多次采样会自然呈现长尾难度分布，导致简单任务贡献绝大多数成功轨迹，训练时产生严重“易题偏置”。
-  - 引入 **Per-Instance Capping**（限制每道题最多入选 $c$ 条成功轨迹，优先保留交互轮数更短的精简轨迹）：在 7B 模型消融中（Table 6），`Cap=2`（62 条轨迹，9.7% RR，29.0% Empty Patch）在更少数据下反超无上限全量（172 条，9.3% RR）与 `Cap=3`（82 条，7.7% RR）。
+## 2. Task, Environment & Data Construction
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+- **Decontaminated Repository Selection Criteria**: Queried GitHub via SEART for Python repositories created before 2022-07-01 with >500 stars, >300 lines of code, >500 PRs, and >100 contributors (358 repos total), **strictly excluding all 12 repositories used in SWE-Bench** to prevent contamination. Effort focused on 11 high-yield repositories: `pandas-dev/pandas` (~1/3 of instances), `getmoto/moto`, `Project-MONAI/MONAI`, `python/mypy`, `dask/dask`, `iterative/dvc`, `conan-io/conan`, `pydantic/pydantic`, `facebookresearch/hydra`, `bokeh/bokeh`, and `modin-project/modin`.
+- **Version-Grouped Manual Configuration to Prevent Distribution Bias (vs. Naive Automated Dropping)**:
+  - First grouped instances by repository version automatically via `pyproject.toml` / `git tag` parsing so dependency setups could be reused per version.
+  - Appendix A compares this directly against contemporaneous Nebius work (Badertdinov et al. / Golubev et al., 6,415 instances), showing that **running generic install scripts and simply dropping repositories that fail setup severely skews the environment toward toy projects with trivial dependencies**. SWE-Gym invested ~200 manual hours inspecting historical `requirements.txt` files and CI scripts to resolve complex builds (such as `pandas` and `MONAI`), preserving realistic difficulty distributions and freezing reproducibility into pre-built Docker images (`xingyaoww/sweb.eval.x86_64.*`, 6 TB total).
+- **Trajectory Distribution Debiasing (Per-Instance Capping)**:
+  - High-temperature multi-rollout sampling naturally follows a long-tail difficulty curve where easy tasks generate the vast majority of passing trajectories, creating severe "easy-task bias" during training.
+  - Introducing **Per-Instance Capping** (limiting each task to at most $c$ passing trajectories while prioritizing shorter-turn trajectories) proved highly effective: in the 7B ablation (Table 6), `Cap=2` (62 trajectories, 9.7% RR, 29.0% Empty Patch) outperformed uncapped training (172 trajectories, 9.3% RR) and `Cap=3` (82 trajectories, 7.7% RR) with far less data.
 
-- **按版本复用配置 + 警惕自动建环幸存者偏差**：批量构建可执行环境时，按代码库语义版本分组复用安装环境可极大提效；但不可盲目丢弃复杂依赖仓库，否则会产生向简单依赖项目漂移的“幸存者偏差”。
-- **Per-Instance Capping 难度去偏与长度择优**：当利用行为探针或多次采样构建训练/评测数据时，必须设置每实例采样上限（如 `Cap=2`）并优先选取精简步数轨迹，防止简单题在数据集中形成长尾垄断。
-- **与目标测试集零仓库重叠隔离**：在构建与主流 Benchmark 同源的合成/训练环境时，强制在**仓库级别完全去重隔离**，确保评估收益不来自仓库级过拟合或污染。
+## 3. Takeaways for Benchmark Construction (Builder)
 
-### 对闭环与演化的延伸启示
+- **Reuse Setups by Semantic Version & Guard Against Auto-Build Survivorship Bias**: Grouping instances by repository version dramatically cuts container-engineering effort, but builders must avoid blindly discarding repositories with failing generic installs—doing so induces survivorship bias toward dependency-light toy projects.
+- **Debias Sampling via Per-Instance Capping & Shortest-Trajectory Selection**: Whenever behavioral probing or multi-rollout sampling is used to build training or evaluation datasets, enforce a per-instance cap (e.g., `Cap=2`) and prefer shorter-step solutions to prevent easy tasks from monopolizing the distribution.
+- **Enforce Zero Repository Overlap with Target Evaluation Suites**: When building synthetic or training environments from the same ecosystem as a flagship benchmark, enforce strict **repository-level deduplication** so downstream gains reflect genuine generalization rather than repo-level memorization or contamination.
 
-- **“环境即飞轮底座”与 Pass@K − Best@K 诊断缺口**：SWE-Gym 确立了可执行环境同时赋能 Policy（Builder/Agent）与 Verifier（Judge/ORM）双进化的经典范式；其中 `Pass@K - Best@K` 差值（如 42.8% − 32.0% = 10.8%）直接量化了裁判瓶颈，而 `Simple RFT on-policy 掉点` 的反例提醒 Auto-Research 闭环：在开放行动空间中，盲目纳入低质量自采样数据会引发策略塌缩，必须引入更严谨的过滤或强化学习机制。
+### Extended Implications for Closed Loops & Evolution
 
-## 4. 原始资料与溯源
+- **"Environment as Flywheel Substrate" & the `Pass@K − Best@K` Diagnostic Gap**: SWE-Gym establishes the canonical paradigm in which one executable environment drives dual co-evolution of both Policy (Builder/Agent) and Verifier (Judge/ORM). The `Pass@K - Best@K` gap (e.g., 42.8% − 32.0% = 10.8%) directly quantifies verifier headroom, while the negative result from mixing naive on-policy RFT rollouts warns Auto-Research loops that blindly ingesting low-quality self-sampled trajectories in open action spaces causes policy collapse unless backed by rigorous filtering or true reinforcement learning.
 
-- 原始收集表：[06-Code-Benchmark.md](../../Material-Collection/06-Code-Benchmark.md)（序号 2）、[21-数据合成相关工作.md](../../Material-Collection/21-数据合成相关工作.md)（序号 4）
-- 论文（ICML 2025 / arXiv v2）：https://arxiv.org/abs/2412.21139
-- 官方代码与复现文档：https://github.com/SWE-Gym/SWE-Gym
-- Hugging Face 数据集与模型：https://huggingface.co/SWE-Gym
+## 4. Primary Sources & Provenance
+
+- Collection index: [06-code-benchmark.md](../../Material-Collection/06-code-benchmark.md) (Entry 2), [21-data-synthesis.md](../../Material-Collection/21-data-synthesis.md) (Entry 4)
+- Paper (ICML 2025 / arXiv v2): https://arxiv.org/abs/2412.21139
+- Official code & reproduction docs: https://github.com/SWE-Gym/SWE-Gym
+- Hugging Face datasets & models: https://huggingface.co/SWE-Gym

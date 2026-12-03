@@ -4,10 +4,10 @@ short_name: WideSearch
 year: 2025
 authors: Ryan Wong, Jiawei Wang, Yang Wang, Ke Wang et al. (ByteDance Seed)
 tags:
-- Rubric 设计
-- Judge 校准与对齐
-category: 12-知识检索-Benchmark
-one_liner: 200 题宽表查全基准，用主键语义对齐与列级混合评分，逐题校准至人机一致率 >95%。
+- Rubric Design
+- Judge Calibration & Alignment
+category: 12-knowledge-retrieval-benchmark
+one_liner: 200-task broad tabular recall benchmark combining semantic primary-key joins, column-level hybrid verifiers, and >95% per-task judge calibration.
 links:
   paper: https://arxiv.org/abs/2508.07999
   code: https://github.com/ByteDance-Seed/WideSearch
@@ -17,67 +17,69 @@ links:
 
 # WideSearch: Benchmarking Agentic Broad Info-Seeking
 
-> **论文总览**：与聚焦“找隐蔽单事实”的 DeepSearch（BrowseComp）和聚焦“写深度长报告”的 DeepResearch（DeepResearch Bench）正交，WideSearch 定义了第三类高频真实痛点——**“宽搜索（WideSearch / Broad Info-Seeking）”**，即规模庞大、重复繁琐、要求零遗漏零错漏的结构化信息汇集任务。基准包含 **200 道源自真实用户需求的中英文任务**（中英各 100 题，覆盖 18 个主题；平均单题人工耗时 2.33 小时、需查阅 44.10 个独立网页、中文均值 2,001.2 个 / 英文均值 938.6 个原子单元格）。评测采用**“语法强校验 → LLM 列名与主键语义映射对齐 Join → 列级混合核验（精确/数值/日期/URL 规则 + 按列批处理 LLM Judge）”**流水线，在 5 阶段质控中强制将自动评判与人类专家一致率校准至 **> 95%**（最终实测 97.8%–98.3%）。即便最强的 Multi-Agent 框架，整表成功率（Avg@4 SR）也仅 **5.1%**（单人人类基线 20.0%），且测试时采样扩至 128 次时 Item F1 逼近 80% 但整表 Pass@128 仍不足 20%，揭示“大规模原子查全与零失误约束”是当前 Agent 的深层结构性短板。
+**English** | [中文](./widesearch.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Orthogonal to DeepSearch (e.g., BrowseComp, hunting obscure single facts) and DeepResearch (e.g., DeepResearch Bench, writing long analytical reports), WideSearch defines a third high-frequency real-world pain point—**"WideSearch" (Broad Info-Seeking)**: massive, repetitive, structured information collection requiring zero omissions and zero errors. The benchmark comprises **200 bilingual tasks sourced from real user queries** (100 Chinese, 100 English across 18 domains; averaging 2.33 human hours, 44.10 unique web pages, and 2,001.2 Chinese / 938.6 English atomic cells per task). Evaluation runs a **"strict syntax check → LLM semantic column/primary-key mapping & Join → column-configured hybrid verification (exact/numeric/date/URL rules + batched column-level LLM Judge)"** pipeline, calibrated across a 5-stage QC loop to enforce **>95%** judge–human agreement (achieving 97.8%–98.3% empirically). Even the strongest multi-agent frameworks reach at most **5.1%** full-table Success Rate (`Avg@4 SR`, vs. 20.0% for a single human), and scaling test-time sampling to 128 rollouts lifts Item F1 near 80% while full-table `Pass@128` stays below 20%—exposing large-scale atomic recall under zero-error constraints as a deep structural weakness of current agents.
 
-作者在二维坐标（**Scope：Narrow vs Broad** × **Nature of Answer：Objective Facts vs Subjective Insights**）上将搜索 Agent 评测清晰划分为三象限：
-- **DeepSearch（如 BrowseComp）**：窄范围、客观事实，解决 *“我找不到（I can't find it）”* 的深层推理寻宝问题；
-- **DeepResearch（如 DeepResearch Bench）**：广范围、主观洞见，解决 *“我写不好（I can't write it well）”* 的长报告综合分析问题；
-- **WideSearch（本文）**：广范围、客观事实，解决 *“我能做但量太大太繁琐（I could do it, but the sheer volume is overwhelming）”* 的大规模原子事实采集与结构化编排问题。
+## 1. Overview
 
-**形式化任务定义**：每道题由二元组 $(Q, S)$ 构成，其中 $Q$ 为自然语言宽搜索查询，$S = \{C_1, \dots, C_m\}$ 为预定义 Markdown 表格列头 Schema（含严格输出格式与缺失值约定，如 `"NA"`）。Agent 需在实时 Web 环境下完成两大子挑战：(1) **实体集完备发现（Entity Set Identification）**，找齐满足条件的所有实体 $E = \{e_1, \dots, e_n\}$；(2) **属性逐格填充（Attribute Filling）**，填满 $n \times m$ 表格 $T_{\text{agent}}$。
+The authors map search-agent evaluation onto a 2D plane (**Scope: Narrow vs. Broad** × **Nature of Answer: Objective Facts vs. Subjective Insights**) yielding three distinct regimes:
+- **DeepSearch (e.g., BrowseComp)**: Narrow scope, objective facts—solving *"I can't find it"* multi-hop needle-in-a-haystack discovery.
+- **DeepResearch (e.g., DeepResearch Bench)**: Broad scope, subjective insights—solving *"I can't write it well"* long-form analytical synthesis.
+- **WideSearch (this work)**: Broad scope, objective facts—solving *"I could do it, but the sheer volume is overwhelming"* large-scale atomic fact harvesting and structured compilation.
 
-### 核心实验结论（Tables 2 & 5, Figure 7）
-1. **整表零失误极难：顶尖 Agent 仅 ≤ 5.1%，单人人类仅 20.0%**：
-   - **Single Agent（配 Bing Search + 网页阅读工具，Avg@4）**：OpenAI o3 领跑，SR **4.5%**（Pass@4 9.0%）、Row F1 **34.0%**、Item F1 52.6%；Claude Sonnet 4 (Thinking) SR 2.3%、Item F1 **57.9%**；Doubao-Seed-1.6 (Thinking) SR 2.6%；Gemini 2.5 Pro SR 1.5%；Kimi K2 SR 1.1%；DeepSeek-R1 SR 0.4%。
-   - **Multi-Agent 框架（主 Agent 拆解聚合 + 并行 Sub-Agent 搜索）全线超越单 Agent**：OpenAI o3 升至 SR **5.1%**（Pass@4 9.5%）、Row F1 **37.8%**、Item F1 57.3%；Claude Sonnet 4 (Thinking) SR 3.6%、Row F1 **38.5%**（Max@4 52.2%）、Item F1 **62.2%**（Max@4 **73.1%**）；Kimi K2 SR 1.1% → 3.0%、Item F1 54.4% → 61.2%。同时工具调用显著增多（搜索调用从 8–22 次增至 21–52 次）。
-   - **商业端到端网页浏览模式**：Gemini 2.5 Pro SR 4.3% / Item F1 59.1%；OpenAI o3 SR 3.0%；Claude Sonnet 4 SR 2.5%。论文同时发现专用 DeepResearch 商业产品普遍**不服从单表指令**，倾向输出带多张表的长篇报告，无法直接程序化验收。
-   - **单人人类基线（20 题随机抽样，不限时且可用任何 AI/搜索工具）**：整表 SR 仅 **20.0%**，Row F1 **69.2%**，Item F1 **82.4%**；唯有**多人交叉验证**才能逼近 100% 整表正确率。
-2. **Recall 远低于 Precision，测试时扩展揭示核心瓶颈（Section 5.1 & 6）**：
-   - Table 5 显示所有模型在中英子集上均为“Precision 显著高于 Recall”（如单 Agent Claude Sonnet 4 英文 Item Precision 69.83% vs Item Recall 59.67%），**查全不足（Inadequate Recall）是首要短板**。
-   - Kimi K2 单 Agent 测试时扩展（$N = 1 \to 128$，Figure 7）：Item F1 (Max@128) 飙升至 **~80%**，说明“找到任意单个事实并不难”；但整表 SR (Pass@128) 仍 **< 20%**——因为 5,000 格里只要错/漏/多 1 格即整表失败，单纯靠单 Agent 暴力重试无法解决系统性完备性。
-3. **两类八种系统性失败模式（Section 5 & Appendix E）**：
-   - **高阶 Agent 能力缺陷**：(1) **查询拆解不完整**（只搜出大学榜单却忘了追查申请截止日期和费用）；(2) **缺乏反思与迭代改写**（宽泛查询只返回非洲大区聚合 GDP，不改为按国遍历就直接放弃）；(3) **证据误归因**（把休斯顿大学 `cive.uh.edu` 的 GPA 3.0 误填到哈佛大学行）；(4) **搜索失败后参数幻觉**（查不到 2025 年 6 月公园票价，不写 `"NA"` 而编造 `$15`）。
-   - **基础执行失败**：工具参数格式错误、Markdown 表格格式违约、上下文超长截断、因任务量大直接拒答或反问缩小范围。
+**Formal Task Definition**: Each task is a tuple $(Q, S)$ where $Q$ is a natural-language broad-search query and $S = \{C_1, \dots, C_m\}$ is a predefined Markdown table header schema (with strict formatting conventions and missing-value markers such as `"NA"`). Operating over the live web, the agent must solve two coupled sub-problems: (1) **Entity Set Identification**, exhaustively discovering every qualifying entity $E = \{e_1, \dots, e_n\}$; and (2) **Attribute Filling**, populating every cell of the $n \times m$ table $T_{\text{agent}}$.
 
-### 局限与边界
-- **依赖实时外部搜索引擎（Bing API）**：未固定离线语料快照，不同时期网页变动与搜索 API 差异仍会影响跨时间复现。
-- **SR 指标过于极端且受单格噪声放大**：在数千单元格规模下，任何 1 个事实微小瑕疵即令 SR 归零，实际跟踪模型进步必须配合 Row F1 与 Item F1 联看。
-- **表结构假设较强**：依赖预定义唯一主键（`unique_columns`）和严格单表 Markdown 输出，不涵盖非结构化多实体关系或动态多表交付场景。
-- **LLM 语义映射与裁判依赖**：尽管验证与人工一致率达 97.8%–98.3%，主键实体对齐与非规则列评判仍依赖外部 Judge API（GPT-4.1）。
+### Key Experimental Findings (Tables 2 & 5, Figure 7)
+1. **Zero-Error Full-Table Completion Is Extremely Hard: Top Agents ≤ 5.1%, Single Human 20.0%**:
+   - **Single Agent (Bing Search + web reader, `Avg@4`)**: OpenAI o3 leads with SR **4.5%** (`Pass@4` 9.0%), Row F1 **34.0%**, Item F1 52.6%; Claude Sonnet 4 (Thinking) gets SR 2.3%, Item F1 **57.9%**; Doubao-Seed-1.6 (Thinking) SR 2.6%; Gemini 2.5 Pro SR 1.5%; Kimi K2 SR 1.1%; DeepSeek-R1 SR 0.4%.
+   - **Multi-Agent Frameworks (Lead Planner + Parallel Sub-Agent Search) Outperform Single Agents Across the Board**: OpenAI o3 rises to SR **5.1%** (`Pass@4` 9.5%), Row F1 **37.8%**, Item F1 57.3%; Claude Sonnet 4 (Thinking) reaches SR 3.6%, Row F1 **38.5%** (`Max@4` 52.2%), Item F1 **62.2%** (`Max@4` **73.1%**); Kimi K2 climbs from SR 1.1% → 3.0% and Item F1 54.4% → 61.2%. Tool usage scales markedly alongside gains (search calls rise from 8–22 to 21–52).
+   - **Commercial End-to-End Web Browsing Modes**: Gemini 2.5 Pro achieves SR 4.3% / Item F1 59.1%; OpenAI o3 SR 3.0%; Claude Sonnet 4 SR 2.5%. Notably, commercial DeepResearch products routinely **disobey single-table formatting instructions**, outputting multi-table prose reports that fail programmatic grading.
+   - **Single-Human Baseline (20-task random sample, untimed, any AI/search tools permitted)**: Full-table SR is only **20.0%**, Row F1 **69.2%**, and Item F1 **82.4%**; only **multi-human cross-verification** approaches 100% table perfection.
+2. **Recall Lags Far Behind Precision; Test-Time Scaling Exposes the Bottleneck (Sections 5.1 & 6)**:
+   - Table 5 shows every model exhibits substantially higher Precision than Recall on both Chinese and English splits (e.g., single-agent Claude Sonnet 4 English Item Precision 69.83% vs. Item Recall 59.67%), proving **Inadequate Recall** is the dominant bottleneck.
+   - Single-agent Kimi K2 test-time scaling ($N = 1 \to 128$, Figure 7): Item F1 (`Max@128`) climbs to **~80%**—proving finding any individual fact is feasible—yet full-table SR (`Pass@128`) remains **<20%**, because a single wrong, missing, or spurious cell out of 5,000 fails the whole table; brute-force single-agent retries cannot solve systematic completeness.
+3. **Eight Systematic Failure Modes Across Two Tiers (Section 5 & Appendix E)**:
+   - **High-Level Agentic Failures**: (1) **Incomplete query decomposition** (fetching a university ranking list but forgetting to look up application deadlines and fees); (2) **Lack of reflection and iterative reformulation** (abandoning the task when a broad query returns only Africa-wide aggregate GDP instead of iterating country by country); (3) **Evidence misattribution** (entering University of Houston `cive.uh.edu`'s 3.0 GPA into Harvard University's row); (4) **Parametric hallucination after search failure** (inventing `$15` instead of outputting `"NA"` when June 2025 park ticket prices cannot be found).
+   - **Low-Level Execution Failures**: Malformed tool arguments, Markdown table schema violations, context-length truncation, and outright refusal or asking to narrow scope due to workload size.
 
-## 2. 评测与验证机制
+### Limitations & Boundaries
+- **Reliance on Live Search Engines (Bing API)**: Without frozen offline web snapshots, live webpage drift and search API changes affect longitudinal reproducibility.
+- **Extreme Sensitivity of Full-Table SR**: At thousands of cells per table, a single minor defect zeros out SR; tracking model progress requires reading Row F1 and Item F1 alongside SR.
+- **Strong Tabular Assumptions**: Requires predefined unique primary keys (`unique_columns`) and strict single-table Markdown output, excluding unstructured relational or multi-table deliverables.
+- **External Judge API Dependency**: Despite 97.8%–98.3% human agreement, primary-key entity mapping and non-rule column grading still rely on an external LLM Judge API (GPT-4.1).
 
-WideSearch 的混合表格自动评测体系（论文 §3.5、Appendix D 及 `src/evaluation/evaluation.py`）是结构化交付物评判的标杆设计：
+## 2. Evaluation & Verification Mechanisms
 
-1. **三阶段自动评判流水线**：
-   - **Stage 1 — 语法与列结构强校验**：严格校验输出能否解析为合法 Markdown 表格，以及列名集合与 `required_columns` 是否数量与语义一致；若无法解析或缺失列，**直接判 0 分**。对于语义等价但表面字符略有差异的列名（如大小写、Markdown 修饰），先经标准化再调用 `Mapping Prompt` 做语义列名重命名对齐。
-   - **Stage 2 — 标准化与主键语义 Join 对齐（Normalization & Alignment）**：每张真值表预先标注了唯一主键列 `unique_columns`（单列或复合列，且在任务 Prompt 中通过 one-shot 示例约束）。先做去空白/符号标准化，再用 LLM `Mapping Prompt` 将预测表主键实体值语义映射到真值主键词表（非位置对齐，仅映射语义等价实体，防误配），随后执行标准表 Join 操作，从而精确切分出匹配行、False Positives（多出实体）与 False Negatives（遗漏实体）。
-   - **Stage 3 — 按列配置的混合单元格核验（Hybrid Item-level Scoring）**：对每对 Join 对齐的行，按该列预先标注的验证器类型分别评分：
-     - **规则型验证器**：`exact_match`（精确字符串）、`number_near`（数值容差近似）、Date Matching（等价日期格式标准化）、URL Matching（链接规范化校验）；
-     - **列级批处理 LLM-as-a-Judge**：仅用于翻译别名、场所名称等高词面变体列；每个需语义评判的列带有**列专属评分细则（column-specific criterion）**，为提速降本采用**按列批量逐项推理输出 0/1 JSON**，默认 Judge 为 `GPT-4.1-2025-04-14`。
-2. **三粒度指标 × 三种多次采样聚合**：
-   - **Success Rate（SR）**：整表完全匹配（内容与结构零遗漏、零多余、零错误），极其严苛；
-   - **Row-level F1（Precision / Recall / F1）**：以“整行实体记录”为原子单元，衡量完整记录召回与精准度；
-   - **Item-level F1（Precision / Recall / F1）**：以“单个单元格（multiset）”为原子单元，捕捉部分完成度；
-   - 每题独立运行 $N=4$ 次（测试时扩展实验至 $N=128$），同时报告 **Avg@N**（稳定均值）、**Pass@N**（SR 峰值）与 **Max@N**（Row/Item F1 峰值）。
-3. **跨裁判模型与人类专家一致性校准（Section 4.3, Table 3）**：
-   - 随机抽取 200 份商业系统回答（每题 1 份），由人类专家做单元格级精标，评测四种不同裁判模型驱动下的流水线与人工一致率：**OpenAI o4-mini 98.3%**、**Gemini 2.5 Pro 98.1%**、**GPT-4.1 98.0%**、**Doubao-Seed-1.6 (Non-Thinking) 97.8%**，证实评分体系高度稳定且不依赖特定推理裁判。
+WideSearch's hybrid automated table-evaluation stack (Paper §3.5, Appendix D, and `src/evaluation/evaluation.py`) is a reference blueprint for grading structured deliverables:
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+1. **Three-Stage Automated Grading Pipeline**:
+   - **Stage 1 — Strict Syntax & Schema Validation**: Strictly checks whether the response parses as a valid Markdown table whose columns match `required_columns` in count and semantics; unparseable tables or missing columns receive **an automatic 0**. For semantically equivalent column headers with minor surface differences (casing, Markdown decoration), headers are normalized and renamed via an LLM `Mapping Prompt`.
+   - **Stage 2 — Normalization & Semantic Primary-Key Join Alignment**: Every gold table declares unique primary-key columns (`unique_columns`, single or composite, reinforced via a one-shot example in the task prompt). After stripping whitespace and punctuation, an LLM `Mapping Prompt` maps predicted primary-key values semantically onto the gold primary-key vocabulary (never relying on positional alignment, and mapping strictly equivalent entities to prevent false joins). A deterministic table Join then cleanly partitions rows into matched records, False Positives (extra entities), and False Negatives (omitted entities).
+   - **Stage 3 — Column-Configured Hybrid Cell Verification (Item-Level Scoring)**: For each joined row pair, every cell is graded according to its pre-assigned column verifier:
+     - **Deterministic Rule Verifiers**: `exact_match` (exact string), `number_near` (numeric tolerance), Date Matching (canonicalized date equivalence), and URL Matching (normalized URL verification).
+     - **Batched Column-Level LLM-as-a-Judge**: Reserved exclusively for high-surface-variation columns such as translated aliases or venue names. Each semantic column carries a **column-specific criterion**; to cut latency and cost, cells are evaluated in column-level batches outputting structured 0/1 JSON verdicts, using `GPT-4.1-2025-04-14` as the default judge.
+2. **Three Metric Granularities × Three Multi-Run Aggregators**:
+   - **Success Rate (SR)**: Exact full-table match (zero missing, extra, or erroneous cells in content or schema)—maximally strict.
+   - **Row-Level F1 (Precision / Recall / F1)**: Treats each complete entity row as an atomic unit to capture whole-record precision and recall.
+   - **Item-Level F1 (Precision / Recall / F1)**: Treats each individual cell (as a multiset) as an atomic unit to provide smooth partial-credit gradients.
+   - Each task is executed independently $N=4$ times (and up to $N=128$ in test-time scaling experiments), reporting **Avg@N** (stable mean), **Pass@N** (peak SR), and **Max@N** (peak Row/Item F1).
+3. **Cross-Judge Human-Expert Agreement Calibration (Section 4.3, Table 3)**:
+   - On 200 randomly sampled commercial system responses (1 per task) manually annotated at the cell level by human experts, the pipeline maintains consistently high agreement across four different judge backbones: **OpenAI o4-mini 98.3%**, **Gemini 2.5 Pro 98.1%**, **GPT-4.1 98.0%**, and **Doubao-Seed-1.6 (Non-Thinking) 97.8%**—confirming stability independent of any single reasoning judge.
 
-- **“逐题 Judge-Human ≥95% 对齐闭环”作为造题出厂门禁**：WideSearch Stage 5 提供了一个极强可复用的校准协议——不要等全库造完再事后算整体相关系数，而是在每道题定稿前就用真实 Agent 跑出样本，对比自动评分器与人工评分，凡单题一致率 < 95% 即**反向修改题干表述、真值或评分细则**，将评判歧义消灭在入库之前。
-- **混合判分路由：主键语义 Join + 列级分治验证器**：对表格/清单类结构化交付物，最佳实践不是把整张表扔给 LLM 整体打分，而是：语法强校验（不合语法即 0 分）→ LLM 仅做列名与主键词表映射 → 确定性 Join 对齐 → 能用规则（Exact / Numeric Tolerance / Date / URL）的列绝不用 LLM，仅对高词面变体列按列批处理调用带专属 Criterion 的二元 LLM Judge。
-- **三粒度解耦指标防饱和与防盲区**：同步输出“严格整表 SR（防高分饱和）+ 实体行 F1 + 原子项 F1（提供平滑梯度信号）”以及 `Avg@N / Pass@N / Max@N`，兼顾科研诊断灵敏度与工程可靠性底线。
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-### 对闭环与校准的延伸启示
+- **Enforce a Per-Task Judge–Human ≥95% Alignment Gate Before Release**: WideSearch Stage 5 establishes a highly reusable calibration protocol—rather than computing one aggregate correlation after freezing the dataset, sample real agent outputs on every provisional task, compare automated and human scores, and **bounce any task below 95% agreement back to refine its prompt, gold answer, or column rubric** before admission.
+- **Route Structured Deliverables Through "Semantic Primary-Key Join + Column-Level Hybrid Verifiers"**: Never hand an entire table to an LLM for holistic grading. Instead, enforce strict syntax parsing (0 on violation) → confine the LLM to header/primary-key vocabulary mapping → execute a deterministic Join → apply rule-based verifiers (Exact / Numeric Tolerance / Date / URL) everywhere possible → restrict batched binary LLM judging with column-specific criteria strictly to high-variance semantic columns.
+- **Decouple Strictness and Gradient via Three-Granularity Metrics**: Report strict full-table SR (anti-saturation ceiling) alongside Row F1 and Item F1 (smooth diagnostic signal), crossed with `Avg@N / Pass@N / Max@N` to serve both research iteration and engineering reliability bars.
 
-- **Multi-Agent 分治 + 交叉验证架构的实证优先级**：测试时单 Agent 刷到 $N=128$ 次仍跨不过 20% 整表门槛，而最朴素的“主 Planner + 并行 Sub-Agent”架构已在所有模型上稳定涨点；在 Auto-Research 框架设计中，面向大规模文献/数据采集任务应优先探索“并行采集 + 独立核查员交叉验证 + 来源归属校验（防休斯顿大学误归哈佛）”的多智能体协同闭环。
+### Extended Implications for Closed Loops & Calibration
 
-## 4. 原始资料与溯源
+- **Empirical Priority of Multi-Agent Divide-and-Conquer + Cross-Verification**: Scaling single-agent retries up to $N=128$ still fails to clear 20% full-table SR, whereas even a simple "Lead Planner + Parallel Sub-Agents" architecture delivers consistent gains across every tested model. For large-scale literature or data collection inside Auto-Research frameworks, prioritize multi-agent closed loops combining parallel harvesting, independent cross-verification agents, and strict provenance binding (preventing cross-entity attribution errors like attributing University of Houston's GPA to Harvard).
 
-- 原始调研汇总条目：[12-知识检索-Benchmark.md](../../Material-Collection/12-知识检索-Benchmark.md)（序号 3，WideSearch）
-- 论文（arXiv 2025）：<https://arxiv.org/abs/2508.07999>
-- 项目主页与数据：<https://widesearch-seed.github.io/> · <https://huggingface.co/datasets/ByteDance-Seed/WideSearch>
-- 官方评测代码仓库：<https://github.com/ByteDance-Seed/WideSearch>（含 `src/evaluation/evaluation.py`）
+## 4. Primary Sources & Provenance
+
+- Collection index: [12-knowledge-retrieval-benchmark.md](../../Material-Collection/12-knowledge-retrieval-benchmark.md) (Entry 3, WideSearch)
+- Paper (arXiv 2025): <https://arxiv.org/abs/2508.07999>
+- Project page & dataset: <https://widesearch-seed.github.io/> · <https://huggingface.co/datasets/ByteDance-Seed/WideSearch>
+- Official evaluation repository: <https://github.com/ByteDance-Seed/WideSearch> (including `src/evaluation/evaluation.py`)

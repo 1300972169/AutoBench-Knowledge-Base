@@ -4,11 +4,11 @@ short_name: EnvOpt
 year: 2026
 authors: Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)
 tags:
-- 确定性验证
-- 可解性与判分器自检
-- Judge 校准与对齐
-category: 21-数据合成相关工作
-one_liner: 微软 AgentOpt 环境闭环中的状态优先 Checker、零免费分 Guard 与白盒契约验收体系。
+- Deterministic Verification
+- Solvability & Grader Self-Checks
+- Judge Calibration & Alignment
+category: 21-data-synthesis
+one_liner: State-first checkers, zero-free-credit guards, white-box positive/negative contracts, and meta-verified review from Microsoft's AgentOpt loop.
 links:
   paper: https://arxiv.org/abs/2611.41901
   code: https://github.com/microsoft/EnvOpt
@@ -18,43 +18,45 @@ links:
 
 # EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training
 
-> **论文总览**：微软 AgentOpt 系列的代表性环境优化工作。EnvOpt 证明即便是强编码 Agent（Codex + GPT-6 Astra）在无结构化闭环下也会因**分析不全**、**实现失真**与**反馈断链**导致多轮数据进化停滞或退化；通过 **Traceable Behavioral Map (TBM)** + **Iterative Environment Construction (IEC)**（含 `World → Scene → Task` 单一真值源、状态优先 Checker、`validation_cases` 白盒正负契约、8-rollout 行为探针与双向路由独立审查）+ **Target-Conditioned Context Refinement (TCR)**，建立了一套高信噪比的沙箱核验与质量验收体系。
+**English** | [中文](./envopt.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: A flagship environment-optimization study from Microsoft's AgentOpt series, EnvOpt demonstrates that without a structured closed loop, even a strong coding agent (Codex + GPT-6 Astra) stalls or degrades across multi-round data evolution due to **incomplete analysis**, **unfaithful realization**, and **disconnected feedback**. Combining **Traceable Behavioral Map (TBM)**, **Iterative Environment Construction (IEC)** (featuring a `World → Scene → Task` single source of truth, state-first checkers, `validation_cases` white-box positive/negative contracts, 8-rollout behavior probes, and two-way routed independent review), and **Target-Conditioned Context Refinement (TCR)**, EnvOpt establishes a high-signal sandbox verification and quality-acceptance framework.
 
-### 1.1 数据中心 RSI 闭环的形式化
-将面向工具调用 Agent 的可执行环境建模为部分可观测交互过程 $e = (\mathcal{S}, \mathcal{A}, \mathcal{T}, \mathcal{O})$（结构化状态空间、可执行工具动作、状态转移、观测函数）。在第 $t$ 轮迭代中：
-1. **数据构造**：$D_t = \operatorname{DataAgent}(C_t) = \{(e_j, x_j, v_j)\}_{j=1}^{n_t}$，从空环境库起步，每轮目标构造 $n_t = 96$ 条任务实例（10 轮共 960 条），每条包含可执行环境 $e_j$、任务初始条件与目标 $x_j$ 及验证器 $v_j$。
-2. **在线训练与评测**：$(\pi_{t+1}, F_t) = \operatorname{TrainEval}(\pi_t, D_t)$，由固定外部服务执行在线 GRPO（`rollout_batch_size=8`, `n_samples_per_prompt=8`, `lr=3e-6`, `kl_loss_coef=0.005`）并评测公开验证集，权重与优化器状态跨轮连续继承。
-3. **研究上下文更新**：$C_{t+1} = \operatorname{UpdateContext}(C_t, D_t, F_t)$。
+## 1. Overview
 
-### 1.2 诊断朴素强 Agent（Codex-Vanilla, GPT-6 Astra）的三大断点
-1. **模型行为理解不全（Incomplete Analysis）**：在 3 个基准共 1,860 条初始轨迹（620 题 × 3 repeats：1,200 BFCL + 417 $\tau^2$-Bench + 243 AppWorld）上，由异族裁判 Gemini 3.8 Flash 盲测，Codex-Vanilla 仅覆盖 **78.1%** 的任务模式与 **58.8%** 的失败机制（常漏掉“授权-删除-重试”等恢复依赖或把“未调完成工具的纯文本回答”误归为 `turn_limit`）。
-2. **可执行实现失真（Unfaithful Realization）**：能跑通不等于忠实于训练目标。实证归纳出三类高频缺陷：
-   - *缺失任务机制*（如用户回调在首轮即泄露本应由 Agent 追问才能获取的私有取件时间，绕过信息澄清目标）；
-   - *错误交互逻辑*（如不可逆错误发帖后，脚本用户因未匹配到固定拒绝词而无限催促重试，破坏终止契约）；
-   - *验证器失准*（如仅检查最终状态而忽略交互轨迹，导致先撒谎声称已投递、后补投递的 rollout 拿满分；或预置状态让 0 工具调用直接拿到 0.2 分）。
-3. **跨轮反馈断链（Disconnected Feedback）**：无法关联“生成的任务 ↔ RL 组内奖励动态 ↔ 验证集变化”。在音频投递任务奖励已 100% 饱和后仍沿用相同难度与目录规模采样；跨轮统计中 Codex-Vanilla 生成任务仅有 **21.4%** 保留 GRPO 组内奖励方差（$\tau^2$-Bench 与 BFCL-v4 后期接近 0%）。
+### 1.1 Formalizing Data-Centric RSI Loops
+Executable environments for tool-calling agents are modeled as partially observable interactive processes $e = (\mathcal{S}, \mathcal{A}, \mathcal{T}, \mathcal{O})$ (structured state space, executable tool actions, state transition, observation function). In round $t$:
+1. **Data construction**: $D_t = \operatorname{DataAgent}(C_t) = \{(e_j, x_j, v_j)\}_{j=1}^{n_t}$, starting from an empty environment pool and targeting $n_t = 96$ task instances per round (960 across 10 rounds), each packaging an executable environment $e_j$, initial task specification and goal $x_j$, and verifier $v_j$.
+2. **Online training & evaluation**: $(\pi_{t+1}, F_t) = \operatorname{TrainEval}(\pi_t, D_t)$, where a fixed external service runs online GRPO (`rollout_batch_size=8`, `n_samples_per_prompt=8`, `lr=3e-6`, `kl_loss_coef=0.005`) and evaluates on public dev splits, continuously carrying over model weights and optimizer state across rounds.
+3. **Research-context update**: $C_{t+1} = \operatorname{UpdateContext}(C_t, D_t, F_t)$.
 
-### 1.3 EnvOpt 三大核心模块
-- **TBM（Traceable Behavioral Map）**：分离持久化原始证据层与紧凑阅读视图。先逐轨迹执行 `ExtractReview` 提取锚定源轨迹的机制记录 $\mathcal{M}_t$，经有界层次归并 `FactorMerge`（单次 fan-in $\le 10$、字符预算 120k、中间摘要 $\le 2,500$ 词）生成草稿 $R_t^{\text{draft}}$，再随机抽检 **10%** 机制记录（每批 24 条）做 `Repair` + 增量式 `Supplement` ($\oplus$，不重写已有正确内容），输出固定 4 字段（`domain`, `environment`, `task behavior`, `failure behavior`）并保留原始 `trajectory_id` 只读查询接口（`inspect_context.py`）。
-- **IEC（Iterative Environment Construction）**：Planner 输出结构化环境规格（6 契约字段：`objective`, `state`, `tools`, `interaction`, `verification`, `variations` + 2–6 个正/负样例）→ 持久化 **Env Builder** 子 Agent 编码实现并执行本地白盒契约检查 → 当前策略模型执行 **8-rollout 行为探针** → 独立 **Reviewer**（最多 3 轮）做多维验收与双向路由修复。
-- **TCR（Target-Conditioned Context Refinement）**：围绕显式训练目标建立版本感知的证据链：$\text{Training target (expected capability)} \leftrightarrow \text{Actual training (RL dynamics)} \leftrightarrow \text{Target evaluation (related performance)}$，严格区分 *planned*、*accepted* 与 *actually trained* 数据，每轮执行“预期 vs 实测”对照并压缩维护 `experience.md`（~800 词有条件经验，删除过时内容）。
+### 1.2 Three Failure Modes of a Naive Frontier Agent (Codex-Vanilla, GPT-6 Astra)
+1. **Incomplete Analysis**: On 1,860 initial trajectories across three benchmarks (620 tasks × 3 repeats: 1,200 BFCL + 417 $\tau^2$-Bench + 243 AppWorld), blind evaluation by an out-of-family judge (Gemini 3.8 Flash) shows Codex-Vanilla covers only **78.1%** of task patterns and **58.8%** of failure mechanisms (routinely missing recovery dependencies like authorize–delete–retry or mislabeling plain-text answers that skip a completion tool as `turn_limit`).
+2. **Unfaithful Realization**: Running without crashes does not mean faithful alignment with the training objective. Empirical audits uncover three recurring defects:
+   - *Missing task mechanics* (e.g., a user callback leaking a private pickup time on turn 1 that the agent was supposed to ask for, bypassing the clarification objective).
+   - *Broken interaction logic* (e.g., after an irreversible erroneous post, a scripted user fails to match a hardcoded refusal string and endlessly demands retries, breaking the termination contract).
+   - *Misaligned verifiers* (e.g., inspecting only final state while ignoring interaction order, awarding full credit to a rollout that lies about completing delivery and delivers only afterward, or letting pre-satisfied initial states award 0.2 free score for zero tool calls).
+3. **Disconnected Feedback**: Inability to connect generated tasks ↔ RL within-group reward dynamics ↔ validation performance. Even after audio-delivery tasks saturate at 100% reward, Codex-Vanilla keeps sampling identical difficulty and directory sizes; across rounds, only **21.4%** of Codex-Vanilla's generated tasks retain non-zero GRPO within-group reward variance (dropping near 0% late in $\tau^2$-Bench and BFCL-v4).
 
-### 关键实验发现
+### 1.3 Three Core Modules of EnvOpt
+- **TBM (Traceable Behavioral Map)**: Decouples persistent raw evidence from compact reading views. First runs per-trajectory `ExtractReview` to extract trajectory-anchored mechanism records $\mathcal{M}_t$, performs bounded hierarchical merging `FactorMerge` (fan-in $\le 10$, 120k-character budget, intermediate summaries $\le 2,500$ words) into a draft $R_t^{\text{draft}}$, then randomly audits **10%** of mechanism records (batches of 24) via `Repair` and incremental `Supplement` ($\oplus$, preserving existing correct entries). Outputs four fixed fields (`domain`, `environment`, `task behavior`, `failure behavior`) backed by a read-only `trajectory_id` lookup interface (`inspect_context.py`).
+- **IEC (Iterative Environment Construction)**: Planner emits a structured environment spec (6 contract fields: `objective`, `state`, `tools`, `interaction`, `verification`, `variations`, plus 2–6 positive/negative examples) → a persistent **Env Builder** sub-agent implements the code and runs local white-box contract tests → the current policy executes an **8-rollout behavior probe** → an independent **Reviewer** (up to 3 rounds) conducts multi-dimensional acceptance checks and two-way repair routing.
+- **TCR (Target-Conditioned Context Refinement)**: Maintains a version-aware evidence chain anchored on explicit training targets: $\text{Training target (expected capability)} \leftrightarrow \text{Actual training (RL dynamics)} \leftrightarrow \text{Target evaluation (related performance)}$. Strictly separates *planned*, *accepted*, and *actually trained* data, runs expected-vs.-observed audits every round, and distills conditional guidance into a bounded `experience.md` (~800 words, pruning obsolete findings).
 
-实验在三个多轮工具调用基准的**隐藏私有测试集**（每点 3 次评估均值）上进行：$\tau^2$-Bench（Val 139 / Test 139，airline/retail/telecom）、BFCL-v4 Multi-Turn（Val 400 / Test 400，Base/Long Context/Missing Function/Missing Parameter）、AppWorld（Val 81 / Test 168 test-normal）。主 Agent 为 Codex + GPT-6 Astra，辅助分析/Builder/Reviewer 为 GPT-5.5（4×A100 GPU）。
+### Key Experimental Findings
 
-#### 主实验结果（Private Test Split，Table 1）
+Experiments evaluate on **hidden private test splits** (3-run means per point) across three multi-turn tool-use benchmarks: $\tau^2$-Bench (Val 139 / Test 139; airline, retail, telecom), BFCL-v4 Multi-Turn (Val 400 / Test 400; Base, Long Context, Missing Function, Missing Parameter), and AppWorld (Val 81 / Test 168 `test-normal`). The orchestrating agent is Codex + GPT-6 Astra, with GPT-5.5 powering auxiliary analysis, Builder, and Reviewer roles (4×A100 GPUs).
 
-| 目标模型 | 方法 | 预算 | $\tau^2$-Bench | BFCL-v4 | AppWorld | 三基准均值 (Δ vs None) |
+#### Main Experimental Results (Private Test Split, Table 1)
+
+| Target Model | Method | Budget | $\tau^2$-Bench | BFCL-v4 | AppWorld | 3-Benchmark Mean (Δ vs. None) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Qwen3-4B-Instruct-2507** | None (未训练) | — | 31.89 | 25.42 | 8.93 | 22.08 |
-| | Codex-Vanilla | 960 (10轮) | 21.58 (−10.31) | 25.75 (+0.33) | 13.69 (+4.76) | 20.34 (−1.74) |
-| | Fixed-Env | 1,000 (静态) | 27.58 (−4.32) | 33.17 (+7.75) | 5.56 (−3.37) | 22.10 (+0.02) |
-| | AWM (3K) | 3,000 (静态) | 28.54 (−3.35) | 21.67 (−3.75) | 7.54 (−1.39) | 19.25 (−2.83) |
-| | EnvScaler (3K) | 3,000 (静态) | 36.69 (+4.80) | 23.92 (−1.50) | 4.76 (−4.17) | 21.79 (−0.29) |
-| | **EnvOpt** | **960 (10轮)** | **50.60 (+18.71)** | **42.08 (+16.67)** | **22.22 (+13.29)** | **38.30 (+16.22)** |
+| **Qwen3-4B-Instruct-2507** | None (untrained) | — | 31.89 | 25.42 | 8.93 | 22.08 |
+| | Codex-Vanilla | 960 (10 rds) | 21.58 (−10.31) | 25.75 (+0.33) | 13.69 (+4.76) | 20.34 (−1.74) |
+| | Fixed-Env | 1,000 (static) | 27.58 (−4.32) | 33.17 (+7.75) | 5.56 (−3.37) | 22.10 (+0.02) |
+| | AWM (3K) | 3,000 (static) | 28.54 (−3.35) | 21.67 (−3.75) | 7.54 (−1.39) | 19.25 (−2.83) |
+| | EnvScaler (3K) | 3,000 (static) | 36.69 (+4.80) | 23.92 (−1.50) | 4.76 (−4.17) | 21.79 (−0.29) |
+| | **EnvOpt** | **960 (10 rds)** | **50.60 (+18.71)** | **42.08 (+16.67)** | **22.22 (+13.29)** | **38.30 (+16.22)** |
 | **Qwen3-8B (Reasoning)** | None | — | 28.54 | 39.50 | 17.86 | 28.63 |
 | | Codex-Vanilla | 960 | 14.39 (−14.15) | 43.67 (+4.17) | 6.75 (−11.11) | 21.60 (−7.03) |
 | | Fixed-Env | 1,000 | 31.41 (+2.87) | 42.58 (+3.08) | 22.62 (+4.76) | 32.20 (+3.57) |
@@ -66,51 +68,51 @@ links:
 | | AWM (3K) / EnvScaler (3K) | 3,000 | 19.66 / 34.05 | 33.92 / 36.33 | 12.70 / 27.78 | 22.09 / 32.72 |
 | | **EnvOpt** | **960** | **40.53 (+7.67)** | **43.75 (+5.67)** | 31.35 (+5.75) | **38.54 (+6.36)** |
 
-#### 关键诊断与消融指标
-- **有效可学习任务率跃升（Learnable Task Rate，Fig. 4b）**：存在 GRPO 组内奖励方差的任务占比从 Codex-Vanilla 的 **21.4%** 提升至 EnvOpt 的 **58.5%**（**+37.1 pp，2.7×**）。
-- **行为分析覆盖率与压缩率（Fig. 4a）**：尽管 TBM 仅用较弱的 GPT-5.5，其任务模式覆盖率与失败机制覆盖率分别比 GPT-6 Astra 的 Codex-Vanilla 高出 **+18.4 pp** 与 **+23.2 pp**（BFCL-v4 上最高达 +26.6 pp / +31.9 pp），且报告篇幅反而短 **12%–29%**。
-- **单模块消融（Qwen3-4B，Fig. 5）**：`TBM-only`、`TCR-only`、`IEC-only` 单独启用均优于 Codex-Vanilla（$\tau^2$-Bench 上 TCR 最强，BFCL/AppWorld 上 TBM 最强），完整 EnvOpt 在全部 3 个基准上超出最强单模块 **+1.98 ~ +6.00 pp**，验证三模块互补性。
-- **跨基准联合优化与 OOD 迁移（Fig. 6）**：用单一共享环境池联合优化 3 个基准时，EnvOpt 在 4B/8B 上三基准全正增益（均值 **+7.56 pp** / **+6.58 pp**；Codex-Vanilla 在 4B 上有两项低于未训练基线，8B 均值仅 +3.17 pp），且零反馈迁移至未见 OOD 基准 **ACEBench**（+0.56 pp / +4.17 pp）和 **API-Bank**（+5.87 pp / +1.13 pp）。
-- **自适应演进显著击败 3 倍静态规模**：即便 AWM/EnvScaler 使用 ~3 倍任务数（3K vs 960），在所有尺寸上均值几乎无增益甚至下降，证明“一次性静态造海量环境”无法替代随策略能力同步演化的动态环境优化。
+#### Key Diagnostic & Ablation Metrics
+- **Learnable Task Rate leap (Fig. 4b)**: The share of tasks exhibiting non-zero GRPO within-group reward variance climbs from **21.4%** under Codex-Vanilla to **58.5%** under EnvOpt (**+37.1 pp, 2.7×**).
+- **Behavioral-analysis coverage & compression (Fig. 4a)**: Despite using weaker GPT-5.5, TBM outperforms GPT-6 Astra's Codex-Vanilla by **+18.4 pp** in task-pattern coverage and **+23.2 pp** in failure-mechanism coverage (peaking at +26.6 pp / +31.9 pp on BFCL-v4), while producing reports **12%–29%** shorter.
+- **Single-module ablations (Qwen3-4B, Fig. 5)**: Enabling `TBM-only`, `TCR-only`, or `IEC-only` individually beats Codex-Vanilla (`TCR` strongest on $\tau^2$-Bench; `TBM` strongest on BFCL and AppWorld), and full EnvOpt beats the strongest single module by **+1.98 to +6.00 pp** across all three benchmarks, confirming complementarity.
+- **Joint cross-benchmark optimization & OOD transfer (Fig. 6)**: Optimizing all three benchmarks jointly from a single shared environment pool yields positive gains across all three on both 4B and 8B (mean **+7.56 pp** / **+6.58 pp**, whereas Codex-Vanilla drops below untrained baseline on two benchmarks for 4B and averages only +3.17 pp on 8B), plus zero-feedback transfer to unseen OOD benchmarks **ACEBench** (+0.56 pp / +4.17 pp) and **API-Bank** (+5.87 pp / +1.13 pp).
+- **Adaptive evolution decisively beats 3× static scale**: Even with ~3× more tasks (3K vs. 960), static AWM and EnvScaler show near-zero or negative mean gains at every model scale, proving static bulk synthesis cannot replace policy-adaptive environment evolution.
 
-### 局限与边界
+### Limitations & Boundaries
 
-- **领域局限**：当前验证集中于具备确定性可执行后端与程序化核验的工具调用类任务，尚未系统扩展到长文档写作、科研设计、创意多模态等开放域交付物。
-- **依赖公开验证集反馈**：外环优化依赖 `public dev split` 提供持续的轨迹诊断与评测信号；当目标场景缺乏客观可测的 Dev 集时，需结合人类偏好反馈（微软已在同系列姊妹篇 `EvalOpt` 中探索）。
-- **长程演进与构造效率**：当前为 10 轮 960 任务规模；30B 模型在 AppWorld 上略低于 Fixed-Env（31.35 vs 34.52），说明强模型在极复杂场景下的动态难度校准与构造吞吐仍有优化空间。
+- **Domain scope**: Current evaluation focuses on tool-calling tasks with deterministic executable backends and programmatic verification, not yet extending systematically to long-form writing, research design, or multimodal open-ended deliverables.
+- **Reliance on public dev-split feedback**: The outer loop depends on a `public dev split` for continuous trajectory diagnostics and evaluation signals; settings without objective dev sets require human-preference feedback (explored in Microsoft's sibling AgentOpt paper, `EvalOpt`).
+- **Long-horizon scaling & synthesis throughput**: Experiments run for 10 rounds (960 tasks); on AppWorld, the 30B model trails Fixed-Env slightly (31.35 vs. 34.52), leaving headroom in dynamic difficulty calibration and synthesis throughput for strong models in highly complex worlds.
 
-## 2. 评测与验证机制
+## 2. Evaluation & Verification Mechanisms
 
-EnvOpt 仓库与论文提供了一套可直接迁移至 AutoBench `Judge KB` 的工业级核验协议：
+The EnvOpt paper and codebase provide an industrial-grade verification protocol directly transferable to benchmark grading:
 
-1. **状态优先 Checker（State-First Scoring）与 Guard/Component 分离**（`evolution/GUIDE.md`、`world_agent_guide.md`）：
-   - 默认通过比对真实数据库/文件系统终态及有序执行证据判分，禁止为了省代码把可程序化核验的结果丢给 LLM Judge。
-   - 组合分采用 `Score(components, guards, weights)`：奖励为加权平均（满分恒为 1），**安全/不变式约束必须放入 `guards`**（任一 guard 失败强制总分归 0，且**绝不贡献免费基础分**），避免用“未修改无关文件”等初始已满足条件给 0 行动策略刷分。
-   - 在最新的 `final_binary_v1` 协议下彻底废除中间过程加分与权重表，只保留单一终态完成谓词（`method: programmatic | llm` + `success_condition`），防止刷步数、刷登录、刷非空回复的 Reward Hacking；且框架级 `cutoff_zero_v1` 强制把所有超时/超轮/截断轨迹归零。
-   - **语义裁判严格受限**：仅在核心目标确需语义理解（如自然语言同意、自由文本解释）时才调用 `rubric_score` / `FinalJudge(facts={...})`（`temperature=0`），禁止用粗糙关键词/正则替代语义判定，且裁判调用失败记为错误而非 0 分。
-   - **声称 ≠ 事实 & 时序取证**：明确禁止仅凭终态或 Agent 文本声称判对；对先决授权/澄清/汇报类约束，必须核验**动作构造时的可见观测时序**（而非仅看同一轮 tool-call 列表或最终状态）。
+1. **State-First Checkers & Guard/Component Separation (`evolution/GUIDE.md`, `world_agent_guide.md`)**:
+   - Score by inspecting true database/filesystem terminal states and ordered execution evidence by default; never offload programmatically verifiable outcomes to an LLM judge just to save code.
+   - Composite scoring uses `Score(components, guards, weights)`: rewards are weighted averages normalized to a maximum of 1, while **safety and invariant constraints must live in `guards`** (any failed guard zeroes the total score and **never contributes free baseline points**), preventing zero-action policies from harvesting free credit on initially satisfied conditions like "did not touch unrelated files."
+   - Under the latest `final_binary_v1` protocol, intermediate step bonuses and weight tables are eliminated altogether in favor of a single terminal completion predicate (`method: programmatic | llm` + `success_condition`), preventing reward hacking via extra steps, login calls, or non-empty replies; framework-level `cutoff_zero_v1` zeroes all timed-out, turn-capped, or truncated rollouts.
+   - **Strictly bounded semantic judging**: Invoke `rubric_score` / `FinalJudge(facts={...})` (`temperature=0`) only when core goals genuinely require semantic comprehension (e.g., natural-language consent or free-text explanations); forbid crude keyword/regex substitutes for semantic judgments, and log judge call failures as errors rather than 0 scores.
+   - **Claims ≠ facts & temporal forensics**: Never pass an agent solely on final state or self-reported text claims; for prerequisite authorization, clarification, or reporting constraints, verify the **observable interaction chronology at action time** rather than inspecting only a single turn's tool-call list or terminal state.
 
-2. **白盒正负例契约测试（`validation_cases` & `validate_interaction`）**（`generation/contracts.py`、`generation_guide.md`）：
-   - 每个 Scene 必须提供至少包含 **1 个合法完整成功例（`expected == 1`）+ 1 个有意义的违规/未完成负例（`expected < 1`）** 的 `Case(name, expected, exercise)`，以及等价合法路径/合法失败恢复用例；显式禁止“仅靠非法 JSON”充当负例，禁止用 `check` 输出反推 `expected`。
-   - 明确界定白盒契约的边界：**白盒成功序列只能验证代码/状态转移/奖惩契约，不能证明真实 Agent 可从公开信息发现解法**；`validate_interaction(probe)` 强制仅通过 `probe.observe/call/say/end/expect/fresh` 公开接口验证信息可达性与显式终止路径。
+2. **White-Box Positive/Negative Contract Tests (`validation_cases` & `validate_interaction`, `generation/contracts.py`, `generation_guide.md`)**:
+   - Every Scene must provide `Case(name, expected, exercise)` coverage containing at least **1 valid complete success case (`expected == 1`) and 1 meaningful violation/incomplete negative case (`expected < 1`)**, alongside equivalent valid paths and valid error-recovery paths. Explicitly bans "malformed JSON only" negative tests and forbids deriving `expected` from `check` output.
+   - Explicitly bounds what white-box tests prove: **a white-box success sequence verifies code, state transitions, and reward contracts—not whether a real agent can discover the solution from public information**. `validate_interaction(probe)` enforces checking information reachability and explicit termination strictly via the public interface (`probe.observe/call/say/end/expect/fresh`).
 
-3. **四维可解性审查 + 三维独立验收 + 二次缺陷核验（Meta-Verification）**：
-   - `solvability_guide.md` 定义 4 维核心判准：`tool_consistency`、`information_access`、`interaction_progress`、`reward_alignment`（双向核验：合法公开解必过 & 过审解必满足公开需求）。
-   - `world_reviewer_guide.md` 在 8 条真实策略探针轨迹（剥离思维链防泄漏）上执行 3 维独立验收：**`target_alignment`**、**`behavior_correctness`**（强制把“结局类型 `normal / policy_stall / environment_loop`”与“得分正确性”解耦审查，哪怕错解已判 0 分，只要触发环境死循环仍属硬阻断缺陷）、**`training_readiness`**。
-   - `finding_verification_guide.md` 引入独立的**缺陷复核器（`confirmed` vs `dismissed`）**：专门反制 Reviewer 的过度审查（如强加未声明的风格/步骤顺序、把小样本分支比例当硬阻断、把允许的无副作用试探报错判为违规），防止无意义的反复改码。
+3. **Four-Axis Solvability Audit + Three-Axis Independent Review + Meta-Verification**:
+   - `solvability_guide.md` defines four core criteria: `tool_consistency`, `information_access`, `interaction_progress`, and `reward_alignment` (bidirectional check: valid public solutions must pass, and every passing solution must genuinely satisfy public requirements).
+   - `world_reviewer_guide.md` runs a 3-axis independent review on 8 real policy probe rollouts (with chain-of-thought stripped to prevent leakage): **`target_alignment`**, **`behavior_correctness`** (explicitly decoupling outcome type `normal / policy_stall / environment_loop` from score correctness—even if a bad rollout receives 0, triggering an environment infinite loop remains a hard blocking defect), and **`training_readiness`**.
+   - `finding_verification_guide.md` adds an independent **meta-verifier (`confirmed` vs. `dismissed`)** to curb reviewer over-flagging (such as imposing unstated style or step ordering, treating small-sample branch ratios as hard blockers, or penalizing permitted side-effect-free exploratory errors), eliminating pointless code churn.
 
-4. **跨模型族盲测校准（Anti Self-Preference）**（Appendix C.1）：
-   - 评估 GPT-6 Astra 与 GPT-5.5 的轨迹分析覆盖率时，选用异族模型 **Gemini 3.8 Flash** 先脱离待评报告独立抽取“证据锚定参考单元（reference units）”并冻结，再匿名双盲评定 `full / partial / missing / contradicted`（仅 `full` 计分，且强制摘录原文连续子串作证）。
+4. **Out-of-Family Blind Calibration (Anti-Self-Preference, Appendix C.1)**:
+   - To measure trajectory-analysis coverage of GPT-6 Astra and GPT-5.5, an out-of-family model (**Gemini 3.8 Flash**) first extracts and freezes evidence-anchored "reference units" independently of the candidate reports, then scores anonymized reports blind as `full / partial / missing / contradicted` (counting only `full`, and requiring verbatim contiguous quote spans as proof).
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-1. **状态优先 + 零免费分 Guard + 时序取证**：能程序化核验的结果不交给 LLM 裁判；安全与不变式条件放进 `guards`（失败直接归零、不提供免费基础分）；对授权、澄清、汇报类约束必须核验动作发生时的观测时序，而不是只看最终状态或 Agent 的文字声称。
-2. **白盒正负例契约 + 独立二次复核**：每个场景同时配齐合法成功例、有意义的违规负例与等价路径测试，且在独立 Reviewer 之后增加二次缺陷复核器（区分 `confirmed` 与 `dismissed`），既拦住环境死循环与验证器漏洞，又防止 Reviewer 过度审查导致的无效返工。
-3. **跨模型族盲测防自偏好**：评估轨迹分析覆盖率时，由异族模型先独立抽取冻结的参考单元，再匿名双盲评定并要求摘录原文作证，可直接用于评测与校准裁判本身的质量。
+1. **State-first verification + zero-free-credit guards + chronological forensics**: Never delegate programmatically checkable outcomes to LLM judges; isolate safety and invariant predicates inside `guards` (zeroing total score on breach without contributing free points); verify authorization, clarification, and reporting constraints against action-time observation chronology rather than terminal state or agent claims alone.
+2. **White-box positive/negative contracts + independent meta-verification**: Pair every scenario with valid success cases, meaningful violation negatives, and equivalent-path tests, and place a secondary defect meta-verifier (`confirmed` vs. `dismissed`) behind the independent Reviewer—catching environment loops and verifier loopholes while preventing over-zealous reviewer churn.
+3. **Out-of-family blind calibration against self-preference**: Having an out-of-family model independently extract frozen reference units before anonymously grading candidate reports with verbatim quote evidence is a directly reusable protocol for auditing evaluator quality itself.
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- **原始收录位置**：[`Material-Collection/21-数据合成相关工作.md`](../../Material-Collection/21-数据合成相关工作.md)（序号 5）
-- **所属系列**：Microsoft Research **AgentOpt** 系列（同系列姊妹篇包括 `EvalOpt` [arXiv:2612.02431]、`SkillLens`、`SkillOpt`、`Resource2Skill`、`Freehand`）
-- **核心链接**：[arXiv 2611.41901](https://arxiv.org/abs/2611.41901)（2026-11-30） · [GitHub `microsoft/EnvOpt`](https://github.com/microsoft/EnvOpt)（MIT License） · [项目主页](https://microsoft.github.io/EnvOpt/) · [Hugging Face Paper](https://huggingface.co/papers/2611.41901)
-- **查阅范围**：已直接精读 arXiv `2611.41901v1` 全文（含正文与 Appendix A–D）及 `microsoft/EnvOpt` 仓库源码与核心规范文档（`README.md`、`evolution/GUIDE.md`、`world_agent_guide.md`、`world_review_guide.md`、`world_reviewer_guide.md`、`generation_guide.md`、`solvability_guide.md`、`planner_guide.md`、`finding_verification_guide.md`、`generation/contracts.py`、`control/behavior_probe.py`）。
+- **Primary collection entry**: [`Material-Collection/21-data-synthesis.md`](../../Material-Collection/21-data-synthesis.md) (Entry 5)
+- **Series**: Microsoft Research **AgentOpt** series (sibling papers include `EvalOpt` [arXiv:2612.02431], `SkillLens`, `SkillOpt`, `Resource2Skill`, `Freehand`)
+- **Core links**: [arXiv 2611.41901](https://arxiv.org/abs/2611.41901) (2026-11-30) · [GitHub `microsoft/EnvOpt`](https://github.com/microsoft/EnvOpt) (MIT License) · [Project Homepage](https://microsoft.github.io/EnvOpt/) · [Hugging Face Paper](https://huggingface.co/papers/2611.41901)
+- **Review scope**: Primary-source verified (full close reading of `arXiv:2611.41901v1` including main text and Appendices A–D, plus `microsoft/EnvOpt` repository code and core guides: `README.md`, `evolution/GUIDE.md`, `world_agent_guide.md`, `world_review_guide.md`, `world_reviewer_guide.md`, `generation_guide.md`, `solvability_guide.md`, `planner_guide.md`, `finding_verification_guide.md`, `generation/contracts.py`, and `control/behavior_probe.py`).

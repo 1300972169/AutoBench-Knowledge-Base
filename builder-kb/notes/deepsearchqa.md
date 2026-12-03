@@ -4,11 +4,11 @@ short_name: DeepSearchQA
 year: 2026
 authors: Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)
 tags:
-- 检索语料构建
-- 真值与参考解
-- 难度与抗饱和
-category: 12-知识检索-Benchmark
-one_liner: Google DeepMind 构造的 17 域时间锚定因果链查全题集，65% 为多元素集合答案。
+- Retrieval Corpus Construction
+- Ground Truth & Reference Solutions
+- Difficulty & Anti-Saturation
+category: 12-knowledge-retrieval-benchmark
+one_liner: Google DeepMind's 900-task, 17-domain time-anchored causal-chain recall benchmark where 65% of items require exhaustive set answers.
 links:
   paper: https://arxiv.org/abs/2601.20975
   code: https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md
@@ -18,71 +18,73 @@ links:
 
 # DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents
 
-> **论文总览**：现有深度搜索基准（SimpleQA、HLE、BrowseComp）普遍采用“单答案（needle-in-a-haystack）”形式以换取低成本客观判分，造成严重的**完备性盲区（Comprehensiveness Gap）**。DeepSearchQA 由 Google DeepMind 构建，包含 **900 道覆盖 17 个领域的专家手写多步因果链检索题**，其中 **65% 要求输出完整答案集合（Set Answer）**（且推理时严禁向模型泄露题型），强制检验系统性跨源汇集、实体消歧去重与开放空间停止准则（Stopping Criteria）三大高阶能力。采用 **Gemini 2.5 Flash 结构化 JSON 语义匹配 + 确定性集合 F1 与四分类诊断**（尤其独立拆分 `Correct with Extraneous Answers` 捕捉“撒大网对冲”作弊行为）；即便最强的 Gemini Deep Research Agent 集合 F1 达 81.90%，严格全对率（Fully Correct）仍仅 **66.09%**，暴露出约 13–15 个百分点的“最后一英里”鸿沟。
+**English** | [中文](./deepsearchqa.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Existing deep-search benchmarks (SimpleQA, HLE, BrowseComp) overwhelmingly rely on single-answer ("needle-in-a-haystack") questions to enable low-cost objective scoring, creating a severe **Comprehensiveness Gap**. Constructed by Google DeepMind, DeepSearchQA comprises **900 expert-authored multi-step causal-chain retrieval tasks across 17 domains**, **65% of which require outputting an exhaustive answer set** (with task type strictly hidden from models at inference time). It explicitly tests three advanced capabilities: systematic cross-source collation, entity resolution and de-duplication, and stopping-criteria reasoning in open search spaces. Evaluation pairs **structured JSON semantic matching via Gemini 2.5 Flash with deterministic set F1 and four-way diagnostics** (notably isolating `Correct with Extraneous Answers` to catch "wide-net hedging"). Even the top-performing Gemini Deep Research Agent achieves 81.90% set F1 yet only **66.09%** strict Fully Correct accuracy, revealing a ~13–15 percentage-point "last-mile" gap.
 
-传统事实性与深搜基准存在明显范式失衡：单点短答案基准（SimpleQA、GAIA、HLE、BrowseComp）虽易于自动判分，却只激励“精度优先、找到即停”的搜寻路径；而长报告评估（FActScore、LongFact、VERISCORE、DeepResearch Bench）则面临高昂人工核验或主观 LLM Judge 成本。
+## 1. Overview
 
-DeepSearchQA 在两者之间开辟了**“客观可验证的完备集合答案（Exhaustive Answer Set）”**中间范式，专攻三大被现有基准忽略的核心能力：
-1. **系统性跨源汇集（Systematic Collation）**：需访问大量异构网页并组装主清单，没有任何单一页面包含完整答案。
-2. **实体消歧与去重（Entity Resolution / De-duplication）**：识别不同表面形式指向同一实体的候选答案，避免重复计数拖垮 Precision。
-3. **认知不确定性下的停止准则推理（Stopping Criteria）**：在开放检索空间无显式终止信号时，区分“尚未搜到（absence of evidence）”与“确实不存在（evidence of absence）”。
+Factuality and deep-search benchmarks suffer from a clear paradigm imbalance: single-point short-answer benchmarks (SimpleQA, GAIA, HLE, BrowseComp) are easy to score automatically but reward precision-first, stop-at-first-hit search strategies, whereas long-form report evaluations (FActScore, LongFact, VERISCORE, DeepResearch Bench) incur high manual verification cost or subjective LLM-judge noise.
 
-所有题目被构造为**因果依赖链（Causal Chain）**：下一步搜索依赖上一步筛选得到的实体集合（例如先按 2023 房价筛城市 → 再按绿地率取 Top 5 → 再按就业率取 Top 3 → 再剔除清洁空气区），同时通过**严格结果导向（Outcome-based）**评估，不限定 Agent 内部架构与搜索轨迹。
+DeepSearchQA establishes an intermediate paradigm—**objectively verifiable exhaustive answer sets**—targeting three core capabilities neglected by prior benchmarks:
+1. **Systematic Collation**: Visiting many heterogeneous web pages to assemble a master list when no single page contains the complete answer.
+2. **Entity Resolution / De-duplication**: Recognizing distinct surface forms referring to the same entity so duplicate entries do not degrade Precision.
+3. **Stopping Criteria under Epistemic Uncertainty**: Distinguishing "absence of evidence" (not yet found) from "evidence of absence" (genuinely nonexistent) in an open retrieval space lacking explicit termination signals.
 
-### 核心实验结论（Table 4，Kaggle 独立评测）
-1. **迭代型深研 Agent 显著领先单体推理模型，但“最后一英里”鸿沟普遍存在**：
-   - **Gemini Deep Research Agent**：Fully Correct **66.09% ± 3.16**，Fully Incorrect **9.95% ± 2.00**，Extraneous 10.30%，集合 **F1 = 81.90%**；
-   - **GPT-5 Pro High Reasoning**：Fully Correct **65.18% ± 3.11**，Fully Incorrect 14.13%，Extraneous 8.12%，**F1 = 78.98%**；
-   - **GPT-5 High Reasoning**：Fully Correct 59.41%，F1 = 73.24%；**Gemini 3 Pro Preview**：Fully Correct 56.56%，F1 = 76.86%；
-   - 中坚梯队明显滑坡：**o3 Deep Research**（44.24% / F1 66.45%）、**o4 Mini Deep Research**（40.36% / F1 61.76%）；
-   - Claude 4.5 系列与轻量模型断崖下跌：**Gemini 2.5 Flash**（25.92% / Fully Incorrect 45.27% / F1 42.99%）、**Claude 4.5 Opus**（24.01% / F1 40.20%）、**Claude 4.5 Sonnet**（16.04% / F1 27.85%）、**Claude 4.5 Haiku**（12.78% / F1 22.24%）。
-   - **13–15 分“最后一英里”差距**：顶尖系统 F1 与严格全对率之间存在 13–15 个百分点落差，根因正是长尾漏检（under-retrieval）与停止失灵导致的过度输出（over-retrieval / hedging，如 Gemini Deep Research 与 o3 Deep Research 的 Extraneous 率高达 10.30% 与 11.74%）。
-2. **硬推理阈值（Step-Function Drop）与测试时扩展收益**：
-   - 降级到更小/更便宜模型并非线性折损，而是**阶跃式崩溃**（轨迹发散导致 Fully Incorrect 飙升近 5 倍至 45%+）。
-   - 相反，对 Gemini Deep Research 增大测试时采样次数 $n$，Fully Correct 率可从 $n=1$ 的 **67.18%** 单调提升至 $n=2$ 的 **74.51%**、$n=4$ 的 **81.72%**、$n=8$ 的 **85.71%**。
-3. **典型顶尖模型失效模式（Table 5）**：
-   - **定量估算幻觉**：筛出正确国家集合却查不到精确吨位，靠“保守估计”瞎排序；
-   - **工具能力受限早停**：发现关键数据仅以 Excel 下载形式提供，GPT-5 Pro 因无法打开 Excel 直接停搜，而 Gemini 尝试寻找替代来源；
-   - **约束过滤与停止准则失效**：找齐基础列表后未能按否定约束（“never held the position...”）逐条过滤。
+Every task is structured as a **causal dependency chain**, where each retrieval step depends on the entity set filtered in the previous step (e.g., filter cities by 2023 housing prices → take the Top 5 by green-space ratio → take the Top 3 by employment rate → exclude clean-air zones). Evaluation is strictly **outcome-based**, imposing no constraints on internal agent architecture or search trajectories.
 
-### 局限与边界
-- **纯结果黑盒评估**：不记录也不评估中间搜索轨迹，难以区分“严谨推理”与“侥幸蒙对/低效瞎搜”；也无法细粒度归因检索失败 vs 推理失败 vs 汇总失败。
-- **实时网页静态假设脆弱性**：虽采用时间锚定，但源网站下线、改版或搬迁仍会导致真值腐化，需持续人工维护；同时也无法评估“突发实时新闻”类动态列表任务。
-- **等权集合假设**：当前对集合中所有元素等权计分，未区分“核心项”与“边缘项”分级相关性。
-- **跨 Harness 不可比风险**：`gbench` 明确披露，搜索工具后端（原生 Google Search vs Gemini Grounded Search）、Judge 模型版本与采样温度差异都会显著改变分数，缺乏像 BrowseComp-Plus 那样的固定离线语料隔离。
+### Key Experimental Findings (Table 4, Independent Kaggle Evaluation)
+1. **Iterative deep-research agents substantially outperform standalone reasoning models, yet the "last-mile" gap is pervasive**:
+   - **Gemini Deep Research Agent**: Fully Correct **66.09% ± 3.16**, Fully Incorrect **9.95% ± 2.00**, Extraneous 10.30%, set **F1 = 81.90%**.
+   - **GPT-5 Pro High Reasoning**: Fully Correct **65.18% ± 3.11**, Fully Incorrect 14.13%, Extraneous 8.12%, **F1 = 78.98%**.
+   - **GPT-5 High Reasoning**: Fully Correct 59.41%, F1 = 73.24%; **Gemini 3 Pro Preview**: Fully Correct 56.56%, F1 = 76.86%.
+   - Mid-tier agents drop off sharply: **o3 Deep Research** (44.24% / F1 66.45%) and **o4 Mini Deep Research** (40.36% / F1 61.76%).
+   - The Claude 4.5 family and lightweight models suffer a steep cliff: **Gemini 2.5 Flash** (25.92% / Fully Incorrect 45.27% / F1 42.99%), **Claude 4.5 Opus** (24.01% / F1 40.20%), **Claude 4.5 Sonnet** (16.04% / F1 27.85%), and **Claude 4.5 Haiku** (12.78% / F1 22.24%).
+   - **13–15 pp "last-mile" gap**: Top systems exhibit a 13–15 percentage-point gap between set F1 and strict Fully Correct accuracy, driven by long-tail under-retrieval and stopping-criterion failures that induce over-retrieval/hedging (e.g., Extraneous rates reach 10.30% for Gemini Deep Research and 11.74% for o3 Deep Research).
+2. **Hard reasoning threshold (step-function drop) and test-time scaling gains**:
+   - Stepping down to smaller or cheaper models does not degrade accuracy linearly; instead, it triggers a **step-function collapse** (trajectory divergence drives Fully Incorrect up nearly 5× to 45%+).
+   - Conversely, increasing test-time sampling count $n$ for Gemini Deep Research monotonically improves Fully Correct accuracy from **67.18%** at $n=1$ to **74.51%** ($n=2$), **81.72%** ($n=4$), and **85.71%** ($n=8$).
+3. **Representative frontier failure modes (Table 5)**:
+   - **Quantitative estimation hallucination**: Filtering the right set of countries but failing to retrieve exact tonnage, then ranking them via fabricated "conservative estimates."
+   - **Premature stopping from tool limitations**: When key data is only available as a downloadable Excel file, GPT-5 Pro halts because it cannot open Excel spreadsheets, whereas Gemini attempts to locate alternative sources.
+   - **Constraint-filtering and stopping failures**: Assembling the base candidate list but failing to filter each item against negative constraints (e.g., "never held the position...").
 
-## 2. 任务、环境与数据构造机制
+### Limitations & Boundaries
+- **Pure black-box outcome evaluation**: Intermediate search trajectories are neither logged nor evaluated, making it hard to distinguish rigorous reasoning from lucky guesses or inefficient thrashing, or to attribute failures finely across retrieval, reasoning, and aggregation.
+- **Fragility of static assumptions on the live web**: Despite temporal anchoring, source websites going offline, redesigning, or migrating can still cause ground-truth decay requiring ongoing manual maintenance; live breaking-news lists cannot be evaluated under this scheme.
+- **Equal-weight set assumption**: All elements in an answer set carry equal weight, without graded relevance between core and peripheral entries.
+- **Cross-harness incomparability risks**: `gbench` explicitly discloses that differences in search backend (native Google Search vs. Gemini Grounded Search), judge model version, and sampling temperature materially alter scores, lacking the fixed offline corpus isolation of benchmarks like BrowseComp-Plus.
 
-1. **数据集规模、时间锚定与领域覆盖**：
-   - 共 **900 题**（`DSQA-full.csv`，Apache-2.0），横跨 **17 个领域**（Politics & Government、Finance & Economics、Science、Health、History、Geography、Media 等，分布均衡防领域过拟合），其中 **65% 为 Set Answer**（含枚举 Enumeration 与多子问复合 Composite），35% 为 Single Answer（高冷门度或网页证据冲突）。
-   - **抗漂移时间锚定设计**：所有 Prompt 显式锚定历史年份或权威静态数据源（如 CDC 2019–2020、2020 Census、World Bank 2023、Eurostat 2022、官方财报截至 2010 年 3 月 31 日、Statistics Canada 2016），最大程度降低实网数据随时间变动造成的真值失效。
-2. **三轴认知复杂度分类法（Task Complexity Taxonomy, Table 2）**：
-   - **Structured Retrieval（"The Search"）**：从线性事实检索升级为**依赖图检索（Dependency Graph Retrieval）**，需按因果链多步跳转。
-   - **Context Management（"The Assembly"）**：从短文抽取升级为跨多文档/海量上下文的全局状态维护与拼装。
-   - **Logical Reasoning（"The Thinker"）**：从简单聚合升级为多源交叉交集（$A \cap B \cap C$）、数值比例计算与排他性约束求解。
-3. **三阶段独立交叉核验流水线（Quality Verification Protocol）**：
-   - **Phase 1 — Independent Research**：3 名独立评审员在**不看原始答案**的前提下各自独立检索解题；
-   - **Phase 2 — Verification & Comparison**：将独立检索结果与出题人提交的真值交叉比对；
-   - **Phase 3 — Conflict Resolution**：任何分歧均进入仲裁阶段，判定是原答案需修正、评审员出错，还是题干本身存在歧义——**所有存在歧义的题目在此阶段被直接剔除**。
-4. **测试环境协议**：
-   - 开放实时互联网（原版评估采用 Gemini `google_search` 原生搜索工具，无轮次上限、无强制截断 `max_output_tokens`，仅受模型上下文窗口约束；由 Kaggle 独立托管官方评测与排行榜）。
+## 2. Task, Environment & Data Construction
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+1. **Dataset Scale, Temporal Anchoring & Domain Coverage**:
+   - **900 tasks** (`DSQA-full.csv`, Apache-2.0) spanning **17 domains** (Politics & Government, Finance & Economics, Science, Health, History, Geography, Media, etc., balanced to prevent domain overfitting): **65% Set Answer** (including Enumeration and multi-subquestion Composite tasks) and 35% Single Answer (obscure entities or conflicting web evidence).
+   - **Drift-resistant temporal anchoring**: Every prompt explicitly anchors to historical periods or authoritative static datasets (e.g., CDC 2019–2020, 2020 Census, World Bank 2023, Eurostat 2022, official financial filings as of March 31, 2010, Statistics Canada 2016) to minimize ground-truth rot from live-web updates.
+2. **Three-Axis Cognitive Complexity Taxonomy (Table 2)**:
+   - **Structured Retrieval ("The Search")**: Escalates from linear fact lookup to **Dependency Graph Retrieval** requiring multi-hop causal traversal.
+   - **Context Management ("The Assembly")**: Escalates from short-passage extraction to global state tracking and assembly across many documents and massive contexts.
+   - **Logical Reasoning ("The Thinker")**: Escalates from simple aggregation to cross-source set intersection ($A \cap B \cap C$), numerical ratio computation, and exclusion-constraint solving.
+3. **Three-Phase Independent Cross-Verification Pipeline (Quality Verification Protocol)**:
+   - **Phase 1 — Independent Research**: Three independent reviewers retrieve and solve each task **blind to the author's reference answer**.
+   - **Phase 2 — Verification & Comparison**: Independent solutions are cross-checked against the submitted ground truth.
+   - **Phase 3 — Conflict Resolution**: Any disagreement triggers arbitration to decide whether the reference answer needs correction, a reviewer erred, or the prompt itself is ambiguous—**every task with prompt ambiguity is discarded outright**.
+4. **Evaluation Environment Protocol**:
+   - Open live web (the original evaluation uses Gemini's native `google_search` tool with no turn cap and no forced `max_output_tokens` truncation, bounded only by the model's context window; official evaluation and leaderboard are independently hosted on Kaggle).
 
-- **因果依赖链 + 多约束交集造题范式**：通过把任务设计为多阶段筛选管道（Filter A → Rank Top-k B → Filter C → Exclude D，或跨权威站点求 $A \cap B \cap C$ 交集），天然拉高多步上下文状态维护与长尾查全难度，打破单点事实题的饱和天花板。
-- **时间锚定 + 权威信源指定**：在不得不基于实时开放网页设题时，强制在题干中锁定历史统计周期（如 2020 人口普查、2023 世界银行数据）并显式指定唯一权威信源，大幅降低多源口径冲突与时间漂移。
-- **盲测三审 + 分歧剔除协议**：由 3 名评审员在盲视参考答案下独立解题并与原始真值比对，凡因题干歧义引发分歧者直接淘汰；确保每道保留题具备唯一、客观、可复现的集合真值。
+## 3. Takeaways for Benchmark Construction (Builder)
 
-### 对闭环与演化的延伸启示
+- **Causal-chain + multi-constraint intersection authoring**: Framing tasks as multi-stage filtering pipelines (Filter A → Rank Top-k B → Filter C → Exclude D, or computing $A \cap B \cap C$ across authoritative sources) naturally raises multi-step state-maintenance and long-tail recall difficulty, breaking the saturation ceiling of single-fact QA.
+- **Temporal anchoring + explicit authoritative sources**: Whenever tasks must target the open live web, lock historical reporting periods (e.g., 2020 Census, 2023 World Bank data) and specify a single authoritative source directly in the prompt to curb cross-source discrepancies and temporal drift.
+- **Blind three-reviewer verification with ambiguity rejection**: Having three reviewers independently solve each task blind to the reference answer and discarding any task whose disagreement stems from prompt ambiguity guarantees unique, objective, reproducible set ground truth.
 
-- **测试时采样与多源验证闭环的量化杠杆**：DeepSearchQA 的 $n=1 \to 8$ 扩展曲线（67.18% → 85.71%）与“最后一英里”精度-召回张力表明，在 Auto-Research 的自动检索/调研子系统中，单次线性搜索难以逼近完备边界；引入多路径采样聚合 + 显式“停止准则/否定约束复核器”是突破 ~66% 全对率瓶颈的高回报研究假设。
+### Implications for Closed Loops & Evolution
 
-## 4. 原始资料与溯源
+- **Quantified leverage of test-time sampling and multi-source verification loops**: DeepSearchQA's $n=1 \to 8$ scaling curve (67.18% → 85.71%) and "last-mile" precision–recall tension show that single-pass linear search struggles to reach exhaustive recall in automated research subsystems; combining multi-path sampling aggregation with an explicit stopping-criterion and negative-constraint verifier is a high-leverage hypothesis for breaking the ~66% Fully Correct ceiling.
 
-- 原始调研汇总条目：[12-知识检索-Benchmark.md](../../Material-Collection/12-知识检索-Benchmark.md)（序号 2，DeepSearchQA）
-- 论文（arXiv 2026）：<https://arxiv.org/abs/2601.20975>
-- Google 官方发布博客：<https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/>
-- 官方数据集与 Kaggle 榜单：<https://huggingface.co/datasets/google/deepsearchqa> · <https://www.kaggle.com/benchmarks/google/dsqa/leaderboard>
-- Google `gbench` 评分与协议工程文档：<https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md>
+## 4. Primary Sources & Provenance
+
+- Primary collection entry: [12-knowledge-retrieval-benchmark.md](../../Material-Collection/12-knowledge-retrieval-benchmark.md) (Entry 2, DeepSearchQA)
+- Paper (arXiv 2026): <https://arxiv.org/abs/2601.20975>
+- Google official launch blog: <https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/>
+- Official dataset & Kaggle leaderboard: <https://huggingface.co/datasets/google/deepsearchqa> · <https://www.kaggle.com/benchmarks/google/dsqa/leaderboard>
+- Google `gbench` scoring & protocol documentation: <https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md>

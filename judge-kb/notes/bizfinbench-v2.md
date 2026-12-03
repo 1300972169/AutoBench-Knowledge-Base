@@ -1,13 +1,13 @@
 ---
-title: 'BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation'
+title: "BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation"
 short_name: BizFinBench.v2
 year: 2026
-authors: HiThink Research (同花顺) & Shanghai University of Finance and Economics
+authors: HiThink Research & Shanghai University of Finance and Economics
 tags:
-- 确定性验证
-- 题目真实性与去泄漏
-category: 01-财务-Benchmark
-one_liner: 28,860 题中美金融基准，采用全规则判分与含滑点手续费的实时模拟盘评估。
+  - Deterministic Verification
+  - Task Authenticity & Anti-Leakage
+category: 01-finance-benchmark
+one_liner: "28,860-task bilingual financial benchmark scored strictly via deterministic rules alongside a realistic simulated live market with slippage and fees."
 links:
   paper: https://arxiv.org/abs/2601.06401
   code: https://github.com/HiThink-Research/BizFinBench.v2
@@ -17,66 +17,68 @@ links:
 
 # BizFinBench.v2: Towards Reliable LLMs in Finance via Real-User Data and Offline/Online Bilingual Evaluation
 
-> **论文总览**：ICML 2026 录用工作。针对现有金融基准脱离真实业务、仅测静态离线题的两大痛点，基于中美股票真实平台用户查询构建 4 大场景、8 离线 + 2 在线共 **28,860 题**的双轨评测；离线任务与股价预测采用**纯规则确定性判分（无 Judge Model）**，资产配置采用含动态滑点/价差/手续费的实时市场模拟盘。核心发现：零样本最强模型 GPT-5 仅 61.5%（远低于金融专家 84.8% 的业务线），领域微调金融大模型反而落后同尺寸通用模型，且 CoT 在真实长上下文业务中普遍引发退化（如 Claude-Sonnet-4 从 39.5% 跌至 13.7%）。
+**English** | [中文](./bizfinbench-v2.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Accepted at ICML 2026. Addressing two persistent shortcomings of existing financial benchmarks—detachment from real production workflows and exclusive reliance on static offline Q&A—BizFinBench.v2 builds a dual-track benchmark of **28,860 tasks** across 4 scenarios (8 offline + 2 online tasks) mined from real user queries on China and US equity platforms. Offline tasks and stock price prediction use **strictly rule-based deterministic grading (no Judge Model)**, while portfolio asset allocation runs in a real-time simulated trading environment modeling dynamic slippage, bid-ask spreads, and transaction fees. Key findings: the strongest zero-shot model (`GPT-5`) reaches only 61.5% (well below the 84.8% financial-expert practical threshold); domain-fine-tuned financial LLMs trail general-purpose models of the same size; and Chain-of-Thought (CoT) prompting broadly degrades performance in realistic long-context workflows (e.g., `Claude-Sonnet-4` drops from 39.5% to 13.7%).
 
-现有金融基准（如 FinEval、CFLUE、FinQA、FinBen、FinanceReasoning）存在双重失真：（1）依赖人工改写或合成数据，缺乏真实业务中的噪声扰动、长上下文与复杂逻辑；（2）全为静态离线问答，无法评测实时行情决策与在线风控能力。
+## 1. Overview
 
-BizFinBench.v2 提出**“核心业务能力（离线）+ 在线表现（实时市场）”双轨评估框架**，覆盖中国 A 股与美国股市两类真实用户（个人新手/短线/高净值投资者及银行/券商机构），将高频查询聚类抽象为 **4 大业务场景、10 项任务**：
+Existing financial benchmarks (such as FinEval, CFLUE, FinQA, FinBen, and FinanceReasoning) suffer from two distortions: (1) reliance on manually rewritten or synthetic questions that lack the noise perturbations, long contexts, and intricate logic of real financial workflows; and (2) purely static offline Q&A that cannot evaluate live market decision-making or online risk control.
 
-| 业务场景 | 任务名称 | 缩写 | 模式 | 题量 | 平均输入 Token | 市场/任务特征 |
+BizFinBench.v2 introduces a **dual-track evaluation framework combining "Core Business Capability (Offline)" and "Online Performance (Live Market)"** across real users in China's A-share and US equity markets (retail novices, short-term traders, high-net-worth investors, and banking/brokerage institutions), clustering high-frequency queries into **4 major business scenarios and 10 tasks**:
+
+| Business Scenario | Task Name | Abbr. | Mode | Tasks | Avg. Input Tokens | Market / Task Characteristics |
 | :--- | :--- | :---: | :---: | ---: | ---: | :--- |
-| **Business Information Provenance (BIP)** | Anomaly Information Tracing | AIT | 离线 | 3,963 | 8,679 | 从多源异构资讯定位股价异动根因（正/逆向检索） |
-| | Financial Multi-turn Perception | FMP | 离线 | 4,497 | 10,361 | 连续多轮交互中的历史记忆与语义对齐匹配 |
-| | Financial Data Description | FDD | 离线 | 3,803 | 3,577 | 核查数据描述列表与原始数据表的真伪/错误项 |
-| **Financial Logic Reasoning (FLR)** | Financial Quantitative Computation | FQC | 离线 | 2,000 | 1,984 | 含无关干扰公式/数据（部分无解），高精度多步计算 |
-| | Event Logic Reasoning | ELR | 离线 | 3,944 | 437 | 4–8 个宏观/微观金融事件的时序与因果链排序 |
-| | Counterfactual Inference | CI | 离线 | 604 | 2,267 | 基于政策/行业反事实假设进行专家级逻辑推演与计算 |
-| **Stakeholder Feature Perception (SFP)** | User Sentiment Analysis | SA | 离线 | 4,000 | 3,326 | 结合用户画像/持仓/交易与大盘新闻量化用户情绪分 |
-| | Financial Report Analysis | FRA | 离线 | 2,000 | 19,681 | 对比 2–5 家完整财报（技术/基本面/新闻）做行业排名（仅中文市场） |
-| **Real-time Market Discernment (RMD)** | Stock Price Prediction | SPP | 在线（截断评测） | 4,049 | 5,510 | 100 只中美热门股（2025.11.05–12.24），用前 1 月多维数据预测当日收盘价 |
-| | Portfolio Asset Allocation | PAA | 在线模拟交易 | 无限（按频次） | — | 2025.11.19–2026.03.30 交易日每小时决策一次，初始资金 \$10,000 |
+| **Business Information Provenance (BIP)** | Anomaly Information Tracing | AIT | Offline | 3,963 | 8,679 | Trace root causes of stock-price anomalies from heterogeneous multi-source news (forward/inverse retrieval) |
+| | Financial Multi-turn Perception | FMP | Offline | 4,497 | 10,361 | Historical memory tracking and semantic alignment across multi-turn dialogues |
+| | Financial Data Description | FDD | Offline | 3,803 | 3,577 | Verify factual accuracy and detect erroneous items between textual summaries and raw data tables |
+| **Financial Logic Reasoning (FLR)** | Financial Quantitative Computation | FQC | Offline | 2,000 | 1,984 | High-precision multi-step calculation with distractor formulas/numbers (including unanswerable cases) |
+| | Event Logic Reasoning | ELR | Offline | 3,944 | 437 | Temporal and causal ordering across 4–8 macro/micro financial events |
+| | Counterfactual Inference | CI | Offline | 604 | 2,267 | Expert-level logical deduction and calculation under policy/industry counterfactual premises |
+| **Stakeholder Feature Perception (SFP)** | User Sentiment Analysis | SA | Offline | 4,000 | 3,326 | Quantify user sentiment scores from user profiles, holdings, trade history, and broad market news |
+| | Financial Report Analysis | FRA | Offline | 2,000 | 19,681 | Compare 2–5 full financial reports (technicals, fundamentals, news) for industry ranking (Chinese market only) |
+| **Real-time Market Discernment (RMD)** | Stock Price Prediction | SPP | Online (cutoff eval) | 4,049 | 5,510 | Predict same-day closing prices for 100 active China/US stocks (2025.11.05–12.24) using prior 1-month multimodal data |
+| | Portfolio Asset Allocation | PAA | Online simulated trading | Unlimited (by cadence) | — | Hourly trading-day decisions from 2025.11.19–2026.03.30 with \$10,000 initial capital |
 
-### 关键实验结论与局限
+### Key Empirical Findings & Limitations
 
-- **21 个模型零样本评测（Table 2，含 6 闭源 + 11 开源通用 + 4 金融垂类）**：
-  - **闭源领先但远未达业务门槛**：`GPT-5` 居首仅 **61.5%**，`Gemini-3` **61.3%**，`Doubao-Seed-1.6` **59.4%**，均距金融专家 **84.8%** 存在超 23 个百分点鸿沟；开源通用最强为 `Qwen3-235B-A22B-Thinking-2507`（**53.3%**），次之为 `DeepSeek-R1`（41.5%）与 `Qwen3-32B`（41.3%）。
-  - **垂类金融模型反被通用模型反超**：最强金融模型 `Dianjin-R1 (32B)` 仅 **35.7%**，低于同参数量 `Qwen3-32B` 5.6 个百分点（`FinX1-70B` 27.9%、`Fino1-14B` 21.8%、`Fin-R1-7B` 11.5%），根因在于其训练数据过度集中于开源静态题与窄口客服 QA，缺乏高波动、长上下文业务泛化力。
-  - **高难瓶颈任务**：SA（最高 DeepSeek-R1 23.9%，专家 57.9%）与 SPP（最高 Qwen3-235B 36.9%，专家 32.3%）得分极低。
-- **CoT 反而导致普遍退化（Table 3）**：多数模型在 CoT 设置下掉点明显（`GPT-5` 61.5%→54.6%、`Gemini-3` 61.3%→56.5%、`Claude-Sonnet-4` 39.5%→13.7%），唯独 `DeepSeek-R1` 逆势大涨（41.5%→50.4%）。专家基于每模型 500 条错误样本归纳出 **5 类业务失效模式**：金融语义偏差（FSD）、长程业务逻辑断裂、多维综合分析偏差（MIAD）、高精度计算失真（HCD）、金融时序逻辑紊乱；CoT 延长推理链后导致主错误类型从 MIAD/HCD 漂移为 FSD 与内容捏造。
-- **在线 PAA 模拟交易（Table 4，2025.11.19–2026.03.30）**：`DeepSeek-R1` 获 **+47.34%** 总收益（PF 1.80, SR 1.25），但最大回撤高达 **-53%**，暴露收益与风控失衡；其余 5 个商业模型（`Claude-Sonnet-4` -2.11%、`Qwen3-Max` -3.79%、`Gemini-3` -6.61%、`Grok-4` -10.15%、`GPT-5` -13.80%）全部跑输 SPY 与全部 6 种传统量化基线（如 `M_Top5` +101.71%、`EW_quarter` +32.98% / MD -9.20%）。（注：GitHub README 早期新闻稿记录的 DeepSeek-R1 `13.46% / -8% MD` 为 v1 较短窗口数据，应以 arXiv v2 Table 4 长周期为准。）
-- **局限与边界**：
-  1. **多业务覆盖 ≠ 端到端完整工作流**：除 PAA 外，离线 8 项任务仍为单步问答或单次结构化输出，未测试跨工具调用与多文件交付物产出。
-  2. **离线质检标准未公开**：论文明确声明因金融业务隐私保护，离线三级评审的具体 rubric 与量化门槛不可公开，仅开源在线配置与提示词。
-  3. **规则抽取对格式脆弱**：部分模型（如附录 D.1 中的 Grok-4）推理计算正确却因输出格式遵循出错被规则判零；数据许可为 CC BY-NC 4.0（限研究用途），FRA 仅覆盖中文市场。
+- **Zero-Shot Evaluation of 21 Models (Table 2; 6 Closed-Source + 11 Open-Source General + 4 Financial-Domain Models)**:
+  - **Closed models lead but remain far from production readiness**: `GPT-5` ranks first at only **61.5%**, followed by `Gemini-3` (**61.3%**) and `Doubao-Seed-1.6` (**59.4%**) — all trailing the **84.8%** financial-expert baseline by over 23 percentage points. The top open-source general model is `Qwen3-235B-A22B-Thinking-2507` (**53.3%**), followed by `DeepSeek-R1` (**41.5%**) and `Qwen3-32B` (**41.3%**).
+  - **Domain-specific financial models are overtaken by general-purpose models**: The strongest financial model, `Dianjin-R1 (32B)`, reaches only **35.7%**, trailing the identically sized `Qwen3-32B` by 5.6 percentage points (`FinX1-70B` 27.9%, `Fino1-14B` 21.8%, `Fin-R1-7B` 11.5%). The root cause is overfitting to static open-source financial benchmarks and narrow customer-service QA rather than generalizing to volatile, long-context production data.
+  - **Hardest bottleneck tasks**: SA (highest model `DeepSeek-R1` at 23.9% vs. experts at 57.9%) and SPP (highest `Qwen3-235B` at 36.9% vs. experts at 32.3%) remain severely challenging.
+- **CoT Causes Widespread Degradation (Table 3)**: Most models suffer sharp drops under CoT prompting (`GPT-5` 61.5%→54.6%, `Gemini-3` 61.3%→56.5%, `Claude-Sonnet-4` 39.5%→13.7%), with `DeepSeek-R1` standing out as an exception jumping from 41.5%→50.4%. Auditing 500 error cases per model, domain experts categorize **5 production failure modes**: Financial Semantic Deviation (FSD), Long-Horizon Business Logic Breakdown, Multi-Dimensional Integrative Analysis Deviation (MIAD), High-Precision Computation Distortion (HCD), and Financial Temporal Logic Disorder. Lengthening reasoning chains via CoT shifts the dominant error profile from MIAD/HCD toward FSD and content fabrication.
+- **Online PAA Simulated Trading (Table 4; 2025.11.19–2026.03.30)**: `DeepSeek-R1` achieves **+47.34%** total return (PF 1.80, SR 1.25), yet suffers a **-53%** maximum drawdown, exposing an imbalance between return chasing and risk control. The other 5 commercial models (`Claude-Sonnet-4` -2.11%, `Qwen3-Max` -3.79%, `Gemini-3` -6.61%, `Grok-4` -10.15%, `GPT-5` -13.80%) all underperform SPY and all 6 classical quantitative baselines (e.g., `M_Top5` +101.71%, `EW_quarter` +32.98% with -9.20% MD). *(Note: the `13.46% / -8% MD` figure for DeepSeek-R1 in an earlier GitHub README press note comes from the shorter v1 window; the longer-horizon arXiv v2 Table 4 values are authoritative.)*
+- **Limitations & Boundaries**:
+  1. **Broad business coverage ≠ end-to-end multi-step workflows**: Apart from PAA, the 8 offline tasks remain single-step Q&A or single-turn structured outputs and do not evaluate cross-tool invocation or multi-file deliverable authoring.
+  2. **Private offline QA rubrics**: Citing financial privacy and compliance constraints, the authors withhold the detailed rubrics and quantitative thresholds of the three-stage offline review, open-sourcing only online configurations and prompts.
+  3. **Format fragility in rule-based extraction**: Some models (such as `Grok-4` in Appendix D.1) compute the right numerical answer yet receive zero credit for output-formatting violations. The dataset uses a CC BY-NC 4.0 (non-commercial research) license, and FRA covers only the Chinese market.
 
-## 2. 评测与验证机制
+## 2. Evaluation & Verification Mechanisms
 
-- **全规则可验证判分（No Judge Model）**：论文与官方仓库 `benchmark_code/BizFinBench.v2/eval_*.py` 均明确拒绝动态 LLM-as-a-Judge，确保 100% 可复现与高吞吐（并已集成至同花顺 `GAGE` 评测框架）。
-- **结构化抽取与容差匹配机制**（实证自官方源码 `eval_*.py`）：
-  - **索引/列表/排序类任务（AIT / FMP / FDD / ELR / FRA）**：先用正则剥离推理模型的 `</think>` 思维链标签，再通过 `JsonPaser.extract_json_from_text` 解析指定 JSON 键名（兼容中英文键名如 `相关新闻序号` / `相关内容序号` / `Relevant Content Numbers` / `排序结果` / `answer`），或从末尾匹配最后一个 `\boxed{...}`（如 FRA 排名），去除空格/逗号后做精确集合或序列比对。
-  - **数值区间容差任务（SA / SPP）**：按真实业务容差要求模型输出预测值/预测区间，检验区间是否覆盖真值——**SA 业务容差 10%**，**SPP 业务容差 1%**；代码端从输出末尾 8,000 字符倒序匹配最后一个 `answer_boxed{...}`（兼容单/双花括号）并清洗千分位与货币符号。
-  - **高精度计算（FQC）**：需识别给定公式/数据中的干扰项乃至判定“无法回答”，对有效数值做正则提取与数值校验。
-- **在线交易绩效验证（PAA）**：脱离静态准确率的单点评分，直接以金融实战指标评价——**总收益率（TR）**、**盈亏比（Profit Factor, PF）**、**夏普比率（Sharpe Ratio, SR）**、**最大回撤（Max Drawdown, MD）**与**期末总资产（TA）**，并引入 **SPY** 与 6 种传统量化策略（`MA5-MA20`、`EW_week/month/quarter`、`M_Top5/Top10`）作为对照基线。
-- **人类专家基准线（Practical Business Requirement）**：邀请 2 名未参与建库的金融专家同题盲测，确立 **84.8%** 综合准确率为业务可用底线（FQC/CI 达 100%，SA 为 57.9%，SPP 为 32.3%）。
+- **Fully Rule-Based Deterministic Verification (No Judge Model)**: Both the paper and official scripts (`benchmark_code/BizFinBench.v2/eval_*.py`) explicitly reject dynamic LLM-as-a-Judge scoring to guarantee 100% reproducibility and high throughput (and integrate directly into HiThink Research's `GAGE` evaluation framework).
+- **Structured Extraction and Tolerance Matching** (verified from official `eval_*.py` source code):
+  - **Index / list / ranking tasks (AIT / FMP / FDD / ELR / FRA)**: First strips reasoning-model `</think>` tags via regex, then invokes `JsonPaser.extract_json_from_text` to parse designated bilingual JSON keys (supporting Chinese and English keys such as `相关新闻序号`, `相关内容序号`, `Relevant Content Numbers`, `排序结果`, and `answer`), or matches the final `\boxed{...}` block (e.g., FRA rankings), strips whitespace and commas, and performs exact set or sequence matching.
+  - **Numerical interval tolerance tasks (SA / SPP)**: Prompts models for a predicted value or interval under domain-calibrated business tolerances and checks whether the interval covers ground truth—**10% tolerance for SA** and **1% tolerance for SPP**. The evaluator scans backward across the final 8,000 characters for the last `answer_boxed{...}` (supporting single or double braces) while stripping thousands separators and currency symbols.
+  - **High-precision computation (FQC)**: Requires spotting distractor formulas/data or recognizing "unanswerable" cases, followed by regex extraction and numerical verification of valid values.
+- **Online Trading Performance Verification (PAA)**: Moves beyond point-wise accuracy to real-world portfolio metrics—**Total Return (TR)**, **Profit Factor (PF)**, **Sharpe Ratio (SR)**, **Max Drawdown (MD)**, and **Terminal Assets (TA)**—benchmarked against **SPY** and 6 classical quantitative strategies (`MA5-MA20`, `EW_week/month/quarter`, `M_Top5/Top10`).
+- **Human Expert Baseline (Practical Business Requirement)**: Two independent financial experts uninvolved in dataset construction solved the tasks blind, establishing **84.8%** overall accuracy as the practical production threshold (100% on FQC/CI, 57.9% on SA, and 32.3% on SPP).
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-- **真实性校验**：提供“从真实业务日志聚类→保真保留拼写/噪声扰动→对齐专家实测及格线（84.8%）”的业务真实性标尺，可用于识别脱离生产场景、易被垂类微调刷分的“玩具题”。
-- **确定性判分与容差设计**：
-  - 展示大规模基准“去 LLM-Judge 化”的工程模式：通过明确输出协议（JSON 键名 / `\boxed{}` / `answer_boxed{}`）+ 业务定义容差区间（1% / 10%）实现 100% 确定性判分。
-  - 同时提供**反向审计警示**：正则/JSON 抽取必须处理思维链标签（`</think>`）、倒序末位抽取与中英双语键名映射，否则会把“格式违背”误判为“能力失效”（需区分格式解析失败与推理错误）。
-- **错误归因维度参考**：其专家归纳的 5 类错误（FSD/长程断裂/MIAD/HCD/时序紊乱）及 CoT 退化现象，提示 Judge KB 审查题目时须核查长上下文干扰是否诱发歧义或格式漂移。
+- **Authenticity Calibration**: Establishes a production-realism yardstick—"mine real user logs → preserve real typos/noise → benchmark against blind human experts (84.8%)"—that helps spot toy benchmarks divorced from production workflows and vulnerable to narrow fine-tuning gaming.
+- **Deterministic Grading and Tolerance Engineering**:
+  - Demonstrates an engineering blueprint for eliminating LLM judges at scale via explicit output contracts (JSON keys / `\boxed{}` / `answer_boxed{}`) plus business-defined tolerances (1% / 10%) for 100% deterministic verification.
+  - Provides a **cautionary audit lesson**: regex and JSON extractors must strip thinking tags (`</think>`), search backward from the end of responses, and map bilingual key aliases—otherwise formatting slips get misclassified as reasoning failures (auditors should track parse errors separately from logic errors).
+- **Error-Attribution Taxonomy**: The 5 expert-derived failure modes (FSD, long-horizon breakdown, MIAD, HCD, temporal disorder) and CoT degradation warn Judge audits to inspect whether long-context distractors inadvertently induce prompt ambiguity or formatting drift.
 
-### 对闭环与校准的延伸启示
+### Implications for Closed-Loop Calibration
 
-- **在线无上限评测抗污染范式**：通过绑定实时时间窗（如 SPP 截断日期、PAA 持续实盘推进）生成理论上界无限的新鲜测试样本，为 AutoBench 解决静态基准过拟合与数据污染提供了天然的时间推进机制。
+- **Unbounded Online Evaluation as an Anti-Contamination Paradigm**: Anchoring evaluation to advancing live time windows (such as SPP cutoff dates and rolling PAA live paper trading) yields a theoretically unbounded stream of fresh test instances—offering AutoBench a natural temporal ratchet against static benchmark overfitting and data contamination.
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- 原始收集表：[01-财务-Benchmark.md](../../Material-Collection/01-财务-Benchmark.md)（序号 1）
-- 论文（ICML 2026 / arXiv v2）：https://arxiv.org/abs/2601.06401
-- 代码与规则评测脚本：https://github.com/HiThink-Research/BizFinBench.v2
-- 项目主页：https://hithink-research.github.io/BizFinBench.v2/
-- Hugging Face 数据集：https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2
+- Collection Provenance: [01-finance-benchmark.md](../../Material-Collection/01-finance-benchmark.md) (Entry 1)
+- Paper (ICML 2026 / arXiv v2): https://arxiv.org/abs/2601.06401
+- Code & Rule-Based Evaluation Scripts: https://github.com/HiThink-Research/BizFinBench.v2
+- Project Page: https://hithink-research.github.io/BizFinBench.v2/
+- Hugging Face Dataset: https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2

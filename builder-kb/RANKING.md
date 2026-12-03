@@ -1,7 +1,9 @@
-# Builder KB · 文献引用排行
+# Builder KB · Citation Ranking
 
-按实战实验经验（`experiences/`）中底部 `## 引用文献` 列表的引用次数自动统计，同一篇实验记录对同一篇文献计 1 次（初期文献调研综述 `kb-bootstrap_*` 不计入）。返回总索引见 [README.md](./README.md)。
+**English** | [中文](./RANKING.zh.md)
 
-暂无实战引用记录。
+Automatically ranked by unique citations in the bottom `## Cited Notes` section of hands-on experience logs under `experiences/` (each run counts at most once per note; initial literature surveys `kb-bootstrap_*` are excluded). Back to [README.md](./README.md).
 
-在 `experiences/` 新增实验经验时，在文末 `## 引用文献` 下列出本次参考的笔记链接（如 `- [EnvOpt](../notes/envopt.md)`），运行 `python3 scripts/build_index.py` 即可自动生成并更新排行。
+No hands-on citations recorded yet.
+
+When logging a new run under `experiences/`, list consulted notes under `## 5. Cited Notes` (e.g., `- [EnvOpt](../notes/envopt.md)`), then run `python3 scripts/build_index.py` to update this leaderboard.

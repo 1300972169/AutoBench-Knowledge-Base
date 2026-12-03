@@ -4,10 +4,10 @@ short_name: KernelBench
 year: 2025
 authors: Anne Ouyang, Simon Guo, Simran Arora, Alex L. Zhang, William Hu, Christopher Ré, Azalia Mirhoseini (Stanford University; Princeton University)
 tags:
-- 难度与抗饱和
-- 沙箱与 Runtime
-category: 09-Infra-Benchmark
-one_liner: 按 4 级难度组织 PyTorch 到 GPU Kernel 的优化任务，支持基于执行反馈的多轮迭代。
+- Difficulty & Anti-Saturation
+- Sandbox & Runtime
+category: 09-infra-benchmark
+one_liner: Organizes PyTorch-to-GPU kernel optimization tasks across four difficulty tiers with execution- and profiler-driven multi-turn refinement.
 links:
   paper: https://arxiv.org/abs/2502.10517
   code: https://github.com/ScalingIntelligence/KernelBench
@@ -17,73 +17,65 @@ links:
 
 # KernelBench: Can LLMs Write Efficient GPU Kernels?
 
-> **论文总览**：KernelBench（ICML 2025，Stanford & Princeton）是 LLM 自动化 GPU Kernel 优化领域的奠基性评测框架。论文初版覆盖 **250 个 PyTorch ML 工作负载**（Level 1 单算子 100 题、Level 2 融合序列 100 题、Level 3 完整架构 50 题；后续仓库迭代至 v0.1 并新增 Level 4 HuggingFace 模型与多 DSL/AMD ROCm 支持）。核心贡献是提出将正确性与性能联合度量的可调阈值指标 $\text{fast}_p$，并验证了多轮执行/Profiler 反馈闭环（Iterative Refinement）对低资源语言（CUDA 仅占 The Stack v1.2 的 0.073%）的显著提分效果；但初版仅以 PyTorch Eager 为可变软件基线且缺乏强沙箱反作弊，后续社区与仓库（`kernel_static_checker.py`、Modal 隔离、Harbor/RLVR 适配）正据此补齐工程防线。
+**English** | [中文](./kernelbench.zh.md)
 
----
+> **Overview**: KernelBench (ICML 2025, Stanford & Princeton) is the foundational benchmark for LLM-driven GPU kernel optimization. The initial paper release covers **250 PyTorch ML workloads** (100 Level 1 single operators, 100 Level 2 fused operator sequences, and 50 Level 3 full model architectures; the repository later evolved to v0.1, adding Level 4 HuggingFace models plus multi-DSL and AMD ROCm support). Its core contributions are the tunable joint correctness-and-speed metric $\text{fast}_p$ and empirical proof that multi-turn execution/profiler feedback loops (Iterative Refinement) substantially lift performance in low-resource languages (CUDA accounts for only 0.073% of The Stack v1.2). Because v0 anchored only on a shifting PyTorch Eager software baseline without hardened anti-cheating sandboxing, subsequent repository updates (`kernel_static_checker.py`, Modal isolation, Harbor/RLVR adapters) and follow-on community work have been closing those engineering gaps.
 
-## 1. 论文 / 工作总览
+## 1. Overview
 
-- **研究动机**：现代 ML 架构（如 Transformer/Mamba）与 AI 硬件演进速度远超人工编写高效 Kernel 的产能（如 FlashAttention 在 Transformer 提出 5 年后才问世，迁移到 Hopper 又耗费 2 年）。传统代码基准仅评判功能正确性或算法渐近复杂度，无法衡量贴近硬件的**真实墙钟加速（wall-clock efficiency）**。
-- **任务形式化（PyTorch-to-Kernel 自由粒度转译）**：
-  - **输入**：包含 `Model(torch.nn.Module)`（定义 `__init__` 与 `forward()`）以及 `get_inputs()`、`get_init_inputs()`（显式固定张量形状与精度，避免输入规格歧义）的参考 PyTorch 程序。
-  - **输出**：替换类 `ModelNew(torch.nn.Module)`，允许模型自由决定优化哪些算子、采用何种粒度（融合、Tiling、共享内存、Tensor Core）及何种语言/库（论文主实验为 PyTorch inline CUDA-C 扩展；仓库扩展支持 `triton`、`cute`、`tilelang`、`thunderkittens` 及 AMD `hip`）。
-- **无标准答案的“评测即真值”设计**：KernelBench 为 evaluation-only 基准，刻意不提供固定 ground-truth kernel，因为最优实现随硬件代际、形状和精度动态变化；转而以 PyTorch `Model` 作为**跨硬件可执行语义规范（executable oracle）**，实现全自动可验证。
-- **测试时反馈闭环（Test-Time Scaling）**：系统对比两类搜索范式——（1）高温重复采样（Repeated Sampling，$\text{fast}_p@k$）；（2）多轮迭代优化（Iterative Refinement，$\text{fast}_p@N$），每轮向模型反馈上一版代码 $G$、NVCC 编译/执行错误与正确性结果 $E$、以及 PyTorch Profiler 算子耗时分解 $P$。仓库已将其封装为高吞吐多轮引擎 `Caesar`、RLVR 管道 `kernelbench-tinker` 及 Harbor / OpenEvolve 集成。
+- **Research Motivation**: Modern ML architectures (e.g., Transformers, Mamba) and AI accelerators evolve far faster than human kernel-engineering throughput (FlashAttention arrived 5 years after the Transformer and took another 2 years to port to Hopper). Conventional coding benchmarks judge only functional correctness or asymptotic complexity, missing hardware-level **real wall-clock efficiency**.
+- **Task Formulation (Free-Granularity PyTorch-to-Kernel Translation)**:
+  - **Input**: A reference PyTorch program containing `Model(torch.nn.Module)` (defining `__init__` and `forward()`) plus `get_inputs()` and `get_init_inputs()` (explicitly pinning tensor shapes and precisions to eliminate specification ambiguity).
+  - **Output**: A drop-in replacement class `ModelNew(torch.nn.Module)` letting the model freely choose which operators to optimize, at what granularity (fusion, tiling, shared memory, Tensor Cores), and in which backend/DSL (main paper experiments use PyTorch inline CUDA-C extensions; the repo adds `triton`, `cute`, `tilelang`, `thunderkittens`, and AMD `hip`).
+- **Evaluation-as-Ground-Truth Without Static Reference Kernels**: KernelBench is an evaluation-only benchmark that intentionally omits fixed ground-truth kernels because optimal implementations vary dynamically across GPU generations, shapes, and precisions. Instead, the PyTorch `Model` serves as a **hardware-portable executable semantic oracle**, enabling fully automated verification.
+- **Test-Time Scaling Feedback Loops**: Systematically compares two search paradigms: (1) high-temperature repeated sampling ($\text{fast}_p@k$); and (2) multi-turn iterative refinement ($\text{fast}_p@N$), feeding back the prior code $G$, NVCC compile/runtime errors and correctness status $E$, and PyTorch Profiler operator timing breakdowns $P$. The repository packages these loops into the high-throughput multi-turn engine `Caesar`, the RLVR pipeline `kernelbench-tinker`, and Harbor / OpenEvolve integrations.
 
----
+### Key Findings & Limitations
 
-### 关键实验结论与局限
+- **Main Hardware & Software Baseline**: Bare-metal NVIDIA L40S (48 GB HBM, 300W, Ada Lovelace), Python 3.10, PyTorch 2.5.0+cu124, CUDA 12.4, primarily FP32 (later extended to FP16/BF16 in the repo).
+- **One-Shot Greedy Baseline ($\text{fast}_1$ vs. PyTorch Eager, L1 / L2 / L3)**:
+  - Frontier reasoning models lead yet remain far below proficiency (<20% average): **DeepSeek-R1** (12% / 36% / 2%) and **OpenAI o1** (10% / 24% / 12%).
+  - Non-reasoning models trail further: **Claude 3.5 Sonnet** (10% / 7% / 2%), **DeepSeek-V3** (6% / 4% / 8%), **GPT-4o** (4% / 5% / 0%), **Llama 3.1-405B** (3% / 0% / 2%), and **Llama 3.1-70B** (3% / 0% / 0%).
+  - Reasoning models primarily reduce compilation and runtime crashes (<55% total failure rate vs. >70% for non-reasoning models), yet all models struggle heavily with **functional numerical correctness**.
+- **Test-Time Scaling Gains (Budget = 10 Iterative Turns vs. 100 Samples)**:
+  - **Repeated sampling**: On Level 2, $k=100$ boosts DeepSeek-V3's $\text{fast}_1$ from 4% to 37%, but on subcategories where base capability is zero (e.g., 34 convolution variants in L1), 100 samples still yield 0 solutions.
+  - **Iterative refinement ($N=10$, $G+E+P$)**: Beats equal-budget repeated sampling in 5 of 6 model × level comparisons; **DeepSeek-R1** jumps from 12% / 36% / 2% to **43% / 72% / 18%** on L1 / L2 / L3, reaching >90% functional correctness on L1/L2. Feedback gains remain strongly gated by base model strength (Llama 3.1-70B and DeepSeek-V3 do not reliably benefit from profiler feedback).
+- **Hardware Context & Emergent Optimizations**:
+  - Hardware-optimization few-shot exemplars prompt o1 to attempt tiling on 77% of GEMM variants, yet aggressive optimizations raise compile/runtime errors and actually reduce overall $\text{fast}_1$.
+  - Injecting GPU hardware specs leads R1 to attempt `wmma` instructions on ~50% of L1 matmuls, yet nearly all fail to compile—**not a single correct solution using Tensor Core instructions was observed across all experiments**.
+  - Weak cross-hardware transfer: R1's L2 $\text{fast}_1$ shifts from 36% on L40S to 47% on A10G.
+  - Notable bright spots: skipping zeros in sparse/diagonal matmul reached **13×** speedup; fused GELU achieved 2.9×; shared-memory cosine similarity achieved 2.8×.
+- **Core Limitations & Evolution Boundaries**:
+  1. **Shifting software baseline without hardware-ceiling anchoring**: Comparing solely against PyTorch Eager conflates "the baseline itself is terribly slow (e.g., diagonal matmul ignoring sparsity)" with "approaching silicon limits"—later addressed by `SOL-ExecBench`'s hardware Speed-of-Light metric.
+  2. **Aging workloads and coarse tiering**: Level 3 leans toward older architectures (AlexNet, VGG, ResNet, MiniGPT), defaults to FP32, and omits backward passes and modern FP8/FP4; Level 1 mixes trivial activations with convolutions in the same tier, masking huge intra-tier variance (later critiqued and subdivided into 14 categories by `MultiKernelBench`).
+  3. **Insufficient v0 sandbox isolation and anti-cheating**: Initial release did not lock GPU clocks, flush L2 caches, or guard against async-stream and caching exploits, making raw v0 vulnerable to reward hacking in RL and evolutionary search.
 
-- **主实验硬件与软件基线**：裸金属 NVIDIA L40S（48 GB HBM，300W，Ada Lovelace），Python 3.10，PyTorch 2.5.0+cu124，CUDA 12.4，FP32 主测（仓库已扩展 FP16/BF16）。
-- **One-shot 贪婪基线（$\text{fast}_1$ vs PyTorch Eager，L1 / L2 / L3）**：
-  - 前沿推理模型领先但整体远不及格（均值 <20%）：**DeepSeek-R1**（12% / 36% / 2%）、**OpenAI o1**（10% / 24% / 12%）；
-  - 非推理模型更弱：**Claude 3.5 Sonnet**（10% / 7% / 2%）、**DeepSeek-V3**（6% / 4% / 8%）、**GPT-4o**（4% / 5% / 0%）、**Llama 3.1-405B**（3% / 0% / 2%）、**Llama 3.1-70B**（3% / 0% / 0%）。
-  - 推理模型主要降低了编译/运行时执行错误（总失败率 <55% vs 非推理 >70%），但所有模型在**功能数值正确性**上同样挣扎。
-- **Test-Time Scaling 收益（预算 = 10 次调用 vs 100 次采样）**：
-  - **重复采样**：DeepSeek-V3 在 Level 2 上 $k=100$ 将 $\text{fast}_1$ 从 4% 提升至 37%，但对基座固有能力为零的子类（如 L1 中 34 个卷积变体）采样 100 次仍 0 解。
-  - **迭代优化（$N=10$，$G+E+P$）**：在 6 组模型×层级对比中有 5 组优于等预算重复采样；**DeepSeek-R1** 在 L1 / L2 / L3 的 $\text{fast}_1$ 从 12% / 36% / 2% 跃升至 **43% / 72% / 18%**，且在 L1/L2 上功能正确率超 90%。但反馈收益强依赖基座能力（Llama 3.1-70B 与 DeepSeek-V3 未必稳定受益于 Profiler 反馈）。
-- **硬件上下文与优化涌现**：
-  - Few-shot 硬件示例促使 o1 在 77% 的 GEMM 变体中尝试 Tiling，但激进优化推高编译/执行错误，反而拉低整体 $\text{fast}_1$；
-  - 注入硬件规格后，R1 在 ~50% 的 L1 矩阵乘中尝试 `wmma` 指令，但绝大多数编译失败，**全实验未观察到成功利用 Tensor Core 指令的正确解**；
-  - 跨硬件泛化弱：R1 在 L2 上的 $\text{fast}_1$ 于 L40S 为 36%，换到 A10G 变为 47%。
-  - 少量亮点案例：稀疏/对角矩阵乘跳过零元素获 **13×** 加速；GELU 融合 2.9×；共享内存优化余弦相似度 2.8×。
-- **核心局限与后续演进边界**：
-  1. **软件基线漂移与无硬件上限锚定**：仅比对 PyTorch Eager 无法区分“基线本身极慢（如对角矩阵乘未利用稀疏性）”与“真正接近硬件极限”，后续被 `SOL-ExecBench` 的硬件 Speed-of-Light 指标修正。
-  2. **任务时效性与粗粒度分类缺陷**：Level 3 偏向旧架构（AlexNet/VGG/ResNet/MiniGPT），默认 FP32 且不含反向传播与现代 FP8/FP4；Level 1 将激活函数与卷积混在同一层级，掩盖了算子间巨大难度方差（后被 `MultiKernelBench` 批判并细分为 14 类）。
-  3. **初版沙箱隔离与反作弊不足**：未锁 GPU 频率、未清 L2 Cache、缺少防异步流/缓存作弊机制，直接使用易在 RL/进化搜索中被 Hack。
+## 2. Task, Environment & Data Construction
 
----
+- **Progressive Four-Tier Difficulty Ladder (250 Paper Tasks + Repo Level 4)**:
+  - **Level 1 (100 tasks, single primitive operators)**: Matrix multiplications, convolutions, activations, normalizations, losses, etc. Difficult because PyTorch already dispatches to closed-source vendor libraries (cuBLAS/cuDNN), so beating the baseline means finding a competitive open implementation.
+  - **Level 2 (100 tasks, 3–6 operator sequences)**: Chains such as `Conv + Bias + ReLU` or `Matmul + Scale + Sigmoid`, directly testing operator fusion to reduce HBM traffic against rule-based compilers like `torch.compile`.
+  - **Level 3 (50 tasks, end-to-end model architectures)**: Full networks curated from GitHub (`pytorch`, `huggingface/transformers`, `pytorch-image-models`), including AlexNet, VGG, MobileNet, MiniGPT, and Mamba, demanding algorithmic restructuring (akin to FlashAttention) beyond compiler heuristics.
+  - **Level 4 (repo extension, 20 HuggingFace models)**: Modern full-ecosystem open models raising real-world architectural complexity.
+- **Environment & Specification Engineering**:
+  - Self-contained `Model` + `get_inputs()` + `get_init_inputs()` packaging makes tasks naturally portable across GPUs (tested primarily on L40S, with cross-GPU sweeps on A10G, H100, etc.).
+  - Engineering architecture decouples CPU compilation (parallelized with `build_cache=True`) from GPU timing via a multi-GPU asynchronous orchestrator (Appendix H), supporting high-throughput batch evaluation and RLVR reward computation.
+- **Modular Prompt Context Injection**: Supports composable injection of (1) a minimal `add` one-shot formatting example; (2) hardware-optimization few-shot exemplars (fused GeLU, tiled matmul, minimal FlashAttention shared-memory staging); and (3) target GPU hardware specs (model, bandwidth, TFLOPS, SM/warp/thread-block topology).
 
-## 2. 任务、环境与数据构造机制
+## 3. Takeaways for Benchmark Construction (Builder)
 
-- **三级递增难度构造（论文初版 250 题 + 仓库 Level 4）**：
-  - **Level 1（100 题，单基础算子）**：矩阵乘、卷积、激活、归一化、损失函数等底层原语。挑战在于 PyTorch 底层已调用闭源专家库（如 cuBLAS/cuDNN），超越基线极难，但成功即意味着开源替代方案。
-  - **Level 2（100 题，3–6 个算子序列）**：如 `Conv + Bias + ReLU`、`Matmul + Scale + Sigmoid`，重点检验算子融合减少 HBM 读写的能力，直接对标 `torch.compile` 规则式融合。
-  - **Level 3（50 题，端到端模型架构）**：从 GitHub（`pytorch`、`huggingface/transformers`、`pytorch-image-models`）精选的完整网络（如 AlexNet、VGG、MobileNet、MiniGPT、Mamba），需要算法级重构（类比 FlashAttention），远超编译器启发式规则范围。
-  - **Level 4（仓库扩展，20 题 HuggingFace 模型）**：面向现代开源生态完整模型的进阶挑战。
-- **环境与规格设计特点**：
-  - 每个任务自包含 `Model` + `get_inputs()` + `get_init_inputs()`，天然跨硬件可移植（论文在 L40S 主测，同时在 A10G/H100 等多卡做泛化对比）。
-  - 工程上采用 CPU 并行编译缓存（`build_cache=True`）与多 GPU 异步编排器（Appendix H），解耦编译瓶颈与 GPU 计时，支持高吞吐批评测与 RLVR 奖励计算。
-- **上下文信息注入设计**：支持在提示词中模块化注入（1）极简 `add` One-shot 格式示例；（2）硬件优化 Few-shot 示例（融合 GeLU、Tiled Matmul、Minimal FlashAttention 共享内存管理）；（3）目标 GPU 硬件参数（型号、带宽、TFLOPS、SM/Warp/Thread-block 概念）。
+- **Replace Static Reference Answers with Executable Oracles**: For open-ended optimization tasks whose optimal solution depends on hardware generation, compiler version, or runtime environment, use a clean reference program plus explicit input constructors (`get_inputs()` / `get_init_inputs()`) as the single semantic source of truth so ground truth never goes stale.
+- **Build Atomic → Compositional → End-to-End Ladders Paired with Tunable Thresholds**: The L1 primitive / L2 fused-chain / L3 full-architecture hierarchy creates a crisp difficulty gradient, while raising the metric threshold $p$ lets the same task bank ratchet up difficulty automatically against saturation.
+- **Decoupled High-Throughput Evaluation Architecture**: Separating CPU compilation from GPU timing—paired with build caching and serverless containers (Modal/Harbor)—forms a reusable infrastructure template for large-scale agent benchmarks and RL reward environments.
 
----
+### Extended Implications for Closed Loops & Evolution
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+- **Feedback Granularity Caps Self-Improvement Gains**: KernelBench shows that "compiler errors + profiler operator breakdown ($G+E+P$)" decisively beats blind repeated sampling, yet once runs hit functional numerical mismatches—where numerical error feedback is far coarser than compiler diagnostics—refinement gains stall. Auto-Research closed loops must therefore supply **diagnostic-grade fine-grained feedback** rather than bare scalar pass/fail flags.
+- **Decouple Aggressive Exploration from Execution Ratchets**: Injecting advanced optimization exemplars triggers tiling and WMMA exploration but depresses single-shot scores via higher compilation failures, indicating that Auto-Research loops should pair exploratory mutations with a strict **execution-verified ratchet** that retains only verified improvements.
 
-- **Executable Oracle 替代静态标准答案**：对于最优解依赖运行环境、版本或硬件的开放优化题，直接以简洁可读的参考程序 + 明确输入构造器（`get_inputs()` / `get_init_inputs()`）作为单一语义真值源，避免标准答案过时。
-- **原子 → 组合 → 端到端三级阶梯构造**：L1 原语 / L2 组合融合 / L3 全架构的三级结构提供清晰的复杂度梯度，且支持通过提高指标阈值 $p$ 实现“题库不变、难度自动爬坡”的抗饱和机制。
-- **高吞吐评估解耦架构**：将 CPU 编译与 GPU 计时解耦、配合构建缓存与无服务器容器（Modal/Harbor），是大规模 Agent 评测与 RL 奖励环境的基础工程模板。
+## 4. Primary Sources & Provenance
 
-### 对闭环与演化的延伸启示
-
-- **反馈信号粒度决定自我改进上限**：KernelBench 证明“编译错误 + Profiler 耗时分解（$G+E+P$）”显著优于盲目多采样（Repeated Sampling），但当进入功能数值失配阶段时，因数值误差反馈不如编译器报错精细，迭代收益趋于停滞——提示 Auto-Research 闭环必须设计**诊断级细粒度反馈**而非仅返回标量 Pass/Fail。
-- **激进优化与正确性的探索-利用权衡**：注入高阶优化示例虽能激发 Tiling/WMMA 尝试，却因编译失败率上升拉低单次得分，说明 Auto-Research 需将“探索性变异”与“执行验证棘轮（Ratchet）”解耦，仅保留验证通过的更优解。
-
----
-
-## 4. 原始资料与溯源
-
-- 原始收集表条目：[09-Infra-Benchmark.md](../../Material-Collection/09-Infra-Benchmark.md)（序号 1）
-- 论文（ICML 2025）：[KernelBench: Can LLMs Write Efficient GPU Kernels? (arXiv:2502.10517)](https://arxiv.org/abs/2502.10517)
-- 官方代码仓库：[ScalingIntelligence/KernelBench](https://github.com/ScalingIntelligence/KernelBench)（含 `EVAL.md` 与 `src/kernelbench/kernel_static_checker.py`）
-- 数据集与博客：[HuggingFace Dataset](https://huggingface.co/datasets/ScalingIntelligence/KernelBench) · [Stanford Blog](https://scalingintelligence.stanford.edu/blogs/kernelbench/) · [v0.1 Release Blog](https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/)
+- Collection entry: [09-infra-benchmark.md](../../Material-Collection/09-infra-benchmark.md) (Item 1)
+- Paper (ICML 2025): [KernelBench: Can LLMs Write Efficient GPU Kernels? (arXiv:2502.10517)](https://arxiv.org/abs/2502.10517)
+- Official repository: [ScalingIntelligence/KernelBench](https://github.com/ScalingIntelligence/KernelBench) (including `EVAL.md` and `src/kernelbench/kernel_static_checker.py`)
+- Dataset & blogs: [HuggingFace Dataset](https://huggingface.co/datasets/ScalingIntelligence/KernelBench) · [Stanford Blog](https://scalingintelligence.stanford.edu/blogs/kernelbench/) · [v0.1 Release Blog](https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/)

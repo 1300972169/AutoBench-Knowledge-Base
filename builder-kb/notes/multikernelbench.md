@@ -2,12 +2,12 @@
 title: 'MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation'
 short_name: MultiKernelBench
 year: 2025
-authors: Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (南京大学; 浙江大学)
+authors: Zhongzhen Wen, Yinghui Zhang, Zhong Li, Zhongxin Liu, Linna Xie, Tian Zhang (Nanjing University; Zhejiang University)
 tags:
-- 难度与抗饱和
-- 沙箱与 Runtime
-category: 09-Infra-Benchmark
-one_liner: 按 14 类细粒度算子与插件化后端架构构造异构硬件 Kernel 基准，暴露类间难度方差。
+- Difficulty & Anti-Saturation
+- Sandbox & Runtime
+category: 09-infra-benchmark
+one_liner: 'Heterogeneous hardware kernel benchmark across 14 fine-grained operator categories with a pluggable backend exposing wide inter-category difficulty variance.'
 links:
   paper: https://arxiv.org/abs/2507.17773
   code: https://github.com/wzzll123/MultiKernelBench
@@ -15,74 +15,76 @@ links:
 
 # MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation
 
-> **论文总览**：MultiKernelBench（arXiv 2025，南京大学 & 浙江大学）直击 `KernelBench` 与 `TritonBench` 深度绑定 NVIDIA 生态、分类过粗及任务分布失衡三大痛点，将 250 个基础任务系统扩充为 **285 题、14 个细粒度功能类别**，在论文中率先覆盖 **NVIDIA GPU（CUDA）**、**华为昇腾 NPU（AscendC）** 与 **Google TPU（Pallas）** 三大异构硬件（共 855 个平台×任务评测点），并在开源仓库中持续扩展至 Intel GPU（SYCL）、摩尔线程 GPU（MUSA）、TileLang-Ascend、15 道 Attention（MQA/GQA）任务及 AST 级反作弊检测（`utils/cheating_detection.py`）。其核心工程贡献是**插件化后端抽象层（`@register_backend`）**，而关键实证发现则是：同一粗粒度层级下算子难度可相差 6 倍以上（Activation 88.9% vs Convolution 13.7%），且低资源平台（AscendC/Pallas）在通用 `add` 示例下近乎崩盘，改用**类感知（Category-Aware）One-shot** 后通过率可相对暴涨 100%–380%。
+**English** | [中文](./multikernelbench.zh.md)
+
+> **Overview**: MultiKernelBench (arXiv 2025, Nanjing University & Zhejiang University) addresses three structural limitations of `KernelBench` and `TritonBench`—tight coupling to the NVIDIA ecosystem, overly coarse categorization, and imbalanced task coverage—by expanding 250 base tasks into **285 tasks across 14 fine-grained functional categories**. The paper evaluates three heterogeneous hardware platforms—**NVIDIA GPU (CUDA)**, **Huawei Ascend NPU (AscendC)**, and **Google TPU (Pallas)** (855 platform × task evaluation points)—while the open-source repository continues to expand with Intel GPU (SYCL), Moore Threads GPU (MUSA), TileLang-Ascend, 15 Attention (MQA/GQA) tasks, and AST-level anti-cheating detection (`utils/cheating_detection.py`). Its core engineering contribution is a **pluggable backend abstraction layer (`@register_backend`)**, while its headline empirical finding is that operator difficulty within the same coarse tier can vary by more than 6× (Activation 88.9% vs. Convolution 13.7%), and low-resource platforms (AscendC/Pallas) nearly collapse under a generic `add` example yet gain **100%–380% relative pass-rate improvements** with **Category-Aware One-Shot** prompting.
 
 ---
 
-## 1. 论文 / 工作总览
+## 1. Overview
 
-- **针对前代基准的三项诊断性批判**：
-  1. **平台锁定（Single-Vendor Coupling）**：既有基准将编译、执行与计时硬编码至 NVIDIA CUDA 生态，难以评估异构加速器（昇腾 NPU 标量/向量/矩阵 Cube 三单元异构架构、Google TPU 脉动阵列）的 Kernel 生成能力。
-  2. **分类过粗掩盖巨大方差**：`KernelBench` 仅按三层难度划分，导致高区分度能力盲区——实验表明 DeepSeek-V3 在同属 Level 1 的卷积（Convolution）上 CUDA 正确率为 0%，而在激活函数（Activation）上超 80%。
-  3. **算子谱系残缺与失衡**：缺失优化器（Optimizer）、广播（Broadcast）、缩放（Resize）等关键类别，索引（Index）类原仅有 2 题。
-- **插件化后端抽象架构（Modular Backend Abstraction）**：
-  - 将硬件差异完全封装进统一的 `Backend` 基类，仅需实现 5 个标准接口（`get_device()`、`get_hardware_name()`、`compile(generated_code, op)`、`correctness_execution(ref_src)`、`time_execution()` 及可选 `cleanup()`）并通过 `@register_backend(<name>)` 装饰器注册，即可零侵入核心评测逻辑接入新硬件（作者实证接入 Triton 后端不足 20 行代码）。
-  - **多语言输出契约适配**：CUDA 与 Pallas 输出自包含 Python 代码（分别走 PyTorch `cpp_extension` 与 JAX `pallas_call` 桥接），通过 `exec` 动态编译；AscendC 无原生 Python 绑定，框架专门设计结构化多组件输出格式（host 代码、tiling 配置、device 代码、PyTorch 封装）并配胶水脚本（`ascend_compile_pipeline.py`）自动组织工程目录与编译。
-- **类感知单样本提示策略（Category-Aware One-Shot）**：针对低资源硬件（AscendC/Pallas）预训练语料稀缺问题，用同功能类别的官方代表性算子替代通用 `add` 示例，向模型注入类别特有的计算单元调度范式（如 NPU 上矩阵乘走 Cube 单元而普通数学算子走 Vector 单元）。
-
----
-
-### 关键实验结论与局限
-
-- **实验硬件矩阵**：NVIDIA L20 GPU（Ada Lovelace，59.35 FP16 TFLOPS，48 GB HBM）、华为昇腾 910B2 NPU（达芬奇架构，400 FP16 TFLOPS，64 GB HBM）、Google TPU v2-8（180 FP16 TFLOPS，64 GB HBM）。评估 7 个 LLM（32B–685B，含推理与非推理）。
-- **RQ1 跨平台总表（默认 `add` One-shot，Greedy $N=1$：CUDA / AscendC / Pallas）**：
-  - **全平台极难**：最强模型 **Claude-Sonnet-4** 跨三平台 855 题仅通过 **164 题**（CUDA Pass@1 47.0% / $SU_1@1$ 20.4%；AscendC 2.1% / 0.4%；Pallas 8.4% / 7.7%；$N=5$ 采样总通过升至 200 题）。
-  - **推理模型在 CUDA 领先但在低资源平台崩塌**：**DeepSeek-R1-0528** 夺得 CUDA 最高 Pass@1（**52.6%**）与 $SU_1@1$（**26.0%**），却在 AscendC（1.4% / 0.0%）与 Pallas（2.8% / 1.4%，全模型垫底）表现极差——作者归因于高幻觉倾向与低资源硬件语料匮乏的叠加；**Qwen3-235B (think)**（CUDA 44.2% / Pallas 7.4%）显著优于同模型非思考模式（22.5% / 3.9%）；**Qwen2.5-Coder-32B** 总通过仅 63 题（垫底）。
-- **三大平台截然不同的错误解剖**：
-  - **CUDA**：编译成功率高（GPT-4o 达 97.5%），瓶颈在**语义正确性**——已编译失败案中 53.0% 为输出数值失配、16.1% 为形状失配、15.9% 为 CUDA 运行时错误。
-  - **AscendC**：编译即雪崩（最高 DeepSeek-V3 仅 10.2% Comp@1），**74.8%** 编译报错含 `"no member named"`（如凭空臆造 `AscendC::Softmax`），暴露预训练对 SIMD/Tiling/内存队列 API 的严重失明。
-  - **Pallas**：Python 语法带来极高 Comp@1（高达 99.6%），但错误全部后移至运行期——最高频为 `Unexpected Keyword Argument`（22.4%，API 参数幻觉）以及 TPU lowering 不支持标量（`rank >= 1`，5%）。
-- **RQ2 类别方差与加速案例**：
-  - CUDA Top-3 模型平均 Pass@1：Activation **88.9%**、Reduce **86.7%**、Broadcast **83.3%**，而 Convolution 仅 **13.7%**、Full Architecture 仅 **21.3%**；AscendC 与 Pallas 上除 Activation 等少数简单类外，Reduce、Matrix Multiply 等全员 0%。
-  - 真实加速归因于三类场景：（1）超轻算子（~2µs）的测量噪声或框架开销缩减；（2）特定结构稀疏优化（对角矩阵乘）；（3）多算子融合（Pallas 自动融合 `gemm+max+minus+mean+gelu` 的后 4 步）。
-- **RQ3 类感知 One-shot 提分显著（5 类代表子集：Activation/Loss/MatMul/Norm/Reduce）**：
-  - **AscendC**：GPT-4o 编译率相对暴涨 **+380%**、Pass@1 相对升 **+160%**；Claude-Sonnet-4 Pass@1 相对升 **+133.3%**；MatMul 从全员 0% 跃升至 23.5%–35.3%（但仍 0% 加速）。但 Reduce 类依然 0%，因示例为 2D 张量而测试含 3D 张量，暴露**形状泛化瓶颈**。
-  - **Pallas**：全部 5 类普涨，相对 Pass@1 提升均超 **+133%–155.6%**（Qwen3-think 在 Reduce 类直接 +80% 绝对提升），证明高层简洁 DSL 配合编译器自动化比底层 AscendC 更利于 LLM 上手。
-- **核心局限与边界**：
-  1. **容差偏宽松且未锁硬件频率/清缓存**：$atol=rtol=10^{-2}$ 虽便于兼容低精度，却可能放过 FP32 下的细微数值缺陷；且在 2µs 极轻算子上作者亲自承认存在测量噪声导致的伪加速。
-  2. **仅评测单次/少量采样与静态 PyTorch Eager 基线**：未纳入多轮编译反馈修复闭环，也未对照各硬件的厂商优化库（如 CANN/XLA 融合图）或理论硬件上限（SOL）。
-  3. **类感知示例依赖人工挑选且缺乏形状感知**：仅验证了 5 个具备清晰范例的类别，跨维度（2D→3D）依然失效。
+- **Three Diagnostic Critiques of Prior Kernel Benchmarks**:
+  1. **Single-Vendor Coupling**: Existing benchmarks hard-code compilation, execution, and timing into the NVIDIA CUDA stack, failing to test kernel synthesis for heterogeneous accelerators (such as the Huawei Ascend NPU's heterogeneous Scalar/Vector/Cube three-unit architecture or Google TPU systolic arrays).
+  2. **Coarse Buckets Mask Extreme Variance**: `KernelBench`'s three-level difficulty hierarchy creates severe blind spots—DeepSeek-V3 scores 0% CUDA accuracy on Level-1 Convolution while exceeding 80% on Level-1 Activation.
+  3. **Incomplete and Skewed Operator Coverage**: Critical categories such as Optimizer, Broadcast, and Resize were absent, while Index previously had only 2 tasks.
+- **Modular Backend Abstraction**:
+  - Hardware specifics are isolated inside a unified `Backend` base class requiring only five standard methods (`get_device()`, `get_hardware_name()`, `compile(generated_code, op)`, `correctness_execution(ref_src)`, `time_execution()`, plus optional `cleanup()`) registered via `@register_backend(<name>)`. New hardware backends integrate without touching core evaluation logic (the authors demonstrate integrating a Triton backend in fewer than 20 lines of code).
+  - **Multi-Language Output Contract Adaptation**: CUDA and Pallas emit self-contained Python modules (bridged via PyTorch `cpp_extension` and JAX `pallas_call`, respectively) compiled dynamically via `exec`. Because AscendC lacks native Python bindings, the framework defines a structured multi-component output format (host code, tiling configuration, device code, and PyTorch wrapper) paired with glue tooling (`ascend_compile_pipeline.py`) that automatically scaffolds and builds the project directory.
+- **Category-Aware One-Shot Prompting**: To mitigate pretraining data scarcity on low-resource platforms (AscendC/Pallas), replacing the generic `add` exemplar with an official representative operator from the same functional category injects category-specific hardware scheduling idioms (e.g., routing matrix multiplication to NPU Cube units versus general math to Vector units).
 
 ---
 
-## 2. 任务、环境与数据构造机制
+### Key Experimental Findings & Limitations
 
-- **四步系统化算子分类与补齐流程**：
-  1. **存量重分类**：将 `KernelBench` 的 250 题按计算模式与 DL 流水线功能语义重新映射；
-  2. **官方库缺口审计**：系统排查 PyTorch 原生 ATen CUDA Kernel 库，收集未落入既有分类的算子作为新类候选；
-  3. **专家共识精炼**：3 名具有 3 年经验的 Kernel 工程师讨论并收敛类别边界；
-  4. **稀疏低价值剪枝**：剔除过简或对性能评测影响极小的类别（如纯比较类算子）。
-- **14 类 285 题精细构成（论文版）**：
-  - 保留与细分：Fusion（100）、Full Architecture（50）、Convolution（34）、Matrix Multiply（17）、Activation（15）、Normalization（8）、Loss（7）、Math（6）、Pooling（6）、Reduce（5）；
-  - 新增 3 大类别 + 1 类扩充：**Broadcast（10）**、**Resize（10）**、**Optimizer（5，如 `adam_update`/`sgd_momentum`）**，并将 **Index** 从 2 题扩充至 **12 题**（如 `gather`/`scatter_update`）。所有新增参考实现均人工复核并通过编译执行验证。
-- **仓库持续演进（Verified Repo Extensions）**：在论文 285 题 3 平台基础上，GitHub 仓库新增 **15 道 Attention 任务（含 MQA、GQA）**，并将支持后端从 3 种扩充至 **7 种语言/硬件组合**（CUDA、Triton、MUSA 摩尔线程、AscendC 及 AscendC direct-launch `<<<>>>`、TileLang-Ascend、Pallas TPU、Intel SYCL）。
-
----
-
-## 3. 对建造数据集（Builder）的可借鉴经验
-
-- **插件化后端注册抽象**：通过极简统一接口（初始化/编译/正确性/计时/清理）+ 装饰器注册，将硬件/执行引擎细节与核心题库和评分流程彻底解耦，是 AutoBench 构建跨环境、易扩展执行沙箱的标杆架构。
-- **存量基准缺口审计法**：从“重分类存量基准 → 对照底层官方原生库（ATen）查漏补缺 → 专家共识剪枝低价值类”的四步造题法，可系统化迁移到其他领域构建高覆盖、无偏置的任务分类体系。
-- **维度/形状敏感的示例分层设计**：AscendC Reduce 类“2D 示例无法泛化到 3D 测试”的失败诊断提示 Builder：构造多维张量或结构化输入任务时，应把输入维度/阶数（Rank）作为显式难度轴而非仅按算子名分类。
-
-### 对闭环与演化的延伸启示
-
-- **高抽象 DSL 显著放大 Agent 优化杠杆**：对比 AscendC 与 Pallas 的类感知 One-shot 增益曲线可见，当目标语言抽象层级高且把底层调度下放给编译器时，少量领域示例即可带来全类别 >130% 相对提分；Auto-Research 探索系统优化时应优先设计“对 Agent 友好、约束清晰的中高层 DSL 或中间表示”。
+- **Experimental Hardware Matrix**: NVIDIA L20 GPU (Ada Lovelace, 59.35 FP16 TFLOPS, 48 GB HBM), Huawei Ascend 910B2 NPU (Da Vinci architecture, 400 FP16 TFLOPS, 64 GB HBM), and Google TPU v2-8 (180 FP16 TFLOPS, 64 GB HBM), evaluating 7 LLMs (32B–685B, covering both reasoning and non-reasoning models).
+- **RQ1 Cross-Platform Overview (Default `add` One-Shot, Greedy $N=1$: CUDA / AscendC / Pallas)**:
+  - **High difficulty across all platforms**: The top overall model, **Claude-Sonnet-4**, passes only **164 of 855** platform-task instances (CUDA Pass@1 47.0% / $SU_1@1$ 20.4%; AscendC 2.1% / 0.4%; Pallas 8.4% / 7.7%; $N=5$ sampling raises total passes to 200).
+  - **Reasoning models lead on CUDA but collapse on low-resource platforms**: **DeepSeek-R1-0528** achieves the highest CUDA Pass@1 (**52.6%**) and $SU_1@1$ (**26.0%**), yet performs poorly on AscendC (1.4% / 0.0%) and finishes last on Pallas (2.8% / 1.4%), which the authors attribute to higher hallucination propensity compounding sparse low-resource corpus coverage. **Qwen3-235B (think)** (CUDA 44.2% / Pallas 7.4%) substantially beats its non-thinking counterpart (22.5% / 3.9%), while **Qwen2.5-Coder-32B** ranks last overall with only 63 passes.
+- **Platform-Specific Error Anatomy**:
+  - **CUDA**: High compilation rates (GPT-4o reaches 97.5%), shifting the bottleneck to **semantic correctness**—among compiled failures, 53.0% are numerical output mismatches, 16.1% shape mismatches, and 15.9% CUDA runtime errors.
+  - **AscendC**: Immediate compilation collapse (best model DeepSeek-V3 reaches only 10.2% Comp@1), with **74.8%** of compiler errors containing `"no member named"` (e.g., fabricating `AscendC::Softmax`), exposing acute unfamiliarity with SIMD, tiling, and memory-queue APIs.
+  - **Pallas**: Python syntax yields very high Comp@1 (up to 99.6%), deferring nearly all errors to runtime—most commonly `Unexpected Keyword Argument` (22.4%, API argument hallucination) and unsupported scalars during TPU lowering (`rank >= 1`, 5%).
+- **RQ2 Category Variance & Speedup Mechanisms**:
+  - Top-3 model mean Pass@1 on CUDA: Activation **88.9%**, Reduce **86.7%**, Broadcast **83.3%**, versus only **13.7%** on Convolution and **21.3%** on Full Architecture. On AscendC and Pallas, models score 0% across the board on Reduce, Matrix Multiply, and other complex categories, succeeding only on simple classes like Activation.
+  - Observed speedups stem from three mechanisms: (1) measurement noise or reduced framework overhead on ultra-lightweight (~2µs) operators; (2) structural sparsity exploitation (diagonal matrix multiplication); and (3) multi-operator fusion (Pallas automatically fusing the final four ops of `gemm+max+minus+mean+gelu`).
+- **RQ3 Substantial Gains from Category-Aware One-Shot (5-Category Subset: Activation / Loss / MatMul / Norm / Reduce)**:
+  - **AscendC**: GPT-4o compilation rate surges by **+380%** relative and Pass@1 by **+160%** relative; Claude-Sonnet-4 Pass@1 rises **+133.3%** relative; MatMul climbs from 0% across all models to 23.5%–35.3% (though still 0% speedup). Reduce remains at 0% because the exemplar uses 2D tensors while test tasks include 3D tensors, exposing a **shape-generalization bottleneck**.
+  - **Pallas**: Broad gains across all five categories, with relative Pass@1 increases exceeding **+133%–155.6%** (Qwen3-think jumps +80% absolute on Reduce), showing that concise high-level DSLs backed by compiler automation are far easier for LLMs to leverage than low-level AscendC.
+- **Core Limitations & Boundaries**:
+  1. **Loose numerical tolerances and unlocked clocks/caches**: Setting $atol = rtol = 10^{-2}$ accommodates low-precision variants but can mask subtle FP32 numerical bugs; on 2µs micro-operators, the authors explicitly note that measurement noise can produce spurious speedups.
+  2. **Single/few-shot sampling against static PyTorch Eager only**: Excludes multi-turn compiler-feedback repair loops and does not benchmark against vendor-optimized fused libraries (e.g., CANN/XLA) or hardware Speed-of-Light (SOL) ceilings.
+  3. **Manual, shape-agnostic exemplars**: Category-aware prompting was validated on only five categories with clean exemplars and still fails across tensor ranks (2D→3D).
 
 ---
 
-## 4. 原始资料与溯源
+## 2. Task, Environment & Data Construction
 
-- 原始收集表条目：[09-Infra-Benchmark.md](../../Material-Collection/09-Infra-Benchmark.md)（序号 3）
-- 论文（arXiv 2025）：[MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation (arXiv:2507.17773)](https://arxiv.org/abs/2507.17773)
-- 官方代码仓库：[wzzll123/MultiKernelBench](https://github.com/wzzll123/MultiKernelBench)（含 `utils/cheating_detection.py` 及后续多硬件扩展记录）
+- **Four-Stage Operator Taxonomy & Gap-Filling Pipeline**:
+  1. **Legacy Reclassification**: Remap all 250 `KernelBench` tasks by computational pattern and deep-learning pipeline semantics.
+  2. **Native Library Gap Audit**: Systematically audit PyTorch's native ATen CUDA kernel library to identify operators absent from existing categories as new-category candidates.
+  3. **Expert Consensus Refinement**: Three kernel engineers with three years of experience reconcile and finalize category boundaries.
+  4. **Low-Value Pruning**: Remove trivial categories with negligible performance significance (e.g., pure comparison operators).
+- **Fine-Grained 14-Category, 285-Task Composition (Paper Release)**:
+  - Retained & refined: Fusion (100), Full Architecture (50), Convolution (34), Matrix Multiply (17), Activation (15), Normalization (8), Loss (7), Math (6), Pooling (6), Reduce (5).
+  - Three newly added categories + one expanded category: **Broadcast (10)**, **Resize (10)**, **Optimizer (5, e.g., `adam_update`, `sgd_momentum`)**, and **Index** expanded from 2 to **12 tasks** (e.g., `gather`, `scatter_update`). Every new reference implementation was manually reviewed and verified through compilation and execution.
+- **Ongoing Repository Extensions (Verified Repo Extensions)**: Beyond the paper's 285 tasks and 3 platforms, the GitHub repository adds **15 Attention tasks (including MQA and GQA)** and expands backend support from 3 to **7 language/hardware combinations** (CUDA, Triton, Moore Threads MUSA, AscendC plus AscendC direct-launch `<<<>>>`, TileLang-Ascend, Pallas TPU, and Intel SYCL).
+
+---
+
+## 3. Takeaways for Benchmark Construction (Builder)
+
+- **Pluggable Backend Registration Abstraction**: Encapsulating hardware/runtime details behind a minimal five-method interface (init / compile / correctness / timing / cleanup) with decorator registration cleanly decouples execution infrastructure from task suites and scoring—a strong blueprint for extensible AutoBench sandboxes.
+- **Native-Library Gap-Audit Methodology**: The four-step pipeline (reclassify legacy suites → audit underlying native libraries like ATen for blind spots → prune low-value classes by expert consensus) transfers directly to any domain requiring balanced, comprehensive task taxonomies.
+- **Rank/Shape-Aware Stratification**: The AscendC Reduce failure ("2D exemplar fails to generalize to 3D test tensors") warns Builders that multi-dimensional tensor or structured-input tasks should treat input rank and shape topology as explicit difficulty axes rather than grouping solely by operator name.
+
+### Broader Implications for Closed Loops & Evolution
+
+- **High-Abstraction DSLs Amplify Agent Optimization Leverage**: Comparing Category-Aware One-Shot lift across AscendC and Pallas demonstrates that when the target language operates at a higher abstraction level and delegates low-level scheduling to the compiler, minimal domain exemplars yield >130% relative gains across every category. Auto-Research systems targeting systems optimization should prioritize agent-friendly, cleanly constrained mid-to-high-level DSLs or intermediate representations.
+
+---
+
+## 4. Primary Sources & Provenance
+
+- Original survey collection entry: [09-infra-benchmark.md](../../Material-Collection/09-infra-benchmark.md) (Item 3)
+- Paper (arXiv 2025): [MultiKernelBench: A Multi-Platform Benchmark for Kernel Generation (arXiv:2507.17773)](https://arxiv.org/abs/2507.17773)
+- Official code repository: [wzzll123/MultiKernelBench](https://github.com/wzzll123/MultiKernelBench) (including `utils/cheating_detection.py` and subsequent multi-hardware extensions)

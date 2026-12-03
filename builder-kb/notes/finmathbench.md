@@ -4,10 +4,10 @@ short_name: FinMathBench
 year: 2026
 authors: Ant Group (ant-research) — Yi He, Ping Wang, Shiqiang Xiong, Chao Chen, Haixiang Hu
 tags:
-- 真值与参考解
-- 自动造题闭环
-category: 01-财务-Benchmark
-one_liner: 蚂蚁研究开源的金融数学题生成引擎，用 148 条公式库与反向遮蔽构造零误差算术题。
+- Ground Truth & Reference Solutions
+- Automated Synthesis Loops
+category: 01-finance-benchmark
+one_liner: Ant Research's formula-driven financial math synthesis engine using 148 seed formulas and reverse masking for zero-error arithmetic problems.
 links:
   paper: https://doi.org/10.1609/aaai.v40i37.40358
   code: https://github.com/ant-research/FinMathBench
@@ -15,54 +15,56 @@ links:
 
 # FinMathBench: A Formula-Driven Benchmark for Evaluating LLMs' Math Reasoning Capabilities in Finance
 
-> **论文总览**：Ant Group (`ant-research`) 开源的公式驱动金融数学题合成系统（对应 AAAI-26 论文 `doi:10.1609/aaai.v40i37.40358`）。核心机制分为两阶段：（1）基于 148 条人工金融种子公式构建可执行 Groovy 公式库（L1 139 条 + L2 9 条），通过参数随机采样 + Groovy 约束/值域校验 + **Mask-for-Solve** 遮蔽任意可解变量生成单公式题（N1）与精确程序真值；（2）基于变量量纲/整型/值域匹配构建**层级树状 DAG**，将 N1 题递归合成为 2/3/4 公式链式组合题（N2–N4）并自动重算真值。**注**：本笔记对 GitHub Java 生成器、Prompt 与 Excel 资源完成全量源码级一手核实，AAAI-26 论文评测数字（946 题、40 模型评测等）来源于公开摘要的二级核验。
+**English** | [中文](./finmathbench.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: An open-source, formula-driven financial math problem synthesis system from Ant Group (`ant-research`), corresponding to the AAAI-26 paper `doi:10.1609/aaai.v40i37.40358`. Its core pipeline operates in two stages: (1) constructing an executable Groovy formula library (139 L1 + 9 L2 formulas) from 148 manually curated financial seed formulas, then generating single-formula problems (N1) with exact programmatic ground truth via random parameter sampling, Groovy constraint/range validation, and **Mask-for-Solve** variable masking across any solvable variable; and (2) assembling a **hierarchical tree-structured DAG** via variable dimensionality, integer/float type, and value-range matching to recursively compose N1 items into 2-, 3-, and 4-formula chained problems (N2–N4) with automatically recomputed ground truth. **Note**: The GitHub Java generator, prompts, and Excel resources were audited directly at full source-code level; the AAAI-26 paper evaluation figures (946 problems, 40 evaluated models, etc.) are secondary verifications from publicly indexed abstracts.
 
-传统金融数学推理基准（如 FinQA、FinanceMath）依赖人工收集与标注，存在**构建成本高、易受预训练数据污染、难度难以系统可控扩展**三大缺陷。FinMathBench 将“数学公式真值引擎”与“LLM 自然语言场景包装”解耦：
+## 1. Overview
 
-1. **公式库标准化（`FormulaBaseBuilderTask`）**：
-   - 从手工整理的种子表 `formula_seed.xlsx`（148 条数据行，覆盖保险、宏观经济、基金、期货、税务、通用财务分析、银行、证券 8 大金融科目）解析出 **L1 基础公式**（`formula_base_l1.xlsx`，139 条）与 **L2 复杂嵌套公式**（`formula_base_l2.xlsx`，9 条，支持 `T_CS_` 累加 / `T_CP_` 累乘 / `T_MAX_` / `T_MIN_` 等 `JoinOperator` 拓扑排序子公式分解）。
-   - 每条公式显式定义参数列表 `parameterList`、结果字段 `result`、可解标记 `solvable`（标记哪些变量可被反解）、约束表达式 `constraintList` 以及可执行 `expressionGroovy`。
-2. **阶段一：单公式 Mask-for-Solve 设题（`buildN1`）**：
-   - 先按约束随机实例化一组完整参数，并用 `ExpRunner`（Groovy `ScriptEngine`）前向算出精确结果，保证所有参数和结果均满足业务上下界、非零与显式约束；
-   - 再依次将公式中**任意标记为 `solvable` 的变量**（不仅是等号左侧结果，也包括等号右侧输入变量）设为 `mask=true` 作为待求目标，实现“先有完整精确数值解，再遮蔽任一变量反问”的 **Mask-for-Solve** 范式，从源头杜绝无解或算错真值。
-3. **阶段二：层级 DAG 多公式组合（`buildN2` / `buildN3` / `buildN4`）**：
-   - 将多道 N1 题目按变量槽位进行递归嵌套替换，生成 N2（双公式）、N3（三公式）与 N4（四公式两层树状 DAG：先将 `q1, q2` 合成子问题 `subQ`，再将 `q3, q4, subQ` 合成最终四公式题），实现多步金融数学推理难度的精确可控扩展。
+Conventional financial math reasoning benchmarks (such as FinQA and FinanceMath) rely on manual collection and annotation, suffering from three major bottlenecks: **high construction cost, susceptibility to pretraining data contamination, and difficulty scaling complexity systematically**. FinMathBench decouples the "deterministic mathematical ground-truth engine" from "LLM natural-language scenario wrapping":
 
-### 关键实验结论与局限
+1. **Formula Library Standardization (`FormulaBaseBuilderTask`)**:
+   - Parses a manually curated seed spreadsheet (`formula_seed.xlsx`, 148 data rows spanning 8 financial domains: insurance, macroeconomics, funds, futures, taxation, general financial analysis, banking, and securities) into **L1 base formulas** (`formula_base_l1.xlsx`, 139 entries) and **L2 complex nested formulas** (`formula_base_l2.xlsx`, 9 entries supporting `JoinOperator` topological sub-formula decomposition such as `T_CS_` summation, `T_CP_` cumulative product, `T_MAX_`, and `T_MIN_`).
+   - Each formula explicitly specifies `parameterList`, `result`, `solvable` flags (indicating which variables can be inversely solved), `constraintList` expressions, and an executable `expressionGroovy`.
+2. **Stage 1: Single-Formula Mask-for-Solve Generation (`buildN1`)**:
+   - Randomly instantiates a complete parameter assignment satisfying all constraints and computes the exact forward output via `ExpRunner` (Groovy `ScriptEngine`), guaranteeing that all parameters and results respect domain bounds, non-zero rules, and explicit constraints.
+   - Iteratively masks **any variable marked `solvable`** (not only the left-hand-side result, but also right-hand-side input parameters) by setting `mask=true` as the target unknown. This **Mask-for-Solve** paradigm—computing a verified full numerical solution first, then masking an arbitrary variable to query backward—eliminates unsolvable items and arithmetic ground-truth errors at the source.
+3. **Stage 2: Hierarchical DAG Multi-Formula Composition (`buildN2` / `buildN3` / `buildN4`)**:
+   - Recursively substitutes N1 items into variable slots to construct N2 (2-formula), N3 (3-formula), and N4 (4-formula two-level tree DAG: `q1, q2` are first composed into a sub-problem `subQ`, after which `q3, q4, subQ` are merged into the final 4-formula problem), enabling precise, controllable scaling of multi-step financial reasoning difficulty.
 
-- **AAAI-26 论文核心评测结论**（据 AAAI-26 公开检索记录核验，未直接下载 PDF 全文）：
-  - 全量基准包含 **946 道题**、跨越 **4 个复杂度等级**（N1–N4），共评测 **40 个 LLM**；
-  - 随着关联公式数量增加，模型准确率断崖式暴跌：例如 **GPT-4o** 在 CoT 设置下，准确率从 1 公式题的 **72.9%** 骤降至 4 公式题的 **14.0%**；
-  - 揭示大模型金融数学推理三大系统性缺陷：（1）直接数值计算能力薄弱；（2）对标准公式中**常见待求变量存在统计偏置**（反向求输入参数时显著退化）；（3）倾向于错误地“修正”题干中合法但处于极端边界的金融数值。
-- **局限与边界（源码审计发现）**：
-  1. **拼接文本略显模板化**：多公式合成使用固定占位符 `x0（x0需要通过其他步骤求解得到）` 与省略号硬拼接，并非完全自然的端到端业务叙事，且 `buildN3` 源码第 552 行存在一处笔误 `if (i == j || i == k || i == j)`（漏判 `j == k`）。
-  2. **纯中文语境与无工具/单轮局限**：Prompt 与种子公式均为中文，侧重纯数学公式计算与抗干扰信息抽取，未涉及真实工具调用、开放式财报理解或多文件交付。
-  3. **资源开放不完整**：开源仓库仅含生成器与 90 条样例题（`paper_samples/`），不含论文全部 946 题与评测打分脚本。
+### Key Experimental Findings & Limitations
 
-## 2. 任务、环境与数据构造机制
+- **Core AAAI-26 Evaluation Findings** (verified via public AAAI-26 indexing records; full PDF was not directly downloaded):
+  - The complete benchmark contains **946 problems** across **4 complexity levels** (N1–N4), evaluating **40 LLMs**.
+  - Accuracy collapses steeply as the number of chained formulas grows: for instance, **GPT-4o** under CoT drops from **72.9%** on 1-formula items to **14.0%** on 4-formula items.
+  - Exposes three systematic weaknesses in LLM financial math reasoning: (1) weak direct numerical computation; (2) **statistical bias toward canonical target variables** in standard formulas (sharp degradation when inversely solving for input parameters); and (3) a tendency to erroneously "correct" valid but extreme-boundary financial numbers given in the prompt.
+- **Limitations & Boundaries (from source-code audit)**:
+  1. **Somewhat templated composition text**: Multi-formula stitching relies on fixed placeholders—`x0（x0需要通过其他步骤求解得到）` ("`x0` (`x0` must be solved through other steps)")—and hard-coded ellipses rather than seamless end-to-end business narratives; additionally, line 552 of `buildN3` contains a typo `if (i == j || i == k || i == j)` (omitting `j == k`).
+  2. **Chinese-only, tool-free, single-turn scope**: Prompts and seed formulas are exclusively in Chinese, focusing on pure formulaic calculation and distractor-resistant extraction without real tool use, open-ended financial statement comprehension, or multi-file deliverables.
+  3. **Incomplete open-source release**: The public repository provides only the generator and 90 sample problems (`paper_samples/`), omitting the full 946-item test set and evaluation scoring scripts.
 
-- **可控抗干扰与多格式包装（`prompt/system.txt` + `mix_items.txt`）**：
-  - 先调用 LLM（源码默认配置 `Mistral_MEDIUM_2508`）根据公式生成最多 10 个无关金融干扰名词（`mix_items`），要求在题干中自然植入冗长但**不影响求解路径**的背景干扰信息，且禁止出现公式原文、参数列表或干扰提示；
-  - 以 **50% 概率随机注入 Markdown 表格**（如利率表、结算单、多指标财报汇总表），提升表格信息抽取与抗噪难度；
-  - 以 **50% 概率随机做“元 → 万元”尺度变换**（`scaleDownBy10000`），测试模型单位换算稳健性。
-- **多公式 DAG 槽位匹配与防偏置采样（`QuestionBuilderTask`）**：
-  - 合成条件严格校验：主问题 `question0` 的最终目标必须是前向结果字段，子问题求解值 `subValue` 必须与主问题待替换槽位满足同为整型/浮点、同为 `solvable`、非 `%` 单位且 `subValue ∈ [minValue, maxValue]`；
-  - 文本衔接采用显式中间变量锚点：将子问题末尾标注 `(将该值记为x0)`，主问题对应槽位替换为 `x0（x0需要通过其他步骤求解得到）`，多段题干以 `\n......\n......\n` 拼接；
-  - 通过 `counter` 限制每道 N1 基题在 N2/N3/N4 中的最大复用次数（上限分别为 `3 / 4 / 10`），保证题库分布均衡。
+## 2. Task, Environment & Data Construction
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+- **Controllable Distractor Injection & Multi-Format Wrapping (`prompt/system.txt` + `mix_items.txt`)**:
+  - Invokes an LLM (default source config `Mistral_MEDIUM_2508`) to generate up to 10 irrelevant financial distractor concepts (`mix_items`) conditioned on the formula, instructing it to weave verbose background noise into the prompt **without altering the solution path** and explicitly forbidding inclusion of the raw formula text, parameter list, or distractor hints.
+  - Injects **Markdown tables with 50% probability** (e.g., interest-rate schedules, settlement statements, multi-metric financial summaries) to increase tabular extraction and noise-filtering difficulty.
+  - Applies a **"yuan (`元`) → 10,000 yuan (`万元`)" scaling transform with 50% probability** (`scaleDownBy10000`) to test unit-conversion robustness.
+- **Multi-Formula DAG Slot Matching & De-Biased Sampling (`QuestionBuilderTask`)**:
+  - Strict composition preconditions: the primary problem `question0` must target the forward result field, and the sub-problem's solved value `subValue` must match the target slot in integer/float type, also be marked `solvable`, use a non-`%` unit, and satisfy `subValue ∈ [minValue, maxValue]`.
+  - Textual linkage uses explicit intermediate-variable anchors: appending `(将该值记为x0)` ("(denote this value as `x0`)") to the sub-problem, substituting `x0（x0需要通过其他步骤求解得到）` into the primary problem slot, and joining segments with `\n......\n......\n`.
+  - Enforces per-base-question reuse caps via `counter` (maximum reuses of `3 / 4 / 10` across N2/N3/N4 respectively) to preserve balanced topic distribution.
 
-- **公式先验反向设题 + 程序化精确真值**：先用确定性代码引擎（Groovy/Python/SymPy）实例化参数并算出 8 位高精度真值，再由 LLM 仅承担“外衣叙事包装 + 表格化 + 干扰项注入”，并辅以后置正则硬校验，是构建零算术错误、抗污染可计算基准的黄金配方。
-- **DAG 复合难度爬坡 + 单位/模态扰动**：通过树状 DAG 组合原子题（N1→N4）同时控制基题复用上限，外加 50% 概率 Markdown 表格注入、50% 单位尺度变换（元→万元）与无关金融名词干扰，可低成本按需拉高题目区分度，打破单步计算题饱和。
+## 3. Takeaways for Benchmark Construction (Builder)
 
-### 对闭环与演化的延伸启示
+- **Formula-Prior Inverse Problem Design + Programmatic Exact Truth**: Instantiating parameters and computing 8-decimal high-precision ground truth via a deterministic code engine (Groovy/Python/SymPy), restricting the LLM strictly to "narrative wrapping + tabularization + distractor injection" backed by post-hoc regex hard checks, is a gold-standard recipe for contamination-resistant, zero-arithmetic-error computational benchmarks.
+- **DAG Compositional Difficulty Ramping + Unit/Modality Perturbations**: Recursively composing atomic items via tree DAGs (N1 → N4) with capped base-item reuse—layered with 50% Markdown table injection, 50% unit-scale shifts (`元` → `万元`), and irrelevant domain distractors—cheaply dials up discriminative power and breaks single-step arithmetic saturation.
 
-- **动态无污染题目再生器**：公式库 + 参数随机化 + DAG 组合本质上是“参数化基准生成器（Parametric Benchmark Generator）”，支持在 Auto-Research 迭代中针对模型暴露的薄弱子公式或变量方向（如反向求解、多步链式传递）按需再生无污染新题。
+### Broader Implications for Closed Loops & Evolution
 
-## 4. 原始资料与溯源
+- **Dynamic Contamination-Free Problem Regenerator**: Combining a formula library, parameter randomization, and DAG composition forms a *Parametric Benchmark Generator* capable of regenerating fresh, uncontaminated items on demand during Auto-Research loops—specifically targeting weak sub-formulas or variable directions (e.g., inverse solving, multi-step chaining) exposed by model failures.
 
-- 原始收集表：[01-财务-Benchmark.md](../../Material-Collection/01-财务-Benchmark.md)（序号 2）
-- 代码与公式资源（一手源码审计）：https://github.com/ant-research/FinMathBench
-- 论文（AAAI-26，DOI 元数据及公开摘要核验）：https://doi.org/10.1609/aaai.v40i37.40358
+## 4. Primary Sources & Provenance
+
+- Original collection entry: [01-finance-benchmark.md](../../Material-Collection/01-finance-benchmark.md) (Entry 2)
+- Code & formula assets (primary source-code audit): https://github.com/ant-research/FinMathBench
+- Paper (AAAI-26, verified via DOI metadata and public abstract): https://doi.org/10.1609/aaai.v40i37.40358

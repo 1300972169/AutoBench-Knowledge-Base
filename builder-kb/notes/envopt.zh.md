@@ -1,0 +1,111 @@
+---
+title: 'EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training'
+short_name: EnvOpt
+year: 2026
+authors: Microsoft Research Asia & Fudan University (Zisu Huang, Zicong Zhang, Jingwen Xu, Rui Wang, Yifan Yang, Xiaoqing Zheng, Chong Luo et al., AgentOpt Series)
+tags:
+- 自动造题闭环
+- 沙箱与 Runtime
+- 行为探针与筛选
+category: 21-data-synthesis
+one_liner: 用 World→Scene→Task 单一真值源与行为探针闭环造境，将有效任务率从 21.4% 提至 58.5%。
+links:
+  paper: https://arxiv.org/abs/2611.41901
+  code: https://github.com/microsoft/EnvOpt
+  blog: https://microsoft.github.io/EnvOpt/
+  social: https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40
+---
+
+# EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training
+
+[English](./envopt.md) | **中文**
+
+> **论文总览**：微软 AgentOpt 系列的代表性环境优化工作。EnvOpt 证明即便是强编码 Agent（Codex + GPT-6 Astra）在无结构化闭环下也会因**分析不全**、**实现失真**与**反馈断链**导致多轮数据进化停滞或退化；通过 **Traceable Behavioral Map (TBM)** + **Iterative Environment Construction (IEC)**（含 `World → Scene → Task` 单一真值源、状态优先 Checker、`validation_cases` 白盒正负契约、8-rollout 行为探针与双向路由独立审查）+ **Target-Conditioned Context Refinement (TCR)**，实现可持续的数据驱动环境迭代。
+
+## 1. 论文 / 工作总览
+
+### 1.1 数据中心 RSI 闭环的形式化
+将面向工具调用 Agent 的可执行环境建模为部分可观测交互过程 $e = (\mathcal{S}, \mathcal{A}, \mathcal{T}, \mathcal{O})$（结构化状态空间、可执行工具动作、状态转移、观测函数）。在第 $t$ 轮迭代中：
+1. **数据构造**：$D_t = \operatorname{DataAgent}(C_t) = \{(e_j, x_j, v_j)\}_{j=1}^{n_t}$，从空环境库起步，每轮目标构造 $n_t = 96$ 条任务实例（10 轮共 960 条），每条包含可执行环境 $e_j$、任务初始条件与目标 $x_j$ 及验证器 $v_j$。
+2. **在线训练与评测**：$(\pi_{t+1}, F_t) = \operatorname{TrainEval}(\pi_t, D_t)$，由固定外部服务执行在线 GRPO（`rollout_batch_size=8`, `n_samples_per_prompt=8`, `lr=3e-6`, `kl_loss_coef=0.005`）并评测公开验证集，权重与优化器状态跨轮连续继承。
+3. **研究上下文更新**：$C_{t+1} = \operatorname{UpdateContext}(C_t, D_t, F_t)$。
+
+### 1.2 诊断朴素强 Agent（Codex-Vanilla, GPT-6 Astra）的三大断点
+1. **模型行为理解不全（Incomplete Analysis）**：在 3 个基准共 1,860 条初始轨迹（620 题 × 3 repeats：1,200 BFCL + 417 $\tau^2$-Bench + 243 AppWorld）上，由异族裁判 Gemini 3.8 Flash 盲测，Codex-Vanilla 仅覆盖 **78.1%** 的任务模式与 **58.8%** 的失败机制（常漏掉“授权-删除-重试”等恢复依赖或把“未调完成工具的纯文本回答”误归为 `turn_limit`）。
+2. **可执行实现失真（Unfaithful Realization）**：能跑通不等于忠实于训练目标。实证归纳出三类高频缺陷：
+   - *缺失任务机制*（如用户回调在首轮即泄露本应由 Agent 追问才能获取的私有取件时间，绕过信息澄清目标）；
+   - *错误交互逻辑*（如不可逆错误发帖后，脚本用户因未匹配到固定拒绝词而无限催促重试，破坏终止契约）；
+   - *验证器失准*（如仅检查最终状态而忽略交互轨迹，导致先撒谎声称已投递、后补投递的 rollout 拿满分；或预置状态让 0 工具调用直接拿到 0.2 分）。
+3. **跨轮反馈断链（Disconnected Feedback）**：无法关联“生成的任务 ↔ RL 组内奖励动态 ↔ 验证集变化”。在音频投递任务奖励已 100% 饱和后仍沿用相同难度与目录规模采样；跨轮统计中 Codex-Vanilla 生成任务仅有 **21.4%** 保留 GRPO 组内奖励方差（$\tau^2$-Bench 与 BFCL-v4 后期接近 0%）。
+
+### 1.3 EnvOpt 三大核心模块
+- **TBM（Traceable Behavioral Map）**：分离持久化原始证据层与紧凑阅读视图。先逐轨迹执行 `ExtractReview` 提取锚定源轨迹的机制记录 $\mathcal{M}_t$，经有界层次归并 `FactorMerge`（单次 fan-in $\le 10$、字符预算 120k、中间摘要 $\le 2,500$ 词）生成草稿 $R_t^{\text{draft}}$，再随机抽检 **10%** 机制记录（每批 24 条）做 `Repair` + 增量式 `Supplement` ($\oplus$，不重写已有正确内容），输出固定 4 字段（`domain`, `environment`, `task behavior`, `failure behavior`）并保留原始 `trajectory_id` 只读查询接口（`inspect_context.py`）。
+- **IEC（Iterative Environment Construction）**：Planner 输出结构化环境规格（6 契约字段：`objective`, `state`, `tools`, `interaction`, `verification`, `variations` + 2–6 个正/负样例）→ 持久化 **Env Builder** 子 Agent 编码实现并执行本地白盒契约检查 → 当前策略模型执行 **8-rollout 行为探针** → 独立 **Reviewer**（最多 3 轮）做多维验收与双向路由修复。
+- **TCR（Target-Conditioned Context Refinement）**：围绕显式训练目标建立版本感知的证据链：$\text{Training target (expected capability)} \leftrightarrow \text{Actual training (RL dynamics)} \leftrightarrow \text{Target evaluation (related performance)}$，严格区分 *planned*、*accepted* 与 *actually trained* 数据，每轮执行“预期 vs 实测”对照并压缩维护 `experience.md`（~800 词有条件经验，删除过时内容）。
+
+### 关键实验发现
+
+实验在三个多轮工具调用基准的**隐藏私有测试集**（每点 3 次评估均值）上进行：$\tau^2$-Bench（Val 139 / Test 139，airline/retail/telecom）、BFCL-v4 Multi-Turn（Val 400 / Test 400，Base/Long Context/Missing Function/Missing Parameter）、AppWorld（Val 81 / Test 168 test-normal）。主 Agent 为 Codex + GPT-6 Astra，辅助分析/Builder/Reviewer 为 GPT-5.5（4×A100 GPU）。
+
+#### 主实验结果（Private Test Split，Table 1）
+
+| 目标模型 | 方法 | 预算 | $\tau^2$-Bench | BFCL-v4 | AppWorld | 三基准均值 (Δ vs None) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Qwen3-4B-Instruct-2507** | None (未训练) | — | 31.89 | 25.42 | 8.93 | 22.08 |
+| | Codex-Vanilla | 960 (10轮) | 21.58 (−10.31) | 25.75 (+0.33) | 13.69 (+4.76) | 20.34 (−1.74) |
+| | Fixed-Env | 1,000 (静态) | 27.58 (−4.32) | 33.17 (+7.75) | 5.56 (−3.37) | 22.10 (+0.02) |
+| | AWM (3K) | 3,000 (静态) | 28.54 (−3.35) | 21.67 (−3.75) | 7.54 (−1.39) | 19.25 (−2.83) |
+| | EnvScaler (3K) | 3,000 (静态) | 36.69 (+4.80) | 23.92 (−1.50) | 4.76 (−4.17) | 21.79 (−0.29) |
+| | **EnvOpt** | **960 (10轮)** | **50.60 (+18.71)** | **42.08 (+16.67)** | **22.22 (+13.29)** | **38.30 (+16.22)** |
+| **Qwen3-8B (Reasoning)** | None | — | 28.54 | 39.50 | 17.86 | 28.63 |
+| | Codex-Vanilla | 960 | 14.39 (−14.15) | 43.67 (+4.17) | 6.75 (−11.11) | 21.60 (−7.03) |
+| | Fixed-Env | 1,000 | 31.41 (+2.87) | 42.58 (+3.08) | 22.62 (+4.76) | 32.20 (+3.57) |
+| | AWM (3K) / EnvScaler (3K) | 3,000 | 28.78 / 26.38 | 45.00 / 40.42 | 10.12 / 17.66 | 27.97 / 28.15 |
+| | **EnvOpt** | **960** | **37.41 (+8.87)** | **46.67 (+7.17)** | **24.01 (+6.15)** | **36.03 (+7.40)** |
+| **Qwen3-30B-A3B-Instruct** | None | — | 32.85 | 38.08 | 25.60 | 32.18 |
+| | Codex-Vanilla | 960 | 26.86 (−6.00) | 40.00 (+1.92) | 26.19 (+0.60) | 31.02 (−1.16) |
+| | Fixed-Env | 1,000 | 30.46 (−2.39) | 39.08 (+1.00) | **34.52 (+8.92)** | 34.69 (+2.51) |
+| | AWM (3K) / EnvScaler (3K) | 3,000 | 19.66 / 34.05 | 33.92 / 36.33 | 12.70 / 27.78 | 22.09 / 32.72 |
+| | **EnvOpt** | **960** | **40.53 (+7.67)** | **43.75 (+5.67)** | 31.35 (+5.75) | **38.54 (+6.36)** |
+
+#### 关键诊断与消融指标
+- **有效可学习任务率跃升（Learnable Task Rate，Fig. 4b）**：存在 GRPO 组内奖励方差的任务占比从 Codex-Vanilla 的 **21.4%** 提升至 EnvOpt 的 **58.5%**（**+37.1 pp，2.7×**）。
+- **行为分析覆盖率与压缩率（Fig. 4a）**：尽管 TBM 仅用较弱的 GPT-5.5，其任务模式覆盖率与失败机制覆盖率分别比 GPT-6 Astra 的 Codex-Vanilla 高出 **+18.4 pp** 与 **+23.2 pp**（BFCL-v4 上最高达 +26.6 pp / +31.9 pp），且报告篇幅反而短 **12%–29%**。
+- **单模块消融（Qwen3-4B，Fig. 5）**：`TBM-only`、`TCR-only`、`IEC-only` 单独启用均优于 Codex-Vanilla（$\tau^2$-Bench 上 TCR 最强，BFCL/AppWorld 上 TBM 最强），完整 EnvOpt 在全部 3 个基准上超出最强单模块 **+1.98 ~ +6.00 pp**，验证三模块互补性。
+- **跨基准联合优化与 OOD 迁移（Fig. 6）**：用单一共享环境池联合优化 3 个基准时，EnvOpt 在 4B/8B 上三基准全正增益（均值 **+7.56 pp** / **+6.58 pp**；Codex-Vanilla 在 4B 上有两项低于未训练基线，8B 均值仅 +3.17 pp），且零反馈迁移至未见 OOD 基准 **ACEBench**（+0.56 pp / +4.17 pp）和 **API-Bank**（+5.87 pp / +1.13 pp）。
+- **自适应演进显著击败 3 倍静态规模**：即便 AWM/EnvScaler 使用 ~3 倍任务数（3K vs 960），在所有尺寸上均值几乎无增益甚至下降，证明“一次性静态造海量环境”无法替代随策略能力同步演化的动态环境优化。
+
+### 局限与边界
+
+- **领域局限**：当前验证集中于具备确定性可执行后端与程序化核验的工具调用类任务，尚未系统扩展到长文档写作、科研设计、创意多模态等开放域交付物。
+- **依赖公开验证集反馈**：外环优化依赖 `public dev split` 提供持续的轨迹诊断与评测信号；当目标场景缺乏客观可测的 Dev 集时，需结合人类偏好反馈（微软已在同系列姊妹篇 `EvalOpt` 中探索）。
+- **长程演进与构造效率**：当前为 10 轮 960 任务规模；30B 模型在 AppWorld 上略低于 Fixed-Env（31.35 vs 34.52），说明强模型在极复杂场景下的动态难度校准与构造吞吐仍有优化空间。
+
+## 2. 任务、环境与数据构造机制
+
+1. **`World → Scene → Task` 单一真值源派生（Single Source of Truth）**（`evolution/GUIDE.md`）：
+   - **World** 封装可重置状态 + 工具 + 角色归属 + 公共业务规则；**Scene** 适配状态/工具封装/角色边界/交互策略（所有调用走最终 `scene.execute`）；**Task** 由同一 Scene 采样生成。
+   - 严格顺序：**先 `setup` 构造具体环境（记录 `state_fingerprint` 校验确定性重置与交错隔离），再 `make_task` 从真实实体中选定可行目标并一次性定义在 `data` 中，由此同步派生公开请求（`request`）、合法用户意图（`user_facts`/`user_rules`）与验证标准（`check`）**——严禁独立编造三套互不同步的描述！
+   - 信息隔离原则：环境拥有事实与副作用，用户模拟器仅持有显式筛选的 `user_facts`（绝不默认暴露全量状态或隐藏答案），用户侧私有工具回执在未公开汇报前对 Agent 不可见。
+
+2. **行为探针（Behavior Probe）与可学习区筛选（`control/behavior_probe.py`）**：
+   - 在进入 RL 训练前，对每个候选环境的指定代表性任务运行 **8 条当前策略模型探针轨迹**（`behavior_probe_v1`）。
+   - `learning_signal_feedback` 硬规则：若 8 条全触发截断（`CUTOFFS`）→ 禁止入选，必须调小目标保真负载或修复交互契约；若 8 条奖励完全一致（`len(set(rewards)) < 2`）→ 环境合法但本轮不采样训练，交由 Planner 调整难度/参数而非削弱验证器、加语言分或盲目重采样撞运气。
+   - **严禁数据污染与伪多样性**：白盒 Fixture、探针轨迹与历史语料绝不复用为训练 rollout；明确检查 `task_diversity`，仅改随机名/ID 而不改变状态/目标结构的样本不算有效多样性。
+
+3. **双向纠偏路由（Two-Way Repair Routing）与安全沙盒隔离**：
+   - Reviewer 发现阻断问题后必须二选一路由：`route=env_builder`（规格合理但代码/状态/终止/验证器有误，返回同一持久 Builder 修复并整包重审）或 `route=planner`（规格矛盾、核心机制缺失或无训练信号，回退 Planner 修改契约或替换任务族）；**Builder 与 Planner 均无权豁免未通过的独立验收**。
+   - 基础设施隔离：Agent 运行于 Docker + seccomp 容器内，所有模型请求经本地转发代理 `127.0.0.1:8812` 中转，API Key 永不挂载进容器；禁止访问外部 benchmark 源码/隐藏测试集。
+
+## 3. 对建造数据集（Builder）的可借鉴经验
+
+1. **单一真值源 + 行为探针 + 双向路由**：造题流程可以直接采用 `World → Scene → Task` 单一真值源派生，搭配白盒正负例契约测试、多基线行为探针和独立 Reviewer 双向路由（区分“改环境实现”与“改任务规格”），避免产出能跑但测偏、或全对/全错无区分度的题目。
+2. **有界经验总结防上下文膨胀**：TBM 将持久化原始轨迹证据与紧凑阅读视图分离（并抽检 10% 做增量补漏），TCR 则用“预期 vs 实测”版本对齐来重写有界经验文档、删掉过时结论——这对长期维护造题经验库非常有参考价值。
+3. **动态演化优于一次性铺量**：用 960 个随策略同步演化的任务在三个基准上显著超过 3,000 个静态合成任务，说明造题时先跑小批探针、按真实短板迭代，比一次性生成海量静态题有效得多。
+
+## 4. 原始资料与溯源
+
+- **原始收录位置**：[`Material-Collection/21-data-synthesis.md`](../../Material-Collection/21-data-synthesis.md)（序号 5）
+- **所属系列**：Microsoft Research **AgentOpt** 系列（同系列姊妹篇包括 `EvalOpt` [arXiv:2612.02431]、`SkillLens`、`SkillOpt`、`Resource2Skill`、`Freehand`）
+- **核心链接**：[arXiv 2611.41901](https://arxiv.org/abs/2611.41901)（2026-11-30） · [GitHub `microsoft/EnvOpt`](https://github.com/microsoft/EnvOpt)（MIT License） · [项目主页](https://microsoft.github.io/EnvOpt/) · [Hugging Face Paper](https://huggingface.co/papers/2611.41901)
+- **查阅范围**：已直接精读 arXiv `2611.41901v1` 全文（含正文与 Appendix A–D）及 `microsoft/EnvOpt` 仓库源码与核心规范文档（`README.md`、`evolution/GUIDE.md`、`world_agent_guide.md`、`world_review_guide.md`、`world_reviewer_guide.md`、`generation_guide.md`、`solvability_guide.md`、`planner_guide.md`、`finding_verification_guide.md`、`generation/contracts.py`、`control/behavior_probe.py`）。

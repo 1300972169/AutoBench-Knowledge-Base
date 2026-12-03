@@ -1,19 +1,22 @@
-# 贡献指南（Contributing）
+# Contributing
 
-欢迎为 **AutoBench Knowledge Base** 贡献内容。无论是补充原始文献链接、撰写阅读笔记、记录实验经验，还是修正错误与改进文档，所有改动均通过 **Pull Request（PR）** 合并到 `main` 分支。
+**English** | [中文](./CONTRIBUTING.zh.md)
 
-## 贡献方式
+Contributions to **AutoBench Knowledge Base** are welcome. Whether you are adding raw material links, writing reading notes, logging hands-on experiment experiences, or fixing broken links and typos, all changes are merged into `main` via **Pull Request (PR)**.
 
-- **补充原始材料**：在 [`Material-Collection/`](./Material-Collection/README.md) 中添加论文、Benchmark、仓库、博客或社媒链接（具体格式见该目录 README）。
-- **补充阅读笔记**：根据材料对造题或评测的参考价值，在 [`builder-kb/notes/`](./builder-kb/notes/README.md) 和/或 [`judge-kb/notes/`](./judge-kb/notes/README.md) 新增对应视角的阅读笔记（包含论文总览、相关机制与可借鉴经验）。
-- **补充实验经验**：每次完成 Benchmark 构建或评测流程后，参考对应目录的 `experiences/TEMPLATE.md`，按 `<benchmark>_YYYY-MM-DD_<uid4>.md`（如 `infra-bench_2026-12-10_a3f9.md`）新增一篇实验经验总结。
-- **问题反馈与改进**：通过 Issue 提出错漏、断链或改进建议，或直接提 PR 修正。
+## Ways to Contribute
 
-## 提交 Pull Request
+- **Add raw sources**: add papers, benchmarks, repositories, blogs, or social posts to [`Material-Collection/`](./Material-Collection/README.md) (see its README for table conventions).
+- **Add reading notes**: add perspective-tailored English notes to [`builder-kb/notes/`](./builder-kb/notes/README.md) and/or [`judge-kb/notes/`](./judge-kb/notes/README.md) covering the overview, core mechanisms, and actionable takeaways.
+- **Add experience logs**: after finishing a benchmark construction or evaluation run, follow `experiences/TEMPLATE.md` and create `<benchmark>_YYYY-MM-DD_<uid4>.md` (e.g., `infra-bench_2026-12-10_a3f9.md`).
+- **Chinese companions (optional)**: English `.md` is the required primary file for every note and experience; you may also include a matching `<name>.zh.md` Chinese copy in the same directory. When omitted, Chinese index pages automatically fall back to the English version with an `[EN]` badge.
+- **Report issues & fixes**: open an Issue for factual errors, dead links, or suggestions, or submit a PR directly.
 
-1. **Fork 仓库**：访问 [Prism-Shadow/AutoBench-Knowledge-Base](https://github.com/Prism-Shadow/AutoBench-Knowledge-Base)，点击右上角 [Fork](https://github.com/Prism-Shadow/AutoBench-Knowledge-Base/fork) 将仓库复制到自己的 GitHub 账号下。
+## Submitting a Pull Request
 
-2. **克隆到本地并关联上游仓库**：
+1. **Fork the repository**: visit [Prism-Shadow/AutoBench-Knowledge-Base](https://github.com/Prism-Shadow/AutoBench-Knowledge-Base) and click [Fork](https://github.com/Prism-Shadow/AutoBench-Knowledge-Base/fork).
+
+2. **Clone locally and add the upstream remote**:
 
 ```bash
 git clone https://github.com/<your-username>/AutoBench-Knowledge-Base.git
@@ -21,34 +24,34 @@ cd AutoBench-Knowledge-Base
 git remote add upstream https://github.com/Prism-Shadow/AutoBench-Knowledge-Base.git
 ```
 
-> 若具备本仓库的直接写入权限，也可直接克隆主仓库并在新分支修改，跳过 Fork 步骤。
+> Contributors with direct write access may clone the main repository and create a feature branch directly.
 
-3. **创建新分支**：
+3. **Create a feature branch**:
 
 ```bash
 git checkout -b feat/your-topic
 ```
 
-4. **修改内容并同步上游最新代码**：
+4. **Make your edits and sync with upstream `main`**:
 
-编辑完成后，先拉取上游最新 `main` 并变基，避免并行 PR 在自动生成索引上产生冲突：
+Rebase onto the latest `upstream/main` before rebuilding indexes to avoid merge conflicts in auto-generated files:
 
 ```bash
 git fetch upstream
 git rebase upstream/main
 ```
 
-5. **刷新索引、检查格式并提交**：
+5. **Rebuild indexes, run lint, and commit**:
 
-在仓库根目录运行脚本更新 `builder-kb/` 与 `judge-kb/` 下的 `README.md` / `RANKING.md` 并执行检查（需要 Python 3 与 `pyyaml`）：
+Run both scripts from the repository root to update the EN & ZH `README` / `RANKING` files under `builder-kb/` and `judge-kb/` and verify all checks pass (requires Python 3 and `pyyaml`):
 
 ```bash
 python3 scripts/build_index.py
 python3 scripts/lint_kb.py
 git status
-git add <本次修改与更新的文件>
-git commit -m "简明描述本次更新内容"
+git add <modified-and-generated-files>
+git commit -m "Brief description of your changes"
 git push -u origin feat/your-topic
 ```
 
-6. **发起 Pull Request**：打开 [Prism-Shadow/AutoBench-Knowledge-Base/pulls](https://github.com/Prism-Shadow/AutoBench-Knowledge-Base/pulls)，从你的分支 `feat/your-topic` 向主仓库 `main` 分支创建 Pull Request，简要说明本次新增或修改的内容即可。
+6. **Open a Pull Request**: go to [Prism-Shadow/AutoBench-Knowledge-Base/pulls](https://github.com/Prism-Shadow/AutoBench-Knowledge-Base/pulls) and open a PR from `feat/your-topic` into `main` with a concise summary of your update.

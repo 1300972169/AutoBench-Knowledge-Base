@@ -1,37 +1,39 @@
 ---
-title: 初期文献调研总结（Builder 视角）
+title: Initial Literature Survey (Builder Perspective)
 date: '2026-12-03'
 ---
 
-# 初期文献调研总结（Builder 视角，2026-12-03）
+# Initial Literature Survey (Builder Perspective, 2026-12-03)
 
-整理自初期首批 Builder 相关论文与开源项目，按标签查阅完整笔记见 [Builder KB 索引](../README.md)。
+**English** | [中文](./kb-bootstrap_2026-12-03_7f3a.zh.md)
 
-## 1. 实证中最反复出现的有效机制
+Synthesized from the initial batch of Builder-related papers and open-source projects; browse all notes by tag in the [Builder KB Index](../README.md).
 
-- **单一真值源同步派生**：[EnvOpt](../notes/envopt.md) 从同一个 `World → Scene → Task` 真值对象同步派生用户请求、用户事实与状态优先 Checker，配合白盒契约测与行为探针，将可学习任务率从 21.4% 提至 58.5%（2.7×）；[MediaStormBench-CameraLog](../notes/mediastormbench-cameralog.md) 用一套厂商公式代码库同时派生正负例与解析基线。
-- **挂载真实语料与结构化造题流程**：[AutoBenchmark (Meta RAM)](../notes/autobenchmark-meta-ram.md) 证明无约束自主造题迅速饱和（Opus-5 98.0），挂载细粒度 Spec + 只读 Grounding 语料后得分立降 28–46.5 分；[BenchHarness](../notes/benchharness.md) 显示结构化执行状态机将终审通过率从 18.8% 拉升至 76.7%。
-- **隔离容器与冻结快照**：高口碑基准普遍采用 Harbor/Docker 断网沙箱与日期冻结快照（[CoworkEnv](../notes/coworkenv.md)、[BrowseComp-Plus](../notes/browsecomp-plus.md)、[BankerToolBench](../notes/bankertoolbench.md)）；[FreshStack](../notes/freshstack.md) 用固定 GitHub 快照 + 多检索器 Oracle 池化把整套造题成本压到约 270 美元。
-- **程序化真值与连续/稀疏指标破饱和**：[FinMathBench](../notes/finmathbench.md) 用 148 条可执行公式 + 反向变量遮蔽保证答案零误差；[SOL-ExecBench](../notes/sol-execbench.md) 用硬件光速上界 `SOL Score`（$r=0.981$）替代失真的相对加速比（$r=0.10$）；[metabench](../notes/metabench.md) 用 IRT 稀疏选点以 <3% 题量达成 0.582% 总榜 RMSE。
+## 1. Recurring Empirically Validated Mechanisms
 
-## 2. 各领域代表性造题路线速览
+- **Single-Source-of-Truth Co-Derivation**: [EnvOpt](../notes/envopt.md) co-derives user requests, user facts, and state-first checkers from a single `World → Scene → Task` ground-truth object—paired with white-box contract tests and behavioral probes—lifting the learnable task rate from 21.4% to 58.5% (2.7×); [MediaStormBench-CameraLog](../notes/mediastormbench-cameralog.md) co-derives positive/negative examples and an analytical baseline from one vendor-formula codebase.
+- **Real Grounding Corpora and Structured Synthesis Workflows**: [AutoBenchmark (Meta RAM)](../notes/autobenchmark-meta-ram.md) demonstrates that unconstrained autonomous benchmark generation rapidly saturates (Opus-5 reaches 98.0), whereas attaching fine-grained specifications plus read-only grounding corpora immediately drops scores by 28–46.5 points; [BenchHarness](../notes/benchharness.md) shows that a structured execution state machine lifts final-review pass rates from 18.8% to 76.7%.
+- **Isolated Containers and Frozen Snapshots**: High-credibility benchmarks consistently rely on network-isolated Harbor/Docker sandboxes and date-frozen snapshots ([CoworkEnv](../notes/coworkenv.md), [BrowseComp-Plus](../notes/browsecomp-plus.md), [BankerToolBench](../notes/bankertoolbench.md)); [FreshStack](../notes/freshstack.md) combines pinned GitHub snapshots with multi-retriever oracle pooling to keep total construction cost around \$270.
+- **Programmatic Ground Truth and Continuous/Sparse Anti-Saturation Metrics**: [FinMathBench](../notes/finmathbench.md) pairs 148 executable formulas with reverse variable masking to guarantee zero-error answers; [SOL-ExecBench](../notes/sol-execbench.md) replaces distorted relative speedups ($r=0.10$) with a hardware speed-of-light upper-bound `SOL Score` ($r=0.981$); [metabench](../notes/metabench.md) applies IRT sparse item selection to achieve 0.582% overall leaderboard RMSE with <3% of the original items.
 
-| 领域 | 代表工作（直达 Builder 笔记） | 造题亮点 |
+## 2. Representative Construction Approaches by Domain
+
+| Domain | Representative Works (Builder Notes) | Construction Highlights |
 | :--- | :--- | :--- |
-| **Infra / 性能** | [SOL-ExecBench](../notes/sol-execbench.md)、[RSIBench-Infra](../notes/rsibench-infra.md)、[FlashInfer-Bench](../notes/flashinfer-bench.md)、[KernelBench](../notes/kernelbench.md) | 11 维分层子图抽取、对抗 Agent 探针排雷、生产 Trace 四元组、OCI 镜像与多机任务 |
-| **Cowork / Office** | [EvoCowork](../notes/evocowork.md)、[FrontierCowork](../notes/frontiercowork.md)、[OmegaUse-OfficeVal](../notes/omegause-officeval.md)、[CoworkEnv](../notes/coworkenv.md) | Harbor 12 服务/四模态交付物容器、1,715→100 专家漏斗、生成器-判别器隔离 |
-| **财务金融** | [BankerToolBench](../notes/bankertoolbench.md)、[FinMathBench](../notes/finmathbench.md)、[BizFinBench.v2](../notes/bizfinbench-v2.md) | 502 人心理测量学蓝图、离线冻结 MCP、可执行公式 DAG 反向遮蔽、真实股市模拟盘 |
-| **代码工程** | [SpecEngineeringBench](../notes/specengineeringbench.md)、[SWE-Gym](../notes/swe-gym.md)、[Terminal-Bench 指南](../notes/terminal-bench-trajectory-guide.md) | 去 Issue 给中性 PRD、531 多共存缺陷、本机翻车日志切片、Per-Instance Capping |
-| **知识检索 / RAG** | [BrowseComp-Plus](../notes/browsecomp-plus.md)、[WideSearch](../notes/widesearch.md)、[FreshStack](../notes/freshstack.md)、[ViDoRe V3](../notes/vidore-v3.md)、[DeepSearchQA](../notes/deepsearchqa.md) | 固定人工核验语料、盲上下文去抽取偏置、宽表查全、低成本 GitHub 快照池化 |
+| **Infra / Performance** | [SOL-ExecBench](../notes/sol-execbench.md), [RSIBench-Infra](../notes/rsibench-infra.md), [FlashInfer-Bench](../notes/flashinfer-bench.md), [KernelBench](../notes/kernelbench.md) | 11-dimensional stratified subgraph extraction, adversarial agent spec-loophole probing, production trace quadruples, OCI image submissions, and multi-node tasks |
+| **Cowork / Office** | [EvoCowork](../notes/evocowork.md), [FrontierCowork](../notes/frontiercowork.md), [OmegaUse-OfficeVal](../notes/omegause-officeval.md), [CoworkEnv](../notes/coworkenv.md) | 12-service / four-modality deliverable Harbor containers, 1,715→100 expert filtering funnel, generator-discriminator isolation |
+| **Finance** | [BankerToolBench](../notes/bankertoolbench.md), [FinMathBench](../notes/finmathbench.md), [BizFinBench.v2](../notes/bizfinbench-v2.md) | 502-practitioner psychometric blueprint, offline frozen MCP services, executable formula DAG reverse masking, live stock-market simulator |
+| **Software Engineering** | [SpecEngineeringBench](../notes/specengineeringbench.md), [SWE-Gym](../notes/swe-gym.md), [Terminal-Bench Trajectory Guide](../notes/terminal-bench-trajectory-guide.md) | Issue-stripped neutral PRDs, 531 coexisting defects, local failure-log slicing, per-instance capping |
+| **Knowledge Retrieval / RAG** | [BrowseComp-Plus](../notes/browsecomp-plus.md), [WideSearch](../notes/widesearch.md), [FreshStack](../notes/freshstack.md), [ViDoRe V3](../notes/vidore-v3.md), [DeepSearchQA](../notes/deepsearchqa.md) | Fixed human-verified corpora, blind-context query authoring to eliminate extractive bias, broad-table completeness recall, low-cost GitHub snapshot pooling |
 
-## 3. 最值得警惕的失效案例
+## 3. High-Risk Failure Modes to Watch Out For
 
-- **闭卷直答与事后线索泄漏**：[BrowseComp-Plus](../notes/browsecomp-plus.md)、[WideSearch](../notes/widesearch.md)、[ViDoRe V3](../notes/vidore-v3.md) 均需用闭卷面板淘汰纯记忆题；轨迹切题严禁泄露修复思路。
-- **域内过拟合与盲改代码崩溃**：[EvoCowork](../notes/evocowork.md) 中自动进化在域内提分但跨文件迁移归零/负迁移，AHE 盲改代码崩溃 31/120 次；[AutoAutoResearch](../notes/autoautoresearch.md) 警示继承配方混淆可解释 97.79%–100% 表面增益，需做好基线对照与 Held-Out 验证。
-- **环境缺陷与规划缺陷混淆**：[EnvOpt](../notes/envopt.md) 提醒需区分工具/状态 Bug（修环境）与题干歧义（修规划）。
+- **Closed-Book Memorization and Post-Hoc Hint Leakage**: [BrowseComp-Plus](../notes/browsecomp-plus.md), [WideSearch](../notes/widesearch.md), and [ViDoRe V3](../notes/vidore-v3.md) all require closed-book panels to filter out pure memorization items; trajectory-sliced tasks must strictly avoid leaking fix clues.
+- **In-Domain Overfitting and Blind Code-Edit Crashes**: In [EvoCowork](../notes/evocowork.md), automated evolution improves in-domain scores but yields zero or negative transfer on cross-file tasks, while AHE's blind code edits crash 31/120 runs; [AutoAutoResearch](../notes/autoautoresearch.md) warns that inherited-recipe confounding can explain 97.79%–100% of apparent gains, underscoring the need for controlled baselines and held-out validation.
+- **Conflating Environment Defects with Planning Defects**: [EnvOpt](../notes/envopt.md) highlights the need to separate tool/state bugs (fix the environment) from prompt ambiguity (fix planning).
 
-## 4. 后续实验待探索问题
+## 4. Open Questions for Future Experiments
 
-1. **成本与区分度的平衡点**：结合真实 Grounding 语料与多基线行为探针，最低多少构建成本即可达到稳定的高区分度？
-2. **跨任务泛化**：造题经验记录到 `builder-kb/experiences/` 后，哪些做法在跨领域迁移时依然有效、哪些只对单域生效？
-3. **后续记录重点**：每次造完新 Benchmark 后，重点记录**候选到入库的真实留存率、有效合成策略、废题根因与踩坑教训**。
+1. **Cost–Discrimination Trade-Off**: When combining real grounding corpora with multi-baseline behavioral probing, what is the minimum construction budget needed to reach stable, high model discrimination?
+2. **Cross-Task Generalization**: Once construction lessons are logged in `builder-kb/experiences/`, which practices remain effective across domains and which only hold within a single domain?
+3. **Logging Priorities Going Forward**: After building each new benchmark, prioritize recording **candidate-to-accepted retention rates, effective synthesis strategies, root causes of rejected tasks, and operational pitfalls**.

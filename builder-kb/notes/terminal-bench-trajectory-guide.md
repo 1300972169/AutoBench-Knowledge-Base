@@ -1,65 +1,67 @@
 ---
-title: 大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目
-short_name: 大bench时代生存指南 (JamesZhu1102)
+title: "Survival Guide for the Big-Bench Era: Turning Agent Trajectories into Terminal-Bench-Grade Tasks"
+short_name: Terminal-Bench Trajectory Guide (JamesZhu1102)
 year: 2026
-authors: James Zhu (@JamesZhu1102, Benchmarks' Last Exam 创始人 / 前 Kimi)
+authors: "James Zhu (@JamesZhu1102, Founder of Benchmarks' Last Exam / ex-Kimi)"
 tags:
-- 真实轨迹挖矿
-- 任务设计
-category: 19-Auto-Benchmark-相关工作
-one_liner: 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
+- Real-Trajectory Mining
+- Task Design
+category: 19-auto-benchmark
+one_liner: Practical Find-Cut-Setup-Run guide for mining terminal tasks from local agent failure logs (original X post login-walled; secondary synthesis).
 links:
   social: https://x.com/JamesZhu1102/status/2126350662892138733
 ---
 
-# 大bench时代生存指南：如何从 Agent 使用轨迹造出 Terminal-Bench 级别题目
+# Survival Guide for the Big-Bench Era: Turning Agent Trajectories into Terminal-Bench-Grade Tasks
 
-> **工作总览**：Benchmarks' Last Exam 创始人 James Zhu（`@JamesZhu1102`）于 2026 年 11 月底发布的终端基准造题实战指南，核心反驳脱离一线痛点、盲目拼题量的“大而全排行榜”思维，主张**自下而上（Bottom-up）从本机 Coding Agent 的真实翻车返工轨迹中收割高价值单题**。文章提出「**找 → 切 → 造 → 跑**」四步造题闭环：从 Claude Code、Codex 等本地 `.jsonl` 会话日志筛选真实能力缺口（Gap），从犯错前一刻切出最小自洽工作区，还原为不可变 Docker 沙箱且绝不倒灌人类事后提示，最后在干净会话中跨模型复跑验证难度与可复现性。
+**English** | [中文](./terminal-bench-trajectory-guide.zh.md)
+
+> **Overview**: Published in late November 2026 by James Zhu (`@JamesZhu1102`, founder of Benchmarks' Last Exam), this practical terminal-benchmark engineering guide pushes back against bloated "mega-leaderboard" benchmarks disconnected from frontline pain points, advocating a **bottom-up approach that harvests high-value individual tasks directly from real local coding-agent failure and rework trajectories**. The guide lays out a four-step **"Find → Cut → Setup → Run"** loop: mine genuine capability gaps from local `.jsonl` session logs of Claude Code, Codex, and similar tools; slice a minimal self-contained workspace from the exact moment preceding the mistake; freeze it into an immutable Docker sandbox without leaking human hindsight hints; and re-run across multiple models in clean sessions to calibrate difficulty and reproducibility.
 >
-> **访问与证据说明**：原帖托管于 X（Twitter）登录墙后，未能直接抓取原始正文与完整示例；本文要点经多个独立公开中文技术报道与摘要源交叉核验整理，未编造原帖未核实的具体题量、代码片段或量化统计。
+> **Access & Evidence Note**: The original post is hosted behind X (Twitter)'s login wall and could not be fetched directly for full text or verbatim examples. All points below are cross-verified across multiple independent public Chinese technical reports and summary sources; no unverified task counts, code snippets, or quantitative statistics have been fabricated.
 
-## 1. 论文 / 工作总览
+## 1. Overview
 
-- **核心造题观：单道真实痛点题胜过闭门造车的宏大榜单**：高质量基准的价值不在堆砌题量，而在精准刻画**具备真实工程/科研价值、且当前前沿模型稳定做不好**的能力鸿沟（Gap）。相比脱离上下文人工合成的玩具题，开发者日常使用 Claude Code、Codex 处理科研计算、系统运维与工程开发时频繁遭遇的「模型先交出糟糕结果 → 人类经几十轮纠偏返工才勉强可用」的长程日志，本身就是高区分度的天然题源。
-- **高价值轨迹的三项准入过滤标准**：
-  1. **确属模型能力缺口（排除信息缺失）**：在模型做出错误决策**之前**，上下文与工作区中已存在解题所需的全部客观线索，模型却做出看似合理实则错误的判断——严格排除用户漏给需求或外部网络抖动引发的伪失败；
-  2. **显式返工与结果质变**：用户明确表达不满并推动多轮纠偏，且最终产出相对初版有显著质量跃升，说明任务客观可改进、存在清晰的更高验收标准；
-  3. **高领域价值与稳定难度**：对应软件工程、科学计算、运维排障等高价值场景，且前沿模型并非偶然失手而是稳定踩坑。
+- **Core Construction Philosophy: One Real Pain-Point Task Beats a Bloated Synthetic Leaderboard**: A benchmark's value lies not in sheer task count, but in sharply isolating capability gaps that **carry real engineering or research utility and consistently trip up frontier models**. Rather than contriving context-free toy problems, developers' everyday sessions using Claude Code or Codex for scientific computing, systems operations, and software engineering—where an agent delivers a broken first attempt and requires dozens of turns of human course-correction to reach an acceptable result—constitute an organic, high-discrimination task source.
+- **Three Admission Criteria for High-Value Trajectories**:
+  1. **Genuine Model Capability Gap (No Missing Information)**: **Before** the model made its wrong decision, all objective clues required to solve the problem were already present in the context and workspace, yet the model still made a plausible-sounding but incorrect judgment—strictly filtering out pseudo-failures caused by omitted user requirements or transient network glitches.
+  2. **Explicit Rework & Qualitative Leap**: The user clearly expressed dissatisfaction and drove multi-turn corrections, and the final deliverable improved dramatically over the initial attempt—demonstrating that the task is objectively improvable with a clear higher acceptance bar.
+  3. **High Domain Value & Consistent Difficulty**: Grounded in high-value scenarios (software engineering, scientific computing, ops troubleshooting) where frontier models fail reliably rather than by fluke.
 
-### 证据边界与局限
+### Evidence Boundaries & Limitations
 
-- **证据边界**：本源为实践指南型长文而非量化实验论文，且 X 原帖受登录墙限制未能全文直读。经多源二手报道交叉印证的稳定内容集中在上述选题原则、本机日志定位路径（`~/.claude/projects/`、`~/.codex/sessions/`）、四步重构流程与配套测试双检原则；**原帖是否包含额外统计表、具体题库规模或榜单对比数值未获一手核验，故不予臆测记录**。
-- **工程边界与风险**：
-  1. **原始实现细节缺失**：因 X 原帖受限，无法核验原作者可能附带的筛选 Prompt、脱敏脚本或具体案例细节，落地时需结合 [EnvAudit](./envaudit.md) 与同期工作 *SessionFarmer*（*Harvesting SWE Benchmarks from Wild Vibe Coding Sessions*, Nov 2026）等公开方案补齐；
-  2. **敏感数据与隐私脱敏**：个人或团队真实会话日志常混杂专有代码、密钥、内部域名与业务数据，自动化切片与打包容器前必须强制执行机密清理与脱敏；
-  3. **切片边界的人为主观性**：多目标交织的长会话中，准确区分“犯错前客观必需上下文”与“事后纠偏提示”较易误切——切过窄易致欠规格（全员零分），切过宽易泄漏思路（题目过易）；
-  4. **任务形态适用范围**：最适合具备清晰文件系统/CLI 状态与确定性单测的终端与工程类任务；对缺乏客观单测的开放创意或审美任务，需结合 [EvalOpt](https://arxiv.org/abs/2612.02431) 或 [Soft-SVeRL](./soft-sverl.md) 的偏好与清单构造方式。
+- **Evidence Boundary**: This source is a practitioner guide rather than a quantitative empirical paper, and the original X post sits behind a login wall preventing direct full-text inspection. Points consistently corroborated across multiple secondary reports center on the task-selection principles, local log directories (`~/.claude/projects/`, `~/.codex/sessions/`), the four-step reconstruction workflow, and dual-direction test-suite verification. **Whether the original post includes additional summary tables, exact task-bank sizes, or leaderboard comparisons could not be verified firsthand and is intentionally omitted.**
+- **Engineering Boundaries & Risks**:
+  1. **Missing Implementation Artifacts**: Because the original X post is login-gated, any accompanying filtering prompts, redaction scripts, or worked examples cannot be inspected directly; practitioners should pair these principles with public implementations such as [EnvAudit](./envaudit.md) and contemporaneous work *SessionFarmer* (*Harvesting SWE Benchmarks from Wild Vibe Coding Sessions*, Nov 2026).
+  2. **Sensitive Data & Privacy Redaction**: Real personal or team session logs routinely contain proprietary code, API keys, internal hostnames, and business data; automated slicing and container packaging must enforce secret scrubbing and anonymization upfront.
+  3. **Subjectivity at Slice Boundaries**: In long sessions spanning interleaved sub-goals, cleanly separating "objective pre-error context" from "post-hoc corrective hints" is error-prone—slicing too narrowly creates underspecified unsolvable tasks (0% across all models), whereas slicing too broadly leaks the solution path.
+  4. **Task-Modality Scope**: Best suited to terminal and engineering tasks with well-defined filesystem/CLI state and deterministic unit tests. Open-ended creative or aesthetic tasks lacking objective unit tests require preference- or rubric-based methods such as [EvalOpt](https://arxiv.org/abs/2612.02431) or [Soft-SVeRL](./soft-sverl.md).
 
-## 2. 任务、环境与数据构造机制
+## 2. Task, Environment & Data Construction
 
-- **从原始日志到可复现沙箱的四步构造闭环（找 → 切 → 造 → 跑）**：
+- **Four-Step Loop from Raw Logs to Reproducible Sandboxes (Find → Cut → Setup → Run)**:
 
-| 构造阶段 | 核心操作 | 关键造题约束 |
+| Stage | Core Operations | Key Construction Constraints |
 | :--- | :--- | :--- |
-| **1. 找（Find）** | 检索本机 Agent 持久化日志（如 Claude Code 的 `~/.claude/projects/`、Codex 的 `~/.codex/sessions/` 等 `.jsonl` 会话），可用辅助 Agent 批量巡检具备多轮返工与结果质变特征的记录。 | 过滤「需求没说清」和「外部偶发故障」样本，只保留前置信息充分但判断失误的轨迹。 |
-| **2. 切（Cut）** | **从 Agent 做出错误判断的前一刻切入，到其交付不合格产物时截断**；剔除前期查文献、闲聊与无关试错噪音，抽取解题所需的最小上下文与工作区初始状态。 | 兼顾切片最小性与自洽性，既不带入干扰历史，也不误删前置必要文件与依赖状态。 |
-| **3. 造（Setup）** | 将故障发生前已存在的代码、锁定版本依赖、数据与命令行工具封装进独立 Docker 容器（对齐 `Terminal-Bench` 风格的可复现沙箱），并配套编写确定性单测或校验脚本。 | **严禁时间线泄漏（Anti-Hindsight Leak）**：题面只还原当时客观可见线索，绝不把人类事后才补充的纠偏提示倒灌进题干。 |
-| **4. 跑（Run）** | 在**全新干净上下文（Clean Session）**下让目标模型从同一起点重跑沙箱，核验原故障是否稳定复现，并横向跑多个模型/Harness 标定难度分布。 | 若原错消失，排查环境漏装、随机性或模型已攻克；若全员失败，反查题面是否漏切关键前置条件。 |
+| **1. Find** | Scan persistent local agent logs (e.g., Claude Code's `~/.claude/projects/`, Codex's `~/.codex/sessions/`, and other `.jsonl` histories); optionally deploy a helper agent to sweep for multi-turn rework sessions ending in a qualitative leap. | Filter out "underspecified user intent" and "transient external outages"; retain only trajectories where pre-error evidence was complete yet reasoning failed. |
+| **2. Cut** | **Begin the slice immediately before the agent's wrong decision and truncate when it delivers the faulty output**; strip away earlier literature browsing, small talk, and unrelated trial-and-error noise to extract the minimal context and initial workspace state. | Balance minimality against self-containment: eliminate distracting history without deleting files or dependency states needed before the failure. |
+| **3. Setup** | Package the exact pre-failure code, pinned dependencies, data files, and CLI tools into a standalone Docker container (matching `Terminal-Bench`-style reproducible sandboxes) alongside deterministic unit tests or validation scripts. | **Strict Anti-Hindsight Leak**: Include only cues objectively visible at failure time; never back-propagate post-hoc human corrective hints into the prompt. |
+| **4. Run** | Replay the task from the same starting point in a **brand-new clean context (Clean Session)** to confirm the original failure reproduces stably, then benchmark multiple models and harnesses to calibrate difficulty. | If the failure vanishes, investigate missing container setup, stochasticity, or model upgrades; if every model fails, audit the prompt for accidentally omitted prerequisites. |
 
-- **单题出厂前的 Verifier 配套校验**：与同期 *SessionFarmer* 一致，在完成容器与单测编写后，通过“故意破坏参考解验证测试能否报错”和“独立盲写替代实现验证测试不会过拟合死板写法”两项检查，确保单题交付包既可运行又无明显测试漏洞。
+- **Pre-Release Verifier Co-Validation**: Consistent with contemporaneous *SessionFarmer*, once the container and unit tests are assembled, each task package undergoes two checks—deliberately breaking the reference solution to confirm tests fail, and having an independent blind attempt produce an alternative valid implementation to confirm tests do not overfit rigid coding patterns—ensuring every shipped task is both executable and free of glaring test flaws.
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+## 3. Takeaways for Benchmark Construction (Builder)
 
-- **将生产级 Coding Agent 返工日志列为一级原始题源**：除静态抓取开源 PR 或合成任务外，可直接接入本机及团队日常 Agent 会话日志（`.jsonl`），按「前置线索充分 ∧ 显式用户返工 ∧ 纠偏后质变」三联规则自动挖掘候选种子，显著提升题目的现实痛点密度。
-- **建立“故障前夕切片 + 不可变 Docker 固化”标准流水线**：锁定轨迹中的错误决策节点，将前一刻的文件树、工具版本与客观线索打包为不可变镜像，并将“密钥/隐私脱敏”与“零事后提示泄漏”设为题干导出前的必过卡口。
-- **用 Clean-Session 多模型复跑筛除伪难题与残缺题**：每道从多轮历史切出的题目都必须在无历史记忆的干净容器中重跑标定，剔除依赖长对话偶然触发的波动样本，并及时返修因切片过窄造成全员不可解的欠规格题。
+- **Promote Production Coding-Agent Rework Logs to a Tier-1 Task Source**: Beyond scraping static open-source PRs or synthesizing tasks from scratch, plug local and team `.jsonl` coding-agent logs directly into the ingestion pipeline and mine candidates using the conjunction rule `sufficient pre-error cues ∧ explicit user rework ∧ post-correction quality leap` to maximize real-world pain-point density.
+- **Standardize a "Pre-Failure Slicing + Immutable Docker Freezing" Pipeline**: Pinpoint the faulty decision turn, snapshot the preceding file tree, tool versions, and objective cues into an immutable container image, and enforce "secret/PII scrubbing" plus "zero hindsight-hint leakage" as mandatory export gates.
+- **Use Clean-Session Multi-Model Replays to Purge Flaky & Underspecified Tasks**: Every task carved out of a multi-turn session must be re-run in a memory-free isolated container across models to discard history-dependent flukes and repair tasks rendered unsolvable by overly aggressive slicing.
 
-### 对闭环与演化的延伸启示
+### Extended Implications for Closed Loops & Evolution
 
-- **“生产即造题”的持续演化飞轮**：日常真实开发与运维中 Agent 每暴露一次高价值短板，都能通过「找-切-造-跑」沉淀为新的回归考题，驱动基准随前沿模型真实短板自然演化，避免在封闭合成空间内自循环饱和。
+- **A "Production-as-Benchmarking" Continuous Evolution Flywheel**: Every high-value failure surfaced during daily development and ops can be distilled via "Find–Cut–Setup–Run" into a permanent regression task, allowing benchmarks to co-evolve organically with frontier models' real blind spots instead of saturating inside a closed synthetic loop.
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- 原始收集表：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 5）
-- 原始发布帖：[X (@JamesZhu1102) — 大bench时代生存指南](https://x.com/JamesZhu1102/status/2126350662892138733)
-- 查阅范围：部分可访问（X 原始链接受登录墙限制未能直接抓读正文；选题原则、日志目录路径、四步重构流程与配套校验原则经多路公开中文技术报道与摘要源交叉印证，未核实的题量与统计数字均留白未编造）。
+- Collection index: [19-auto-benchmark.md](../../Material-Collection/19-auto-benchmark.md) (Entry 5)
+- Original post: [X (@JamesZhu1102) — Survival Guide for the Big-Bench Era (大bench时代生存指南)](https://x.com/JamesZhu1102/status/2126350662892138733)
+- Access scope: Partially accessible (the original X URL is gated by a login wall and could not be read directly; selection criteria, local log paths, the four-step reconstruction workflow, and dual-direction verification rules were cross-verified across multiple public Chinese technical reports and summary sources, with all unverified task counts and statistics intentionally omitted).

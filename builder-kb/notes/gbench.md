@@ -4,69 +4,71 @@ short_name: gBench
 year: 2026
 authors: Google DeepMind (Luciano Martins, Frank Li)
 tags:
-- 沙箱与 Runtime
-category: 19-Auto-Benchmark-相关工作
-one_liner: 面向多套件与长程 Agent 的工程化评测运行时，含进度心跳中继与无密钥泄漏沙箱架构。
+- Sandbox & Runtime
+category: 19-auto-benchmark
+one_liner: Engineered evaluation runtime for multi-suite and long-horizon agents featuring progress-heartbeat relays and leak-free credential sandboxes.
 links:
   code: https://github.com/google-deepmind/gbench
 ---
 
 # gBench: Performance and Capability Benchmarks for Open Models
 
-> **论文总览**：Google DeepMind 开源（Apache-2.0，2026-10 发布并持续演进）的开放权重 LLM/VLM 综合评测与服务压测基座，通过统一 OpenAI 兼容 `/v1` 接口整合四大支柱——**86 套规范学术/智能体评测（+2 个需显式点名的重型容器套件）**、**16 例确定性 Golden Set 冒烟集（含 Chat-Template 孪生诊断对）**、**60 场景 GemmaClaw 多轮 Agent 质量套件**以及**带 P99 SLO 认证的开环服务压力测试**。其最核心的方法论贡献在于彻底工程化解决“评测可比性与隐性失真”：提出 `(subject_id, scaffold_id)` 双哈希契约、诚实硬报错（绝不输出伪 0 分）、无密钥泄漏中继架构与基于真实吞吐进度而非硬超时的 `EndpointRelay`。
+**English** | [中文](./gbench.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Released under Apache-2.0 by Google DeepMind (launched October 2026 and actively evolving), `gBench` is an end-to-end capability evaluation and serving-stress harness for open-weight LLMs and VLMs. Behind a single OpenAI-compatible `/v1` interface, it unifies four pillars: **86 canonical academic and agentic benchmarks (plus 2 heavy containerized suites invoked explicitly)**, a **16-case deterministic Golden Set smoke suite (including chat-template diagnostic twins)**, a **60-scenario GemmaClaw multi-turn agent quality suite**, and an **open-loop serving stress sweep with P99 SLO certification**. Its defining engineering contribution is systematically eliminating hidden evaluation distortion and comparability drift through a `(subject_id, scaffold_id)` dual-hash contract, honest hard errors (never emitting silent zeros), leak-free credential-isolation relays, and `EndpointRelay`—which tracks real throughput progress rather than blind fixed timeouts.
 
-- **核心痛点（`docs/GOSPEL.md`）**：开放权重模型上线前必须同时回答“服务有多快”和“在该服务配置下推理/调用有多准”，但业界现状存在三大割裂：性能工具与能力脚本彼此独立、评测代码紧耦合单一推理框架、缺乏固定硬件资源档位与请求形态导致跨机器数据不可比，更严重的是 Prompt、模板、采样参数或客户端隐式超时稍一漂移便会静默污染分数。
-- **统一 `/v1` 架构与三层能力 + 性能支柱**：
-  - 统一对接任意 OpenAI 兼容 `/v1` 端点（支持自动拉起/监控/关闭本地 vLLM，或 `--remote-endpoint` 接入 Ollama / vLLM / Cloud Run），自动读取 Hugging Face `config.json` 推算参数量、MoE 拓扑与视觉/音频 Token，并校验 GPU 推荐档位（≤20B 1 GPU / ≤80B 2 GPUs / >80B 8 GPUs，装不下直接拒绝执行）与随模型缩放的启动超时。
-  - **Tier 1 — 学术与领域评测（`--evals`）**：`--evals all` 覆盖 **86 套**与上游对齐的规范 Python 套件，横跨 6 大能力支柱（通用知识与科学推理、数学与证明、编程与算法、长上下文与检索、工具调用与 Agent 工作流、多模态视觉与接地，含 SWE-bench Verified/Live/Pro/Multilingual、Terminal-Bench 2.1、SkillsBench、TAU-2/3、BFCL v4、MCP-Atlas、MCP-Bench、MobileGym/++、DeepSearchQA、GDPval、WildClawBench 等）；另注册 2 套重型套件（`ui_control_osworld` 需 `/dev/kvm` 嵌套虚拟化、`swe_lancer` 改宿主机 `DOCKER-USER` iptables 且拉取约 1.3 TB 镜像）仅在显式点名时运行；支持 `--eval-plugins-dir` 动态插件与 `--eval-custom-jsonl` 零代码数据集。
-  - **Tier 2 — Golden Set 确定性能力冒烟（`--golden-only`）**：16 项涵盖代码、数学、工具、JSON、安全、视觉、音频与对话模板的确定性检查，专测部署健康度（不可用模态自动记 `not_applicable` 剔除分母）。
-  - **Tier 3 — Agentic Quality 套件（`--quality-only`）**：锁定 GemmaClaw / OpenClaw 特定 Commit（如 `d8bc6989` / `gemmaclaw-v2026.8.3`，含 **60 个**多轮工具调用、会话记忆与插件路由场景）在隔离 Docker 镜像 `gbench-quality` 中运行。
-  - **Serving Performance & Stress Sweep（`--stress-test`）**：测 TTFT / TPOT / ITL / 吞吐与变异系数重复性（默认 `--max-cv-percent 5.0`）；开环压测按 2 倍速率步进泊松负载至触发失败形成 `[pass, fail]` 区间，再用 P99 SLO 认证队列（≥1,099 请求、实发约 1,400 请求，精度 ±9%，默认 5000 ms TTFT / 200 ms ITL / ≥90% 按时完成 / <2% 错 / 队列不增长）认证最大可持续 QPS。
+## 1. Overview
 
-### 关键实验结论与局限
+- **Core Pain Points (`docs/GOSPEL.md`)**: Before shipping an open-weight model, teams must answer both "how fast does it serve?" and "how accurately does it reason and call tools under that exact serving setup?" Existing tooling is fractured: performance load generators and capability scripts live apart, evaluation code tightly couples to a single inference engine, hardware tiers and load shapes vary silently across machines, and small drifts in prompts, chat templates, sampling settings, or hidden client timeouts quietly corrupt scores.
+- **Unified `/v1` Architecture & Four Capability + Performance Pillars**:
+  - Connects uniformly to any OpenAI-compatible `/v1` endpoint (automatically launching, monitoring, and tearing down local vLLM, or targeting Ollama / vLLM / Cloud Run via `--remote-endpoint`). It reads Hugging Face `config.json` automatically to infer parameter count, MoE topology, and vision/audio tokens, enforcing recommended GPU tiers (≤20B: 1 GPU; ≤80B: 2 GPUs; >80B: 8 GPUs—refusing to run if the model does not fit) and model-size-scaled startup timeouts.
+  - **Tier 1 — Academic & Domain Evals (`--evals`)**: `--evals all` covers **86 canonical Python suites** aligned with upstream benchmarks across 6 capability pillars (general knowledge & scientific reasoning, math & proofs, coding & algorithms, long context & retrieval, tool calling & agentic workflows, multimodal vision & grounding—including SWE-bench Verified/Live/Pro/Multilingual, Terminal-Bench 2.1, SkillsBench, TAU-2/3, BFCL v4, MCP-Atlas, MCP-Bench, MobileGym/++, DeepSearchQA, GDPval, and WildClawBench). Two additional heavyweight suites (`ui_control_osworld`, requiring nested `/dev/kvm` virtualization, and `swe_lancer`, which modifies host `DOCKER-USER` iptables and pulls ~1.3 TB of images) run only when explicitly requested. Also supports dynamic `--eval-plugins-dir` plugins and zero-code `--eval-custom-jsonl` datasets.
+  - **Tier 2 — Golden Set Deterministic Smoke Checks (`--golden-only`)**: 16 deterministic checks covering coding, math, tool use, JSON, safety, vision, audio, and chat templates to verify deployment health (unavailable modalities are automatically marked `not_applicable` and excluded from the denominator).
+  - **Tier 3 — Agentic Quality Suite (`--quality-only`)**: Pins GemmaClaw / OpenClaw to specific commits (e.g., `d8bc6989` / `gemmaclaw-v2026.8.3`, comprising **60 scenarios** spanning multi-turn tool calling, session memory, and plugin routing) executed inside an isolated `gbench-quality` Docker image.
+  - **Serving Performance & Stress Sweep (`--stress-test`)**: Measures TTFT, TPOT, ITL, throughput, and coefficient-of-variation repeatability (default `--max-cv-percent 5.0`). Open-loop stress testing doubles Poisson arrival rates until failure to bracket `[pass, fail]`, then certifies maximum sustainable QPS with a P99 SLO certification queue (≥1,099 requests, ~1,400 actually dispatched, ±9% precision; default SLO: 5000 ms TTFT, 200 ms ITL, ≥90% on-time completion, <2% errors, and non-growing queue).
 
-- **注**：`gBench` 定位为工程化评测与压测基座仓库而非模型榜单论文，仓库内不主打单一模型静态排名，而是通过实测工程案例验证其反失真机制的有效性：
-  - **2026-10-10 全量 84 套件 `--eval-limit 5` 冒烟实证**：直接暴露 `litellm 1.87` 600 s 隐藏客户端超时截断 12+ 次合法长解码、3600 s 非流式 Socket 封顶长上下文回复等真实评测失真，并据此固化为 `EndpointRelay` 五大防线；
-  - **2026-10-11 vLLM 0.26.1rc1（`gemma-4-26B-A4B-it`，DP=2，T=0）实证**：① 验证 182K/254K-token Prefill 期间 Token 计数器分别静止 7.3 s / 12.5 s，引入 `vllm:kv_cache_usage_perc` 后误报 `stalled_no_tokens` 从失败转为 2/2 成功；② 在 13 组对照请求中抓出流式转非流式重组存在 2 类不可忽视的输出语义偏差；
-  - **跨套件复用生态**：除服务 Google DeepMind 自身 Gemma 4 等开放模型发布准备度评测外，其 `docs/evals/deepsearch_qa.md` 等规范文档已被社区作为官方评分参考。
-- **局限与边界**：
-  1. **Chat-Template 孪生隔离属结构性论证而非实证注入测试**：文档坦承尚未在真实权重上故意注入损坏模板做定量误报/漏报率测量，且该子集仅能告警“模板坏了”，不能指出模板哪一行出错；
-  2. **部分 Agent 套件使用 Gemini 替代上游闭源服务**：如 `bfcl` / `mcp_atlas` 的搜索、`tau3` 的检索嵌入与 `quality` 的辅助模型改走 Gemini API（虽忠实标为 `leaderboard_comparable = false`，但若要对齐原榜仍需上游原服务）；
-  3. **远程端点的 `serving_environment` 仅能哈希 URL 无法穿透黑盒**：当通过 `--remote-endpoint` 测外部服务时，无法锁定服务端真实的量化、引擎版本或软 Token 预算，存在不可见漂移风险；`subject_id` 亦不解析底层权重 SHA，仅哈希模型名与格式。
+### Key Findings & Limitations
 
-## 2. 任务、环境与数据构造机制
+- **Note**: `gBench` is an engineering evaluation and load-testing platform rather than a static leaderboard paper; instead of headline model rankings, it validates its anti-distortion defenses through empirical engineering runs:
+  - **2026-10-10 Full 84-Suite `--eval-limit 5` Smoke Run**: Directly uncovered `litellm 1.87`'s hidden 600 s client timeout silently truncating 12+ valid long-decode turns and a 3600 s non-streaming socket cap cutting off long-context replies, motivating the five safeguards built into `EndpointRelay`.
+  - **2026-10-11 vLLM 0.26.1rc1 Empirical Validation (`gemma-4-26B-A4B-it`, DP=2, T=0)**: (1) Confirmed that token counters stay frozen for 7.3 s and 12.5 s during 182K- and 254K-token prefills; adding `vllm:kv_cache_usage_perc` eliminated false `stalled_no_tokens` trips (flipping 0/2 failures to 2/2 passes); (2) Across 13 paired control requests, identified 2 non-trivial semantic output divergences introduced by reassembling streamed responses into non-streaming payloads.
+  - **Ecosystem Reuse**: Beyond gating Google DeepMind's own open-model releases such as Gemma 4, canonical specification docs like `docs/evals/deepsearch_qa.md` have been adopted by the community as official scoring references.
+- **Limitations & Scope**:
+  1. **Chat-template twin isolation rests on structural argumentation rather than fault-injection benchmarks**: The documentation candidly notes that no quantitative false-positive/false-negative study has been run by deliberately injecting broken templates on live weights, and the twin checks flag *that* a template is broken rather than *which line* is buggy.
+  2. **Selected agentic suites substitute Gemini for upstream closed services**: Search in `bfcl` and `mcp_atlas`, retrieval embeddings in `tau3`, and helper models in `quality` route through the Gemini API (faithfully tagged `leaderboard_comparable = false`, though matching upstream leaderboards still requires the original services).
+  3. **Remote endpoints are opaque to `serving_environment` hashing**: When evaluating external services via `--remote-endpoint`, `gBench` can only hash the endpoint URL and cannot pin server-side quantization, engine versions, or soft token budgets; likewise, `subject_id` hashes the model name and format rather than resolving underlying weight SHAs.
 
-- **`EndpointRelay` 反失真中继层（`docs/relay.md`）**：为 SWE-bench、Terminal-Bench、SkillsBench、TAU-2/3、ToolBench、GAIA2 等 15+ 套不能直连 `/v1` 的 Agent 套件统一架设中继代理，解决五大隐性评测污染：
-  1. **以“真实进展”替代“盲目硬超时”**：监控流式 `data:` 事件（排除 vLLM `: keep-alive` 空注释）或每 300 s 空闲后间隔 30 s 双读 vLLM `/metrics`（叠加 `generation/prompt/iteration/prefix_cache` 计数器及 **`vllm:kv_cache_usage_perc` 解决超长 Prefill 期间 Token 计数不动问题**——实测 254K-token Prefill 计数静止 12.5 s 但 KV-cache 占用每 0.5 s 变动）。卡死服务端约 330 s 即可精准熔断为 `stalled_no_tokens`（归入端点故障），而缓慢健康的超长生成可安全跑完。
-  2. **拆除隐藏客户端超时天花板**：实测 2026-10-10 烟雾跑发现 SWE-agent 底层 `litellm 1.87` 暗藏 600 s 客户端超时并重试 3 次，静默丢弃了至少 12 次超 600 s 的合法长解码轮次；gBench 统一抬高客户端超时并与中继对齐，同时记录 `client_close_ages` 直方图自动报警疑似隐藏超时（600 s / 1800 s / 3660 s ±10 s）。
-  3. **请求形态审计（`shape_check`）**：不阻断请求，逐条核对发往端点的 `temperature`、`enable_thinking` 与 `max_tokens` 是否符合实验约定并记录违例样本；并显式实证了 vLLM 0.26.1rc1 上流式重组与非流式返回在“工具调用前正文尾换行”与“`tool_choice=required` finish_reason”两处存在字节级差异，因此默认保持字节透传不擅自改流式。
-  4. **单轮跟进冒烟模式（`smoke_replies=N`）**：压测环境连通性时，放行每段对话前 $N$ 次模型回复，随后拦截下一请求返回 `GBENCH_SMOKE_STOP` 并检查消息列表是否增长（`follow_up_arrived`），以此验证 Agent 确实解析了模型输出、执行了动作并回传观测，无需耗费数小时跑完整个 Episode。
-- **纵深密钥隔离与最小权限容器封装（`quality`, `mcp_atlas`, `mcp_bench`）**：
-  - `gbench-quality` 容器全程无外网、屏蔽云厂商元数据地址、只读挂载代码、非 root 且剥离 Linux capabilities，仅通过 Unix Socket 转发器向宿主机 Relay 发送请求，**所有 `GEMINI_API_KEY` 仅驻留宿主机 Relay，永不进入模型运行容器**；
-  - 在 `mcp_atlas`（35/36 个本地 MCP 服务）与 `mcp_bench`（28 个真实 MCP 服务，要求 28/28 连通检查全过才开跑）中，外部服务密钥严格隔离在独立无 Shell/无代码工具的 Credentialed-Servers 容器中，与模型执行 Shell/代码工具的容器彻底分离。
-- **确定性并发写保护与分片合并**：每个运行锁定独立时间戳目录（含 `.gbench-run.lock` 排他锁防集群并发写脏），支持 `--shard` 多节点切分与 `--merge` 合并（不完整分片硬报退出码 2），以及基于 `run_shape` 一致性比对的 `--skip-existing` 断点复用。
+## 2. Task, Environment & Data Construction
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+- **`EndpointRelay` Anti-Distortion Proxy Layer (`docs/relay.md`)**: Placed uniformly in front of 15+ agentic suites that cannot talk directly to `/v1` (including SWE-bench, Terminal-Bench, SkillsBench, TAU-2/3, ToolBench, and GAIA2), eliminating five silent sources of evaluation corruption:
+  1. **Progress-Driven Liveness Over Blind Hard Timeouts**: Monitors streaming `data:` frames (filtering out vLLM `: keep-alive` empty comments) or, after 300 s of idle time, takes two vLLM `/metrics` readings 30 s apart—combining `generation/prompt/iteration/prefix_cache` counters with **`vllm:kv_cache_usage_perc` to cover ultra-long prefills where token counters stall** (empirically, a 254K-token prefill holds token counts flat for 12.5 s while KV-cache usage updates every 0.5 s). Truly wedged servers trip cleanly to `stalled_no_tokens` (classified as an endpoint fault) in ~330 s, while slow but healthy long generations run safely to completion.
+  2. **Removing Hidden Client Timeout Ceilings**: The 2026-10-10 smoke run revealed that `litellm 1.87` inside SWE-agent enforced a hidden 600 s client timeout with 3 retries, silently dropping at least 12 valid >600 s decoding turns. `gBench` uniformly raises client timeouts to match the relay and records a `client_close_ages` histogram that automatically flags suspected hidden timeouts (600 s / 1800 s / 3660 s ±10 s).
+  3. **Request-Shape Auditing (`shape_check`)**: Without blocking traffic, audits every outbound request's `temperature`, `enable_thinking`, and `max_tokens` against the experiment contract and logs violations. Having empirically demonstrated byte-level discrepancies between reassembled streaming and non-streaming responses on vLLM 0.26.1rc1 (trailing newlines before tool calls and `finish_reason` under `tool_choice=required`), the relay defaults to raw byte passthrough rather than rewriting streams.
+  4. **Single-Turn Follow-Up Smoke Mode (`smoke_replies=N`)**: To verify environment wiring without multi-hour episodes, the relay forwards the first $N$ model replies in each conversation, intercepts the next request with `GBENCH_SMOKE_STOP`, and verifies that the message list actually grew (`follow_up_arrived`)—confirming the agent parsed the model output, executed an action, and fed an observation back.
+- **Defense-in-Depth Secret Isolation & Least-Privilege Containerization (`quality`, `mcp_atlas`, `mcp_bench`)**:
+  - The `gbench-quality` container runs with no external network, blocked cloud metadata endpoints, read-only code mounts, non-root user, and dropped Linux capabilities, talking only through a Unix-socket forwarder to the host relay—**all `GEMINI_API_KEY` credentials remain strictly on the host relay and never enter the model's execution container**.
+  - In `mcp_atlas` (35/36 local MCP servers) and `mcp_bench` (28 live MCP servers, gated on 28/28 connectivity checks before launch), external API credentials reside in separate shell-less, code-less Credentialed-Servers containers completely isolated from containers where the model executes shell or code tools.
+- **Deterministic Concurrency Locking & Shard Merging**: Each run writes to a dedicated timestamped directory protected by an exclusive `.gbench-run.lock` file to prevent cluster write corruption, supports `--shard` multi-node partitioning and `--merge` aggregation (hard-exiting with code 2 on incomplete shards), and enables safe `--skip-existing` resumption validated by `run_shape` equality.
 
-- **纵深密钥隔离架构（Unix Socket Relay + 无工具凭据容器）**：当合成任务依赖外部 API 或裁判模型密钥时，绝不可通过环境变量注入模型可见容器，必须采用“断网无权限执行容器 → Unix Socket / 独立无 Shell 服务容器 → 宿主机持有密钥 Relay”模式，从架构上根绝环境变量提权窃密。
-- **`smoke_replies=N` 极速端到端连通探针**：Builder 批量合成新环境或新任务后，在投入昂贵全量跑之前，通过中继层仅放行首轮模型回复并检查第二轮消息是否发生有效增长（`follow_up_arrived`），几分钟内即可完成整套环境、工具调用解析与观测回传的自动化冒烟验活。
-- **进度驱动超时监测**：对长上下文、重编译或重渲染沙箱任务，避免一刀切固定短超时误杀慢速正常任务，改用底层吞吐/内存/KV-cache 活性指标做进度心跳判定。
+## 3. Takeaways for Benchmark Construction (Builder)
 
-### 对闭环与演化的延伸启示
+- **Defense-in-Depth Credential Isolation (Unix-Socket Relay + Tool-Free Credential Containers)**: Whenever synthesized tasks rely on external API keys or judge credentials, never inject them as environment variables into model-accessible containers. Route calls from an offline, unprivileged execution container through a Unix socket or dedicated shell-less service container to a host-side credentialed relay, structurally eliminating credential exfiltration.
+- **Fast End-to-End Liveness Probing via `smoke_replies=N`**: After batch-generating new environments or tasks—and before committing to expensive full rollouts—use a relay that allows just the first model turn and checks `follow_up_arrived` on turn two. This smoke-tests environment boot, tool-call parsing, action execution, and observation return across an entire suite in minutes.
+- **Progress-Driven Timeout Detection**: For long-context, heavy-compilation, or heavy-rendering sandbox tasks, replace blunt fixed timeouts (which kill slow valid runs) with liveness checks driven by real engine throughput, memory, or KV-cache progress signals.
 
-- **锁定版本防止静默漂移**：`gBench` 强调自动追踪最新 `main` 或静默更新默认判分器会破坏历史结果的可比性——任何环境、依赖或判分逻辑变更都应显式留痕并用单测锁定关键环境变量与函数指纹，确保不同批次造出的题目与实验结果可复现、可横向对比。
+### Extended Implications for Closed Loops & Evolution
 
-## 4. 原始资料与溯源
+- **Pin Versions to Prevent Silent Drift**: `gBench` underscores that tracking floating `main` branches or silently updating default graders destroys historical comparability. Every environment, dependency, or grading-logic change should be versioned explicitly and guarded by unit tests locking run-shaping environment variables and function fingerprints so batches generated over time remain reproducible and directly comparable.
 
-- 官方仓库：[google-deepmind/gbench](https://github.com/google-deepmind/gbench)
-- 核心一手架构文档：
+## 4. Primary Sources & Provenance
+
+- Official repository: [google-deepmind/gbench](https://github.com/google-deepmind/gbench)
+- Primary architecture documentation:
   - [`docs/GOSPEL.md`](https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md)
   - [`docs/scaffold-versioning.md`](https://github.com/google-deepmind/gbench/blob/main/docs/scaffold-versioning.md)
   - [`docs/golden-set.md`](https://github.com/google-deepmind/gbench/blob/main/docs/golden-set.md)
   - [`docs/relay.md`](https://github.com/google-deepmind/gbench/blob/main/docs/relay.md)
   - [`docs/eval-suites.md`](https://github.com/google-deepmind/gbench/blob/main/docs/eval-suites.md)
   - [`docs/results.md`](https://github.com/google-deepmind/gbench/blob/main/docs/results.md)
-- 原始收集表溯源：
-  - [`Material-Collection/19-Auto-Benchmark-相关工作.md`](../../Material-Collection/19-Auto-Benchmark-相关工作.md)
+- Collection provenance:
+  - [`Material-Collection/19-auto-benchmark.md`](../../Material-Collection/19-auto-benchmark.md)

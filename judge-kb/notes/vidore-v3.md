@@ -4,10 +4,10 @@ short_name: ViDoRe V3
 year: 2026
 authors: António Loison, Quentin Macé, Antoine Edy, Manuel Faysse, Gautier Viaud et al. (Illuin Technology, NVIDIA, CentraleSupélec Paris-Saclay)
 tags:
-- 题目真实性与去泄漏
-- Judge 校准与对齐
-category: 12-知识检索-Benchmark
-one_liner: 多模态企业 RAG 基准，用 6-LLM 闭卷分层、高召回预筛与 5 次重复稳定性压测校准裁判。
+- Task Authenticity & Anti-Leakage
+- Judge Calibration & Alignment
+category: 12-knowledge-retrieval-benchmark
+one_liner: Enterprise multimodal RAG benchmark calibrating evaluation via 6-LLM closed-book stratification, high-recall pre-filtering, and 5-run stability checks.
 links:
   paper: https://aclanthology.org/2026.acl-long.755/
   code: https://github.com/illuin-tech/vidore-benchmark
@@ -17,71 +17,73 @@ links:
 
 # ViDoRe V3: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios
 
-> **论文总览**：针对现有视觉文档理解（DocVQA）仅限单页、纯视觉检索基准（ViDoRe V1/V2、Jina-VDR）不测生成与溯源的割裂局面，Illuin Technology 与 NVIDIA 联合发布 **ViDoRe V3**（ACL 2026 Long Papers），投入 **12,000 人工小时**（76 名领域专家 + 13 名资深质控）和 **3,000 H100 GPU 小时**，构建涵盖 **10 个专业文档语料库（8 公开 + 2 私有防过拟合盲测集）**、**26,000 页 PDF/图像/转录文本**、**3,099 条人工核验查询（均翻译至英/法/西/德/意/葡 6 种语言）**的全链路多模态 RAG 基准。创新采用“仅看摘要的盲上下文出题”消除简单抽取偏置，构建 **7 类查询 × 3 类句式**双正交体系，并提供页面三分级相关性、**页内像素级自由边界框（Bounding Box）+ 模态标签**及多标注融合金标准答案。评测揭示：同参数量下视觉多向量（Late-interaction）检索器优于文本检索器，但文本 Reranker（`zerank-2` +13.2 NDCG@10）远超现有视觉 Reranker（`jina-reranker-m0` +0.2）；用 6 模型闭卷面板筛出 **Hard 子集**后，图像/混合上下文显著提升最终答题率；而在**视觉溯源边界框定位**上，前沿 VLM（Qwen3-VL 0.089、Gemini 3 Pro 0.065）与人类一致率上限（F1 = 0.602）存在断崖式代差。
+**English** | [中文](./vidore-v3.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Addressing the divide between single-page visual document QA (DocVQA) and retrieval-only visual benchmarks (ViDoRe V1/V2, Jina-VDR) that omit generation and grounding, Illuin Technology and NVIDIA released **ViDoRe V3** (ACL 2026 Long Papers). Investing **12,000 human hours** (76 domain experts + 13 senior QC reviewers) and **3,000 H100 GPU hours**, the benchmark spans **10 specialized document corpora (8 public + 2 private blind test sets against overfitting)**, **26,000 pages in PDF/image/text-transcript formats**, and **3,099 human-verified queries (translated across 6 languages: EN/FR/ES/DE/IT/PT)** for end-to-end multimodal RAG evaluation. It introduces "blind-context summary query generation" to eliminate extractive bias, defines an orthogonal **7 query types × 3 query formats** matrix, and supplies three-level page relevance, **pixel-level free-form bounding boxes + modality tags**, and VLM-fused gold answers from multiple annotators. Experiments reveal that visual multi-vector (late-interaction) retrievers outperform text retrievers at matched scale, yet text rerankers (`zerank-2`, +13.2 NDCG@10) leapfrog current visual rerankers (`jina-reranker-m0`, +0.2); after isolating a **Hard subset** via a 6-model closed-book panel, image and hybrid contexts significantly boost answer accuracy; and on **visual bounding-box grounding**, frontier VLMs (Qwen3-VL 0.089, Gemini 3 Pro 0.065) trail the human inter-annotator ceiling (F1 = 0.602) by a dramatic margin.
 
-企业级文档 RAG 场景同时面临三重学术基准长期回避的真实复杂性：
-1. **视觉富文档与跨模态信息耦合**：大量关键事实嵌入复杂表格、统计图表、信息图与工程图纸（如美军空军维护手册、金融 10-K 年报、FDA 监管幻灯片），纯 OCR/文本管线极易丢失版面与视觉语义。
-2. **多页非抽取式复杂信息需求**：真实用户提问不仅有疑问句，还有关键词片段、任务指令，且广泛涉及开放式综合、跨实体对比、多跳推理、数值计算与全量枚举，需跨越数页乃至数十页汇集证据。
-3. **可信赖的细粒度视觉溯源（Visual Grounding）**：生产级 RAG 必须把答案精确回溯到源页面内的具体区域（Bounding Box），而非仅给出模糊的文档/页码级引用。
+## 1. Overview
 
-**核心定位**：打造管线无关（pipeline-agnostic）、商用许可的端到端多模态 RAG 统一测试床，同时开放每份文档的 **PDF、页面图像与文本转录**三种形态，并配套 `vidore-benchmark` 评测框架（支持任意多阶段/混合/OCR 复杂管线图提交与 MTEB 独立榜单评测）。
+Enterprise document RAG faces three real-world complexities that academic benchmarks have long sidestepped:
+1. **Visually Rich Documents & Cross-Modal Coupling**: Critical facts reside inside dense tables, charts, infographics, and technical schematics (e.g., USAF aircraft maintenance manuals, financial 10-K filings, FDA regulatory decks) where pure OCR/text pipelines discard essential layout and visual semantics.
+2. **Multi-Page Non-Extractive Information Needs**: Real queries span not only full questions but also keyword fragments and imperative instructions, routinely demanding open-ended synthesis, cross-entity comparison, multi-hop reasoning, numerical computation, and exhaustive enumeration across dozens of pages.
+3. **Trustworthy Fine-Grained Visual Grounding**: Production RAG must trace claims back to exact source-page regions (bounding boxes) rather than coarse document- or page-level citations.
 
-### 核心实验结论（Tables 1–4, Figures 5–7, 15）
-1. **视觉多向量检索胜过纯文本，但文本重排器形成“反杀”（Tables 1–2）**：
-   - 首阶段检索（10 域宏平均 NDCG@10）：视觉多向量模型 **ColEmbed-3B-v2 达 59.8**（3B 参数），显著超越 8B 文本单向量最强 **Qwen3-Embedding-8B（51.0）** 及纯文本 BM25S（20.3）；同架构下视觉版 Jina-v4（57.6）高于文本版 Jina-v4（50.4）。
-   - **但叠加 Reranker 出现剧烈模态分化（Table 2）**：文本管线 `Jina-v4_textual + zerank-2` 暴涨 **+13.2**（50.4 → **63.6**），反超所有纯视觉管线成为全局第一；而视觉重排器 `Jina-v4_visual + jina-reranker-m0` 均值仅微增 **+0.2**（57.6 → 57.8），甚至在 4 个数据集上倒退（如法语金融跌 -6.3）。
-2. **细粒度失败诊断：复杂度、视觉混合模态、多页聚合与跨语言（Figures 5–7, Tables 12–13）**：
-   - **题型难度阶梯**：ColEmbed-3B-v2 在 Boolean（70.3）/ Numerical（65.8）上最高，在 Multi-hop（53.9）与 Open-ended（48.1）上最低；句式上 Question（61.7）> Keyword（60.1）> Instruction（57.1）。
-   - **模态难度阶梯**：Text（59.3）> Chart（56.3）> Infographic（55.2）> Table（53.9）> Image（49.3）> **Mixed 多模态混合页（45.1，最低）**；加性回归残差分析（Figure 14）证明“题型难度”与“模态难度”近似独立叠加，无强交互混淆。
-   - **多页分散衰减**：随相关页数从 1 页增至 20+ 页，NDCG@10 从 **76.4 断崖跌至 39.0**；按题型分层的线性回归斜率普遍约 $-0.024/\text{页}$（Table 13），证明跨页分散证据聚合仍是独立瓶颈。
-   - **跨语言折损**：跨语言查询比同语言查询低 2–3 个百分点。
-3. **端到端生成：图像上下文增益显著、混合检索最优、Hard 题仍存 10 分检索空间（Table 3）**：
-   - 固定 Gemini 3 Pro 生成器在 **Hard 子集**上：图像上下文稳定优于文本上下文（Oracle 图像 **64.7%** vs 文本 62.3%，+2.4pp；ColEmbed-3B-v2 图像 **54.5%** vs 文本 51.7%，+2.8pp）；
-   - **混合管线**（`Jina-v4_text + zerank-2` Top-5 文本 + `ColEmbed-3B-v2` Top-5 图像）在 Hard 子集拿到非 Oracle 最高分 **54.7%**（vs 最强纯文本 52.1%、最强纯视觉 54.5%），但距图像 Oracle（64.7%）仍有 **10 个百分点**检索 headroom；同时即使在 Oracle 上下文下，Hard 题仍比 Easy 题低 10+ 分，且 GPT-5.2 在 Easy 占优（78.1% vs Gemini 3 Pro 74.1%）而在 Hard 略输（54.1% vs 54.5%），凸显**Easy/Hard 分层防止参数记忆扭曲排名**的极端重要性。
-4. **视觉边界框溯源能力严重欠缺（Section 4.3, Tables 4 & 21）**：
-   - 全集上，人类标注员一致率上限为 **F1 = 0.602**，而 **Qwen3-VL-30B-A3B 仅 0.089、Gemini 3 Pro 仅 0.065**；即便限定在人类高一致子集（IoU $\ge 0.7$），两模型 F1 也仅 0.311 与 0.208。
-   - 页面级对齐（Table 4）揭示 **Recall 是首要瓶颈**：26%–27% 人类标了框的页面被模型完全漏标；定性分析（Appendix J）进一步发现 Gemini 3 Pro 频繁出现“页码偏移 1 页（off-by-one）”且画框过紧，而 Qwen3-VL 倾向画大段落框更接近人类粒度。
+**Core Positioning**: A pipeline-agnostic, commercially licensed end-to-end multimodal RAG testbed releasing every document in three parallel representations (**PDF, page images, and text transcripts**), paired with the `vidore-benchmark` harness supporting arbitrary multi-stage/hybrid/OCR pipeline DAG submissions alongside standalone MTEB leaderboards.
 
-### 局限与边界
-- **语种与文字系统局限**：源文档仅限英文（7 域）与法文（3 域），6 种查询语言均为高资源西欧拉丁语系，未覆盖中文、日文、阿拉伯文等非拉丁脚本。
-- **文档形态偏差**：全部为公开许可的长篇规范 PDF（年报、教材、政府报告、技术手册），未覆盖企业私域中大量短文本、高噪文档（邮件、工单、手写扫描件）。
-- **标注主观性与高昂构建成本**：开放式推理与自由边界框天然含主观粒度差异（人类两两 IoU 仅 0.50），且复刻全套流程需 12,000 人工小时 + 3,000 H100 小时（~200 kg $\text{CO}_2\text{e}$），门槛极高。
+### Key Experimental Findings (Tables 1–4, Figures 5–7, 15)
+1. **Visual Multi-Vector Retrievers Beat Text First-Stage, but Text Rerankers Stage a Reversal (Tables 1–2)**:
+   - First-stage retrieval (10-domain macro-average NDCG@10): visual multi-vector **ColEmbed-3B-v2 reaches 59.8** (3B parameters), decisively outperforming the strongest 8B text single-vector encoder **Qwen3-Embedding-8B (51.0)** and pure-text BM25S (20.3); within the same backbone family, visual Jina-v4 (57.6) beats textual Jina-v4 (50.4).
+   - **Sharp Modality Divergence After Reranking (Table 2)**: The text pipeline `Jina-v4_textual + zerank-2` surges **+13.2** (50.4 → **63.6**), overtaking every pure-visual pipeline for #1 overall; by contrast, the visual reranker `Jina-v4_visual + jina-reranker-m0` gains only **+0.2** on average (57.6 → 57.8) and regresses on 4 datasets (e.g., -6.3 on French finance).
+2. **Fine-Grained Failure Diagnostics: Complexity, Mixed Modalities, Multi-Page Dispersion & Cross-Lingual Gaps (Figures 5–7, Tables 12–13)**:
+   - **Query-Type Difficulty Ladder**: ColEmbed-3B-v2 peaks on Boolean (70.3) and Numerical (65.8) queries while bottoming out on Multi-hop (53.9) and Open-ended (48.1); across formats, Question (61.7) > Keyword (60.1) > Instruction (57.1).
+   - **Modality Difficulty Ladder**: Text (59.3) > Chart (56.3) > Infographic (55.2) > Table (53.9) > Image (49.3) > **Mixed multimodal pages (45.1, lowest)**. Additive regression residual analysis (Figure 14) shows query-type difficulty and modality difficulty combine roughly additively with minimal interaction confounding.
+   - **Multi-Page Evidence Decay**: As relevant page count grows from 1 to 20+, NDCG@10 plunges from **76.4 to 39.0**, with type-stratified linear regression slopes clustering around $-0.024/\text{page}$ (Table 13)—confirming cross-page evidence aggregation as an independent bottleneck.
+   - **Cross-Lingual Penalty**: Cross-lingual queries trail same-language queries by 2–3 percentage points.
+3. **End-to-End Generation: Image Context Wins, Hybrid Leads, and 10 pp Retrieval Headroom Remains on Hard Queries (Table 3)**:
+   - Holding the Gemini 3 Pro generator fixed on the **Hard subset**, image context consistently outperforms text context (Oracle images **64.7%** vs. text 62.3%, +2.4 pp; ColEmbed-3B-v2 images **54.5%** vs. text 51.7%, +2.8 pp).
+   - A **hybrid pipeline** (`Jina-v4_text + zerank-2` Top-5 text + `ColEmbed-3B-v2` Top-5 images) achieves the top non-oracle Hard score of **54.7%** (vs. 52.1% best text-only and 54.5% best visual-only), yet still leaves **10 percentage points** of retrieval headroom below image Oracle (64.7%). Even under Oracle context, Hard queries trail Easy queries by 10+ points; moreover, GPT-5.2 leads on Easy (78.1% vs. Gemini 3 Pro 74.1%) but slightly trails on Hard (54.1% vs. 54.5%), underscoring how critical **Easy/Hard stratification** is to prevent parametric memory from distorting rankings.
+4. **Severe Deficit in Visual Bounding-Box Grounding (Section 4.3, Tables 4 & 21)**:
+   - On the full benchmark, human inter-annotator agreement sets a ceiling of **F1 = 0.602**, whereas **Qwen3-VL-30B-A3B scores just 0.089 and Gemini 3 Pro scores 0.065**. Even on the high-agreement human subset (IoU $\ge 0.7$), the two models reach only 0.311 and 0.208 F1.
+   - Page-level alignment (Table 4) pinpoints **Recall as the primary bottleneck**: 26%–27% of human-annotated pages receive zero predicted boxes. Qualitative inspection (Appendix J) further shows Gemini 3 Pro frequently suffers from an "off-by-one" page index shift and draws overly tight boxes, whereas Qwen3-VL draws broader paragraph-level boxes closer to human granularity.
 
-## 2. 评测与验证机制
+### Limitations & Boundaries
+- **Language & Script Coverage**: Source documents are limited to English (7 domains) and French (3 domains), and all 6 query languages belong to high-resource Western European Latin scripts, omitting Chinese, Japanese, Arabic, and other non-Latin scripts.
+- **Document-Style Skew**: All corpora are publicly licensed, well-formatted long PDFs (annual reports, textbooks, government reports, technical manuals), excluding noisy short-form enterprise artifacts such as emails, tickets, and handwritten scans.
+- **Annotation Subjectivity & High Cost**: Open-ended reasoning and free-form bounding boxes inherently exhibit granularity subjectivity (pairwise human IoU is 0.50), and replicating the pipeline demands 12,000 human hours plus 3,000 H100 GPU hours (~200 kg $\text{CO}_2\text{e}$).
 
-ViDoRe V3 将端到端 RAG 拆解为**检索（Retrieval）、答案生成（Generation）、视觉溯源定位（Visual Grounding）**三大独立又联动的评测平面，并配备了极扎实的可靠性与防记忆审计机制：
+## 2. Evaluation & Verification Mechanisms
 
-1. **平面一：跨语言与多阶段页面检索评测**：
-   - 主指标为 **NDCG@10**（采用 MTEB 惯例，跨 10 数据集宏平均；利用三级人工相关性 `0=Not Relevant / 1=Critically Relevant / 2=Fully Relevant`）；
-   - 对“视觉 Top-5 ∪ 文本 Top-5 去重集合”的混合检索（因集合并集无单一严格排序），改用无序集合指标 **F1@10**（Table 11）；
-   - 同时支持**单模型 MTEB 评测**与 **`vidore-benchmark` 复杂端到端管线评测**（要求提交管线模块 DAG 描述 `description.json`、硬件信息与索引/检索延迟，衡量精度-时延权衡）。
-2. **平面二：最终答案生成评测 + 闭卷难易分层（Easy/Hard Stratification）**：
-   - **防参数记忆污染的 6-LLM 闭卷分层探针（Section 4.2 & Appendix I, Table 22）**：直接将全部公开集查询在**无任何文档上下文**下交给跨家族 6 模型面板（GPT-5-nano、GPT-5-mini、GPT-5、Qwen3-VL-30B-A3B、Gemini 2.5 Flash、Gemini 2.5 Pro）作答；**只要有任意 1 款模型闭卷答对，即划为 `Easy`（占总集 48.6%，如 CS 86.5%、Physics 86.4%）；全部答错才划为 `Hard`（如 Finance-FR 70.0%、Finance-EN 68.3%、Energy 67.5% 均为 Hard）**。这使评测能严格分离“纯参数记忆”与“真实 RAG 检索+阅读增益”。
-   - **LLM-as-a-Judge 稳定性双重压测（Appendix I）**：采用 **GPT-5.2（medium reasoning effort）** 对照金标准答案输出三档判别（`Correct` / `Partially Correct` / `Incorrect`，Prompt 见 Figure 24，Pass@1 口径统计正确率）。
-     - **Judge 内在方差压测**：在固定 Gemini 3 Pro 输出上独立重复评测 5 次，得分均值 72.09%、标准差仅 **$\sigma = 0.22\%$**，内部一致性 **Krippendorff's $\alpha = 0.91$**；
-     - **端到端生成+评判联合压测**：在英法最难两域（Industrial Maintenance 与 Finance-FR）全链路重跑 5 次，得分均值 65.74%、**$\sigma = 0.94\%$**、**$\alpha = 0.80$**，证实评测信号显著高于采样噪声。
-3. **平面三：页内视觉边界框溯源（Visual Grounding, Section 4.3 & Appendix H）**：
-   - 给定候选页面图像，要求 VLM 在回答文本中以内联 XML 标签 `<bboxes image="N">[[x_min, y_min, x_max, y_max], ...]</bboxes>` 标出证据区域（每页最多 5 框，相邻逻辑单元合并）。
-   - **区域合并 + 多标注员最佳匹配（Zone-based Best-Match F1）**：先将每名标注员在同一页的所有框合并为单一像素区域（zone），计算预测区域与每位标注员区域的像素级 **IoU 与 F1（Dice 系数）**，取与 1–3 名标注员中的**最高 F1**——尊重证据框粒度存在多种合理切分的客观主观性，并以人类标注员两两一致率（平均 **IoU = 0.497, F1 = 0.602**）作为明确的人类上限参照；同时在**高一致子集（两两平均 IoU $\ge 0.7$）**上复核，排除标注主观性干扰。
-4. **倾斜分布下的一致率指标防陷阱（Appendix D, Table 7）**：
-   - 因候选页先经 VLM 预筛，导致送审页面中正例高度倾斜，传统机会校正指标 Krippendorff's $\alpha$ 会因“期望随机一致率虚高”而出现悖论性偏低（$\alpha = 0.469$）；论文明确同时报告对患病率偏斜稳健的 **Gwet's AC2 = 0.760**，并展示逐数据集细分表（仅 Physics 偏低为 0.334，其余 9 域在 0.714–0.809 之间）。
+ViDoRe V3 decomposes end-to-end RAG into three distinct yet coupled evaluation planes—**Retrieval**, **Answer Generation**, and **Visual Grounding**—backed by rigorous reliability and anti-memorization audits:
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+1. **Plane 1: Cross-Lingual & Multi-Stage Page Retrieval Evaluation**:
+   - Primary metric is **NDCG@10** (following MTEB conventions, macro-averaged across all 10 datasets using three-tier human relevance grades: `0=Not Relevant / 1=Critically Relevant / 2=Fully Relevant`).
+   - For hybrid retrieval taking the deduplicated union of visual Top-5 ∪ textual Top-5 (which lacks a single canonical rank order), evaluation switches to the order-invariant set metric **F1@10** (Table 11).
+   - Supports both **single-model MTEB evaluation** and **`vidore-benchmark` end-to-end pipeline evaluation**, requiring a module DAG specification (`description.json`), hardware profile, and indexing/retrieval latency to quantify accuracy–latency trade-offs.
+2. **Plane 2: Final Answer Generation + Closed-Book Easy/Hard Stratification**:
+   - **6-LLM Closed-Book Probe Against Parametric Memorization (Section 4.2 & Appendix I, Table 22)**: Every public query is presented **with zero document context** to a cross-family panel of 6 models (GPT-5-nano, GPT-5-mini, GPT-5, Qwen3-VL-30B-A3B, Gemini 2.5 Flash, Gemini 2.5 Pro). **If even a single model answers correctly closed-book, the query is labeled `Easy` (48.6% overall, e.g., CS 86.5%, Physics 86.4%); only queries missed by all 6 models are labeled `Hard` (e.g., Finance-FR 70.0%, Finance-EN 68.3%, Energy 67.5% Hard).** This cleanly isolates genuine RAG retrieval-and-reading gains from pure parametric recall.
+   - **Dual Stability Stress Tests for LLM-as-a-Judge (Appendix I)**: Uses **GPT-5.2 (medium reasoning effort)** to grade responses against gold references into three levels (`Correct` / `Partially Correct` / `Incorrect`, prompt in Figure 24, reported as Pass@1 accuracy).
+     - **Intrinsic Judge Variance Test**: Re-judging fixed Gemini 3 Pro outputs 5 independent times yields a mean score of 72.09%, standard deviation of just **$\sigma = 0.22\%$**, and internal reliability **Krippendorff's $\alpha = 0.91$**.
+     - **Joint End-to-End Generation + Judging Test**: Re-running the full pipeline 5 times on the two hardest English/French domains (Industrial Maintenance and Finance-FR) yields a mean of 65.74%, **$\sigma = 0.94\%$**, and **$\alpha = 0.80$**, confirming evaluation signal far exceeds sampling noise.
+3. **Plane 3: Intra-Page Visual Bounding-Box Grounding (Section 4.3 & Appendix H)**:
+   - Given candidate page images, VLMs emit inline XML tags `<bboxes image="N">[[x_min, y_min, x_max, y_max], ...]</bboxes>` highlighting supporting regions (capped at 5 boxes per page, merging adjacent logical blocks).
+   - **Zone Merging + Multi-Annotator Best-Match F1**: All boxes drawn by an annotator on a page are unioned into a single pixel zone; pixel-level **IoU and F1 (Dice coefficient)** are computed between the predicted zone and each annotator's zone, taking the **maximum F1** across the 1–3 annotators. This accommodates legitimate granularity variation while anchoring performance against pairwise human inter-annotator agreement (**mean IoU = 0.497, F1 = 0.602**) and validating conclusions on the **high-agreement subset (pairwise mean IoU $\ge 0.7$)** to rule out annotation noise.
+4. **Preventing Agreement-Metric Collapse Under Skewed Pre-Filtered Pools (Appendix D, Table 7)**:
+   - Because candidate pages pass through a high-recall VLM pre-filter before human review, class prevalence becomes heavily skewed, causing classic chance-corrected Krippendorff's $\alpha$ to suffer from a paradoxical collapse ($\alpha = 0.469$) due to inflated expected chance agreement. The paper explicitly pairs it with prevalence-robust **Gwet's AC2 = 0.760** and reports a per-dataset breakdown (only Physics is low at 0.334; all other 9 domains range from 0.714 to 0.809).
 
-- **多模型闭卷面板做 Easy/Hard 分层防参数记忆扭曲**：针对 RAG 或工具检索类基准，用跨家族 6 模型零上下文探针自动切分“闭卷可答（Easy）”与“闭卷全灭（Hard）”——论文实证若不做此切分，GPT-5.2 会凭参数记忆在 Easy 题拉高总分而掩盖其在真实 Hard RAG 题上的劣势。
-- **两级方差压测认证 Judge 稳定性**：不仅在固定输出上跑 5 次算 Judge 内在 $\sigma$ 与 Krippendorff's $\alpha$（$\sigma=0.22\%, \alpha=0.91$），还在最难子集上跑 5 次全链路生成+评判算端到端信噪比（$\sigma=0.94\%, \alpha=0.80$）。
-- **偏斜样本池必报 Gwet's AC2 而非只报 Krippendorff's $\alpha$**：当人工质检对象经过模型高召回预筛形成严重类别偏斜时，传统 chance-corrected 指标会悖论性坍缩，Judge KB 应显式规定在预筛质检场景联合报告 `Gwet's AC2`。
-- **主观定位任务的“人类上限参照 + 多标注员 Best-Match + 高一致子集复核”**：对边界框/证据段高亮等存在合理粒度分歧的评测，不应强求唯一金框，而应取与多标注员的 Best-Match F1、同时标明人类标注员间一致率作上限，并在高一致子集（IoU $\ge 0.7$）验证差距并非标注噪声所致。
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-### 对闭环与校准的延伸启示
+- **Use a Multi-Model Closed-Book Panel to Stratify Easy vs. Hard Queries**: For RAG and tool-retrieval benchmarks, probe queries zero-context across a cross-family 6-model panel to separate parametric-memory queries (`Easy`) from retrieval-essential queries (`Hard`). Without this split, GPT-5.2's parametric edge on Easy queries masks its lag on genuine Hard RAG tasks.
+- **Certify Judge Reliability via Two-Tier Variance Stress Tests**: Measure both intrinsic judge stability over 5 runs on fixed outputs ($\sigma = 0.22\%$, $\alpha = 0.91$) and end-to-end generation+judging variance over 5 full runs on the hardest domains ($\sigma = 0.94\%$, $\alpha = 0.80$) to verify signal-to-noise ratio.
+- **Report Gwet's AC2 Alongside Krippendorff's $\alpha$ on Pre-Filtered Skewed Pools**: Whenever human QC operates on a model-pre-filtered pool with skewed class prevalence, chance-corrected metrics like Krippendorff's $\alpha$ can paradoxically collapse; Judge specifications should mandate reporting `Gwet's AC2` in such pipelines.
+- **Evaluate Subjective Localization with "Human Ceiling + Best-Match Multi-Annotator + High-Agreement Audit"**: For bounding boxes or evidence-span highlighting where multiple granularities are valid, score Best-Match F1 against multiple annotators, report human inter-annotator agreement as an explicit upper bound, and re-verify model gaps on the high-agreement subset (IoU $\ge 0.7$).
 
-- **跨模态 RAG 管线搜索空间的明确高收益盲区**：ViDoRe V3 清晰标出了三大亟待突破的科研靶点：(1) **多语言视觉 Reranker**（当前 `+0.2` 远落后于文本重排 `+13.2`）；(2) **跨页分散证据检索**（每多 1 页 NDCG@10 稳降 ~0.024）；(3) **端到端页内视觉边界框溯源**（模型 0.089 vs 人类 0.602）。在 Auto-Research 面向多模态检索系统的自动结构演化中，这三点提供了明确的假设生成与棘轮验收方向。
+### Extended Implications for Closed Loops & Calibration
 
-## 4. 原始资料与溯源
+- **High-Leverage Search Targets for Multimodal RAG Evolution**: ViDoRe V3 sharply exposes three high-ROI research gaps: (1) **multilingual visual rerankers** (currently `+0.2` vs. `+13.2` for text rerankers); (2) **cross-page dispersed evidence retrieval** (~0.024 NDCG@10 drop per additional relevant page); and (3) **end-to-end intra-page bounding-box grounding** (0.089 model vs. 0.602 human ceiling). For Auto-Research pipelines evolving multimodal RAG architectures, these three bottlenecks offer clear hypothesis targets and ratchet verification criteria.
 
-- 原始调研汇总条目：[12-知识检索-Benchmark.md](../../Material-Collection/12-知识检索-Benchmark.md)（序号 5，ViDoRe V3）
-- 正式论文（ACL 2026 Long Papers）：<https://aclanthology.org/2026.acl-long.755/>
-- 发布博客与 MTEB 榜单：<https://huggingface.co/blog/QuentinJG/introducing-vidore-v3> · <https://leaderboard.mteb.org/benchmark/ViDoRe%28v3%29>
-- 数据合集与评测仓库：<https://huggingface.co/collections/vidore/vidore-benchmark-v3> · <https://github.com/illuin-tech/vidore-benchmark>
+## 4. Primary Sources & Provenance
+
+- Collection index: [12-knowledge-retrieval-benchmark.md](../../Material-Collection/12-knowledge-retrieval-benchmark.md) (Entry 5, ViDoRe V3)
+- Paper (ACL 2026 Long Papers): <https://aclanthology.org/2026.acl-long.755/>
+- Launch blog & MTEB leaderboard: <https://huggingface.co/blog/QuentinJG/introducing-vidore-v3> · <https://leaderboard.mteb.org/benchmark/ViDoRe%28v3%29>
+- Dataset collection & evaluation code: <https://huggingface.co/collections/vidore/vidore-benchmark-v3> · <https://github.com/illuin-tech/vidore-benchmark>

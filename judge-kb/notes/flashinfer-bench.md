@@ -4,10 +4,10 @@ short_name: FlashInfer-Bench
 year: 2026
 authors: Shanli Xing, Yiyan Zhai, Alexander Jiang, Yixin Dong, Yong Wu, Zihao Ye, Charlie Ruan, Yingyi Huang, Yineng Zhang, Liangsheng Yin, Aksara Bayyapu, Luis Ceze, Tianqi Chen (UW; CMU; NVIDIA; UC Berkeley)
 tags:
-- 反作弊与隔离
-- 确定性验证
-category: 09-Infra-Benchmark
-one_liner: 基于真实 LLM 推理 Trace 的 Kernel 基准，提供三态数值校验与双模 CUDA 进程隔离。
+- Anti-Cheating & Isolation
+- Deterministic Verification
+category: 09-infra-benchmark
+one_liner: Real-trace LLM kernel benchmark featuring three-tier numerical verification and dual-mode CUDA process isolation.
 links:
   paper: https://arxiv.org/abs/2601.00227
   code: https://github.com/flashinfer-ai/flashinfer-bench
@@ -17,78 +17,80 @@ links:
 
 # FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems
 
-> **论文总览**：FlashInfer-Bench（arXiv 2026-01，UW / CMU / NVIDIA / UC Berkeley，陈天奇、Luis Ceze 等团队）推动 Infra Benchmark 完成了从“单机合成算子能力测验”向“**生产推理系统闭环（Generation → Benchmarking → Deployment）**”的关键跃迁。核心资产包含四部分：（1）**FlashInfer Trace** 四元自包含 JSON 协议（`Definition` / `Workload` / `Solution` / `Evaluation`），原生支持静态/动态轴与不规则（Ragged）分页 KV Cache；（2）从 SGLang 真实服务 DeepSeek-V3 / Llama-3.1-8B / Qwen3-30B-A3B 抓取的 **41 个核心推理算子定义、1,600 个去重工作负载**（8 大类含 FP8 GEMM、Ragged/Paged GQA & MLA、Fused MoE、RMSNorm、随机 Sampling）；（3）区分**确定性、低精度（matched-ratio $\rho$）、随机采样（TVD + 掩码零容忍）**的三类严格校验器与双模式隔离调度引擎；（4）`flashinfer_bench.apply()` 零代码修改动态替换机制，仅引入 **1–2µs（端到端 <0.8%）** 开销即可将最优 AI Kernel 直接注入 SGLang/vLLM。
+**English** | [中文](./flashinfer-bench.zh.md)
+
+> **Overview**: FlashInfer-Bench (arXiv 2026-01; UW / CMU / NVIDIA / UC Berkeley — Tianqi Chen, Luis Ceze, et al.) advances infrastructure benchmarking from isolated synthetic kernel quizzes to a **closed-loop production inference cycle (`Generation → Benchmarking → Deployment`)**. Its four core assets are: (1) the **FlashInfer Trace** self-contained four-tuple JSON schema (`Definition` / `Workload` / `Solution` / `Evaluation`), natively supporting static/dynamic axes and ragged paged KV caches; (2) **41 core inference operator definitions and 1,600 deduplicated real workloads** across 8 categories (including FP8 GEMM, Ragged/Paged GQA & MLA, Fused MoE, RMSNorm, and stochastic Sampling) captured from SGLang serving DeepSeek-V3, Llama-3.1-8B, and Qwen3-30B-A3B; (3) three specialized correctness verifiers—**deterministic, low-precision (matched-ratio $\rho$), and stochastic sampling (TVD + zero-tolerance mask checks)**—paired with a dual-mode isolated execution scheduler; and (4) `flashinfer_bench.apply()`, a zero-code-change dynamic replacement hook that injects top AI-generated kernels directly into SGLang/vLLM with only **1–2µs (<0.8% end-to-end)** overhead.
 
 ---
 
-## 1. 论文 / 工作总览
+## 1. Overview
 
-- **研究动机**：前代基准（`KernelBench` / `TritonBench`）虽验证了 LLM 写 CUDA/Triton 的潜力，但距离真实生产部署仍隔三道鸿沟：（1）现代 LLM 推理算子依赖不规则序列（ragged layout）、低精度量化（FP8）、分页 KV 表等复杂元信息，缺乏人机通用的标准规格契约；（2）随机均匀输入难以反映真实在线流量的长短序列偏态分布；（3）离线评测胜出的 Kernel 需大量手工改造才能接入推理引擎，无法形成“AI 优化 AI 系统”的良性循环（Virtuous Cycle）。
-- **核心契约：FlashInfer Trace 四元组 JSON Schema**（后被 NVIDIA `SOL-ExecBench` 直接继承扩展）：
-  1. **`Definition`**：声明算子 I/O 张量与 dtype、维度轴类型（编译期固定 `const` 轴 vs 运行期决定 `var` 轴）、轴间约束，以及作为唯一数学语义真值源的纯 PyTorch `run` 参考函数。**反歧义原则**：刻意排斥宽泛的通用定义，拒绝可选输入与运行时开关 flag，行为差异必须拆成独立 `Definition`，精确到具体模型层调用以便最优特化与无歧义路由。
-  2. **`Workload`**：绑定特定 `Definition` 的真实运行实例，为全部 `var` 轴赋值，输入支持三种物化模式：录制真实张量（`safetensors` dump，用于采样概率分布或极端边界）、带种子的随机张量（省存储）、字面标量。
-  3. **`Solution`**：候选实现源码、入口点、目标 GPU 架构与软件版本兼容性元数据，支持 CUDA、Triton、CUTLASS、CuTe DSL 等多语言扩展。
-  4. **`Evaluation`**：不可变（immutable）的评测存证记录，精确绑定 `Definition × Solution × Workload`，记载运行状态、正确性与耗时摘要及软硬件环境快照。
-- **零侵入生产部署：`flashinfer_bench.apply()`**：
-  - 提供装饰器 API（原函数自动作为 Fallback）与命令式 API，在 FlashInfer 内置一级集成，仅需设置环境变量 `FIB_ENABLE_APPLY=1` 即可免改代码接入 SGLang / vLLM。
-  - **离线预建索引 + 在线 $O(1)$ 轻量路由**：服务启动前按错误阈值过滤本地 Trace，提取输入形状特征建 Key，每个 Key 映射到实测最快 `Solution`，对高频被选中的 Top 比例 Kernel 做 **AOT 预编译**，其余按需 JIT 编译；线上仅做 $O(1)$ 查表，在 CUDA Graph 预热后开销几乎为零。
-
----
-
-### 关键实验结论与局限
-
-- **评测设置**：硬件为 **NVIDIA B200 GPU**；采用统一反馈闭环 Agent（Algorithm 1：最多 $N$ 轮 `Generate → Benchmark → Optimize(Trace)`，择优返回最高加速解），对比 Gemini 2.5 Pro、Claude Opus 4.1、GPT-5（`gpt-5-2025-08-07`）、OpenAI o3 在 CUDA 与 Triton 下的表现。
-- **公共榜单与整体能力（Figure 4 & Section 4.3）**：
-  - 公开榜单正确率 Top-3：**GPT-5（83.9%）** > **o3（71.3%）** > **Gemini-2.5-Pro（48.8%）**；在 $\text{fast}_{0.95}$ 上 Gemini-2.5-Pro、o3、GPT-5 居前。
-  - **计算密集 vs 访存密集分化剧烈**：在访存受限的 **RMSNorm** 上，LLM 已接近甚至达到人类专家水平（填满显存带宽即逼近上限）；但在计算受限的 **GEMM（Triton）** 与 **GQA Paged Decode（CUDA/Triton）** 上，超过半数工作负载的性能**不及 SOTA 库的 50%**。
-- **四大关键诊断发现**：
-  1. **编译失败主导正确性错误**：在 32 个错误样本中 **30 个为编译错误**，仅 2 个为运行期/数值错误（大形状下 padding 算错）。编译错误集中于三类：API 误用/幻觉（如 Triton 中索引 `constexpr`、臆造 `__nv_bfloat162_to_float2`）、Host-Device 混淆（内核中调 `math.log` 而非 `tl.log`）、数据类型与形状错误（如 `__reduce_add_sync` 传 float）。
-  2. **难以利用新硬件指令（Blackwell 代差）**：即便在 Prompt 中提供硬件规格文档，Agent 在 CUDA GEMM 中仍停留在旧式 `wmma` 指令，未能正确使用更快的 `mma` 或 Blackwell 新增的 **`tcgen05`** Tensor Core 指令；在 GQA Paged Decode 上，即便给高推理模式 GPT-5 显式喂入分块、异步流水与指令指南，**10 次尝试仍全部无法生成正确的高性能优化 CUDA 核**。
-  3. **编程语言的“正确率-上限”权衡**：在 `gemm_n4096_k4096` 案例中，GPT-5 的 Triton 解（0.11 ms）比其 CUDA 解（0.5 ms）快 **4.5×**——原因在于 Triton 自动通过 `tl.dot()` 降级到 Blackwell `tcgen05` 并内置深度为 4 的软件流水线与 `@triton.autotune`，大幅降低 Agent 认知负荷；但 CUDA 暴露显式共享内存与微架构控制，理论上限更高。
-  4. **Agent 自发“调库捷径”的双刃剑**：在 CUDA GEMM 中，Gemini-2.5-Pro 与 o3 学会直接调用 **cuBLAS** 实现与基线齐平/反超。作者指出精辟结论：**训练阶段应禁止调库以逼迫习得真本领，推理部署阶段则应放开以最大化系统收益**。
-- **端到端系统替换实证（SGLang + Llama-3.1-8B-Instruct，`fused_add_rmsnorm_h4096`）**：
-  - **极低框架开销**：`apply()` 单次调用开销仅 **1–2µs**，跨 batch size=1/16/64 的端到端请求延迟开销 **<0.8%**。
-  - **单核收益线性传导至端到端**：Batch 64 下单核延迟 FlashInfer（0.0112 ms）< Gemini-2.5-Pro Triton（0.0160 ms）< GPT-5 Triton（0.0247 ms），经 `apply()` 注入后 SGLang 端到端延迟严格保序对应 **934 ms / 939 ms / 1,055 ms**。
-- **核心局限与边界**：
-  1. **不含多卡通信与反向传播**：论文明确声明当前范围尚未涵盖多 GPU/集合通信 Kernel，也未涵盖训练/后训练的反向传播及 NVFP4 精度（后续由 `SOL-ExecBench` 与 `RSIBench-Infra` 补齐）。
-  2. **仍以软件库为相对基线，缺物理硬件上限**：对 FlashInfer 尚无高度优化或较新的算子，仅看相对加速比仍无法判断距离硬件 Speed-of-Light 还有多大空间。
-  3. **反作弊深度仍有提升空间**：虽具备子进程隔离与隐藏负载，但尚未引入锁频、清 L2 Cache、指针移位防缓存与静态/LLM 代码反作弊审计（后续由 `SOL-ExecBench` 系统化补强）。
+- **Motivation**: Earlier GPU kernel benchmarks (`KernelBench`, `TritonBench`) demonstrated LLMs' potential to write CUDA/Triton code, yet three gaps separated them from real production deployment: (1) modern LLM inference operators depend on complex metadata such as ragged sequence layouts, low-precision quantization (FP8), and paged KV tables without a unified human- and machine-readable specification contract; (2) uniformly sampled random inputs fail to reflect skewed real-world sequence-length distributions; and (3) kernels winning offline evaluations require substantial manual refactoring before entering serving engines, preventing a true "AI optimizing AI systems" *Virtuous Cycle*.
+- **Core Contract: The FlashInfer Trace Four-Tuple JSON Schema** (subsequently inherited and extended by NVIDIA `SOL-ExecBench`):
+  1. **`Definition`**: Declares operator I/O tensors and dtypes, axis types (compile-time fixed `const` axes vs. runtime-determined `var` axes), inter-axis constraints, and a pure-PyTorch `run` reference function serving as the sole mathematical source of truth. **Anti-ambiguity principle**: deliberately rejects broad generic definitions, optional inputs, and runtime behavior flags—behavioral variants must be split into distinct `Definition` entries scoped to specific model layer calls to enable peak specialization and unambiguous dispatch.
+  2. **`Workload`**: A concrete runtime instance bound to a `Definition` that assigns values to all `var` axes, supporting three input materialization modes: recorded real tensors (`safetensors` dumps for sampling probability distributions or extreme edge cases), seeded random tensors (for storage efficiency), and literal scalars.
+  3. **`Solution`**: Candidate source code, entry point, target GPU architecture, and software-version compatibility metadata, supporting extensible backends including CUDA, Triton, CUTLASS, and CuTe DSL.
+  4. **`Evaluation`**: An immutable audit record uniquely binding `Definition × Solution × Workload`, storing execution status, correctness and latency summaries, and a full hardware/software environment snapshot.
+- **Zero-Intrusion Production Deployment (`flashinfer_bench.apply()`)**:
+  - Exposes both a decorator API (automatically retaining the original function as fallback) and an imperative API, integrated as a first-class hook inside FlashInfer—setting `FIB_ENABLE_APPLY=1` enables drop-in deployment in SGLang and vLLM without modifying engine code.
+  - **Offline Index Construction + Online $O(1)$ Lightweight Dispatch**: Before serving starts, local Traces are filtered by error threshold, input-shape signatures are indexed as routing keys mapped to the fastest verified `Solution`, the most frequently selected top-tier kernels are **AOT-precompiled**, and the rest are JIT-compiled on demand. Runtime routing performs a single $O(1)$ table lookup, imposing near-zero overhead once CUDA Graphs warm up.
 
 ---
 
-## 2. 评测与验证机制
+### Key Experimental Findings & Limitations
 
-- **三类算子分型正确性校验（填补前代基准重大空白）**：
-  1. **确定性算子（Deterministic：GEMM/Norm/Attention）**：强制拒绝任何 `NaN`/`Inf`，且**所有输出元素**必须满足 $|y_{\text{sol}} - y_{\text{ref}}| \le \epsilon_{\text{abs}} + \epsilon_{\text{rel}} \cdot |y_{\text{ref}}|$，并记录全元素最大误差。
-  2. **低精度算子（Low-Precision：如 FP8）**：针对低比特计算存在系统性极少离群点的问题，摒弃粗暴放宽全局容差的做法，提出 **Matched-Ratio 规则**——要求至少 $\rho$ 比例（如 $\rho = 0.95$）的输出元素满足**严格**误差上界，避免靠放宽容差掩盖系统性算错。
-  3. **随机算子（Stochastic：Top-k / Top-p / Temperature Sampling）**：逐元素比对彻底失效，改为**分布级统计校验 + 硬掩码检查**：从输入概率 $\mathbf{p}$ 与掩码 $\mathcal{M}$ 推导理论真值分布 $\mathbf{q}$，多次运行候选 Kernel 得经验分布 $\hat{\mathbf{f}}$，要求**全变差距离 $\text{TVD}(\hat{\mathbf{f}}, \mathbf{q}) < \tau_{\text{TVD}}$**（直接上界任意事件的最坏概率误差）；**同时**检查每一次采样结果不得违背掩码约束（例如抽到应被 top-k 排除的索引即一票否决）。
-- **防干扰计时与双模式进程隔离（防 Reward Hacking）**：
-  - **设备锁计时**：维护每卡跨进程可见的 device lock，拿锁后执行 $w$ 次不计时 warmup 与 $m$ 次 CUDA Event 设备端计时并取均值。
-  - **全隔离 vs 持久化双模执行**：
-    - *Isolated Mode*：每个 `Solution` 在独立子进程运行，完成或超时即销毁进程并彻底撕毁 CUDA 上下文，防止 LLM 读取残余显存偷窥参考答案或跨运行污染状态；
-    - *Persistent Mode*：每卡常驻单 worker + 预热备用池，大幅削减进程与 CUDA 上下文初始化开销，故障损坏上下文时秒级切换恢复；系统默认走持久化模式，**反复失败的候选自动降级至全隔离模式**。
-  - **多卡高吞吐匈牙利调度器**：为 `Solution × Workload` 微批次构建包含基线驻留状态与编译缓存热度的代价矩阵，用**匈牙利算法（Hungarian Algorithm）**分配至多 GPU worker，并以 EWMA 在线更新代价模型；同时复用设备端参考输入/输出并缓存编译产物。
-- **核心性能指标与强基线**：
-  - 沿用 `KernelBench` 的 $\text{fast}_p$ 曲线及曲线下面积（AUC），但将对比基线从 PyTorch Eager 升级为工业级 SOTA 库 **FlashInfer**（仅在 FlashInfer 缺失对应算子如 BF16 GEMM 时回退 PyTorch），大幅提高“及格线”。公开榜单配套隐藏工作负载（hidden workloads）与版本化冻结快照防过拟合。
-
----
-
-## 3. 对评价数据集（Judge）的可借鉴经验
-
-- **三态数值校验范式**：针对确定性、低精度量化、随机采样三类本质不同的计算输出，分别建立“全元素绝对+相对容差”、“高比例严格匹配（matched-ratio $\rho$）”、“分布距离（TVD）+ 硬掩码零违规”三套差异化 Verifier——这是处理非确定性/近似数值类任务（如模拟、采样、低精度推理）的黄金判分模板。
-- **两级混合隔离调度**：用“默认常驻预热 worker + 故障/高危自动降级全销毁子进程 + 设备级互斥锁”平衡大规模评测吞吐与防显存残留作弊，避免“要么慢到跑不动、要么串味漏防”的二难。
-- **训练禁用调库 vs 推理放开调库的策略边界**：精准界定“评测模型原生技能”与“评测生产交付效果”两类目标的合规边界，防止规则一刀切。
-
-### 对闭环与校准的延伸启示
-
-- **“生成 → 评测 → 生产部署”闭环飞轮原型**：FlashInfer-Bench 明确提出“AI 优化 AI 系统”的良性循环（Virtuous Cycle），用标准化 Trace 统一 Agent 与执行系统的通信协议，证明**统一数据契约**是打通 Auto-Research 离线搜索与线上真实收益的必要前提。
-- **语言抽象层决定 Agent 探索效率**：Triton 借编译器自动触达 Blackwell `tcgen05` 反超手写 CUDA 4.5× 的案例表明，Auto-Research 给 Agent 暴露的动作空间抽象层级往往比单纯堆砌文档上下文更具决定性。
+- **Experimental Setup**: Evaluated on **NVIDIA B200 GPUs** using a unified closed-loop feedback agent (Algorithm 1: up to $N$ rounds of `Generate → Benchmark → Optimize(Trace)`, selecting the fastest valid solution), comparing Gemini 2.5 Pro, Claude Opus 4.1, GPT-5 (`gpt-5-2025-08-07`), and OpenAI o3 in both CUDA and Triton.
+- **Public Leaderboard & Overall Capability (Figure 4 & Section 4.3)**:
+  - Top-3 public leaderboard correctness: **GPT-5 (83.9%)** > **o3 (71.3%)** > **Gemini-2.5-Pro (48.8%)**; on $\text{fast}_{0.95}$, Gemini-2.5-Pro, o3, and GPT-5 lead the field.
+  - **Sharp Compute-Bound vs. Memory-Bound Divide**: On memory-bandwidth-bound **RMSNorm**, LLMs already approach or match human experts (saturating HBM bandwidth nears the ceiling); however, on compute-bound **GEMM (Triton)** and **GQA Paged Decode (CUDA/Triton)**, over half of workloads achieve **less than 50% of SOTA library performance**.
+- **Four Key Diagnostic Findings**:
+  1. **Compilation failures dominate correctness errors**: Out of 32 error cases, **30 are compilation errors** and only 2 are runtime/numerical bugs (incorrect padding on large shapes). Compilation errors cluster into three categories: API misuse/hallucination (e.g., indexing `constexpr` in Triton, fabricating `__nv_bfloat162_to_float2`), Host-Device confusion (calling `math.log` instead of `tl.log` inside a kernel), and dtype/shape mismatches (passing `float` to `__reduce_add_sync`).
+  2. **Failure to exploit new hardware instructions (Blackwell generation gap)**: Even with hardware specification docs supplied in the prompt, CUDA GEMM agents remain stuck on legacy `wmma` instructions and fail to correctly emit faster `mma` or Blackwell's new **`tcgen05`** Tensor Core instructions. On GQA Paged Decode, even providing explicit tiling, async pipeline, and instruction guides to high-reasoning GPT-5 resulted in **0/10 attempts producing a correct high-performance CUDA kernel**.
+  3. **Accuracy-vs.-ceiling trade-off across programming languages**: On `gemm_n4096_k4096`, GPT-5's Triton solution (0.11 ms) outperforms its CUDA solution (0.5 ms) by **4.5×**—because Triton automatically lowers `tl.dot()` onto Blackwell `tcgen05` with built-in depth-4 software pipelining and `@triton.autotune`, drastically cutting cognitive load, whereas CUDA exposes explicit shared-memory and microarchitectural control with a higher theoretical ceiling.
+  4. **The double-edged sword of emergent library shortcuts**: On CUDA GEMM, Gemini-2.5-Pro and o3 spontaneously call **cuBLAS** to match or surpass baselines. The authors draw a crisp policy distinction: **forbid library delegation during training to force genuine kernel mastery, but permit it during deployment to maximize real system gains**.
+- **End-to-End System Replacement Verification (SGLang + Llama-3.1-8B-Instruct, `fused_add_rmsnorm_h4096`)**:
+  - **Negligible framework overhead**: Single-call `apply()` latency is just **1–2µs**, translating to **<0.8%** end-to-end request latency overhead across batch sizes 1, 16, and 64.
+  - **Monotonic transfer of kernel speedups to end-to-end latency**: At batch size 64, single-kernel latency ranks FlashInfer (0.0112 ms) < Gemini-2.5-Pro Triton (0.0160 ms) < GPT-5 Triton (0.0247 ms), and injecting them via `apply()` preserves strict order in end-to-end SGLang latency: **934 ms / 939 ms / 1,055 ms**.
+- **Core Limitations & Boundaries**:
+  1. **No multi-GPU collectives or backward passes**: The paper explicitly scopes out multi-GPU/collective communication kernels, training/post-training backward passes, and NVFP4 precision (later addressed by `SOL-ExecBench` and `RSIBench-Infra`).
+  2. **Software-library relative baseline without hardware roofline**: For newer or lightly optimized FlashInfer operators, relative speedup alone cannot reveal remaining headroom to the physical hardware Speed-of-Light.
+  3. **Room to deepen anti-cheating defenses**: Although subprocess isolation and hidden workloads are present, GPU clock locking, L2 cache flushing, pointer shifting against caching, and static/LLM code anti-cheat audits are not yet incorporated (later systematically added by `SOL-ExecBench`).
 
 ---
 
-## 4. 原始资料与溯源
+## 2. Evaluation & Verification Mechanisms
 
-- 原始收集表条目：[09-Infra-Benchmark.md](../../Material-Collection/09-Infra-Benchmark.md)（序号 4）
-- 论文（arXiv 2026）：[FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems (arXiv:2601.00227)](https://arxiv.org/abs/2601.00227)
-- 官方代码仓库：[flashinfer-ai/flashinfer-bench](https://github.com/flashinfer-ai/flashinfer-bench)
-- 官方数据集与技术博客：[HuggingFace FlashInfer-Trace](https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace) · [Official Blogpost](https://flashinfer.ai/2025/10/21/flashinfer-bench.html) · [Documentation](https://bench.flashinfer.ai/docs/)
+- **Three-Category Operator Correctness Verification (closing a major gap in prior benchmarks)**:
+  1. **Deterministic Operators (GEMM / Norm / Attention)**: Strictly rejects any `NaN`/`Inf`, requires **every output element** to satisfy $|y_{\text{sol}} - y_{\text{ref}}| \le \epsilon_{\text{abs}} + \epsilon_{\text{rel}} \cdot |y_{\text{ref}}|$, and logs the maximum elementwise error.
+  2. **Low-Precision Operators (e.g., FP8)**: Because low-bit arithmetic systematically produces rare outliers, FlashInfer-Bench rejects crude global tolerance relaxation in favor of a **Matched-Ratio rule**—requiring at least a fraction $\rho$ (e.g., $\rho = 0.95$) of output elements to satisfy a **tight** error bound, preventing relaxed tolerances from masking systematic miscomputation.
+  3. **Stochastic Operators (Top-k / Top-p / Temperature Sampling)**: Where elementwise matching breaks down entirely, FlashInfer-Bench applies **distributional statistical verification + hard mask enforcement**: deriving the exact theoretical distribution $\mathbf{q}$ from input probabilities $\mathbf{p}$ and mask $\mathcal{M}$, running the candidate kernel repeatedly to form empirical distribution $\hat{\mathbf{f}}$, and requiring **Total Variation Distance $\text{TVD}(\hat{\mathbf{f}}, \mathbf{q}) < \tau_{\text{TVD}}$** (directly upper-bounding worst-case event probability error), **while simultaneously** checking that zero individual draws violate mask constraints (e.g., sampling a single index excluded by top-k triggers an immediate veto).
+- **Interference-Free Timing & Dual-Mode Process Isolation (Anti-Reward-Hacking)**:
+  - **Device-Locked Timing**: Acquires a cross-process per-GPU device lock, then runs $w$ un-timed warmup iterations followed by $m$ CUDA Event device-side timed iterations and averages the latency.
+  - **Isolated vs. Persistent Dual-Mode Execution**:
+    - *Isolated Mode*: Executes each `Solution` in a dedicated subprocess that is terminated upon completion or timeout—completely tearing down the CUDA context to prevent LLMs from reading residual GPU memory for reference outputs or polluting cross-run state.
+    - *Persistent Mode*: Keeps a resident single worker per GPU alongside a pre-warmed standby pool to amortize process and CUDA context startup overhead, switching over within seconds if a fault corrupts context. The scheduler defaults to Persistent Mode and **automatically demotes repeatedly failing candidates to Isolated Mode**.
+  - **Multi-GPU High-Throughput Hungarian Scheduler**: Constructs a cost matrix over `Solution × Workload` microbatches incorporating baseline residency and compile-cache warmth, dispatches assignments across GPU workers via the **Hungarian Algorithm**, and updates cost estimates online with EWMA while reusing device-resident reference I/O tensors and caching compiled binaries.
+- **Core Performance Metrics & Strong Baseline**:
+  - Adopts `KernelBench`'s $\text{fast}_p$ curve and area under the curve (AUC), but upgrades the reference baseline from PyTorch Eager to the industrial SOTA library **FlashInfer** (falling back to PyTorch only for operators absent from FlashInfer, such as BF16 GEMM), sharply raising the bar. The public leaderboard pairs hidden workloads with version-frozen snapshots to guard against overfitting.
+
+---
+
+## 3. Takeaways for Benchmark Evaluation (Judge)
+
+- **Three-Mode Numerical Verification Paradigm**: Designing distinct verifiers for deterministic, low-precision quantized, and stochastic outputs—"all-element absolute + relative tolerance," "high-proportion strict matching (matched-ratio $\rho$)," and "distributional distance (TVD) + zero-violation hard mask"—provides a gold-standard grading template for approximate and non-deterministic numerical tasks (simulation, sampling, low-precision inference).
+- **Two-Tier Hybrid Isolated Scheduling**: Combining "default pre-warmed persistent workers + automatic demotion of failing/high-risk candidates to full-teardown subprocesses + per-device mutex locks" resolves the classic throughput-vs.-isolation trade-off in large-scale evaluation without leaking GPU memory state.
+- **Policy Boundary Between Training (Ban Library Calls) and Deployment (Allow Library Calls)**: Cleanly separates evaluating native kernel-authoring skill from evaluating production system delivery, avoiding blunt one-size-fits-all prohibitions.
+
+### Broader Implications for Closed Loops & Calibration
+
+- **Prototype Flywheel for "Generate → Evaluate → Production Deploy"**: FlashInfer-Bench formalizes the *Virtuous Cycle* of AI optimizing AI systems through a standardized Trace communication contract between agents and runtime systems, showing that a **unified data contract** is essential for bridging offline Auto-Research search and online production impact.
+- **Language Abstraction Level Governs Agent Exploration Efficiency**: Triton's 4.5× victory over hand-written CUDA via automatic compiler lowering to Blackwell `tcgen05` shows that the abstraction level of an Auto-Research agent's action space often matters far more than stuffing raw hardware manuals into the prompt context.
+
+---
+
+## 4. Primary Sources & Provenance
+
+- Original collection entry: [09-infra-benchmark.md](../../Material-Collection/09-infra-benchmark.md) (Entry 4)
+- Paper (arXiv 2026): [FlashInfer-Bench: Building the Virtuous Cycle for AI-driven LLM Systems (arXiv:2601.00227)](https://arxiv.org/abs/2601.00227)
+- Official repository: [flashinfer-ai/flashinfer-bench](https://github.com/flashinfer-ai/flashinfer-bench)
+- Official dataset, blog & docs: [HuggingFace FlashInfer-Trace](https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace) · [Official Blogpost](https://flashinfer.ai/2025/10/21/flashinfer-bench.html) · [Documentation](https://bench.flashinfer.ai/docs/)

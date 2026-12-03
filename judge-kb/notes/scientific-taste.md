@@ -4,10 +4,10 @@ short_name: Scientific Taste (RLCF)
 year: 2026
 authors: Shanghai Innovation Institute, OpenMOSS Team & Fudan University (Jingqi Tong, Mingzhe Li, Hangcheng Li, Xinchi Chen, Jun Zhao, Xipeng Qiu et al.)
 tags:
-- Judge 校准与对齐
-- 题目真实性与去泄漏
-category: 20-AutoResearch-相关工作
-one_liner: 用 72 万对引用偏序训练 Scientific Judge，跨时间与学科泛化，强调双序互换一致率。
+- Judge Calibration & Alignment
+- Task Authenticity & Anti-Leakage
+category: 20-auto-research
+one_liner: "Trains Scientific Judge on 720K citation-preference pairs with strong temporal and cross-discipline generalization, enforcing strict position-swap consistency."
 links:
   paper: https://arxiv.org/abs/2603.14473
   code: https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste
@@ -17,29 +17,31 @@ links:
 
 # AI Can Learn Scientific Taste
 
-> **论文总览**：Auto-Research **“品味（Taste）可学习性”**的奠基实证工作。将难以定义绝对分值的开放域研究价值（Scientific Taste）形式化为 **判断力（`JudgeCap`）+ 立意力（`ThinkerCap`）**，通过 **RLCF（Reinforcement Learning from Community Feedback）** 利用大规模自然涌现的社区长期反馈（同领域同期引用偏序）训练生成式裁判 **Scientific Judge**，再用 **Comparison-Based GRPO（组内循环赛胜率奖励）** 对齐开放式生成器 **Scientific Thinker**。对 AutoBench 如何把“人类/社区偏序品味”蒸馏成可泛化 Judge 与选题方向排序器具有直接方法论价值。
+**English** | [中文](./scientific-taste.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: A foundational empirical study on the **learnability of scientific taste** in Auto-Research. It formalizes open-ended research value—which resists absolute scalar scoring—into **judgment capability (`JudgeCap`) + ideation capability (`ThinkerCap`)**, uses **RLCF (Reinforcement Learning from Community Feedback)** to train a generative judge (**Scientific Judge**) from large-scale, naturally emerging long-term community feedback (same-field, contemporaneous citation partial orders), and aligns an open-ended generator (**Scientific Thinker**) via **Comparison-Based GRPO** (intra-group round-robin win-rate rewards). This offers direct methodological guidance for AutoBench on distilling human or community partial-order taste into generalizable judges and topic-selection rankers.
 
-### 1.1 科学品味（Scientific Taste）的层次化形式定义
-现有 AI Scientist 多聚焦于文献检索与实验执行（“怎么做”），但在开放空间中缺乏分辨高影响力方向与“表面新颖但平庸想法”的专家直觉（“做什么值得做”）。论文将科学品味严格形式化为三个层级：
-1. **潜在长期影响力（Potential Impact）**：论文 $p$ 发表后第 $t$ 年新增引用为非负随机变量 $c_t(p)$，累计期望影响力 $I(p) = \lim_{N \to \infty} \sum_{t=1}^N \mathbb{E}[c_t(p)]$。即使单个级数发散，只要差值级数 $\Delta_N = I_N(p_a) - I_N(p_b)$ 在 $\mathbb{R} \cup \{+\infty\}$ 中存在极限，偏序 $p_a \succ p_b$ 依然良定义（Appendix D 给出严格证明）。
-2. **判断能力（`JudgeCap`）**：在同领域、同期配对分布 $\mathcal{D}$ 上，模型 $\theta$ 正确判断高影响力论文对的期望准确率 $\mathbb{E}_{(p_a,p_b)\sim\mathcal{D}}[\mathbb{1}[\text{Judge}_\theta(p_a,p_b) = y(p_a,p_b)]]$。
-3. **立意能力（`ThinkerCap`）**：给定种子论文 $s \in \mathcal{S}$，模型 $\phi$ 提出后续研究构想的期望影响力 $\mathbb{E}_{s \sim \mathcal{S}}[I(\text{Thinker}_\phi(s))]$。
+## 1. Overview
 
-### 1.2 RLCF 三阶段训练框架
-针对 **RLVR** 仅适用于有客观标准答案的任务、**RLHF** 依赖昂贵个体标注且难反映长期社区共识的局限，提出 **RLCF（Reinforcement Learning from Community Feedback）**：
-1. **阶段 1：构造去偏社区偏好数据（SciJudgeBench）**：从截至 2024 年的 210 万篇 arXiv 论文（全库 290 万篇中获取引用 230 万篇）按**同一子学科 + 相近发表时间窗口**配对，仅保留绝对引用差 $c_{\text{hi}} - c_{\text{lo}} \ge 8$ 且相对引用差 $(c_{\text{hi}} - c_{\text{lo}})/c_{\text{hi}} \ge 30\%$ 的样本对，得到 **720,341 对**（1,440,682 条配对级记录，覆盖 CS 75,530 对、Math 32,182 对、Physics 598,426 对、Others [含 Econ/EESS/Q-Bio/Q-Fin/Stat] 14,203 对）。每条仅输入两篇论文的标题、摘要与发表日期。
-2. **阶段 2：偏好建模（Scientific Judge）**：使用 **GRPO**（MS-SWIFT 框架，$G=8$，`lr=8e-7`, `batch=128`, `epoch=1`, $\beta=0.03$, $\epsilon=0.20, \epsilon_{\text{high}}=0.25$）训练生成式裁判模型。模型在 `<think>...</think>` 中自主构建评判维度（问题重要性、通用性、时效动量等）并推理，在 `<answer>A/B</answer>` 输出选择；答对奖励 1，答错奖励 0。
-3. **阶段 3：开放域偏好对齐（Scientific Thinker & Comparison-Based GRPO）**：开放式构想缺乏绝对标尺，但成对比较天然可靠。对每篇种子论文采样 $G=8$ 个候选研究构想 $\{o_1, \dots, o_G\}$，由冻结的 Scientific Judge（如 `SciJudge-Qwen3-4B`）执行**组内全循环赛（Round-Robin Tournament，共 $\binom{G}{2}$ 次成对比较）**，以每个构想的组内胜率作为标量奖励：
+### 1.1 Hierarchical Formalization of Scientific Taste
+Existing AI Scientist systems focus primarily on literature retrieval and experiment execution ("how to do it"), yet lack expert intuition in open-ended spaces for distinguishing high-impact directions from "superficially novel but mediocre ideas" ("what is worth doing"). The paper rigorously formalizes scientific taste across three tiers:
+1. **Potential Long-Term Impact**: Let the new citations received by paper $p$ in year $t$ after publication be a non-negative random variable $c_t(p)$, with cumulative expected impact $I(p) = \lim_{N \to \infty} \sum_{t=1}^N \mathbb{E}[c_t(p)]$. Even if individual series diverge, as long as the difference series $\Delta_N = I_N(p_a) - I_N(p_b)$ converges to a limit in $\mathbb{R} \cup \{+\infty\}$, the partial order $p_a \succ p_b$ remains well-defined (rigorously proved in Appendix D).
+2. **Judgment Capability (`JudgeCap`)**: Over a same-field, contemporaneous pair distribution $\mathcal{D}$, the expected accuracy of model $\theta$ in identifying the higher-impact paper: $\mathbb{E}_{(p_a,p_b)\sim\mathcal{D}}[\mathbb{1}[\text{Judge}_\theta(p_a,p_b) = y(p_a,p_b)]]$.
+3. **Ideation Capability (`ThinkerCap`)**: Given a seed paper $s \in \mathcal{S}$, the expected impact of follow-up research proposals generated by model $\phi$: $\mathbb{E}_{s \sim \mathcal{S}}[I(\text{Thinker}_\phi(s))]$.
+
+### 1.2 Three-Stage RLCF Training Framework
+Addressing the limitations of **RLVR** (restricted to tasks with objective ground truth) and **RLHF** (reliant on costly individual annotations that poorly capture long-term community consensus), the authors propose **RLCF (Reinforcement Learning from Community Feedback)**:
+1. **Stage 1: Debiased Community Preference Data Construction (SciJudgeBench)**: From 2.1M arXiv papers published up to 2024 (2.3M papers with retrieved citations out of a 2.9M corpus), papers are paired within the **same sub-discipline and close publication time window**, retaining only pairs with an absolute citation gap $c_{\text{hi}} - c_{\text{lo}} \ge 8$ and a relative gap $(c_{\text{hi}} - c_{\text{lo}})/c_{\text{hi}} \ge 30\%$. This yields **720,341 pairs** (1,440,682 pairwise records covering 75,530 CS pairs, 32,182 Math pairs, 598,426 Physics pairs, and 14,203 Others [Econ/EESS/Q-Bio/Q-Fin/Stat] pairs). Each record supplies only the title, abstract, and publication date of the two papers.
+2. **Stage 2: Preference Modeling (Scientific Judge)**: A generative judge is trained with **GRPO** (MS-SWIFT framework, $G=8$, `lr=8e-7`, `batch=128`, `epoch=1`, $\beta=0.03$, $\epsilon=0.20, \epsilon_{\text{high}}=0.25$). The model autonomously constructs evaluation dimensions (problem significance, generality, temporal momentum, etc.) and reasons inside `<think>...</think>`, outputting its choice in `<answer>A/B</answer>`, receiving reward 1 if correct and 0 otherwise.
+3. **Stage 3: Open-Ended Preference Alignment (Scientific Thinker & Comparison-Based GRPO)**: Open-ended proposals lack an absolute ruler, whereas pairwise comparisons are naturally reliable. For each seed paper, $G=8$ candidate research proposals $\{o_1, \dots, o_G\}$ are sampled, and a frozen Scientific Judge (e.g., `SciJudge-Qwen3-4B`) runs an **intra-group round-robin tournament ($\binom{G}{2}$ pairwise comparisons)**, assigning each proposal its intra-group win rate as a scalar reward:
    $$r_i = \frac{1}{G-1} \sum_{j \ne i} s(o_i, o_j), \quad s(o_i, o_j) \in \{0, 1\}$$
-   随后代入标准 GRPO 目标更新策略（`lr=5e-7`, `batch=128`, $\beta=0.001$, `max_completion=8192`），在 4,000 篇 2025 年 1–7 月高引论文上训练。
+   This reward feeds directly into the standard GRPO objective (`lr=5e-7`, `batch=128`, $\beta=0.001$, `max_completion=8192`), trained on 4,000 highly cited papers from January–July 2025.
 
-### 关键实验发现
+### Key Experimental Findings
 
-#### Scientific Judge 主测与缩放规律（SciJudgeBench，双序一致准确率 %）
+#### Scientific Judge Main Results & Scaling Laws (SciJudgeBench, Position-Swap Consistent Accuracy %)
 
-| 模型 | CS | Math | Physics | Others | **Overall (In-Domain)** | **2025 Temporal OOD (904对)** | **ICLR (611对)** | **Altmetric (599对)** |
+| Model | CS | Math | Physics | Others | **Overall (In-Domain)** | **2025 Temporal OOD (904 pairs)** | **ICLR (611 pairs)** | **Altmetric (599 pairs)** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Qwen3-4B-Instruct | 58.1 | 71.1 | 51.8 | 55.8 | 58.1 | 64.7 | 65.3 | 70.5 |
 | **SciJudge-Qwen3-4B** | 78.6 | 82.8 | 74.1 | 75.5 | **77.3 (+19.2)** | **80.9 (+16.2)** | **79.4 (+14.1)** | **82.6 (+12.2)** |
@@ -50,46 +52,46 @@ links:
 | **GPT-5.4 Thinking** | **87.5** | 84.8 | 77.4 | **78.4** | 81.6 | — | — | — |
 | MiniMax-M3 / GLM-5.1 / DS-v3.2 Thinking | 86.7 / 84.3 / 73.0 | 83.8 / 80.9 / 76.0 | 72.9 / 68.8 / 63.2 | 72.6 / 75.0 / 65.4 | 78.5 / 76.4 / 68.7 | — | — | — |
 
-- **数据与参数双缩放**：性能随训练数据量近似**对数线性（log-linear）提升**；Qwen2.5 家族从 1.5B 到 32B 单调递增（61.9% → 81.5%）；**`SciJudge-Qwen3-30B` 以 82.7% 均值超越 GPT-5.4 Thinking（81.6%）**。
-- **跨学科与跨平台泛化**：仅在 **CS 单学科** 训练的变体，在未见 Math/Physics/Others 上依然全面提分（Qwen3-4B 总分 58.1% → 68.9%，Qwen3-30B 总分 69.7% → 76.4%）；在训练集完全未覆盖的 **bioRxiv 生物学预印本（160 对）** 上，Qwen3-4B (+3.1 pp → 56.3%)、Qwen3-30B (+5.6 pp → 70.6%)、Qwen2.5-32B (+21.3 pp → 68.1%) 同样稳定泛化。
-- **严格防泄漏与反混杂验证**：在严格晚于 Qwen3-2507 发布日的 2025 年 9–12 月子集（194 对）上，Qwen3-4B（68.6% → 80.4%）与 Qwen3-30B（69.6% → 81.4%）均获得 **+11.9 pp** 增益；在同作者/同机构控制集（541 对）与高相似主题控制集（245 对）上增益保持 **+8.3 ~ +11.8 pp**。
-- **通用能力无损（Appendix B.7）**：在 MMLU-Pro、GPQA、MATH、GSM8K、SimpleQA 上，Qwen3-4B 变动仅 −0.5 ~ +0.6 pp，Qwen3-30B 均值变动 −0.22 pp。
+- **Dual Data and Parameter Scaling**: Performance scales roughly **log-linearly** with training data size; the Qwen2.5 family improves monotonically from 1.5B to 32B (61.9% → 81.5%); **`SciJudge-Qwen3-30B` surpasses GPT-5.4 Thinking (81.6%) with an 82.7% average**.
+- **Cross-Discipline and Cross-Platform Generalization**: Variants trained exclusively on **CS** still improve across unseen Math/Physics/Others disciplines (Qwen3-4B overall 58.1% → 68.9%, Qwen3-30B overall 69.7% → 76.4%). On **bioRxiv biology preprints (160 pairs)**—completely absent from training—Qwen3-4B (+3.1 pp → 56.3%), Qwen3-30B (+5.6 pp → 70.6%), and Qwen2.5-32B (+21.3 pp → 68.1%) likewise generalize steadily.
+- **Strict Anti-Leakage and Deconfounding Validation**: On the September–December 2025 subset (194 pairs) strictly postdating the Qwen3-2507 release date, both Qwen3-4B (68.6% → 80.4%) and Qwen3-30B (69.6% → 81.4%) achieve a **+11.9 pp** gain. On the same-author/same-institution control set (541 pairs) and high-topic-similarity control set (245 pairs), gains hold at **+8.3 to +11.8 pp**.
+- **Zero Degradation on General Capabilities (Appendix B.7)**: Across MMLU-Pro, GPQA, MATH, GSM8K, and SimpleQA, Qwen3-4B shifts by only −0.5 to +0.6 pp, and Qwen3-30B changes by an average of −0.22 pp.
 
-#### Scientific Thinker 立意对齐结果（三强模型多数投票胜率 %）
-- **击败基座策略**：用 `SciJudge-Qwen3-4B` 作奖励模型，30B/4B 模型相对各自基座的域内胜率达 **81.5% / 76.5%**，时间 OOD（2025 年 8–12 月 200 篇种子论文）达 **83.0% / 76.0%**；显著高于用未训练基座 `Qwen3-4B-Instruct` 作奖励模型的结果（30B 域内 73.0%、OOD 70.5%）。
-- **对标前沿闭源模型（Table 7）**：`SciThinker-30B` 对 GPT-5.2、GLM-5、Gemini 3 Pro 的域内胜率分别为 **61.0% / 58.5% / 43.0%（均值 54.2%，较基座 30.3% 提升 +23.9 pp）**，时间 OOD 胜率分别为 **59.0% / 61.0% / 42.5%（均值 54.2%，较基座 27.8% 提升 +26.4 pp）**。
+#### Scientific Thinker Ideation Alignment Results (3-Frontier-Model Majority-Vote Win Rate %)
+- **Outperforming Base Policies**: Using `SciJudge-Qwen3-4B` as the reward model, the 30B and 4B models achieve **81.5% / 76.5%** in-domain win rates against their respective base models and **83.0% / 76.0%** on temporal OOD (200 seed papers from August–December 2025)—substantially above using the untrained `Qwen3-4B-Instruct` base as reward model (73.0% in-domain and 70.5% OOD for 30B).
+- **Competing Against Frontier Proprietary Models (Table 7)**: `SciThinker-30B` achieves in-domain win rates of **61.0% / 58.5% / 43.0% against GPT-5.2, GLM-5, and Gemini 3 Pro (54.2% average, +23.9 pp over the 30.3% base)**, and temporal OOD win rates of **59.0% / 61.0% / 42.5% (54.2% average, +26.4 pp over the 27.8% base)**.
 
-### 局限与边界
+### Limitations & Boundaries
 
-1. **引用代理信号的固有偏差**：引用不等同于真理或可行性；存在“睡美人”延迟引爆论文，且作者/机构/主题控制无法彻底消除全部社区跟风或热点偏置。
-2. **仅基于标题与摘要**：未纳入全文方法细节、实验设计与相关工作，因此尚不能评估实验可执行性、数学严谨性或隐蔽漏洞。
-3. **Thinker 尚未经真实实验验证**：当前 Thinker 胜率仍由强 LLM 集成评判（虽该集成在 SciJudgeBench 上有 84.4% 准确率），缺乏对生成构想真实落地运行实验的闭环检验（即存在 *ideation-execution gap*）。
+1. **Inherent Biases of Citation Proxy Signals**: Citations do not equate to scientific truth or feasibility; "sleeping beauty" papers experience delayed impact, and author/institution/topic controls cannot completely eliminate community bandwagon effects or topical hype bias.
+2. **Title-and-Abstract-Only Inputs**: Full-text methodological details, experimental designs, and related work are excluded, preventing assessment of experimental executability, mathematical rigor, or subtle flaws.
+3. **Thinker Proposals Lack Real Experimental Verification**: Thinker win rates are currently judged by a strong LLM ensemble (although that ensemble achieves 84.4% accuracy on SciJudgeBench), lacking a closed-loop execution test on real experiments (the *ideation-execution gap*).
 
-## 2. 评测与验证机制
+## 2. Evaluation & Verification Mechanisms
 
-论文在构造去偏评测协议与防范 Judge 捷径作弊方面提供了高价值范式：
+The paper establishes a strong paradigm for debiased evaluation protocols and defending against judge shortcuts:
 
-1. **严格双序一致率（Position-Swap Consistency）防位置偏置**：
-   - 评测每一对论文时强制交换顺序（A↔B）测两次，**仅当两次顺序预测均与真值一致时才计 1 分**。该协议使评测开销翻倍，但直接打穿了小模型的位置偏置捷径（如未训练的 Qwen2.5-1.5B-Instruct 在此协议下主测仅 5.3%）。
-2. **四维反混杂与防泄漏测试矩阵**：
-   - **论文级严格不交 + 更高信噪比阈值**：主测试集（1,000 对，从 8,830 对源池用最小费用流按年份×学科×A/B 精确 500/500 平衡抽样）要求引用差 $\ge 32$ 且相对差 $\ge 50\%$，且论文级与训练集完全不交。
-   - **发布时间后界防记忆检验（Release-Time Robustness，Appendix B.6）**：在 2025 年时间 OOD 集（904 对，1,808 篇独立论文，按同月+同前两级子类匹配）中，专门切出严格晚于 Qwen3-2507 发布日（2025-07-30 / 08-06）的 **2025 年 9–12 月子集（194 对）**，排除预训练记忆解释。
-   - **作者/机构控制集（541 对）**：基于 CSRankings 教授列表，配对**同一教授 + 同季度 + 同前两级子类**的两篇论文（引用差 $\ge 12$，相对差 $\ge 50\%$），排除“只靠认作者/名校名气”的捷径。
-   - **语义主题控制集（245 对）**：用 `Qwen3-Embedding-8B` 计算标题+摘要余弦相似度，筛选**同领域+同子类+同年+余弦相似度 $\ge 0.70$**（中位数 0.749）且引用差 $\ge 32$ 的高度同题论文对，排除“只靠押热门赛道关键词”的捷径。
-3. **跨社区指标验证（Metric OOD）**：
-   - **ICLR 同行评审集（611 对，2017–2026）**：剔除审稿人信心最低 50% 与分歧方差最高 50% 的噪声投稿，在每年 Top 10% 与 Bottom 10% 之间配对（中位分差 6.1/10）。
-   - **Altmetric 关注度集（599 对）**：同子类同年、关注分差 $\ge 96$ 且相对差 $\ge 50\%$。
-4. **验证评估裁判本身的可信度**：评估 Scientific Thinker 时使用三强模型（GPT-5.2-high、GLM-5、Gemini 3 Pro，`temp=0`，50% 随机换序）多数投票，且先在 SciJudgeBench 上校验该多数投票集成的基准准确率达 **84.4%**。
+1. **Strict Position-Swap Consistency to Eliminate Position Bias**:
+   - Every paper pair is evaluated twice with swapped orderings (A↔B), and **1 point is awarded only if both orderings match the ground truth**. While doubling inference cost, this protocol exposes and shuts down position-bias shortcuts in small models (e.g., untrained Qwen2.5-1.5B-Instruct scores only 5.3% on the main benchmark under this protocol).
+2. **Four-Dimensional Deconfounding and Anti-Leakage Test Matrix**:
+   - **Strict Paper-Level Disjointness + Higher SNR Thresholds**: The main test set (1,000 pairs, sampled from an 8,830-pair pool via min-cost flow for an exact 500/500 A/B balance stratified by year × discipline) requires a citation gap $\ge 32$ and relative gap $\ge 50\%$, with zero paper-level overlap against training data.
+   - **Post-Release Anti-Memorization Check (Release-Time Robustness, Appendix B.6)**: Within the 2025 temporal OOD set (904 pairs, 1,808 unique papers matched by exact month + top two sub-categories), a dedicated **September–December 2025 subset (194 pairs)** strictly postdating Qwen3-2507's release (2025-07-30 / 08-06) rules out pretraining memorization.
+   - **Author/Institution Control Set (541 pairs)**: Built from CSRankings faculty lists by pairing two papers from the **same professor + same quarter + same top two sub-categories** (citation gap $\ge 12$, relative gap $\ge 50\%$), blocking shortcuts that rely solely on author or institutional prestige.
+   - **Semantic-Topic Control Set (245 pairs)**: Uses `Qwen3-Embedding-8B` to compute title+abstract cosine similarity, retaining highly overlapping pairs in the **same field + same sub-category + same year + cosine similarity $\ge 0.70$** (median 0.749) with citation gap $\ge 32$, blocking shortcuts that merely bet on trending subfields or keywords.
+3. **Cross-Community Metric Generalization (Metric OOD)**:
+   - **ICLR Peer-Review Set (611 pairs, 2017–2026)**: Discards the bottom 50% of submissions by reviewer confidence and top 50% by reviewer score variance, then pairs Top 10% against Bottom 10% papers each year (median rating gap 6.1/10).
+   - **Altmetric Attention Set (599 pairs)**: Same sub-category and year, with an attention score gap $\ge 96$ and relative gap $\ge 50\%$.
+4. **Validating the Reliability of the Downstream Evaluation Ensemble**: Scientific Thinker is evaluated via majority vote of three frontier models (GPT-5.2-high, GLM-5, Gemini 3 Pro; `temp=0`, 50% random order swap) whose benchmark accuracy is first verified at **84.4%** on SciJudgeBench.
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-1. **偏序评测标配 A↔B 双序一致率**：成对比较必须强制交换顺序测两次、仅两次结论均正确才计分，直接封堵小模型的位置偏置捷径。
-2. **用多维反混杂对照集验真裁判能力**：除常规测试集外，构造同时间后界（防预训练记忆）、同作者/同机构（防认名气）和高语义相似主题（防押热门关键词）三类控制集，才能确认裁判学到的是真实质量差异而非表面线索。
-3. **先验证裁判集成准确率再用于评测下游**：使用多模型多数投票当外部裁判前，先在标注基准上核验该集成的准确率（文中先验证三强模型集成达 84.4%），并留意引用/偏好代理信号本身存在延迟与跟风偏差。
+1. **Mandate A↔B Position-Swap Consistency in Pairwise Benchmarks**: Always evaluate pairwise judgments in both orders and award credit only when both predictions agree with ground truth, directly neutralizing position-bias shortcuts in weaker models.
+2. **Audit Judge Capabilities with Multi-Dimensional Deconfounded Control Sets**: Beyond standard held-out splits, construct post-release temporal splits (against pretraining memorization), same-author/institution splits (against prestige shortcuts), and high-semantic-similarity splits (against topical keyword betting) to verify that the judge captures genuine quality differences rather than surface cues.
+3. **Verify Ensemble Judge Accuracy Before Using It Downstream**: Before adopting a multi-model majority vote as an external evaluator, validate its accuracy on a labeled reference benchmark (here 84.4% for the three-model ensemble), while remaining mindful of delay and bandwagon biases inherent in citation or preference proxy signals.
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- **原始收录位置**：[`Material-Collection/20-AutoResearch-相关工作.md`](../../Material-Collection/20-AutoResearch-相关工作.md)（序号 1）
-- **作者与机构**：Jingqi Tong, Mingzhe Li, Hangcheng Li, Yongzhuo Yang, Yurong Mou, Xinchi Chen, Jun Zhao, Ning Ding, Xuanjing Huang, Yu-Gang Jiang, Xipeng Qiu 等（上海创智学院、OpenMOSS Team、复旦大学、清华大学、中南大学）
-- **核心链接**：[arXiv 2603.14473](https://arxiv.org/abs/2603.14473)（v1 2026-03-15，v3 2026-08-19） · [GitHub 仓库](https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste)（Apache-2.0） · [Hugging Face 合集](https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste) · [项目页](https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/) · [在线 Demo](https://paperank.open-moss.com/)
-- **查阅范围**：已直接精读 arXiv `2603.14473v3` 全文（含正文与 Appendix A–F）及官方 GitHub README。
+- **Original Collection Entry**: [`Material-Collection/20-auto-research.md`](../../Material-Collection/20-auto-research.md) (Entry 1)
+- **Authors & Affiliations**: Jingqi Tong, Mingzhe Li, Hangcheng Li, Yongzhuo Yang, Yurong Mou, Xinchi Chen, Jun Zhao, Ning Ding, Xuanjing Huang, Yu-Gang Jiang, Xipeng Qiu et al. (Shanghai Innovation Institute, OpenMOSS Team, Fudan University, Tsinghua University, Central South University)
+- **Core Links**: [arXiv 2603.14473](https://arxiv.org/abs/2603.14473) (v1 2026-03-15, v3 2026-08-19) · [GitHub Repository](https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste) (Apache-2.0) · [Hugging Face Collection](https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste) · [Project Page](https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/) · [Live Demo](https://paperank.open-moss.com/)
+- **Source Coverage**: Directly read full text of arXiv `2603.14473v3` (main body plus Appendices A–F) and the official GitHub README.

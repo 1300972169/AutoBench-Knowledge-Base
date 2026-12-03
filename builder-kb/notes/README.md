@@ -1,83 +1,85 @@
-# Builder KB · 文献笔记目录
+# Builder KB · Notes by Domain
 
-共 41 篇，按原始调研方向排列；按标签浏览见 [上一级索引](../README.md)。
+**English** | [中文](./README.zh.md)
 
-## [01-财务-Benchmark](../../Material-Collection/01-财务-Benchmark.md)
+41 notes grouped by `Material-Collection/` domain. Browse by tag in [../README.md](../README.md).
 
-- **[BankerToolBench](./bankertoolbench.md)**（[论文](https://arxiv.org/abs/2604.11304) · [代码](https://github.com/Handshake-AI-Research/bankertoolbench) · [博客](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [数据](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench)） — 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
-- **[BizFinBench.v2](./bizfinbench-v2.md)**（[论文](https://arxiv.org/abs/2601.06401) · [代码](https://github.com/HiThink-Research/BizFinBench.v2) · [博客](https://hithink-research.github.io/BizFinBench.v2/) · [数据](https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2)） — 源自真实中美股市查询的双语金融评测集，覆盖 8 类离线问答与 2 类在线决策任务。
-- **[FinMathBench](./finmathbench.md)**（[论文](https://doi.org/10.1609/aaai.v40i37.40358) · [代码](https://github.com/ant-research/FinMathBench)） — 蚂蚁研究开源的金融数学题生成引擎，用 148 条公式库与反向遮蔽构造零误差算术题。
+## [01. Finance Benchmarks](../../Material-Collection/01-finance-benchmark.md)
 
-## [06-Code-Benchmark](../../Material-Collection/06-Code-Benchmark.md)
+- **[BankerToolBench](./bankertoolbench.md)** ([Paper](https://arxiv.org/abs/2604.11304) · [Code](https://github.com/Handshake-AI-Research/bankertoolbench) · [Blog](https://joinhandshake.com/research/benchmarks/bankertool-bench/) · [Dataset](https://huggingface.co/datasets/handshake-ai-research/bankertoolbench)) — End-to-end IB deliverable benchmark built with 502 bankers using a psychometric blueprint and date-frozen offline MCP sandboxes.
+- **[BizFinBench.v2](./bizfinbench-v2.md)** ([Paper](https://arxiv.org/abs/2601.06401) · [Code](https://github.com/HiThink-Research/BizFinBench.v2) · [Blog](https://hithink-research.github.io/BizFinBench.v2/) · [Dataset](https://huggingface.co/datasets/HiThink-Research/BizFinBench.v2)) — Bilingual US/China stock benchmark mined from real user queries, spanning 8 offline QA tasks and 2 online market-decision tasks.
+- **[FinMathBench](./finmathbench.md)** ([Paper](https://doi.org/10.1609/aaai.v40i37.40358) · [Code](https://github.com/ant-research/FinMathBench)) — Ant Research's formula-driven financial math synthesis engine using 148 seed formulas and reverse masking for zero-error arithmetic problems.
 
-- **[FrontierCode 2.0](./frontiercode-2.md)**（[博客](https://cognition.com/blog/frontier-code-2.0)） — 20+ 开源维护者构建的 132 题生产代码可合并性基准，以精简欠规格指令与 80% 改写参考解防饱和。
-- **[SpecEngineeringBench](./specengineeringbench.md)**（[论文](https://arxiv.org/abs/2611.32973) · [代码](https://github.com/TokenWave-AI/SpecEngineeringBench) · [博客](https://tokenwave-ai.github.io/SpecEngineeringBench-Page/) · [数据](https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench)） — 移除 Issue 线索仅给中性 PRD，在 78 个仓库的 531 个共存缺陷上评测自主造测与定位。
-- **[SWE-Gym](./swe-gym.md)**（[论文](https://arxiv.org/abs/2412.21139) · [代码](https://github.com/SWE-Gym/SWE-Gym) · [数据](https://huggingface.co/SWE-Gym)） — 2,438 个零重叠预构建 Docker 代码任务，实证少量执行过滤轨迹与实例上限即可显著提分。
+## [06. Code Benchmarks](../../Material-Collection/06-code-benchmark.md)
 
-## [07-Cowork-和多轮交互-Benchmark](../../Material-Collection/07-Cowork-和多轮交互-Benchmark.md)
+- **[FrontierCode 2.0](./frontiercode-2.md)** ([Blog](https://cognition.com/blog/frontier-code-2.0)) — 132-task production mergeability benchmark by 20+ maintainers using concise underspecified prompts and 80% revised reference patches.
+- **[SpecEngineeringBench](./specengineeringbench.md)** ([Paper](https://arxiv.org/abs/2611.32973) · [Code](https://github.com/TokenWave-AI/SpecEngineeringBench) · [Blog](https://tokenwave-ai.github.io/SpecEngineeringBench-Page/) · [Dataset](https://huggingface.co/datasets/Tokenwave-AI/SpecEngineeringBench)) — Strips issue clues to provide only neutral PRDs, evaluating autonomous test generation and localization across 531 coexisting defects in 78 repositories.
+- **[SWE-Gym](./swe-gym.md)** ([Paper](https://arxiv.org/abs/2412.21139) · [Code](https://github.com/SWE-Gym/SWE-Gym) · [Dataset](https://huggingface.co/SWE-Gym)) — 2,438 zero-overlap pre-built Docker SWE tasks showing strong gains from execution-filtered trajectories and per-instance capping.
 
-- **[CoworkEnv](./coworkenv.md)**（[论文](https://arxiv.org/abs/2610.24960) · [代码](https://github.com/HKUST-KnowComp/CoworkEnv) · [博客](https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1)） — 能力驱动的 12 服务 Harbor 环境合成框架，同一套环境同时支撑 SFT 与在线 RL 训练。
-- **[EvoCowork](./evocowork.md)**（[论文](https://arxiv.org/abs/2610.14828) · [代码](https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark)） — 240 题四模态 Harbor 办公基准，揭示单模态进化增益难以直接迁移到跨文件协同任务。
-- **[FrontierCowork](./frontiercowork.md)**（[论文](https://arxiv.org/abs/2611.41685) · [代码](https://github.com/nf202/FrontierCowork)） — 涵盖 6 大专业领域 21 种任务形态的 Harbor 基准，用六道专家门禁确保挑战真实性。
-- **[OmegaUse-OfficeVal](./omegause-officeval.md)**（[论文](https://arxiv.org/abs/2607.27155) · [代码](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [博客](https://omegause-officeval.github.io/) · [数据](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)） — 经 1,715→100 专家漏斗筛选的真实长流程办公任务集，单题平均人工耗时 2.32 小时。
-- **[SWE-CoWork](./swe-cowork.md)**（[论文](https://arxiv.org/abs/2611.20218) · [代码](https://github.com/TokenWave-AI/swe-cowork-bench) · [博客](https://tokenwave-ai.github.io/swe-cowork-page) · [数据](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)） — 101 真实仓库配 26 名规则受控数字同事的组织协同编程基准，头部模型 F2P ~63% 但整题通过率不足 8%。
+## [07. Cowork & Multi-Turn Interaction Benchmarks](../../Material-Collection/07-cowork-multi-turn-benchmark.md)
 
-## [08-Long-Horizon-Benchmark](../../Material-Collection/08-Long-Horizon-Benchmark.md)
+- **[CoworkEnv](./coworkenv.md)** ([Paper](https://arxiv.org/abs/2610.24960) · [Code](https://github.com/HKUST-KnowComp/CoworkEnv) · [Blog](https://mp.weixin.qq.com/s/eUUznQFbKlY883gPy9aNng?scene=1)) — Capability-driven 12-service Harbor environment synthesis framework powering both SFT and online RL from one unified runtime.
+- **[EvoCowork](./evocowork.md)** ([Paper](https://arxiv.org/abs/2610.14828) · [Code](https://github.com/DeepThinkingZhouLiu/cowork-evolution-benchmark)) — 240-task, four-modality Harbor office benchmark showing single-modality self-evolution gains fail to transfer to cross-file collaboration.
+- **[FrontierCowork](./frontiercowork.md)** ([Paper](https://arxiv.org/abs/2611.41685) · [Code](https://github.com/nf202/FrontierCowork)) — Harbor-containerized benchmark spanning 6 professional domains and 21 task archetypes, vetted by six expert construction gates.
+- **[OmegaUse-OfficeVal](./omegause-officeval.md)** ([Paper](https://arxiv.org/abs/2607.27155) · [Code](https://github.com/baidu-frontier-research/OmegaUse-OfficeVal) · [Blog](https://omegause-officeval.github.io/) · [Dataset](https://huggingface.co/datasets/baidu-frontier-research/OmegaUse-OfficeVal)) — 100 long-horizon office tasks filtered from 1,715 practitioner proposals via a four-stage expert funnel, averaging 2.32 human labor hours each.
+- **[SWE-CoWork](./swe-cowork.md)** ([Paper](https://arxiv.org/abs/2611.20218) · [Code](https://github.com/TokenWave-AI/swe-cowork-bench) · [Blog](https://tokenwave-ai.github.io/swe-cowork-page) · [Dataset](https://huggingface.co/datasets/Tokenwave-AI/swe-cowork)) — Organizational coding benchmark across 101 repositories with 26 rule-gated digital colleagues, where frontier models hit ~63% F2P but under 8% task pass rate.
 
-- **[GDPx (SemiAnalysis)](./gdpx.md)**（[博客](https://gdpx.semianalysis.com/)） — 联合 14 家垂直环境厂商构建的 11 域 206 题长程基准，以高 ROI 真实仿真环境替代单轮无环境问答。
+## [08. Long-Horizon Benchmarks](../../Material-Collection/08-long-horizon-benchmark.md)
 
-## [09-Infra-Benchmark](../../Material-Collection/09-Infra-Benchmark.md)
+- **[GDPx (SemiAnalysis)](./gdpx.md)** ([Blog](https://gdpx.semianalysis.com/)) — 206 long-horizon tasks across 11 high-ROI domains co-built with 14 vertical RL environment partners, replacing environment-free single-turn QA.
 
-- **[FlashInfer-Bench](./flashinfer-bench.md)**（[论文](https://arxiv.org/abs/2601.00227) · [代码](https://github.com/flashinfer-ai/flashinfer-bench) · [博客](https://flashinfer.ai/2025/10/21/flashinfer-bench.html) · [数据](https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace)） — 定义 FlashInfer Trace 四元组协议，通过 apply() 将生成算子零侵入接入 SGLang/vLLM 实测。
-- **[KernelBench](./kernelbench.md)**（[论文](https://arxiv.org/abs/2502.10517) · [代码](https://github.com/ScalingIntelligence/KernelBench) · [博客](https://scalingintelligence.stanford.edu/blogs/kernelbench/) · [数据](https://huggingface.co/datasets/ScalingIntelligence/KernelBench)） — 按 4 级难度组织 PyTorch 到 GPU Kernel 的优化任务，支持基于执行反馈的多轮迭代。
-- **[MultiKernelBench](./multikernelbench.md)**（[论文](https://arxiv.org/abs/2507.17773) · [代码](https://github.com/wzzll123/MultiKernelBench)） — 按 14 类细粒度算子与插件化后端架构构造异构硬件 Kernel 基准，暴露类间难度方差。
-- **[RSIBench-Infra](./rsibench-infra.md)**（[论文](https://arxiv.org/abs/2611.24395) · [博客](https://rsibench-infra.github.io)） — 面向最高 32 卡集群与多模态模型的跨栈系统优化基准，附 5 题单卡 Lite 轻量版。
-- **[SOL-ExecBench](./sol-execbench.md)**（[论文](https://arxiv.org/abs/2603.19173) · [代码](https://github.com/NVIDIA/sol-execbench) · [博客](https://research.nvidia.com/benchmarks/sol-execbench) · [数据](https://huggingface.co/datasets/nvidia/SOL-ExecBench)） — 从 124 个前沿模型分层抽取 235 个 B200 算子任务，用对抗 Agent 探针排雷规格漏洞。
-- **[TritonBench](./tritonbench.md)**（[论文](https://arxiv.org/abs/2502.14752) · [代码](https://github.com/thunlp/TritonBench) · [数据](https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a)） — 以 184 个真实开源算子与 166 个 PyTorch 对齐算子互补覆盖高频与长尾算子生成场景。
+## [09. Infra Benchmarks](../../Material-Collection/09-infra-benchmark.md)
 
-## [12-知识检索-Benchmark](../../Material-Collection/12-知识检索-Benchmark.md)
+- **[FlashInfer-Bench](./flashinfer-bench.md)** ([Paper](https://arxiv.org/abs/2601.00227) · [Code](https://github.com/flashinfer-ai/flashinfer-bench) · [Blog](https://flashinfer.ai/2025/10/21/flashinfer-bench.html) · [Dataset](https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace)) — Defines the four-tuple FlashInfer Trace protocol and deploys generated kernels non-invasively into SGLang/vLLM via apply().
+- **[KernelBench](./kernelbench.md)** ([Paper](https://arxiv.org/abs/2502.10517) · [Code](https://github.com/ScalingIntelligence/KernelBench) · [Blog](https://scalingintelligence.stanford.edu/blogs/kernelbench/) · [Dataset](https://huggingface.co/datasets/ScalingIntelligence/KernelBench)) — Organizes PyTorch-to-GPU kernel optimization tasks across four difficulty tiers with execution- and profiler-driven multi-turn refinement.
+- **[MultiKernelBench](./multikernelbench.md)** ([Paper](https://arxiv.org/abs/2507.17773) · [Code](https://github.com/wzzll123/MultiKernelBench)) — Heterogeneous hardware kernel benchmark across 14 fine-grained operator categories with a pluggable backend exposing wide inter-category difficulty variance.
+- **[RSIBench-Infra](./rsibench-infra.md)** ([Paper](https://arxiv.org/abs/2611.24395) · [Blog](https://rsibench-infra.github.io)) — Cross-stack training and inference optimization benchmark scaling up to 32 accelerators and multimodal models, with a 5-task single-GPU Lite set.
+- **[SOL-ExecBench](./sol-execbench.md)** ([Paper](https://arxiv.org/abs/2603.19173) · [Code](https://github.com/NVIDIA/sol-execbench) · [Blog](https://research.nvidia.com/benchmarks/sol-execbench) · [Dataset](https://huggingface.co/datasets/nvidia/SOL-ExecBench)) — Stratified-samples 235 B200 kernel tasks from 124 frontier models and uses adversarial agent probes to eliminate specification loopholes.
+- **[TritonBench](./tritonbench.md)** ([Paper](https://arxiv.org/abs/2502.14752) · [Code](https://github.com/thunlp/TritonBench) · [Dataset](https://huggingface.co/collections/LiShangZ/tritonbench-67c0016bc8a8654cfd612a1a)) — Dual-channel benchmark pairing 184 real GitHub Triton kernels with 166 PyTorch-aligned operators to cover high-frequency and long-tail workloads.
 
-- **[BrowseComp-Plus](./browsecomp-plus.md)**（[论文](https://aclanthology.org/2026.acl-long.1023/) · [代码](https://github.com/texttron/BrowseComp-Plus) · [博客](https://texttron.github.io/BrowseComp-Plus/) · [数据](https://huggingface.co/datasets/Tevatron/browsecomp-plus)） — 10 万篇固定网页快照 + 困难负例语料构造范式，保障深度搜索基准长期可复现。
-- **[DeepSearchQA](./deepsearchqa.md)**（[论文](https://arxiv.org/abs/2601.20975) · [代码](https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md) · [博客](https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/) · [数据](https://huggingface.co/datasets/google/deepsearchqa)） — Google DeepMind 构造的 17 域时间锚定因果链查全题集，65% 为多元素集合答案。
-- **[FreshStack](./freshstack.md)**（[论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html) · [代码](https://github.com/fresh-stack/freshstack) · [博客](https://fresh-stack.github.io/) · [数据](https://huggingface.co/datasets/freshstack/queries-oct-2024)） — 面向新兴技术域的自动 RAG 造题方案，用 GitHub 固定快照与多检索器池化将成本压至约 270 美元。
-- **[ViDoRe V3](./vidore-v3.md)**（[论文](https://aclanthology.org/2026.acl-long.755/) · [代码](https://github.com/illuin-tech/vidore-benchmark) · [博客](https://huggingface.co/blog/QuentinJG/introducing-vidore-v3) · [数据](https://huggingface.co/collections/vidore/vidore-benchmark-v3)） — 10 域 2.6 万页 6 语种多模态 RAG 基准，首创盲上下文摘要出题以消除抽取偏置。
-- **[WideSearch](./widesearch.md)**（[论文](https://arxiv.org/abs/2508.07999) · [代码](https://github.com/ByteDance-Seed/WideSearch) · [博客](https://widesearch-seed.github.io/) · [数据](https://huggingface.co/datasets/ByteDance-Seed/WideSearch)） — 单题平均 44 网页、上千单元格的宽搜索表格基准，SOTA 整表成功率仍不足 5.1%。
+## [12. Knowledge Retrieval Benchmarks](../../Material-Collection/12-knowledge-retrieval-benchmark.md)
 
-## [15-Math-Physics-Benchmark](../../Material-Collection/15-Math-Physics-Benchmark.md)
+- **[BrowseComp-Plus](./browsecomp-plus.md)** ([Paper](https://aclanthology.org/2026.acl-long.1023/) · [Code](https://github.com/texttron/BrowseComp-Plus) · [Blog](https://texttron.github.io/BrowseComp-Plus/) · [Dataset](https://huggingface.co/datasets/Tevatron/browsecomp-plus)) — Constructs a fixed 100K web snapshot corpus with hard negatives to keep deep-search benchmarks reproducible long term.
+- **[DeepSearchQA](./deepsearchqa.md)** ([Paper](https://arxiv.org/abs/2601.20975) · [Code](https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md) · [Blog](https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/) · [Dataset](https://huggingface.co/datasets/google/deepsearchqa)) — Google DeepMind's 900-task, 17-domain time-anchored causal-chain recall benchmark where 65% of items require exhaustive set answers.
+- **[FreshStack](./freshstack.md)** ([Paper](https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html) · [Code](https://github.com/fresh-stack/freshstack) · [Blog](https://fresh-stack.github.io/) · [Dataset](https://huggingface.co/datasets/freshstack/queries-oct-2024)) — Automated RAG benchmark generator for emerging tech domains using fixed GitHub snapshots and multi-retriever pooling for ~USD 270.
+- **[ViDoRe V3](./vidore-v3.md)** ([Paper](https://aclanthology.org/2026.acl-long.755/) · [Code](https://github.com/illuin-tech/vidore-benchmark) · [Blog](https://huggingface.co/blog/QuentinJG/introducing-vidore-v3) · [Dataset](https://huggingface.co/collections/vidore/vidore-benchmark-v3)) — 10-domain, 26k-page, 6-language multimodal RAG benchmark pioneering blind-context summary query generation to eliminate extractive bias.
+- **[WideSearch](./widesearch.md)** ([Paper](https://arxiv.org/abs/2508.07999) · [Code](https://github.com/ByteDance-Seed/WideSearch) · [Blog](https://widesearch-seed.github.io/) · [Dataset](https://huggingface.co/datasets/ByteDance-Seed/WideSearch)) — Broad web-search table benchmark averaging 44 pages and ~1,000–2,000 cells per task, where SOTA full-table success remains below 5.1%.
 
-- **[FrontierPhysics](./frontierphysics.md)**（[论文](https://arxiv.org/abs/2611.06910) · [代码](https://github.com/benchflow-ai/benchflow) · [博客](https://www.benchflow.ai/frontierphysics)） — 42 位物理研究者基于本人原研项目构建的 56 题端到端科研基准，经 182→56 专家双审漏斗筛选。
+## [15. Math & Physics Benchmarks](../../Material-Collection/15-math-physics-benchmark.md)
 
-## [17-Auto-Research-Benchmark](../../Material-Collection/17-Auto-Research-Benchmark.md)
+- **[FrontierPhysics](./frontierphysics.md)** ([Paper](https://arxiv.org/abs/2611.06910) · [Code](https://github.com/benchflow-ai/benchflow) · [Blog](https://www.benchflow.ai/frontierphysics)) — 56 end-to-end physics research tasks authored from 42 physicists' own projects via a 182-to-56 dual-review funnel.
 
-- **[AgenticRL-Bench](./agenticrl-bench.md)**（[代码](https://github.com/eigent-ai/agenticrl-bench) · [博客](https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench) · [数据](https://huggingface.co/datasets/EigentAI/agenticrl-bench)） — 基于真实 Agentic-RL 故障与训练任务构建的 22 题 Harbor 基准，含难度校准与去等待噪声方法。
+## [17. Auto Research Benchmarks](../../Material-Collection/17-auto-research-benchmark.md)
 
-## [19-Auto-Benchmark-相关工作](../../Material-Collection/19-Auto-Benchmark-相关工作.md)
+- **[AgenticRL-Bench](./agenticrl-bench.md)** ([Code](https://github.com/eigent-ai/agenticrl-bench) · [Blog](https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench) · [Dataset](https://huggingface.co/datasets/EigentAI/agenticrl-bench)) — A 22-task Harbor benchmark of real agentic-RL bugs and training tasks with difficulty calibration and wait-noise removal.
 
-- **[AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md)**（[论文](https://arxiv.org/abs/2610.38882) · [代码](https://github.com/facebookresearch/RAM) · [博客](https://facebookresearch.github.io/RAM/blogs/autobench/)） — Meta RAM 自动造题框架，证明必须挂载细粒度 Grounding 语料才能打破自主造题饱和。
-- **[BenchHarness](./benchharness.md)**（[论文](https://arxiv.org/abs/2606.06462) · [代码](https://github.com/Shiyun-x/Benchmark-Agent) · [博客](https://benchmarkagent.github.io/)） — 规划-执行两阶段自动造题框架，能把已饱和旧数据集重铸为高难度多模态基准。
-- **[Benchmarks' Last Exam](./benchmarks-last-exam.md)**（[论文](https://arxiv.org/abs/2611.27622) · [代码](https://github.com/ZekkiCat/Benchmarks-Last-Exam) · [博客](https://benchmarks-last-exam.com/)） — 审计 8 基准 749 题与 86 基准寿命，揭示 2026 半衰期缩至 3.8 月，唯改环境与契约能抗饱和。
-- **[EnvAudit](./envaudit.md)**（[论文](https://arxiv.org/abs/2606.16062) · [博客](https://envaudit.shreshthrajan.com) · [原帖](https://x.com/shreshthrajan/status/2125319665081532500)） — 自动化审计与加固 RL/代码评测环境的工具链，以双模式作弊探针排查坏题与坏环境。
-- **[gBench](./gbench.md)**（[代码](https://github.com/google-deepmind/gbench)） — 面向多套件与长程 Agent 的工程化评测运行时，含进度心跳中继与无密钥泄漏沙箱架构。
-- **[metabench](./metabench.md)**（[论文](https://arxiv.org/abs/2407.12844) · [代码](https://github.com/adkipnis/metabench) · [数据](https://huggingface.co/datasets/HCAI/metabench)） — 基于 6,875 个模型作答构建的稀疏评测选点方法，配互斥 A/B 双集与选项置换防记忆。
-- **[Soft-SVeRL (Cohere Labs)](./soft-sverl.md)**（[论文](https://arxiv.org/abs/2605.28561) · [博客](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27) · [原帖](https://x.com/Cohere_Labs/status/2125269188172464243)） — 用离线原子 Checklist 软奖励替代严格二元判分，并借保守 Replay 稳定自验证 RL 训练。
-- **[大bench时代生存指南 (JamesZhu1102)](./terminal-bench-trajectory-guide.md)**（[原帖](https://x.com/JamesZhu1102/status/2126350662892138733)） — 从本机 Agent 翻车日志按“找-切-造-跑”提炼终端考题的实践经验（原 X 帖受限，二手整理）。
+## [19. Auto-Benchmark Research](../../Material-Collection/19-auto-benchmark.md)
 
-## [20-AutoResearch-相关工作](../../Material-Collection/20-AutoResearch-相关工作.md)
+- **[AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md)** ([Paper](https://arxiv.org/abs/2610.38882) · [Code](https://github.com/facebookresearch/RAM) · [Blog](https://facebookresearch.github.io/RAM/blogs/autobench/)) — Meta RAM's 10-round benchmark synthesis loop showing fine-grained specs and curated grounding corpora break autonomous saturation.
+- **[BenchHarness](./benchharness.md)** ([Paper](https://arxiv.org/abs/2606.06462) · [Code](https://github.com/Shiyun-x/Benchmark-Agent) · [Blog](https://benchmarkagent.github.io/)) — A planner–executor synthesis framework that reforges saturated legacy datasets into hard, anti-saturation multimodal benchmarks.
+- **[Benchmarks' Last Exam](./benchmarks-last-exam.md)** ([Paper](https://arxiv.org/abs/2611.27622) · [Code](https://github.com/ZekkiCat/Benchmarks-Last-Exam) · [Blog](https://benchmarks-last-exam.com/)) — Audits 749 tasks across 8 benchmarks and 86 lifespans, showing 2026 half-life fell to 3.8 months and only new environments resist saturation.
+- **[EnvAudit](./envaudit.md)** ([Paper](https://arxiv.org/abs/2606.16062) · [Blog](https://envaudit.shreshthrajan.com) · [Social](https://x.com/shreshthrajan/status/2125319665081532500)) — Automated toolchain for auditing and hardening RL/code evaluation environments via dual-mode cheat probes and gold-gated test repair.
+- **[gBench](./gbench.md)** ([Code](https://github.com/google-deepmind/gbench)) — Engineered evaluation runtime for multi-suite and long-horizon agents featuring progress-heartbeat relays and leak-free credential sandboxes.
+- **[metabench](./metabench.md)** ([Paper](https://arxiv.org/abs/2407.12844) · [Code](https://github.com/adkipnis/metabench) · [Dataset](https://huggingface.co/datasets/HCAI/metabench)) — Data-driven sparse benchmark distillation across 6,875 LLMs, with disjoint A/B splits and option permutation to deter memorization.
+- **[Soft-SVeRL (Cohere Labs)](./soft-sverl.md)** ([Paper](https://arxiv.org/abs/2605.28561) · [Blog](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27) · [Social](https://x.com/Cohere_Labs/status/2125269188172464243)) — Replaces strict binary grading with offline atomic checklist soft rewards and stabilizes self-verified RL using a conservative replay buffer.
+- **[Terminal-Bench Trajectory Guide (JamesZhu1102)](./terminal-bench-trajectory-guide.md)** ([Social](https://x.com/JamesZhu1102/status/2126350662892138733)) — Practical Find-Cut-Setup-Run guide for mining terminal tasks from local agent failure logs (original X post login-walled; secondary synthesis).
 
-- **[AutoAutoResearch (rekursiv.ai)](./autoautoresearch.md)**（[代码](https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat) · [博客](https://rekursiv.ai/blog/autoautoresearch/)） — 开源多智能体实验框架（Trackinizer + Configgle + sagent），3 天跑 6,164 场实验刷新 NanoChat。
-- **[Recursive AutoResearch](./recursive-automated-ai-research.md)**（[代码](https://github.com/recursive-org/first-steps-toward-automated-ai-research) · [博客](https://recursive.com/updates/first-steps-toward-automated-ai-research)） — 并行多线自动化 AI 研究系统，总结了三项适合自动化研究迭代的基准选型标准。
-- **[Scientific Taste (RLCF)](./scientific-taste.md)**（[论文](https://arxiv.org/abs/2603.14473) · [代码](https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste) · [博客](https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/) · [数据](https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste)） — 以同领域同期引用偏序与同作者去混淆筛选偏好数据，并用对比式 GRPO 提升研究立意。
+## [20. AutoResearch Related Work](../../Material-Collection/20-auto-research.md)
 
-## [21-数据合成相关工作](../../Material-Collection/21-数据合成相关工作.md)
+- **[AutoAutoResearch (rekursiv.ai)](./autoautoresearch.md)** ([Code](https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat) · [Blog](https://rekursiv.ai/blog/autoautoresearch/)) — Open-source multi-agent research stack (Trackinizer, Configgle, sagent) running 6,164 experiments in 3 days to set NanoChat SoTA.
+- **[Recursive AutoResearch](./recursive-automated-ai-research.md)** ([Code](https://github.com/recursive-org/first-steps-toward-automated-ai-research) · [Blog](https://recursive.com/updates/first-steps-toward-automated-ai-research)) — Parallel multi-thread automated AI research system distilling three benchmark selection criteria suited to iterative automated discovery.
+- **[Scientific Taste (RLCF)](./scientific-taste.md)** ([Paper](https://arxiv.org/abs/2603.14473) · [Code](https://github.com/tongjingqi/AI-Can-Learn-Scientific-Taste) · [Blog](https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/) · [Dataset](https://huggingface.co/collections/OpenMOSS-Team/ai-can-learn-scientific-taste)) — Constructs preference pairs via same-field, contemporaneous citation order and same-author deconfounding, then improves research ideation with comparison-based GRPO.
 
-- **[EnvOpt](./envopt.md)**（[论文](https://arxiv.org/abs/2611.41901) · [代码](https://github.com/microsoft/EnvOpt) · [博客](https://microsoft.github.io/EnvOpt/) · [原帖](https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40)） — 用 World→Scene→Task 单一真值源与行为探针闭环造境，将有效任务率从 21.4% 提至 58.5%。
-- **[Recipe + Runtime 环境合成](./recipe-runtime-env-synthesis.md)**（[原帖](https://xhslink.cn/o/1NiK7fJbNnM)） — 关于“Recipe + Runtime”环境合成范式的小红书讨论（原短链 404，仅保留背景整理）。
-- **[数据 Taste (DatumWell)](./data-taste-datumwell.md)**（[博客](https://datumwell.io/zh/blog) · [原帖](https://x.com/allen_datumwell/status/2123813175644782633)） — DatumWell 关于数据 Taste 的 X 分享（原文受登录限制，仅保留公开信息）。
+## [21. Data & Environment Synthesis](../../Material-Collection/21-data-synthesis.md)
 
-## [22-多模态与影视媒体-Benchmark](../../Material-Collection/22-多模态与影视媒体-Benchmark.md)
+- **[Data Taste (DatumWell)](./data-taste-datumwell.md)** ([Blog](https://datumwell.io/zh/blog) · [Social](https://x.com/allen_datumwell/status/2123813175644782633)) — DatumWell X Article on Data Taste (body behind login wall; records only verified public information).
+- **[EnvOpt](./envopt.md)** ([Paper](https://arxiv.org/abs/2611.41901) · [Code](https://github.com/microsoft/EnvOpt) · [Blog](https://microsoft.github.io/EnvOpt/) · [Social](https://www.xiaohongshu.com/explore/6b0fd7c50000000020037a40)) — Closed-loop environment synthesis using a World→Scene→Task single source of truth and behavior probes, lifting learnable task rate from 21.4% to 58.5%.
+- **[Recipe + Runtime Environment Synthesis](./recipe-runtime-env-synthesis.md)** ([Social](https://xhslink.cn/o/1NiK7fJbNnM)) — Xiaohongshu discussion on the "Recipe + Runtime" environment synthesis paradigm (original short link returns HTTP 404; background context only).
 
-- **[MediaStormBench-CameraLog](./mediastormbench-cameralog.md)**（[论文](https://arxiv.org/abs/2611.32172) · [代码](https://github.com/MediaStorm-Tech/MediaStormBench) · [博客](https://tech.ysjf.com/mediastormbench) · [数据](https://huggingface.co/datasets/mediatech-tech/MediaStormBench) · [原帖](https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw)） — 影视飓风实战基准，由单一厂商公式代码库同步派生正负样本、合成色卡与解析基线。
+## [22. Multimodal & Video/Media Benchmarks](../../Material-Collection/22-multimodal-media-benchmark.md)
 
-## [23-具身智能与机器人-Benchmark](../../Material-Collection/23-具身智能与机器人-Benchmark.md)
+- **[MediaStormBench-CameraLog](./mediastormbench-cameralog.md)** ([Paper](https://arxiv.org/abs/2611.32172) · [Code](https://github.com/MediaStorm-Tech/MediaStormBench) · [Blog](https://tech.ysjf.com/mediastormbench) · [Dataset](https://huggingface.co/datasets/mediatech-tech/MediaStormBench) · [Social](https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw)) — MediaStorm's production benchmark deriving positives, graded negatives, synthetic charts, and analytical baselines from one vendor-formula codebase.
 
-- **[Embodied First Exam](./embodied-first-exam.md)**（[论文](https://arxiv.org/abs/2611.12177) · [代码](https://github.com/mll-lab-nu/embodied-first-exam) · [博客](https://www.embodied-first-exam.ai/) · [数据](https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public)） — 覆盖 35 套件 47 机器人 1,156 题的 Harbor 具身统一框架，以三档物理约束评测编码智能体控制边界。
+## [23. Embodied AI & Robotics Benchmarks](../../Material-Collection/23-embodied-robotics-benchmark.md)
+
+- **[Embodied First Exam](./embodied-first-exam.md)** ([Paper](https://arxiv.org/abs/2611.12177) · [Code](https://github.com/mll-lab-nu/embodied-first-exam) · [Blog](https://www.embodied-first-exam.ai/) · [Dataset](https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public)) — Unified Harbor robotics framework spanning 35 suites, 47 robots, and 1,156 tasks across three paired physical-constraint tiers.

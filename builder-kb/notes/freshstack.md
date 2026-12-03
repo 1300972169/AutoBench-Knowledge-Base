@@ -4,10 +4,10 @@ short_name: FreshStack
 year: 2025
 authors: Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, Andrew Drozdov (University of Waterloo, Databricks)
 tags:
-- 检索语料构建
-- 真值与参考解
-category: 12-知识检索-Benchmark
-one_liner: 面向新兴技术域的自动 RAG 造题方案，用 GitHub 固定快照与多检索器池化将成本压至约 270 美元。
+- Retrieval Corpus Construction
+- Ground Truth & Reference Solutions
+category: 12-knowledge-retrieval-benchmark
+one_liner: Automated RAG benchmark generator for emerging tech domains using fixed GitHub snapshots and multi-retriever pooling for ~USD 270.
 links:
   paper: https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html
   code: https://github.com/fresh-stack/freshstack
@@ -17,72 +17,76 @@ links:
 
 # FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents
 
-> **论文总览**：现有 IR/RAG 基准（BEIR、MS MARCO、Natural Questions、CodeSearchNet）面临“短搜索框式浅问题、专为检索人为简化、静态陈旧与榜单过拟合/污染”三重顽疾。滑铁卢大学与 Databricks 提出的 **FreshStack**（NeurIPS 2025 Datasets & Benchmarks Track）是一套**可定期刷新、跨领域复用的全自动基准构造框架**：从 2023 年后兴起的 5 个小众技术领域（LangChain、YOLO v7/v8、Laravel 10/11、Angular 16/17/18、Godot4）抽取 Stack Overflow 高赞采纳问答（共 672 题，平均题干长达 350–500 tokens 且含代码/报错日志），克隆关联 GitHub 仓库固定快照切片建库（合计约 27.2 万文档块），用 GPT-4o 自动将标准答案拆解为原子事实点（**Nuggets**，均值 3.0–3.5 个/题），再通过**多模型融合 + 答案/Nugget 驱动 Oracle 池化**构建候选池并用 GPT-4o 做二元 Nugget-level Support 标注。全流程 5 域总 API 成本仅 **\$260–\$275**（人工同等标注需 1,000+ 小时 / \$19K–\$20K），并采用多样性敏感指标 **`α-nDCG@10`、`Coverage@20`、`Recall@50`** 与端到端 RAG 指标 **`A_strict`**；揭示了单一稠密检索器远落后于 Oracle 上界、4 模型融合稳定领先、以及主流 Reranker（Voyage `rerank-2`）在 5 域中的 2 域（Laravel、Angular）反而掉点等关键现象。
+**English** | [中文](./freshstack.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Existing IR/RAG benchmarks (BEIR, MS MARCO, Natural Questions, CodeSearchNet) suffer from three chronic flaws: shallow search-box queries, tasks artificially simplified for retrieval, and static staleness leading to leaderboard overfitting and contamination. Proposed by the University of Waterloo and Databricks (NeurIPS 2025 Datasets & Benchmarks Track), **FreshStack** is a **periodically refreshable, cross-domain, fully automated benchmark construction framework**. It extracts high-voted Stack Overflow questions with accepted answers across 5 post-2023 niche technical domains (LangChain, YOLO v7/v8, Laravel 10/11, Angular 16/17/18, Godot4; 672 queries total, averaging 350–500 tokens with code and error logs), clones fixed snapshots of co-occurring GitHub repositories into a ~272K-chunk corpus, decomposes reference answers into atomic factual **Nuggets** (3.0–3.5 per query) using GPT-4o, and builds candidate pools via **multi-model ensemble fusion + answer/nugget-driven Oracle pooling** labeled with binary Nugget-level Support via GPT-4o. Total API cost across all 5 domains is just **\$260–\$275** (versus 1,000+ hours / \$19K–\$20K for equivalent human annotation). Using diversity-aware retrieval metrics (**`α-nDCG@10`**, **`Coverage@20`**, **`Recall@50`**) and end-to-end RAG metric **`A_strict`**, FreshStack reveals that single dense retrievers lag far behind Oracle upper bounds, 4-model fusion consistently wins, and top commercial rerankers (Voyage `rerank-2`) actually degrade performance in 2 of 5 domains (Laravel and Angular).
 
-作者剖析了传统 RAG/IR 评测的三大结构性缺陷：
-1. **缺乏真实复杂长问题**：传统基准多为短搜索词或众包抽取式短答，无法反映真实开发者向 RAG 提交的 350–500 token 长问题（混杂自然语言描述、完整代码片段与堆栈报错）。
-2. **“为 RAG 而造题”导致人为偏易**：许多 RAG 数据集从已有文档反向出题，天然保证单文档可检索，与真实生产中“先有真实社区疑难问题，再跨多仓库文档源码查证”的难度截然不同。
-3. **静态、非小众引发污染、过拟合与陈旧化**：一旦公开，热点通用领域迅速被预训练吸收并被榜单刷穿（如 BEIR）。
+## 1. Overview
 
-**核心思路**：与其静态发布一次性题库，不如打造一套**低成本、可持续按季度刷新的全自动基准生成框架（FreshStack）**——锚定 **2023 年以后出现或大幅版本迭代的小众技术生态**，将真实问答社区（Stack Overflow 采纳答案）与官方源码/文档库（GitHub 仓库树快照）桥接起来，并把传统的“粗粒度问题-文档相关性判断”细化为**原子事实点级别的二元支撑判定（Nugget-level Support）**。
+The authors diagnose three structural failures in traditional RAG/IR evaluation:
+1. **Absence of realistic complex long queries**: Legacy benchmarks feature short search keywords or crowd-sourced extractive questions, failing to reflect the 350–500-token queries real developers submit to RAG systems (interleaving natural language, full code snippets, and stack traces).
+2. **Artificially easy "built-for-RAG" questions**: Many RAG datasets synthesize questions backward from existing documents, implicitly guaranteeing single-document retrievability—in stark contrast to production settings where an authentic community troubleshooting issue must be resolved across multiple repositories of docs and source code.
+3. **Contamination, overfitting, and staleness in static general benchmarks**: Once published, mainstream general-domain benchmarks are rapidly absorbed into pretraining corpora and saturated (as seen with BEIR).
 
-### 核心实验结论（Tables 2, 4, 5, 7）
-1. **池化方法对比：Oracle Nuggets 显著领先，词法 BM25 不可替代（Table 2）**：
-   - Oracle 设定全面碾压 Inference 设定，其中 **Stack Overflow Nuggets + 4 模型融合**在 4/5 域拿到最高池化效果（如 LangChain `α-N@10=0.519, C@20=0.881`，YOLO `α-N@10=0.601, C@20=0.876`）；Inference 设定中 **GPT-4o Sub-Questions** 在 4/5 域优于 Closed-Book HyDE。
-   - **BM25 的独特价值**：在 Oracle 设定下的单一模型对比中，传统词法 **BM25 在全部 5 个领域的 `α-nDCG@10` 上均高于所有神经稠密模型**（因代码符号、精确 API 名称与报错字面匹配优势），证明构造判断池绝不能省去词法检索器。
-2. **现成检索器存在巨大 Headroom，4 模型融合稳定胜出（Table 4 & Table 7）**：
-   - 仅用原始 Stack Overflow 问题检索时，所有单一检索器与融合+重排系统均大幅落后于 Oracle 上界（如 LangChain 最佳融合+重排 `α-N@10=0.397 / C@20=0.729 / R@50=0.501` vs Oracle Nuggets `0.519 / 0.881 / 0.655`；Godot4 `0.340 / 0.627 / 0.545` vs Oracle `0.476 / 0.814 / 0.719`）。
-   - 4 模型融合在几乎全部域与指标上显著超越任一单模型；Appendix Table 7 后续评测了 17 款新模型，最新 **Qwen3-Embedding-8B** 表现最强，甚至在 YOLO（`α-N@10=0.393`）和 Godot4（`0.307`）两域反超 4 模型融合，而代码专用小模型 `CodeRankEmbed` 表现垫底（0.075–0.146）。
-3. **反直觉发现：强神经 Reranker 在 2/5 领域反而导致掉点（Section 6.1, Table 4）**：
-   - 用 **Voyage `rerank-2`**（16K 上下文）重排 Top-100：对弱首阶段 BM25 在全部 5 域均显著涨点；但叠加在强稠密检索器（BGE Gemma-2、Voyage-large-2 及 4 模型融合）之上时，虽然在 Python 主导的 LangChain、YOLO、Godot4 上涨点，却在 **Laravel（PHP）与 Angular（TypeScript）两域全面倒退**（例如 Fusion 在 Laravel `α-N@10` 从 0.426 跌至 **0.319**，Angular 从 0.385 跌至 **0.318**），印证了强一阶检索条件下神经重排的语言/分布脆弱性（呼应 Jacob et al. 2024 *Drowning in Documents*）。
-4. **RAG 生成实验：Oracle 上下文主导质量，但揭示时间截止点污染信号（Section 6.2, Table 5）**：
-   - 除 YOLO 外，喂入 Oracle 检索上下文的 RAG 生成答案在 $A_{\text{strict}}$ 上显著领先普通检索和闭卷生成。
-   - **污染警示**：知识截止日期为 2024 年 6 月的 **GPT-4.1** 在闭卷设定下全面领先截止于 2023 年 10 月的 **GPT-4o**（例如 LangChain 闭卷 $A_{\text{strict}}$ 0.564 vs 0.524，Laravel 0.621 vs 0.574），因为 2024 年 6 月覆盖了全部测试问题的发布窗口——这实证了静态基准随新模型知识截止推进必然污染，必须依托 FreshStack 流程持续滚新。
-5. **广泛社区采纳**：已纳入 HuggingFace **RTEB** 官方检索榜单，Databricks **KARL**（§2）亦直接复用其 203 道 LangChain 题目开展端到端 RAG 回答评测。
+**Core Idea**: Rather than releasing a static one-off test set, build a **low-cost, quarterly-refreshable automated benchmark generation pipeline (FreshStack)** anchored on **niche technical ecosystems launched or major-versioned after 2023**, bridging real community Q&A (Stack Overflow accepted answers) with official documentation and source trees (GitHub snapshots), and refining coarse query-document relevance into **atomic fact-level binary support judgments (Nugget-level Support)**.
 
-### 局限与边界
-- **GPT-4o 自动标注仍存在 16.6% 支撑误判率**，且仅在 LangChain 单域由第一作者 1 人抽检 60 题完成校准，跨 5 域与多标注者一致性尚未全面验证；此外闭源 GPT-4o 版本演进会影响全流程精确复现。
-- **未完全消除未来数据污染**：Stack Overflow 与 GitHub 均公开可爬，抗污染完全依赖团队持续按季度淘汰旧域、引入新域与新帖。
-- **激进过滤的样本折损与覆盖盲区**：直接删除含任意未支撑 Nugget 的题目（剔除 34.2%），虽然保证了高信噪比，但也可能滤掉了当前池化检索器未能捞出文档的“最难长尾题”（需随检索器变强周期性回补）。
-- **RAG 端到端评估较浅**：仅测了 Nugget 召回（$A_{\text{strict}}$），未进一步评估回答冗余、幻觉惩罚、引用归因与代码可执行性。
+### Key Experimental Findings (Tables 2, 4, 5, 7)
 
-## 2. 任务、环境与数据构造机制
+1. **Pooling Strategy Comparison: Oracle Nuggets Dominate, and Lexical BM25 Is Irreplaceable (Table 2)**:
+   - Oracle pooling decisively outperforms Inference pooling across the board, with **Stack Overflow Nuggets + 4-model fusion** achieving the highest pooling quality in 4/5 domains (e.g., LangChain `α-N@10=0.519, C@20=0.881`; YOLO `α-N@10=0.601, C@20=0.876`). Within Inference settings, **GPT-4o Sub-Questions** outperforms Closed-Book HyDE in 4/5 domains.
+   - **Unique value of BM25**: Among single-model Oracle retrievers, lexical **BM25 beats every neural dense model on `α-nDCG@10` across all 5 domains** thanks to exact matching on code identifiers, API names, and error literals—proving that judgment pooling must never omit lexical retrieval.
+2. **Large Headroom for Off-the-Shelf Retrievers; 4-Model Fusion Consistently Leads (Table 4 & Table 7)**:
+   - Retrieving with raw Stack Overflow queries alone leaves every single retriever and fusion+rerank pipeline far behind the Oracle ceiling (e.g., LangChain best fusion+rerank `α-N@10=0.397 / C@20=0.729 / R@50=0.501` vs. Oracle Nuggets `0.519 / 0.881 / 0.655`; Godot4 `0.340 / 0.627 / 0.545` vs. Oracle `0.476 / 0.814 / 0.719`).
+   - 4-model fusion clearly beats every constituent single model across nearly all domains and metrics. Appendix Table 7 further evaluates 17 newer models: **Qwen3-Embedding-8B** performs best, even surpassing 4-model fusion on YOLO (`α-N@10=0.393`) and Godot4 (`0.307`), while the compact code-specific model `CodeRankEmbed` ranks last (`0.075–0.146`).
+3. **Counterintuitive Finding: A Strong Neural Reranker Hurts Performance in 2/5 Domains (Section 6.1, Table 4)**:
+   - Reranking Top-100 results with **Voyage `rerank-2`** (16K context) strongly boosts a weak BM25 first stage across all 5 domains; however, when layered on top of strong dense retrievers (BGE Gemma-2, Voyage-large-2, and 4-model fusion), it improves Python-heavy LangChain, YOLO, and Godot4 yet causes **across-the-board regressions on Laravel (PHP) and Angular (TypeScript)** (e.g., Fusion `α-N@10` drops from `0.426` to **`0.319`** on Laravel and from `0.385` to **`0.318`** on Angular), highlighting language/distribution fragility under strong first-stage retrieval (echoing Jacob et al., 2024, *Drowning in Documents*).
+4. **RAG Generation Experiments: Oracle Context Drives Quality and Exposes Cutoff-Date Contamination (Section 6.2, Table 5)**:
+   - Except on YOLO, feeding Oracle-retrieved context produces substantially higher end-to-end $A_{\text{strict}}$ than standard retrieval or closed-book generation.
+   - **Contamination warning**: **GPT-4.1** (June 2024 knowledge cutoff) outperforms **GPT-4o** (October 2023 cutoff) across every domain in closed-book mode (e.g., LangChain closed-book $A_{\text{strict}}$ `0.564` vs. `0.524`; Laravel `0.621` vs. `0.574`), because June 2024 spans the entire posting window of the test queries—empirically proving that static benchmarks inevitably contaminate as knowledge cutoffs advance and require continuous rolling refresh via FreshStack.
+5. **Broad Community Adoption**: Integrated into HuggingFace's official **RTEB** retrieval leaderboard, and directly reused by Databricks **KARL** (§2) across its 203 LangChain queries for end-to-end RAG answer evaluation.
 
-FreshStack 的五阶段全自动流水线（Figure 2）可无改动迁移至任意“社区问答 + 规范技术文档库”场景（如内部论坛、Stack Exchange、企业 Wiki）：
+### Limitations & Boundaries
 
-1. **Stage 1 — 新兴小众领域筛选与高质量 QA 抽取**：
-   - 仅选取 2023 年后在 Stack Overflow 新增或发布大版本、且帖子数 $\ge 50$（沿用 TREC 低方差最低查询数惯例）的技术标签；按体量覆盖 5 个互补方向：**LangChain**（ML，203 题）、**YOLO v7 & v8**（CV，57 题）、**Laravel 10 & 11**（后端，184 题）、**Angular 16–18**（前端，129 题）、**Godot4**（游戏开发，99 题），总计 **672 题**（全部提问于 2023 年 1 月–2024 年 6 月，出自 2024 年 10 月 Stack Overflow XML 归档）。
-   - **宁缺毋滥过滤**：仅保留含社区高赞且被题主**采纳答案（Accepted Answer）**的问题；超过 43.5%–83.3% 的问题与 51.1%–71.9% 的答案直接包含代码片段，且问题长度显著大于答案长度（问题均长 350–497 tokens vs 答案 156–263 tokens）。
-2. **Stage 2 — 共现标签驱动的多仓库快照语料构建**：
-   - 统计各领域 Stack Overflow 帖子中**高频共现标签（Top-$k$ co-occurring tags）**定位生态关联仓库（如 LangChain 不仅含 `langchain` / `langchainjs`，还纳入 `chroma`、`openai-python`、`llama_index`、`transformers` 共 10 个仓库），经人工确认对应 GitHub URL 后于统一日期（**2024 年 10 月 22 日**）`git clone` 固定快照。
-   - 按目录树解析全部文本与代码文件（跳过图片/视频/音频/`.bin`/`.csv`），切分为 **$\le 2048$ tokens** 的文档块，以 `repo/filepath_start_end` 为唯一文档 ID 避免跨仓库同名文件（如 `requirements.txt`）冲突。5 域语料规模从 25,482 块（Godot4）到 117,288 块（Angular）不等，合计 **271,842 块**。
-3. **Stage 3 — Grading-Notes 风格自动 Nugget 生成**：
-   - 采用 Databricks 的 **Grading Notes 风格 Prompt**（Liu et al., 2024）让 GPT-4o 从“问题 + 采纳答案”中抽取可解析原子事实点，每题平均 **3.0–3.5 个 Nuggets**。
-4. **Stage 4 — Inference × Oracle 多策略四模型融合池化（Judgment Pooling）**：
-   - 为避免单一检索器造成“评测池空洞（sampling holes）”与模型家族偏置，综合 4 种异构基线检索器——**BM25**（Pyserini）、**BGE-multilingual-Gemma2 (9B)**、**E5-Mistral-7B**、**Voyage-large-2 (16K)**——对各自 Top-100 归一化求和融合（Ensemble Fusion），并在 4 种查询改写设定下各自取融合 Top-20 合并建池：
-     - **Inference 池**：(i) 原始问题；(ii) GPT-4o Sub-Questions（问题拆解子问）；(iii) GPT-4o Closed-Book Answer（类似 HyDE）；
-     - **Oracle 池（利用已知标准答案反捞证据）**：(iv) 直接用 Stack Overflow Accepted Answer 检索；(v) 用拼接后的 GPT-4o Nuggets 检索。
-5. **Stage 5 — 激进可解性后过滤（严控“无证据支撑废题”）**：
-   - 完成 GPT-4o 二元 Nugget-level Support 标注后执行两级硬过滤：(1) 剔除全题无任何支撑文档的问题（平均剔除 **11.8%**）；(2) **激进剔除包含哪怕 1 条无任何文档支撑的 Nugget 的问题**（平均剔除 **34.2%**），确保最终保留的每题每一个原子事实点都在固定 GitHub 语料内有据可查（最终每条 Nugget 平均关联 2.9–5.7 篇正例文档，每题平均 5.9–10.9 篇正例文档）。
-6. **极致成本优势（Section 4.2）**：
-   - 自动构造全 5 域（1,149 初始候选查询 × 57,450 文档对）总 GPT-4o 费用仅 **\$260–\$275**（Nugget 生成 \$10–\$15 + 支撑判定 \$250–\$260），相较人工同等标注（约 1,000–1,060 小时、按 \$20/h 计 **\$19,000–\$20,000**）降低近 **70 倍**成本，使定期滚动刷新（防污染）在经济上真正可行。
+- **16.6% residual support-labeling error in GPT-4o**: Human calibration was conducted by a single annotator (the first author) on 60 LangChain queries; cross-domain multi-annotator agreement across all 5 domains remains unverified, and closed-source GPT-4o version drift affects exact pipeline reproducibility.
+- **Does not inherently prevent future data contamination**: Both Stack Overflow and GitHub are publicly crawlable, so contamination resistance depends entirely on disciplined quarterly retirement of aging domains and ingestion of newly emerging ones.
+- **Sample attrition and tail-coverage blind spots from aggressive filtering**: Dropping every query containing any unsupported nugget removes **34.2%** of candidates; while this guarantees high signal-to-noise ratio, it may discard the hardest long-tail queries that current pooling retrievers failed to surface (requiring periodic backfilling as retrievers improve).
+- **Shallow end-to-end RAG evaluation**: End-to-end generation scores only nugget recall ($A_{\text{strict}}$), without penalizing verbosity, hallucinations, missing citations, or non-executable code.
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+## 2. Task, Environment & Data Construction
 
-- **低成本、可滚动刷新的“社区真实问答 × 官方文档快照”自动造题框架**：相比人工写题，以 ~\$270 成本自动化串联“新兴技术社区高赞采纳问答 → 共现标签定位关联文档仓 → 固定日期快照切片 → Grading-Notes 拆 Nugget → 多异构模型+Oracle 融合池化 → 二元支撑验证”，天然兼具**真实业务痛点、抗饱和难度与周期性防污染更新能力**。
-- **Oracle 辅助建池 + 词法/稠密异构融合防 Sampling Holes**：构造标准证据池时，应合法利用参考答案/Nuggets 做 Oracle 检索反捞支撑文档，并**务必混入 BM25 与多个异构稠密编码器融合**，否则纯神经检索会遗漏大量精确 API 符号与报错词面匹配的正例文档。
-- **全 Nugget 可支撑性硬门禁**：建立“任一原子要点在当前封闭语料中零支撑即剔除该题”的自动化门禁（虽折损 ~34% 候选量），从源头杜绝“外部隐性知识依赖导致的不可解题”。
+FreshStack's five-stage automated pipeline (Figure 2) transfers directly without modification to any "community Q&A + authoritative technical corpus" setting (internal forums, Stack Exchange sites, enterprise wikis):
 
-### 对闭环与演化的延伸启示
+1. **Stage 1 — Emerging Niche Domain Selection & High-Quality QA Extraction**:
+   - Selects only Stack Overflow tags created or major-versioned after 2023 with $\ge 50$ posts (following the TREC low-variance minimum query count convention), spanning 5 complementary ecosystems: **LangChain** (ML, 203 queries), **YOLO v7 & v8** (CV, 57), **Laravel 10 & 11** (backend, 184), **Angular 16–18** (frontend, 129), and **Godot4** (game dev, 99), totaling **672 queries** (all posted January 2023–June 2024, drawn from the October 2024 Stack Overflow XML archive).
+   - **Strict quality gate**: Retains only high-voted questions with an **Accepted Answer**. Between 43.5% and 83.3% of questions and 51.1% and 71.9% of answers contain inline code snippets, and questions are substantially longer than answers (mean 350–497 tokens vs. 156–263 tokens).
+2. **Stage 2 — Co-Occurring Tag-Driven Multi-Repository Snapshot Corpus Construction**:
+   - Counts **Top-$k$ co-occurring tags** on domain Stack Overflow posts to identify ecosystem companion repositories (e.g., LangChain includes 10 repos beyond `langchain`/`langchainjs`, such as `chroma`, `openai-python`, `llama_index`, and `transformers`), manually confirms GitHub URLs, and performs `git clone` snapshots pinned to a unified date (**October 22, 2024**).
+   - Traverses directory trees to parse all text and source files (skipping images, video, audio, `.bin`, and `.csv`), chunks files to **$\le 2048$ tokens**, and assigns unique IDs `repo/filepath_start_end` to prevent cross-repo filename collisions (e.g., `requirements.txt`). Corpus sizes range from 25,482 chunks (Godot4) to 117,288 chunks (Angular), totaling **271,842 chunks**.
+3. **Stage 3 — Grading-Notes-Style Automated Nugget Generation**:
+   - Uses Databricks' **Grading Notes prompt style** (Liu et al., 2024) with GPT-4o to decompose each `(question, accepted answer)` pair into self-contained atomic facts, averaging **3.0–3.5 nuggets per query**.
+4. **Stage 4 — Inference × Oracle Multi-Strategy Four-Model Fusion Pooling (Judgment Pooling)**:
+   - To eliminate single-retriever *sampling holes* and model-family bias, combines 4 heterogeneous baseline retrievers—**BM25** (Pyserini), **BGE-multilingual-Gemma2 (9B)**, **E5-Mistral-7B**, and **Voyage-large-2 (16K)**—via normalized score summation over each retriever's Top-100 (Ensemble Fusion), merging fused Top-20 pools across the original query and 4 query-rewriting settings:
+     - **Inference pool**: (i) Original question; (ii) GPT-4o Sub-Questions (query decomposition); (iii) GPT-4o Closed-Book Answer (HyDE-style);
+     - **Oracle pool (leveraging known answers to surface evidence)**: (iv) Direct retrieval with the Stack Overflow Accepted Answer; (v) Retrieval with concatenated GPT-4o Nuggets.
+5. **Stage 5 — Aggressive Solvability Post-Filtering (Eliminating Unsupported Queries)**:
+   - After GPT-4o binary Nugget-level Support annotation, enforces a two-tier hard filter: (1) drops queries with zero supporting documents anywhere (**11.8%** removed on average); and (2) **aggressively drops any query containing even a single nugget with zero supporting documents** (**34.2%** removed on average), guaranteeing that every retained atomic fact is verifiable within the closed GitHub snapshot (retained nuggets average 2.9–5.7 positive docs each; queries average 5.9–10.9 positive docs).
+6. **Extreme Cost Efficiency (Section 4.2)**:
+   - Constructing all 5 domains (1,149 initial candidate queries × 57,450 document pairs) costs only **\$260–\$275** in GPT-4o API fees (\$10–\$15 for nugget generation + \$250–\$260 for support labeling)—nearly a **70× cost reduction** compared to equivalent human annotation (~1,000–1,060 hours at \$20/h = **\$19,000–\$20,000**), making periodic rolling refresh economically practical.
 
-- **Reranker 失效边界的自动化探索靶点**：FreshStack 明确暴露出商用顶级重排器在特定编程语言/框架（PHP/Laravel、TypeScript/Angular）叠加于强稠密检索器时出现系统性负优化，为 Auto-Research 系统在“自适应路由（何时跳过 Reranker）/ 多语言代码重排微调”方向提供了现成的高信噪比验证靶场。
-- **Living Benchmark 运维机制**：证明只要把单批自动化构建成本压到 \$300 以内，AutoBench 就可从“静态题库一次性发布”进化为“随模型知识截止日滚动淘汰旧域、自动吸纳新兴工具/框架域”的常青评测流水线。
+## 3. Takeaways for Benchmark Construction (Builder)
 
-## 4. 原始资料与溯源
+- **Low-Cost, Roll-Over Automated Pipeline Bridging Community Q&A and Official Snapshots**: At ~\$270 per full multi-domain batch, automating the chain "high-voted emerging-tech Q&A → co-occurring tag repo discovery → pinned-date corpus chunking → Grading-Notes nuggetization → heterogeneous + Oracle fusion pooling → binary support filtering" simultaneously delivers **authentic user pain points, anti-saturation difficulty, and periodic contamination refresh**.
+- **Oracle-Assisted Pooling + Lexical/Dense Heterogeneity Prevents Sampling Holes**: When building ground-truth evidence pools, legitimately exploit reference answers/nuggets for Oracle retrieval, and **always blend BM25 with diverse dense encoders**—pure neural pooling misses large swaths of exact API-symbol and stack-trace matches.
+- **Full-Nugget Supportability Hard Gate**: Enforcing "zero corpus support for any single atomic fact disqualifies the entire query" (despite ~34% candidate attrition) prevents unsolvable items that secretly depend on external undocumented knowledge.
 
-- 原始调研汇总条目：[12-知识检索-Benchmark.md](../../Material-Collection/12-知识检索-Benchmark.md)（序号 4，FreshStack）
-- 正式论文（NeurIPS 2025 Datasets & Benchmarks Track）：<https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html>（预印本：`arXiv:2504.13128`）
-- 项目主页与实时榜单：<https://fresh-stack.github.io/> · <https://fresh-stack.github.io/#leaderboard>
-- 数据集与评测代码：<https://huggingface.co/datasets/freshstack/queries-oct-2024> · <https://huggingface.co/datasets/freshstack/corpus-oct-2024> · <https://github.com/fresh-stack/freshstack>
+### Broader Implications for Closed Loops & Evolution
+
+- **Automated Search Target for Reranker Failure Boundaries**: FreshStack exposes systematic negative transfer from a frontier commercial reranker on specific languages/frameworks (PHP/Laravel, TypeScript/Angular) atop strong dense retrievers—offering a ready-made, high-SNR proving ground for Auto-Research on adaptive reranker routing (knowing when to skip reranking) and multilingual code reranker fine-tuning.
+- **Living Benchmark Operations**: Keeping per-batch synthesis under \$300 enables AutoBench to evolve from one-shot static releases into an evergreen pipeline that retires aging domains as model cutoffs advance and continuously onboards newly emerging tools and frameworks.
+
+## 4. Primary Sources & Provenance
+
+- Original collection entry: [12-knowledge-retrieval-benchmark.md](../../Material-Collection/12-knowledge-retrieval-benchmark.md) (Entry 4, FreshStack)
+- Paper (NeurIPS 2025 Datasets & Benchmarks Track): <https://proceedings.neurips.cc/paper_files/paper/2025/hash/e6b5bcc872666d37c469e5c5ba723669-Abstract-Datasets_and_Benchmarks_Track.html> (Preprint: `arXiv:2504.13128`)
+- Project website & live leaderboard: <https://fresh-stack.github.io/> · <https://fresh-stack.github.io/#leaderboard>
+- Dataset & evaluation code: <https://huggingface.co/datasets/freshstack/queries-oct-2024> · <https://huggingface.co/datasets/freshstack/corpus-oct-2024> · <https://github.com/fresh-stack/freshstack>

@@ -4,10 +4,10 @@ short_name: BenchHarness
 year: 2026
 authors: CUHK MMLab, CPII, CUHK-SZ, SLAI, SDU, Huawei (Shiyun Xiong, Dongming Wu, Peiwen Sun, Yuang Ai, Bokang Yang, Wencheng Han, Xiao-Hui Li, Xiangyu Yue)
 tags:
-- 可解性与判分器自检
-- 题目真实性与去泄漏
-category: 19-Auto-Benchmark-相关工作
-one_liner: 多模态自动造题框架，在 16 套基准上达 98.2% 人工核验正确率，并前置验真错题。
+- Solvability & Grader Self-Checks
+- Task Authenticity & Anti-Leakage
+category: 19-auto-benchmark
+one_liner: Multimodal synthesis framework achieving 98.2% human-verified item correctness via orthogonal error attribution and pre-refinement error audits.
 links:
   paper: https://arxiv.org/abs/2606.06462
   code: https://github.com/Shiyun-x/Benchmark-Agent
@@ -16,73 +16,75 @@ links:
 
 # BenchHarness: Benchmark Everything Everywhere All at Once
 
-> **论文总览**：BenchHarness（`arXiv:2606.06462`，v1 原名 *Benchmark Agent*，v2 正式定名 *BenchHarness*）在 16 套自动构造的多模态基准（3,200 题，覆盖图–文、音–文与图–音–文）上建立了一套面向生成式题库的**多级质检与误差归因体系**：通过「初审 → 单次修复 → 独立终审」三步入库闸门、**正交多维错误归因准则**（明令禁止把破损或歧义证据造成的“假难”计入有效难度）、**多选题唯一解排他硬检查**、**精炼前置错题标答验真**，以及「双审稿人并集严判 + 双异构 LLM 裁判低分尾部交叉核对」协议，使 16 套全自动产出基准在人工复核中达到 **99.1%** 证据对应、**99.6%** 任务对齐与 **98.2%** 题目正确率，同时保持跨尺寸模型的严格单调尺缩排序。
+**English** | [中文](./benchharness.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Across 16 automatically constructed multimodal benchmarks (3,200 items spanning image–text, audio–text, and image–audio–text), BenchHarness (`arXiv:2606.06462`; v1 titled *Benchmark Agent*, v2 renamed *BenchHarness*) establishes a **multi-stage quality gate and error-attribution framework** for generative benchmark corpora. Combining a three-step admission pipeline (`Initial Review → single-shot Repair → independent Final Review`), **orthogonal multi-dimensional error attribution** (explicitly forbidding broken or ambiguous evidence from counting as legitimate difficulty), **strict multiple-choice unique-answer exclusivity checks**, **pre-refinement gold-answer verification of error cases**, and a **"strict-union dual human audit + dual heterogeneous LLM judge tail cross-check"** protocol, its 16 fully automated benchmarks achieve **99.1%** evidence correspondence, **99.6%** task alignment, and **98.2%** item correctness under human verification while maintaining strict monotonic scaling across model sizes.
 
-- **核心评测与质控难题**：当基准构造与难度精炼高度自动化时，题库审核面临三大典型失真：
-  1. **把“烂题”误当成“难题”放大**：在基于模型错题反馈迭代加难时，若直接拿模型答错的样本提炼规律，标答出错或证据破损的废题会被系统当成“高难模板”成倍复制；
-  2. **评分维度耦合导致诊断失焦**：题目证据缺失、标答自相矛盾、存在解题捷径与技能难度偏低若混在同一总分里，既掩盖缺陷根因又容易放过可走捷径的伪难题；
-  3. **多选题选项不排他**：自动构造干扰项时容易意外引入第二个也满足题干条件的合法选项，制造静默假阴性。
-- **验证实验配置（v2）**：在以 `GPT-6.1-Sol` 为默认骨干、`General-Bench` 为数据源构建的 **16 套基准 × 200 题 = 3,200 题**（7 套 Image–Text、5 套 Audio–Text、4 套 Image–Audio–Text）上，组合开展三类质量验证：① 每套抽 50 题双人独立盲审 + 全部 200 题人工终裁正确率；② 双异构 LLM-as-Judge（`GPT-6.1-Sol` + `Seed-2.1-Turbo`）四维打分与低分尾部人机一致率检验；③ 跨模型尺寸与代际的单调尺缩排序检验，核实重铸后的分数下降来自真实能力门槛而非噪声污染。
+## 1. Overview
 
-### 关键实验结论与局限
+- **Core Evaluation & Quality-Control Challenges**: When benchmark creation and difficulty refinement are heavily automated, item auditing faces three recurring distortions:
+  1. **Amplifying Broken Items as "Hard" Templates**: When iterating on model mistakes to raise difficulty, directly extracting patterns from failed samples replicates items with wrong gold answers or corrupted evidence as if they were valid high-difficulty templates.
+  2. **Coupled Scoring Axes Blur Root Causes**: Mixing missing evidence, self-contradictory answers, shortcut exploitability, and genuine skill challenge into a single score hides failure causes and lets shortcut-prone pseudo-hard items slip through.
+  3. **Non-Exclusive Multiple-Choice Distractors**: Automated distractor generation can inadvertently introduce a second option that also satisfies the prompt, creating silent false negatives.
+- **Verification Setup (v2)**: Across **16 benchmarks × 200 items = 3,200 items** built with default backbone `GPT-6.1-Sol` atop `General-Bench` (7 Image–Text, 5 Audio–Text, 4 Image–Audio–Text), validation combines three layers: (1) independent dual-human blind review of 50 items/benchmark plus human final correctness adjudication across all 200 items; (2) four-axis scoring by two heterogeneous LLM-as-a-Judge models (`GPT-6.1-Sol` + `Seed-2.1-Turbo`) with human–judge agreement checks on the low-scoring tail; and (3) cross-scale and cross-generation monotonic ranking checks confirming that score drops reflect real capability barriers rather than corrupted noise.
 
-- **双盲严格并集人工审查与双模型 LLM 裁判校准（v2 Table 1 & Fig 4，16 基准汇总）**：
-  - **人工审查协议与得分**：每套基准抽 50 题由 2 名审稿人独立判 Pass/Fail，执行**严格并集规则（任一人判 Fail 即判 Fail）**；全部 200 题在 `GPT-6.1-Sol` 辅助下由人工做最终正确性裁决：
-    - **Evidence Correspondence（证据对应）**：均值 **99.1%**（9/16 套基准达 100.0%）；
-    - **Task Alignment（任务对齐）**：均值 **99.6%**（7/16 套基准达 100.0%）；
-    - **Item Correctness（题目与标准答案正确率）**：均值 **98.2%**（范围 96.0%–100.0%）；
-  - **双模型 LLM-as-Judge 对齐**：`GPT-6.1-Sol` 与 `Seed-2.1-Turbo` 等权平均（1–5 分映射至 100 分制）在 Format Quality、Evidence Correspondence、Task Alignment、Answer Validity 四维均值介于 **98.3–99.9**，且在**低分/失败尾部样本**上与人工审查保持高度一致（Fig 4）。
-- **终审通过率对上游构造缺陷的敏感度（v2 Table 4–5，3 套跨模态代表基准均值）**：
+### Key Empirical Findings & Limitations
 
-| 上游构造配置（GPT-6.1-Sol 骨干） | Task Align. | Answer Valid. | Final Review 通过率 (%) | 质检门控捕获的失效模式 |
+- **Strict-Union Dual-Human Audit & Dual-LLM Judge Calibration (v2 Table 1 & Fig. 4; 16-Benchmark Summary)**:
+  - **Human Audit Protocol & Scores**: For each benchmark, 50 sampled items are independently rated Pass/Fail by two reviewers under a **strict union rule (Fail if either reviewer flags Fail)**, and all 200 items receive final human correctness adjudication assisted by `GPT-6.1-Sol`:
+    - **Evidence Correspondence**: **99.1%** mean (9/16 benchmarks at 100.0%);
+    - **Task Alignment**: **99.6%** mean (7/16 benchmarks at 100.0%);
+    - **Item Correctness (prompt & reference answer)**: **98.2%** mean (range 96.0%–100.0%).
+  - **Dual Heterogeneous LLM-as-a-Judge Alignment**: Equal-weight averaging of `GPT-6.1-Sol` and `Seed-2.1-Turbo` (1–5 scores mapped to 0–100) averages **98.3–99.9** across Format Quality, Evidence Correspondence, Task Alignment, and Answer Validity, and aligns closely with human judgment specifically in the **low-scoring / failure tail** (Fig. 4).
+- **Sensitivity of Final-Review Pass Rate to Upstream Synthesis Defects (v2 Tables 4–5; `GPT-6.1-Sol` Backbone, Mean of 3 Representative Cross-Modal Benchmarks)**:
+
+| Upstream Synthesis Setting (`GPT-6.1-Sol`) | Task Align. | Answer Valid. | Final Review Pass Rate (%) | Failure Modes Caught by Quality Gates |
 | :--- | :---: | :---: | :---: | :--- |
-| **Full BenchHarness** | **99.6** | **98.9** | **76.7%** | 前置契约与错题验真有效降低坏题进入终审的比例 |
-| w/o Refinement（0 轮模型反馈） | 99.6 | 99.5 | 67.7% | 缺少对比归因指导时，初版产出终审放行率低 9.0 pp |
-| w/o Grounding（无样本抽检与蓝图） | 93.8 | 94.6 | 53.2% | 未经抽检的数据源大量产出不对齐样本，通过率骤降 23.5 pp |
-| w/o Design（未拆子任务） | 83.9 | 93.6 | 41.0% | 笼统指令使 Scene Misdirection 任务对齐跌至 68.8 |
-| w/o Executor（单 Agent 调工具） | 90.1 | 95.4 | 18.8% | 无初审修复与契约约束时，超 81% 样本在终审被拦截 |
+| **Full BenchHarness** | **99.6** | **98.9** | **76.7%** | Upfront contracts and verified error audits minimize defective candidates reaching final review |
+| w/o Refinement (0 feedback rounds) | 99.6 | 99.5 | 67.7% | Without contrastive error guidance, initial drafts pass final review at a 9.0 pp lower rate |
+| w/o Grounding (no sample audit/blueprint) | 93.8 | 94.6 | 53.2% | Uninspected sources produce misaligned items, slashing pass rate by 23.5 pp |
+| w/o Design (no subtask decomposition) | 83.9 | 93.6 | 41.0% | Broad prompts degrade Scene Misdirection task alignment down to 68.8 |
+| w/o Executor (single tool agent) | 90.1 | 95.4 | 18.8% | Without contracts and staged repair, >81% of candidates are blocked at final review |
 
-- **跨骨干稳定性与外部效度检验**：
-  - 在 4 种开源/闭源骨干上，完整 Harness 将 Task Alignment 从 Direct Generation 的 **78.2 提至 92.1（+13.9）**、Answer Validity 从 **91.2 提至 95.8（+4.6）**，所有骨干均分 $\ge 85.4$；
-  - 在 6 套含原生准确率的配对任务上，重铸后模型分数虽大降 **5.8–72.7 pp**（原 80.0%–100.0%）、区分度扩大 **+2.9 至 +27.3 pp**，但 `Qwen3-VL-8B→32B`、`Qwen3.5-9B→27B` 在全部 7 套图–文基准严格单调上升，4 个 Qwen Omni 模型在全部 9 套含音频基准上排名完全一致——从外部侧证低分源于有效难度而非破损噪声。
-- **局限与边界**：
-  1. **音频质检存在代理模态退化（Modality Degradation）**：LLM-as-Judge 与 Guidance Agent 审查音频题时读取的是**转写文本 + 音频合成参数**而非原生音频波形（仅被测模型听真实音频），可能漏检声学合成失真或人声被背景音乐过度掩蔽导致的实际不可听问题；
-  2. **单一反馈模型精炼的潜在偏差**：反馈环仅依赖 `Qwen3.8` 系列模型，若轮次增多缺少类似 [AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md) 的外部 Held-Out 模型监督，仍存在定向过拟合隐患；
-  3. **静态问答局限与人工终审刚需**：评测对象为静态多选/QA 而非可执行容器沙箱，且作者明确指出轻量人工终审对消除残留 ~1.8% 错题仍有价值。
+- **Cross-Backbone Stability & External Validity**:
+  - Across 4 open- and closed-source backbones, the full harness raises Task Alignment from **78.2 to 92.1 (+13.9)** and Answer Validity from **91.2 to 95.8 (+4.6)** over Direct Generation, with every backbone averaging $\ge 85.4$.
+  - On 6 paired tasks with native accuracies, although reforged scores drop by **5.8–72.7 pp** (from 80.0%–100.0%) and pairwise margins widen by **+2.9 to +27.3 pp**, `Qwen3-VL-8B→32B` and `Qwen3.5-9B→27B` increase strictly monotonically across all 7 Image–Text suites and all 4 Qwen Omni models maintain identical rankings across all 9 audio-bearing suites—externally confirming that lower scores reflect real capability thresholds rather than corrupted noise.
+- **Limitations & Boundaries**:
+  1. **Proxy-Modality Degradation in Audio QA**: Both the LLM-as-a-Judge and Guidance Agent inspect audio tasks via **transcripts + audio synthesis parameters** rather than raw audio waveforms (only evaluated models hear actual audio), risking missed acoustic artifacts or vocal masking by loud background music.
+  2. **Single Feedback Model Bias**: Refinement relies solely on the `Qwen3.8` family; over more rounds without external held-out supervision as in [AutoBenchmark (Meta RAM)](./autobenchmark-meta-ram.md), targeted overfitting remains a risk.
+  3. **Static QA Scope & Lightweight Human Sign-Off**: Evaluation covers static multiple-choice/QA rather than executable container sandboxes, and the authors explicitly note that lightweight human final review remains valuable for eliminating the residual ~1.8% erroneous items.
 
-## 2. 评测与验证机制
+## 2. Evaluation & Verification Mechanisms
 
-- **三步入库质检闸门 + 代码级契约账本**：
-  - 在规划阶段（v1）先用**对齐度、鲁棒性与信号保留度**三维 Score-and-Filter 剪枝低质数据源蓝图；
-  - 在样本生成期依托显式契约与规则账本（`generation_contracts.py`、`rule_ledger.py`、`argument_repair.py`）约束参数合法性；
-  - 每条合成样本须依次通过 **Initial Review**（查任务对齐、答案有效性与格式合规）→ 发现问题则送 **Repair** 做**单次定点修复** → 再交**独立 Final Review** 裁决是否收录（未达配额则从未用样本池补货，避免放宽标准凑数）。
-- **正交错误归因纪律与多选题排他性硬检查（v1 Appendix A.2 & v2 Appendix D）**：
-  - **严格正交归因，禁止交叉扣分**：
-    1. *题干自洽但未被给定证据支持* → 专扣 **证据对应（CQC / Evidence Correspondence）**，不误扣答案一致性（QAC）；
-    2. *题目有效、有据可依，但可走捷径或过于简单* → 保留高格式与高对应分，专扣 **目标信号依赖（TSD）与技能挑战度（SSC）**；
-    3. **防“破损伪难度”铁律**：任何由残缺、歧义或破损证据导致的“答不对”，**绝不计入有效难度，必须倒扣 CQC / Item Correctness**。
-  - **多选题排他性定义（v2 Appendix D.1）**：一道多选题被判正确必须同时满足三条件——**题干可解 $\land$ 标准答案满足全部条件 $\land$ 不存在第二个同样满足条件的竞争干扰项**。
-- **精炼前置“错题标答验真”与证据不足弃权（v2 Guidance Agent `Response Analysis`）**：
-  - 反馈模型试跑初版基准 $\mathcal{E}^{(0)}$ 后，Guidance Agent 在总结加难规律前强制执行四步归因：先挑答对控制组 → **逐条核验模型答错题的参考答案与支撑证据本身是否无误** → 仅拿“确认无误的真错题”与结构相近的答对控制组对照提炼失误机制 → 编写并复审子任务指南 $g_i^{(t)}$；
-  - 若经核验后缺乏足够有效错题证据，系统显式输出 `insufficient_evidence` 与空指导，杜绝基于单条偶发错题或坏题胡编构造规则。
-- **双审稿人严格并集 + 双异构 LLM 裁判尾部校验**：
-  - 人工质控采取 2 名独立审稿人并集严判（任一人标 Fail 即 Fail），抬高问题检出率；
-  - 自动裁判由不同模型家族（`GPT-6.1-Sol` + `Seed-2.1-Turbo`）等权融合，并重点在**低分/失败尾部**对照人工结论，校验自动裁判是否真能抓出坏题。
+- **Three-Step Admission Gate + Code-Level Contract Ledgers**:
+  - During planning (v1), low-quality dataset blueprints are pruned using a 3D Score-and-Filter pass over **alignment, robustness, and signal preservation**.
+  - During synthesis, explicit code-level contracts and rule ledgers (`generation_contracts.py`, `rule_ledger.py`, `argument_repair.py`) constrain parameter validity.
+  - Every generated item must clear **Initial Review** (checking task alignment, answer validity, and format compliance) → **single-shot targeted Repair** if issues arise → **independent Final Review** for final admission (drawing fresh unused source items whenever quotas fall short rather than lowering acceptance bars).
+- **Orthogonal Error-Attribution Discipline & Hard Multiple-Choice Exclusivity (v1 Appendix A.2 & v2 Appendix D)**:
+  - **Strict Orthogonal Attribution (No Cross-Penalization)**:
+    1. *Self-consistent question unsupported by provided evidence* → penalize **Evidence Correspondence (CQC)** only, without falsely penalizing answer consistency (QAC).
+    2. *Valid, well-grounded item that is shortcut-prone or too easy* → preserve high format and correspondence scores, penalizing only **Target Signal Dependence (TSD)** and **Skill Challenge (SSC)**.
+    3. **Iron Rule Against "Broken Pseudo-Difficulty"**: Failures triggered by incomplete, ambiguous, or corrupted evidence must **never count as valid difficulty and must deduct from CQC / Item Correctness**.
+  - **Multiple-Choice Exclusivity Definition (v2 Appendix D.1)**: A multiple-choice item counts as valid only if all three conditions hold simultaneously—**the prompt is solvable $\land$ the reference answer satisfies all constraints $\land$ no second competing distractor also satisfies those constraints**.
+- **Pre-Refinement Gold-Answer Audit of Error Cases & Evidence-Insufficient Abstention (v2 Guidance Agent `Response Analysis`)**:
+  - After feedback models evaluate $\mathcal{E}^{(0)}$, the Guidance Agent executes a strict four-step attribution protocol before deriving harder construction rules: pick correct control items → **verify item-by-item that every failed sample's reference answer and supporting evidence are sound** → contrast only verified true errors against structurally similar correct controls to extract failure mechanisms → draft and audit subtask guidance $g_i^{(t)}$.
+  - If verified error evidence is insufficient, the agent explicitly outputs `insufficient_evidence` with empty guidance instead of fabricating rules from noisy or isolated errors.
+- **Strict-Union Dual Human Review + Dual Heterogeneous LLM Tail Calibration**:
+  - Human QA uses strict union across two independent reviewers (either marking Fail rejects the item) to maximize defect recall.
+  - Automated evaluation averages two distinct model families (`GPT-6.1-Sol` + `Seed-2.1-Turbo`) and validates agreement against human reviewers specifically in the **low-scoring / failure tail**, ensuring automated judges reliably catch bad items.
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-- **在任何“错题反馈迭代”之前，强制先验真错题标答**：用模型失败案例诊断题库或驱动下一轮造题时，第一步必须是审计错题自身的参考答案与证据完整性（且缺乏充分真错题时允许返回 `insufficient_evidence`），否则迭代闭环会把标注错误系统性地放大为废题。
-- **将正交错误归因写入 Rubric，彻底切割“坏题”与“难题”**：评审自建基准样本时，把格式合规、证据支撑（CQC）、标答自洽（QAC）、目标信号依赖（TSD）与技能挑战度（SSC）解耦；明文规定由证据残缺、歧义或破损引发的失败一律判为质量缺陷而非高难度。
-- **把“无第二合法竞争选项”设为多选题审查必检项**：除验证标准答案成立外，专门要求 Judge 逐一反证每个干扰项确实违反题干或证据约束，直接拦截最常见的多选题隐性假阴性。
-- **用“并集严判人工抽检 + 异构双 LLM 低分尾部对齐 + 模型单调尺缩”三重验收基准质量**：单靠高平均分容易掩盖尾部坏题；在低分尾部核对双异构裁判与双人并集人工审查的一致性，再用同家族不同尺寸模型（如 8B→32B）检查得分是否单调上升，可低成本证明基准低分来自真实能力门槛而非噪声。
-- **警惕多模态评测中的“代理文本替代原生媒体”盲区**：BenchHarness 暴露了仅靠转写文本与合成参数审音频题会漏检波形级遮蔽与失真；审校音视频或图像退化类基准时，Judge 应尽可能直接核验最终渲染给被测模型的原生媒体文件。
+- **Always Audit Gold Answers on Failed Items Before Any Error-Driven Refinement**: Whenever model failures are used to diagnose a benchmark or steer the next synthesis round, verify the reference answer and evidence integrity of failed items first—and allow `insufficient_evidence` abstention—otherwise closed loops systematically amplify labeling errors into junk tasks.
+- **Encode Orthogonal Error Attribution into Judge Rubrics to Separate "Bad" from "Hard"**: Decouple format compliance, evidence support (CQC), answer consistency (QAC), target signal dependence (TSD), and skill challenge (SSC), explicitly classifying failures caused by missing, ambiguous, or corrupted evidence as quality defects rather than difficulty.
+- **Mandate "No Second Valid Competing Option" for Multiple-Choice Audits**: Beyond checking that the gold option holds, require judges to prove each distractor violates at least one prompt or evidence constraint, directly intercepting the most common silent false negative in multiple-choice benchmarks.
+- **Triple-Validate Automated Benchmarks via Strict-Union Human Audits, Heterogeneous Dual-LLM Tail Checks, and Monotonic Model Scaling**: High average scores can hide defective tails. Checking dual heterogeneous judge alignment against strict-union human reviews in the low-scoring tail—paired with monotonic scaling across same-family model sizes (e.g., 8B→32B)—provides an inexpensive proof that lower scores reflect real skill barriers rather than noise.
+- **Watch for Proxy-Modality Blind Spots in Multimodal Judging**: BenchHarness shows that auditing audio items through transcripts and synthesis parameters misses waveform-level masking and acoustic distortion; multimodal judges should inspect the final rendered native media delivered to evaluated models whenever feasible.
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- 原始收集表：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 7）
-- 论文（v1: 2026-06-04；v2 重大更新版: 2026-11-25）：https://arxiv.org/abs/2606.06462
-- 官方仓库：https://github.com/Shiyun-x/Benchmark-Agent
-- 项目主页：https://benchmarkagent.github.io/
-- 查阅范围：已核验一手原文（直接全文精读 `arXiv:2606.06462v2` 与 `v1` HTML，并核验 GitHub `Shiyun-x/Benchmark-Agent` 仓库 README 及核心模块源码结构）。
+- Provenance in Material Collection: [19-auto-benchmark.md](../../Material-Collection/19-auto-benchmark.md) (Entry 7)
+- Paper (v1: 2026-06-04; major v2 update: 2026-11-25): https://arxiv.org/abs/2606.06462
+- Official Repository: https://github.com/Shiyun-x/Benchmark-Agent
+- Project Homepage: https://benchmarkagent.github.io/
+- Access Scope: Primary sources verified directly (full reading of `arXiv:2606.06462v2` and `v1` HTML, plus verification of the GitHub `Shiyun-x/Benchmark-Agent` repository README and core module layout).

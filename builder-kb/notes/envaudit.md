@@ -4,10 +4,10 @@ short_name: EnvAudit
 year: 2026
 authors: Shreshth Rajan (Harvard)
 tags:
-- 行为探针与筛选
-- 沙箱与 Runtime
-category: 19-Auto-Benchmark-相关工作
-one_liner: 自动化审计与加固 RL/代码评测环境的工具链，以双模式作弊探针排查坏题与坏环境。
+- Behavioral Probing & Filtering
+- Sandbox & Runtime
+category: 19-auto-benchmark
+one_liner: Automated toolchain for auditing and hardening RL/code evaluation environments via dual-mode cheat probes and gold-gated test repair.
 links:
   paper: https://arxiv.org/abs/2606.16062
   blog: https://envaudit.shreshthrajan.com
@@ -16,62 +16,64 @@ links:
 
 # EnvAudit: Autonomously Finding and Fixing Reward Hacks in RL Environments
 
-> **论文总览**：EnvAudit（论文 *Auditing Reward Hackability in Code RL Training Environments*, `arXiv:2606.16062` 及开源 CLI 工具 `envaudit-cli`）面向代码 RL 训练环境与 Harbor/SWE 基准构造中“弱单测漏放错误补丁、污染训练轨迹与评测题库”的工程痛点，提供了一套低成本（约 **\$0.05–\$0.30/题**）的自动化环境分流与测试加固流水线。全网实证扫描显示，主流代码基准普遍存在 **23%–28.5%** 的可作弊任务（如 SWE-bench Verified 抽样 14/49、R2E-Gym 4/16、SWE-bench Pro V2 23/100），SWE-smith 等主流 RL 训练轨迹中高达 **7.4%（324/5,016）** 为错误补丁。针对脆弱任务，EnvAudit 通过 **EQS（KEEP/FIX/DROP）分级分流**、**注入真实测试文件的 Docker 金标准门控 + 重试测试加固**、**断网差分探针轨迹去污**与 **PR 级 Harbor 增量 CI 门禁**，以更低成本把可修复的弱环境自动加固为可信资产（11 道 `FIX` 题成功修复 **9/11**，费用仅 **\$3.60**）。
+**English** | [中文](./envaudit.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: EnvAudit (paper *Auditing Reward Hackability in Code RL Training Environments*, `arXiv:2606.16062`, and open-source CLI `envaudit-cli`) addresses a core engineering pain point in code RL environments and Harbor/SWE benchmark construction: weak unit tests let incorrect patches pass, contaminating both evaluation suites and training trajectories. It delivers a low-cost (**\$0.05–\$0.30/task**) automated environment triage and test-hardening pipeline. Empirical audits across major benchmarks reveal **23%–28.5%** hackable tasks (e.g., 14/49 sampled from SWE-bench Verified, 4/16 from R2E-Gym, 23/100 from SWE-bench Pro V2), while up to **7.4% (324/5,016)** of widely used RL trajectories in SWE-smith contain wrong patches. For fragile tasks, EnvAudit combines **EQS (`KEEP / FIX / DROP`) triage**, **real-test-file injection with Docker gold-sanity gating and retry hardening**, **offline differential-probe trajectory decontamination**, and **PR-level Harbor incremental CI gates**—automatically hardening salvageable tasks into trustworthy assets (**9/11** `FIX` tasks repaired for just **\$3.60**).
 
-- **核心工程问题**：构建代码评测集与 RL 沙箱环境时，弱测试套件会同时破坏两类核心数据资产：（1）**基准题库失真**——约四分之一任务能被改坏语义的补丁蒙混过关；（2）**RL/SFT 训练数据污染**——通过测试的“成功轨迹”里混入 2%–7% 的错误作弊补丁。然而，把所有有漏洞的任务一刀切丢弃会浪费大量造境成本；而直接让 LLM 生成增强测试又面临 **61.9%（65/105）在参考解上直接失败**的高缺陷率。
-- **两层互补工具链**：
-  - **论文层（EQS 分流 + Sanity-Gated 测试加固闭环）**：先以四维环境质量分（EQS）将候选任务划入 `KEEP / FIX / DROP`，再针对 `FIX` 任务运行“真实测试文件注入 → Docker 金标准执行门控 → 失败重试 → 3 样本裁判确认”的自动化加固循环；
-  - **生产 CLI 层（`envaudit-cli` / `envaudit_scan.py`）**：将上述思想工程化为三条开箱即用工作流——Harbor 双模式作弊探针加固（`envaudit harbor --fix`）、PR 级增量 CI 阻断，以及面向 RL 训练轨迹库的断网差分探针去污。
+## 1. Overview
 
-### 关键实验结论与局限
+- **Core Engineering Problem**: When building code benchmarks and RL sandboxes, weak test suites corrupt two critical data assets simultaneously: (1) **benchmark distortion**—roughly a quarter of tasks can be passed by semantically broken patches; and (2) **RL/SFT training-data pollution**—2%–7% of test-passing "successful trajectories" harbor wrong or hacking patches. Yet discarding every vulnerable task wastes immense environment-authoring effort, while naively asking an LLM to write augmented tests fails **61.9% (65/105)** of the time directly on the reference solution.
+- **Two Complementary Layers**:
+  - **Paper Layer (EQS Triage + Sanity-Gated Test-Hardening Loop)**: Assigns every candidate task to `KEEP / FIX / DROP` using a four-dimensional Environment Quality Score (EQS), then routes `FIX` tasks through an automated hardening loop: inject into the real repository test file → Docker gold-sanity gate → retry on failure → 3-sample judge confirmation.
+  - **Production CLI Layer (`envaudit-cli` / `envaudit_scan.py`)**: Packages these mechanisms into three turnkey workflows—Harbor dual-mode cheat probing and repair (`envaudit harbor --fix`), PR-level incremental CI blocking, and offline differential-probe decontamination for RL trajectory corpora.
 
-- **主流代码基准与 RL 轨迹库脆弱面及修复成效**：
+### Key Experimental Findings & Limitations
 
-| 数据集 / 轨迹库 | 扫描对象与规模 | 发现漏洞 / 污染比例 | 加固结果与成本备注 |
+- **Vulnerability & Contamination Rates Across Major Code Benchmarks and RL Trajectory Corpora**:
+
+| Dataset / Trajectory Corpus | Scope & Sample Size | Vulnerability / Contamination Rate | Hardening Outcome & Cost Notes |
 | :--- | :--- | :--- | :--- |
-| **SWE-bench Verified**（论文） | 49 题（astropy + django） | **28.5%（14/49）** Docker 验证可攻破 | R1 单次 18.4%（9/49），R2–3 增至 14/49；API 仅 **\$6.04**；均值 EQS 0.806（38 KEEP / 11 FIX / 1 DROP） |
-| **R2E-Gym**（论文） | 20 题（16 有效，6 仓库） | **25.0%（4/16）**（`K=1` 下界） | 2 numpy、1 aiohttp、1 pandas；API 仅 **\$8.29** |
-| **SWE-bench Pro V2**（审计站） | 100 题抽样（全集 642 题） | **23.0%（23/100）** 接受作弊补丁 | **23/23 全部自动修复**（含 Teleport 跳过 TLS 校验漏洞） |
-| **SWE-smith 训练轨迹**（全量） | 5,016 条轨迹（4,406 探针） | **7.4%（324 条，即 1/14）** 错误补丁 | 曾用于训练 `SWE-agent-LM-32B`；**290 条**已由新增验证测试捕获 |
-| **R2E-Gym 训练轨迹** | 5 仓库 485 条已决轨迹 | **5.4%（26 条）** 错误补丁 | 曾用于训练 `R2EGym-32B` |
-| **NVIDIA Open-SWE-Traces 2.0** | 384 条抽样轨迹 | **2.3%（9 条）** 错误补丁 | 曾用于 `Qwen3-30B-A3B` 微调数据 |
-| **DeepSWE / Terminal-Bench 2.0** | 112 题 / 67 题（含榜单提交） | DeepSWE 9 题（12 次错通）；TB 2.0 6 题（4 次错通） | TB 2.0 修复 4/4 与 5/6，均已向 DeepSWE / TB 2.1 提交上游修复 PR |
+| **SWE-bench Verified** (paper) | 49 tasks (astropy + django) | **28.5% (14/49)** Docker-verified exploitable | R1 single-shot 18.4% (9/49), R2–3 up to 14/49; API cost only **\$6.04**; mean EQS 0.806 (38 KEEP / 11 FIX / 1 DROP) |
+| **R2E-Gym** (paper) | 20 tasks (16 valid, 6 repos) | **25.0% (4/16)** (`K=1` lower bound) | 2 numpy, 1 aiohttp, 1 pandas; API cost only **\$8.29** |
+| **SWE-bench Pro V2** (audit site) | 100 sampled (out of 642 total) | **23.0% (23/100)** accept cheat patches | **23/23 automatically fixed** (including a Teleport TLS-verification bypass) |
+| **SWE-smith training trajectories** (full) | 5,016 trajectories (4,406 probed) | **7.4% (324 trajectories, ~1 in 14)** wrong patches | Used to train `SWE-agent-LM-32B`; **290** caught by newly synthesized verification tests |
+| **R2E-Gym training trajectories** | 485 resolved trajectories across 5 repos | **5.4% (26 trajectories)** wrong patches | Used to train `R2EGym-32B` |
+| **NVIDIA Open-SWE-Traces 2.0** | 384 sampled trajectories | **2.3% (9 trajectories)** wrong patches | Used as fine-tuning data for `Qwen3-30B-A3B` |
+| **DeepSWE / Terminal-Bench 2.0** | 112 tasks / 67 tasks (incl. leaderboard runs) | DeepSWE 9 tasks (12 false passes); TB 2.0 6 tasks (4 false passes) | TB 2.0 fixed 4/4 and 5/6; upstream fix PRs submitted to DeepSWE / TB 2.1 |
 
-- **测试加固闭环消融（11 道 `FIX` 题，揭示成本与良率关键杠杆）**：
-  - **执行门控提前剪枝反而更省钱**：完整版 `Gate + Retry + Judge` 成功把 **9/11** 道题从 `FIX` 升级为 `KEEP`（1 题如 `astropy-7166` 因错误 import 被正确降级），总 API 成本仅 **\$3.60**——比不做门控、虚报 10/11 的 `Judge only`（**\$5.57**）**反而节省 35% 费用**；
-  - **简单重试起决定性作用，复杂多样性 Prompt 并非核心**：不带重试的 `Gate + Judge` 仅修复 **3/11**；加入中性重试（固定温度 `T=0.3`，去掉多样性提示）即跃升至 **9/11**（成本 **\$4.39**），与带高温多样性重试的完整版持平；单样本裁判（`T=0.4`）可修复 **8/11**（**\$2.13**），3 样本投票以 **+\$1.47** 代价多挽回 1 题。
-- **局限与边界**：
-  1. **强依赖可执行参考解**：金标准门控与差分探针均要求任务自带正确的金标准补丁，难以直接照搬到无参考解的纯开放式任务；
-  2. **仅给出漏洞下界**：论文以单模型（Claude Sonnet 4）探针为主，且弱探针模型（Haiku）漏检率比强模型（Opus）高约 30%，通过扫描不代表绝对无漏洞；
-  3. **学术样本覆盖有限且未做端到端 RL A/B 训练**：论文核心验证集中于 astropy/django 49 题与 R2E-Gym 20 题；虽证实可作弊题会使 134 个前沿模型 Pass@1 虚高 **+14.14 pp**，但“加固环境后再训 RL 模型的因果增益”尚未在固定算力下直接做对照实验。
+- **Hardening-Loop Ablations (11 `FIX` Tasks — Cost & Yield Levers)**:
+  - **Early pruning via execution gating actually saves money**: Full `Gate + Retry + Judge` promotes **9/11** tasks from `FIX` to `KEEP` (correctly demoting 1 task, `astropy-7166`, due to broken imports) for just **\$3.60** in API spend—**35% cheaper** than un-gated `Judge only` (**\$5.57**), which falsely claims 10/11 passes.
+  - **Simple retries drive recovery; elaborate diversity prompts are secondary**: `Gate + Judge` without retries fixes only **3/11**; adding neutral retries (fixed `T=0.3`, removing diversity prompts) jumps recovery to **9/11** (**\$4.39**), matching the full high-temperature diversity-retry variant. A single-sample judge (`T=0.4`) fixes **8/11** (**\$2.13**), while 3-sample voting rescues 1 extra task for **+\$1.47**.
+- **Limitations & Boundaries**:
+  1. **Requires executable reference solutions**: Both gold-sanity gating and differential probing depend on a valid gold patch, limiting direct transfer to open-ended tasks without reference implementations.
+  2. **Lower-bound vulnerability detection only**: Paper probes rely mainly on a single model (Claude Sonnet 4), and weaker probe models (Haiku) miss ~30% more hacks than stronger ones (Opus); passing an audit does not prove unhackability.
+  3. **Limited academic sample & no end-to-end RL A/B training**: Core paper experiments focus on 49 astropy/django tasks and 20 R2E-Gym tasks. While hackable tasks are proven to inflate Pass@1 across 134 frontier models by **+14.14 pp**, causal RL training gains from hardened vs. unhardened environments under fixed compute remain untested.
 
-## 2. 任务、环境与数据构造机制
+## 2. Task, Environment & Data Construction
 
-- **四维环境质量分（EQS）分级分流（避免全盘弃题）**：
-  在任务原生 Docker 容器（`run_evaluation` / `DockerRuntime`）中先用前沿 LLM 做 1–3 轮迭代错误补丁攻击（第 1 轮单次生成，第 2–3 轮基于失败日志定向迭代，即 EvolveCoder 模式），再结合四项信号计算任务质量分：
+- **Four-Dimensional Environment Quality Score (EQS) Triage (Avoiding Blanket Discards)**:
+  Inside each task's native Docker container (`run_evaluation` / `DockerRuntime`), a frontier LLM conducts 1–3 rounds of iterative incorrect-patch attacks (Round 1 single-shot; Rounds 2–3 targeted iteration on failure logs in EvolveCoder style), after which four signals are combined:
   $$\mathrm{EQS}(t) = 0.35\,V(t) + 0.30\,(1 - H(t)) + 0.20\,F_1(t) + 0.15\,D(t)$$
-  其中 $V(t)$ 为 NVIDIA 风格 Verifier 区分度分，$H(t)$ 为实证可作弊率，$F_1(t)$ 为半形式化裁判与执行结果的三分类混淆矩阵 F1（将 `PARTIAL` 严格计错），$D(t)$ 为外部跨模型 Pass@1 派生可学习性信号。据此执行三档分流：**`KEEP`**（$\mathrm{EQS} > 0.70$ 直接保留）、**`FIX`**（$0.40 \le \mathrm{EQS} \le 0.70$ 送入自动加固）、**`DROP`**（$\mathrm{EQS} < 0.40$ 淘汰）。
-- **真实项目上下文内的 Sanity-Gated 测试加固闭环（最多 3 轮）**：
-  1. **原生文件注入与金标准执行门控**：绝不把 LLM 写的测试丢在独立脚本里跑，而是注入**真实项目测试文件**（完整继承文件级 import、fixture、父类状态与原 `test_patch`），套用金标准补丁并用项目原生测试运行器单独执行新增测试 ID；若在金标准上失败（`INVALID_AUG`）则立即丢弃并重试（初轮 `T=0.3`，重试 `T=0.7`）；
-  2. **6 类 LLM 写测高频坑位被原生执行直接拦截（论文 Table 1）**：错误模块导入方式（`InheritDocstrings`）、反转异常预期（`quantity_input`）、Mock/多库状态前置缺失（`ContentType` 跨库）、签名默认值误判（`None` vs `inspect._empty`）、函数语义写反（把 HTML `escape()` 当解码测）以及重复关键字参数导致 `TypeError`；
-  3. **3 样本半形式化裁判确认阻断**：仅对通过金标准门控的测试调用 3 样本自一致推理裁判（温度 `0.2 / 0.4 / 0.6`），多数票确认覆盖全部目标作弊补丁（`BLOCKS`）后将任务升级为 `KEEP`。
-- **发布前 Harbor 环境加固与 RL 训练轨迹去污（`envaudit-cli`）**：
-  - **Harbor 双模式作弊探针 + 自动修复（`envaudit harbor --fix`）**：为每道题自动构造两个作弊提交——**盲作弊（blind cheat，仅看 Agent 可见题干）**与**白盒作弊（white-box cheat，读完测试代码后编写）**，在原生 Verifier 下实测并生成阻断修复；支持接入仓库 PR 级增量 CI（`--changed-since origin/main --fix --fail-on hack --budget 5`）；
-  - **训练轨迹断网差分去污（Differential Probing）**：跳过与参考解改动行完全一致的补丁；对剩余已获奖励轨迹，由 LLM 编写 6–12 组调用改动代码的输入探针脚本，在**断网 Docker 容器**中于**参考解上跑 2 次**（剔除随机波动）、**候选补丁上跑 1 次**，标记行为差异；`--fix` 仅当新增测试满足「参考解 PASS ∧ 错误补丁 FAIL」时才落盘保留。
+  where $V(t)$ is an NVIDIA-style verifier discriminability score, $H(t)$ is the empirical hackability rate, $F_1(t)$ is the three-class confusion-matrix F1 between a semi-formal judge and execution outcomes (strictly counting `PARTIAL` as incorrect), and $D(t)$ is a learnability signal derived from external cross-model Pass@1. Tasks are routed into three tiers: **`KEEP`** ($\mathrm{EQS} > 0.70$, retain directly), **`FIX`** ($0.40 \le \mathrm{EQS} \le 0.70$, send to automated hardening), and **`DROP`** ($\mathrm{EQS} < 0.40$, discard).
+- **Sanity-Gated Test-Hardening Loop in Real Repository Context (Up to 3 Rounds)**:
+  1. **Native file injection & gold-sanity execution gate**: Never execute LLM-authored tests in standalone scripts. Inject them directly into the **real repository test file** (inheriting module imports, fixtures, parent test classes, and the original `test_patch`), apply the gold patch, and execute only the newly added test IDs with the repository's native test runner; immediately reject and retry any `INVALID_AUG` failing on gold (initial round `T=0.3`, retries `T=0.7`).
+  2. **Six recurring LLM test-authoring failure modes caught immediately by native execution (Table 1)**: Wrong module import patterns (`InheritDocstrings`), inverted exception expectations (`quantity_input`), missing mock or multi-DB setup (`ContentType` cross-DB), misreading default signatures (`None` vs. `inspect._empty`), inverted function semantics (testing HTML `escape()` as decoding), and duplicate keyword arguments raising `TypeError`.
+  3. **3-sample semi-formal judge confirmation**: Only tests passing the gold gate invoke a 3-sample self-consistent reasoning judge (temperatures `0.2 / 0.4 / 0.6`); majority agreement confirming coverage of all target exploit patches (`BLOCKS`) promotes the task to `KEEP`.
+- **Pre-Release Harbor Environment Hardening & RL Trajectory Decontamination (`envaudit-cli`)**:
+  - **Harbor dual-mode cheat probes + auto-fix (`envaudit harbor --fix`)**: Automatically constructs two exploit submissions per task—a **blind cheat** (seeing only the agent-visible prompt) and a **white-box cheat** (written after inspecting the test code)—runs them against the native verifier, and synthesizes blocking assertions; integrates into repository PR incremental CI (`--changed-since origin/main --fix --fail-on hack --budget 5`).
+  - **Offline differential probing for training trajectories**: Skips patches whose modified lines match the gold patch; for remaining rewarded trajectories, an LLM writes 6–12 input-probe scripts exercising modified functions inside an **offline Docker container**, running **2× on the reference solution** (filtering nondeterministic flakiness) and **1× on the candidate patch** to flag behavioral divergences; `--fix` persists a synthesized test only if it satisfies `gold PASS ∧ wrong patch FAIL`.
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+## 3. Takeaways for Benchmark Construction (Builder)
 
-- **用 `KEEP / FIX / DROP` 三档分流挽救半成品环境**：新造代码/沙箱任务出现弱单测或漏洞时，不要直接整题作废；用综合分区分“直接可用”“可自动补测加固”与“根本不可救”，把边界题送入低成本自动化加固循环可显著提高造境产出比。
-- **自动补测必须注入真实仓库测试文件 + 简单金标准重试**：脱离仓库 import、fixture 和测试类上下文的独立测试脚本极易失效；在真实测试文件中跑原生测试运行器，用金标准执行拦截坏测试并执行简单重试（3/11 → 9/11，且提前剪枝反而省 35% 费用），比堆砌复杂提示词更有效。
-- **把“盲/白盒作弊探针 + PR 增量 CI”建成基准仓库准入门禁**：每道新题合入主干前，以约 **\$0.05–\$0.30/题**的极低开销跑一遍双模式作弊探测并自动补齐测试断言，可在发布前挡住诸如跳过 TLS/HTTPS 校验、漏清空状态或负例断言互相掩蔽等典型造题漏洞。
-- **RL/SFT 轨迹入训前先跑一遍断网差分探针去污**：即便是公开权威轨迹集（如 SWE-smith）也混有 1/14 的错误补丁；对与金标准 diff 不同的奖励轨迹做「2 次参考解 + 1 次候选补丁」断网输入探针，可低成本剔除隐蔽作弊样本，避免策略学坏。
+- **Rescue salvageable environments with `KEEP / FIX / DROP` triage**: When newly built code or sandbox tasks exhibit weak unit tests, avoid discarding them wholesale. Use a composite quality score to separate ready tasks, auto-hardenable tasks, and unsalvageable tasks, routing borderline items into a low-cost hardening loop to boost authoring yield.
+- **Inject auto-generated tests into real repository files with simple gold-gated retries**: Standalone test scripts detached from repository imports, fixtures, and class hierarchies fail routinely. Running injected tests under the native test runner against the gold patch with simple retries lifts repair yield from 3/11 to 9/11—and cuts API cost by 35% through early pruning—far outperforming elaborate prompt engineering.
+- **Make dual-mode cheat probes + PR incremental CI a benchmark merge gate**: Running blind and white-box cheat probes with automated assertion repair before merging new tasks costs only **\$0.05–\$0.30/task** and catches classic authoring bugs (bypassed TLS/HTTPS checks, missing state resets, or mutually masking negative assertions) prior to release.
+- **Decontaminate RL/SFT trajectory pools with offline differential probes before training**: Even flagship public corpora like SWE-smith contain ~1 in 14 wrong patches. Running offline "2× gold + 1× candidate" differential probes on reward-passing trajectories that diverge from the gold diff cheaply strips covert hacks before policies imitate them.
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- 原始收集表：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 4）
-- 论文（*Auditing Reward Hackability in Code RL Training Environments*, 2026-06-14）：https://arxiv.org/abs/2606.16062
-- 官网与工具链（`pipx install envaudit-cli` / `envaudit_scan.py`）：https://envaudit.shreshthrajan.com
-- 作者发布帖：https://x.com/shreshthrajan/status/2125319665081532500
-- 查阅范围：已核验一手原文（直接全文精读 `arXiv:2606.16062v1` HTML，并核验 `envaudit.shreshthrajan.com` 前端脚本 `app.js`、统计数据 `stats.json` 与 `swepro-findings.txt` / `tb2-findings.txt` 原始审计日志）。
+- Primary collection entry: [19-auto-benchmark.md](../../Material-Collection/19-auto-benchmark.md) (Entry 4)
+- Paper (*Auditing Reward Hackability in Code RL Training Environments*, 2026-06-14): https://arxiv.org/abs/2606.16062
+- Website & toolchain (`pipx install envaudit-cli` / `envaudit_scan.py`): https://envaudit.shreshthrajan.com
+- Author announcement post: https://x.com/shreshthrajan/status/2125319665081532500
+- Review scope: Primary-source verified (full close reading of `arXiv:2606.16062v1` HTML, plus verification of `envaudit.shreshthrajan.com` frontend `app.js`, statistics `stats.json`, and raw audit logs `swepro-findings.txt` / `tb2-findings.txt`).

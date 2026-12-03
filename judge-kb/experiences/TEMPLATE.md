@@ -1,25 +1,25 @@
 ---
-title: "<Benchmark 或评测主题> Judge 实战经验总结"
+title: "<Benchmark or Audit Topic> Judge & Evaluation Experience"
 date: "YYYY-MM-DD"
 ---
 
-# <Benchmark 或评测主题> Judge 实战经验总结（YYYY-MM-DD）
+# <Benchmark or Audit Topic> Judge & Evaluation Experience (YYYY-MM-DD)
 
-> 放入 `judge-kb/experiences/`，文件命名格式：`<benchmark-name>_YYYY-MM-DD_<4位UID>.md`（如 `infra-bench_2026-12-10_a3f9.md`）。
+> Place in `judge-kb/experiences/` using `<benchmark>_YYYY-MM-DD_<uid4>.md` (e.g., `infra-bench_2026-12-10_a3f9.md`). Optional Chinese copy: `<benchmark>_YYYY-MM-DD_<uid4>.zh.md`.
 
-## 1. 本次任务概况
-- **评测对象与规模**：
-- **判分方式与核心指标**：
+## 1. Run Overview
+- **Evaluated Benchmark & Scale**:
+- **Grading Method & Primary Metrics**:
 
-## 2. 有效做法（What Worked）
-- 记录本次实际跑通并带来收益的判分规则、验证方式或校准方法（附数据与对应 `../notes/<paper_name>.md` 参考）。
+## 2. What Worked
+- Record rubrics, verification gates, anti-cheating checks, or calibration practices that measurably improved grading fidelity (include data and `../notes/<paper_name>.md` links).
 
-## 3. 踩坑与失败记录（What Failed / Reward Hacks）
-- 记录本次暴露的漏判、误杀、作弊手段或无效尝试及原因。
+## 3. What Failed & Reward Hacks
+- Record false negatives, false positives, exploits, judge drift, or failed attempts and root causes.
 
-## 4. 下一步待探索与复用要点
-- 列出 3–5 条下次同类评测可直接参考的要点或待验证问题。
+## 4. Next Steps & Reusable Takeaways
+- List 3–5 actionable takeaways or open hypotheses for the next evaluation run.
 
-## 5. 引用文献
-<!-- 列出本次实际参考或采用的知识库笔记，每行一条；scripts/build_index.py 会据此自动统计 RANKING.md 引用排行 -->
+## 5. Cited Notes
+<!-- List knowledge-base notes consulted in this run, one per line; scripts/build_index.py counts unique citations for RANKING.md / RANKING.zh.md -->
 - [EvalOpt](../notes/evalopt.md)

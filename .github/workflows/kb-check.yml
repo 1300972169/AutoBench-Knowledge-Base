@@ -5,14 +5,13 @@ on:
     branches: [main]
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  kb-check:
-    name: KB Check
+  lint-and-index:
+    name: Verify Indexes & Lint KB
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -32,7 +31,7 @@ jobs:
           python3 scripts/build_index.py
           if [ -n "$(git -c core.quotePath=false status --porcelain)" ]; then
             git -c core.quotePath=false status --short
-            echo "::error::自动生成的 README.md 或 RANKING.md 未同步，请在仓库根目录运行 python3 scripts/build_index.py 并提交更新后的文件。"
+            echo "::error::Generated README/RANKING files are out of sync. Run 'python3 scripts/build_index.py' from the repo root and commit the updated files."
             exit 1
           fi
 

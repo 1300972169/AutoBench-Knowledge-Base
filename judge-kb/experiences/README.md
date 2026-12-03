@@ -1,11 +1,13 @@
-# Judge KB · 实验经验
+# Judge KB · Experiment Experiences
 
-每次完成一次 Benchmark 评测或 Judge 校准流程后，都在本目录新增一篇经验总结，记录本次有效判准、拦截的作弊/误判案例及校准教训。
+**English** | [中文](./README.zh.md)
 
-- **命名规范**：`<benchmark>_YYYY-MM-DD_<uid4>.md`（`<uid4>` 为 4 位随机小写字母或数字，如 `infra-bench_2026-12-10_a3f9.md`）
-- **撰写模板**：[TEMPLATE.md](./TEMPLATE.md)（文末 `## 引用文献` 列出本次参考的笔记，会自动计入 [RANKING.md](../RANKING.md)；初期调研综述 `kb-bootstrap_*` 不计入实战引用榜）
-- **更新索引**：新增后在仓库根目录运行 `python3 scripts/build_index.py`
+Log a new experience note here after each benchmark evaluation or judge calibration run, capturing effective grading rules, reward hacks caught, and calibration lessons.
 
-## 经验列表
+- **Naming**: `<benchmark>_YYYY-MM-DD_<uid4>.md` (`<uid4>` is 4 random lowercase alphanumeric chars, e.g., `infra-bench_2026-12-10_a3f9.md`; optional Chinese copy `<benchmark>_YYYY-MM-DD_<uid4>.zh.md`)
+- **Template**: [TEMPLATE.md](./TEMPLATE.md) (entries under `## 5. Cited Notes` automatically feed [RANKING.md](../RANKING.md); initial survey `kb-bootstrap_*` is excluded)
+- **Rebuild index**: run `python3 scripts/build_index.py` from the repository root
 
-- `2026-12-03` · [初期文献调研总结（Judge 视角）](./kb-bootstrap_2026-12-03_9c4e.md)
+## Logs
+
+- `2026-12-03` · [Initial Literature Survey (Judge Perspective)](./kb-bootstrap_2026-12-03_9c4e.md)

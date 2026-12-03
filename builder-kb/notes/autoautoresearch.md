@@ -4,10 +4,10 @@ short_name: AutoAutoResearch (rekursiv.ai)
 year: 2026
 authors: rekursiv.ai (Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon)
 tags:
-- 多智能体与实验编排
-- 自动造题闭环
-category: 20-AutoResearch-相关工作
-one_liner: 开源多智能体实验框架（Trackinizer + Configgle + sagent），3 天跑 6,164 场实验刷新 NanoChat。
+- Multi-Agent & Experiment Orchestration
+- Automated Synthesis Loops
+category: 20-auto-research
+one_liner: Open-source multi-agent research stack (Trackinizer, Configgle, sagent) running 6,164 experiments in 3 days to set NanoChat SoTA.
 links:
   code: https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat
   blog: https://rekursiv.ai/blog/autoautoresearch/
@@ -15,72 +15,79 @@ links:
 
 # (auto)²-research: SoTA on Karpathy's NanoChat Benchmark
 
-> **论文总览**：多智能体自主研究编排（Meta-Harness）与实验记忆图谱的工程实证。核心思想是让 Agent 群体**一边做实验、一边改进“怎么做研究”的指令、交接与验收流程**。其开源四件套（`Trackinizer`、`Priml`、`Configgle`、`sagent`）以及“保留负结果、可运行配方交接、隔离继承收益与新增贡献”的实践，为大规模迭代造题与环境演化提供了直接参考。
+**English** | [中文](./autoautoresearch.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: An engineering case study in multi-agent autonomous research orchestration (meta-harness) and experimental memory graphs. Its core idea is letting agent teams **concurrently run experiments and evolve the instructions, handoff protocols, and verification workflows governing how research is done**. Its four-component open-source stack (`Trackinizer`, `Priml`, `Configgle`, `sagent`) and operational practices—preserving negative results, using runnable recipe handoffs, and separating inherited gains from net new contributions—provide direct design patterns for large-scale iterative task synthesis and environment evolution.
 
-### 1.1 核心洞见：“天才实习生（Intern Savants）”的组织难题
-作者将当前 AI Agent 比喻为“拥有天才级知识但不知何事重要的实习生”。单 Agent 线性试错极易陷入重复劳动、遗忘失败教训、交接断裂与元流程低效；因此提出 **(auto)²-research（auto-autoresearch）**：通过 2 小时为一波次（wave）的元框架（meta-harness），每一波次不仅产出更优的训练配方，还产出**修订后的下一波次研究流程、角色分工与 Prompt 规范**。
+## 1. Overview
 
-### 1.2 开源四层基础设施栈
-1. **`Trackinizer`（认识论知识图谱数据库）**：基于 Postgres/PGlite + FastAPI 的集中式研究图库，核心仅三张表（`inquiries`, `edges`, `change_log`）。强类型节点涵盖 **`Issue`、`Artifact`、`Experiment`、`Belief`、`Code change`**，将假设、实现、原始日志回执、支持/反驳证据与后续研究连成可溯源图谱（3 天战役累积 **15,099 个节点**）。
-2. **`Priml`（可组合 ML A/B 测试底座）**：模块化封装模型、优化器、损失函数、指标、数据管线与训练循环，所有实验均基于共同代码基座演进，避免 Agent 互相重写训练脚本导致不可复现。
-3. **`Configgle`（类型安全的层次化配置继承）**：以纯 Python dataclass 工厂（`Fig`）表达实验配方，子实验直接调用父实验函数（如 `cfg = exp000()`）并覆写局部组件/超参，实现**可运行的交接（runnable handoff）**而非仅可读的文字总结。
-4. **`sagent`（自变异多模型编码代理）**：支持异步后台任务、会话期热切换模型/自编辑会话、双向递归派生子代理。
+### 1.1 Core Insight: Organizing "Intern Savants"
 
-### 1.3 研究团队角色分工与波次交接协议
-部分波次将工作显式拆分为三个角色（亦与 solo 模式对照）：
-- **Lead Scientist（主研）**：基于图谱历史决定下一步实验，写明**研究意图（Research Intent）**——包含父配方、拟议改动、预期、对照与失败后的下一步策略。
-- **Integrator（集成工程师）**：维护共享代码包与 GPU 任务提交。
-- **Evidence Worker（证据专员）**：校验实现（因果查找、零初始化、优化器归属等）并把源码版本、配置、作业回执（job receipts）、原始日志引用、分 seed 分数与耗时整合成可供审阅的证据面板。
-- **Coordinator（独立协调者）**：**独立复核**三 seed 配对结果并授予“Qualified”资格，明确区分“初步结果（preliminary）”与“独立验收结果（qualified）”，**且绝不倒填验收时间戳**；随后将通过验收的配方、失败史与配置打包为下一波 6 个并行战役的共同起点（每次均从头随机初始化权重，不迁移训练权重）。
+The authors characterize current AI agents as "intern savants"—possessing deep textbook knowledge while struggling to judge what actually matters. Linear single-agent trial-and-error quickly degrades into duplicated effort, forgotten failures, broken handoffs, and inefficient meta-workflows. To counter this, **(auto)²-research (auto-autoresearch)** introduces a wave-based meta-harness operating in 2-hour waves: each wave produces not only improved training recipes, but also **revised research workflows, role divisions, and prompt specifications** for the next wave.
 
-### 关键实验发现
+### 1.2 Open-Source Four-Layer Infrastructure Stack
 
-#### Karpathy NanoChat 基准横向对比（单卡 B200，300 秒计费训练，10-seed 均值 BPB ↓）
+1. **`Trackinizer` (Epistemic Knowledge-Graph Database)**: A centralized research graph built on Postgres/PGlite + FastAPI with just three core tables (`inquiries`, `edges`, `change_log`). Strongly typed nodes cover **`Issue`, `Artifact`, `Experiment`, `Belief`, and `Code change`**, linking hypotheses, implementations, raw job receipts, supporting/refuting evidence, and follow-up inquiries into a traceable graph (accumulating **15,099 nodes** over a 3-day campaign).
+2. **`Priml` (Composable ML A/B Testing Backbone)**: Modularly encapsulates models, optimizers, losses, metrics, data pipelines, and training loops so every experiment evolves atop a shared codebase instead of agents rewriting divergent training scripts and breaking reproducibility.
+3. **`Configgle` (Type-Safe Hierarchical Configuration Inheritance)**: Expresses experiment recipes as pure Python dataclass factories (`Fig`). Child experiments invoke parent factories directly (e.g., `cfg = exp000()`) and override targeted components or hyperparameters, enabling **runnable handoffs** rather than prose-only summaries.
+4. **`sagent` (Self-Mutating Multi-Model Coding Agent)**: Supports asynchronous background tasks, mid-session hot-switching of models and self-editing sessions, and bidirectional recursive subagent spawning.
 
-| 系统 / 团队 | Mean Validation BPB ↓ | 说明 |
+### 1.3 Research Team Roles & Wave Handoff Protocol
+
+Selected waves explicitly split labor across specialized roles (benchmarked alongside solo-agent configurations):
+
+- **Lead Scientist**: Consults graph history to choose the next experiment and writes a structured **Research Intent** specifying parent recipe, proposed edit, expected effect, controls, and fallback plan on failure.
+- **Integrator**: Maintains the shared code package and manages GPU job submission.
+- **Evidence Worker**: Audits implementations (causal lookups, zero-initialization, optimizer parameter ownership, etc.) and assembles source versions, configs, job receipts, raw log references, per-seed scores, and runtimes into reviewable evidence panels.
+- **Coordinator**: **Independently verifies** matched 3-seed results to grant "Qualified" status, strictly separating "preliminary" from "qualified" findings and **never backdating acceptance timestamps**. Qualified recipes, failure histories, and configs are then packaged as the common starting point for the next wave of 6 parallel campaigns (always randomly reinitializing weights from scratch rather than transferring trained checkpoints).
+
+### Key Experimental Findings
+
+#### Karpathy NanoChat Benchmark Comparison (Single B200 GPU, 300 s Billable Training, 10-Seed Mean BPB ↓)
+
+| System / Team | Mean Validation BPB ↓ | Notes |
 | :--- | :---: | :--- |
-| Recursive | 0.91087 | 参考汇报值 |
-| Aster | 0.90980 | 参考汇报值 |
-| Hiloop | 0.90160 | 参考汇报值 |
-| Hyra (Tencent Hunyuan) | 0.90154 | 参考汇报值 |
-| **rekursiv.ai (`exp024`)** | **0.887791** | **10 seeds (42–51) 均值，3 天共 6,164 场实验、15,099 图节点** |
+| Recursive | 0.91087 | Reported reference |
+| Aster | 0.90980 | Reported reference |
+| Hiloop | 0.90160 | Reported reference |
+| Hyra (Tencent Hunyuan) | 0.90154 | Reported reference |
+| **rekursiv.ai (`exp024`)** | **0.887791** | **Mean over 10 seeds (42–51); 6,164 experiments & 15,099 graph nodes in 3 days** |
 
-#### 核心配方演进关键节点（`priml/baselines/nanochat` 实测）
-- **最大单点杠杆是数据而非内核**：B200 步数更多却变差，排查出小语料过拟合重复；保持架构与批大小不变，仅将训练分片从 7 片翻倍至 14 片（显式排除验证分片 7），BPB 即从 **0.96140 骤降至 0.92088**；最终配方采用 16,384 词表 Unigram16k、donor-original 语料（移动 490 篇文档）、训练打包缓冲从 1,000 缩至 256。
-- **容量配置重于盲目扩容**：在 5 分钟预算下“训练中途增深（depth growth）”因过渡期耗时及轨迹偏移全部输给满深度对照；把 FFN 通道向末层全局注意力倾斜 + 256-token 局部窗口 + 96 序列批大小（196,608 tokens/步）+ 宽度/批大小自适应学习率缩放显著奏效。
-- **学习型 N-gram 记忆与稀疏优化器内核**：Bigram（0.98840 → 0.96913）+ 全宽 Trigram（0.96343 → 0.95987）+ 百万桶独立正则化分组（0.96913 → 0.96707）+ 稀疏 RMSProp 单 warp 内核 + 每行单 FP32 二阶矩 + 活跃行位图清零 + 惰性改急切动量衰减（0.89219 → 0.89059）。
-- **定制损失与执行内核**：利用 logit softcap 上界省去逐 token max 归约 + Saved-LSE 反向重算概率（0.89053 → 0.88979）+ CUDA Graph 与融合 QK-Norm/RoPE（0.89952 → 0.89840）+ 单次舍入 FP32 损失梯度。
-- **反证与瓶颈审计**：48 次启动的战役中，一次服务中断曾导致 **35 个已完成面板滞留未验收**；单个候选最后一次运行结束后最长等待 **49.7 分钟**才完成验收；GPU 分配率区间高达 **8.80%–68.14%**（中位单作业周转 6.00–6.37 分钟）；每 30 分钟强制刷新上下文的 16 名研究员中仍有 **15 名触发压缩**，说明高频硬重启未必优于持久化代理。
+#### Core Recipe Evolution Milestones (Measured in `priml/baselines/nanochat`)
 
-### 局限与边界
+- **Data Outweighed Kernels as the Single Largest Lever**: More steps on B200 initially degraded validation loss due to overfitting repeated passes over a small corpus. Holding architecture and batch size fixed while doubling training shards from 7 to 14 (explicitly excluding validation shard 7) dropped BPB from **0.96140 to 0.92088**. The final recipe uses a 16,384-token Unigram16k vocabulary, a donor-original corpus (relocating 490 documents), and a training packing buffer reduced from 1,000 to 256.
+- **Capacity Allocation Beat Blind Scaling**: Under the 5-minute budget, mid-training depth growth consistently lost to full-depth baselines due to transition overhead and trajectory shift. Skewing FFN channels toward late global-attention layers, using a 256-token local window, increasing batch size to 96 sequences (196,608 tokens/step), and applying width/batch-size-adaptive learning-rate scaling produced strong gains.
+- **Learned N-Gram Memory & Sparse Optimizer Kernels**: Combining Bigram (0.98840 → 0.96913), full-width Trigram (0.96343 → 0.95987), million-bucket independent regularization groups (0.96913 → 0.96707), a single-warp sparse RMSProp kernel, single FP32 second moments per row, active-row bitmap zeroing, and eager (rather than lazy) momentum decay pushed BPB from 0.89219 to 0.89059.
+- **Custom Loss & Execution Kernels**: Exploiting the logit softcap upper bound to eliminate per-token max reductions, recomputing probabilities from Saved-LSE in the backward pass (0.89053 → 0.88979), CUDA Graphs with fused QK-Norm/RoPE (0.89952 → 0.89840), and single-rounding FP32 loss gradients delivered further steady gains.
+- **Counterevidence & Bottleneck Audit**: Across 48 launched campaigns, a service outage left **35 completed panels backlogged awaiting verification**, with one candidate waiting **49.7 minutes** after its final run before acceptance. GPU allocation varied widely between **8.80% and 68.14%** (median single-job turnaround 6.00–6.37 min). Among 16 researchers forced to refresh context every 30 minutes, **15 still triggered context compaction**, showing aggressive hard resets do not automatically beat persistent agents.
 
-- **强依赖可快速评测的单标量指标**：NanoChat 5 分钟单卡训练提供极短反馈周期与客观连续指标（BPB），对于评测耗时数小时或缺乏单一客观指标的任务，波次搜索与 3-seed 面板成本将成倍上升。
-- **仍需人类在环治理（Keep Humans in the Loop）**：研究优先级（如决定优先测“加数据”而非继续扩宽模型）、队伍编排与协调者服务中断恢复仍依赖人工介入；文中诚实指出由于存在人工干预与历史摘要暴露，不能仅凭少量队列得出“某模型或某队形绝对更优”的普适结论。
-- **验证集与外部迁移风险**：部分数据过滤策略在 H200 配方上有效、迁移至 B200 配方反而有害（filtering reversal），提示代理硬件/子分布上的筛选规则不能无条件固化。
+### Limitations & Boundaries
 
-## 2. 任务、环境与数据构造机制
+- **Strong Dependence on Fast, Single-Scalar Evaluation**: NanoChat's 5-minute single-GPU runs offer rapid feedback and an objective continuous metric (BPB). For tasks requiring multi-hour evaluations or lacking a single objective scalar, wave search and 3-seed verification panels scale sharply in cost.
+- **Humans Remain Necessary in the Loop**: Setting research priorities (e.g., testing more data instead of continuing to widen the model), orchestrating teams, and recovering from coordinator outages still required human intervention. The authors explicitly caution that human intervention and shared historical summaries prevent drawing universal rankings about which model or team topology is intrinsically best from small cohorts.
+- **Validation & Transfer Risks**: Some data-filtering rules that helped H200 recipes hurt B200 recipes (**filtering reversal**), underscoring that filtering heuristics tuned on proxy hardware or sub-distributions cannot be hardcoded blindly.
 
-1. **低成本代理硬件搜索 + 高成本目标硬件迁移（Proxy-to-Target Scaling）**：
-   - 最终评测需单卡 NVIDIA B200（300 秒预算），团队先在 **H200 集群** 上用 2.5 天做大规模搜索（发现 H200 525 秒预算可精准代理 B200 300 秒预算，见 `exp022` H200 525s 0.887457 vs `exp024` B200 300s 0.887791），最后半天迁移至 B200 验证，大幅压缩探索算力成本。
-2. **“元战役（Meta-Campaign）”自我改写指令的实证经验与警示**：
-   - **权限显式化**：一研究员误以为只能改配置不能新增组件，纠正后数分钟内提交 hashed-bigram 令 BPB 从 0.98543 降至 0.97990（后至 0.97110）。
-   - **截止时间决策化**：将硬停机规则（105 分钟停）改为“评估剩余时间是否够完成 staging+训练+评测+记录”，多产出 4 组完整有效实验。
-   - **原子发布与回执优先恢复**：指定发布者执行解析检查+原子发布+读回校验，将中位发布延迟从 **187 秒降至 142 秒**；引入“回执优先（receipt-first）”排查避免重复提交。
-   - **反直觉教训（流程优化 ≠ 分数必然更高）**：上述改进分别提升了有效作业吞吐、拦截了误判或降低了发布延迟，但**在各自对照战役中并未自动产出最高终点分数**；团队规模上，提交 65 作业的 Trigram 团队赢过提交 112 作业的 solo，而另一波次 solo 又击败了大团队，2 人小队反超更大高成本团队——证明**单纯刷实验次数、盲目扩编或局部流程提速均不等于发现突破性配方**。
-3. **强预警：继承优势遮蔽真实研究能力**：在一次检索策略对照队列中，**能否更早拿到已验收的继承配方（inherited-recipe availability）解释了 97.79%–100% 的相对基线改进面积**——若不显式剥离继承进展与新增贡献，对 Agent/策略的横向对比会严重失真。
+## 2. Task, Environment & Data Construction
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+1. **Low-Cost Proxy Hardware Search + High-Cost Target Transfer (Proxy-to-Target Scaling)**:
+   - Because final evaluation required a single NVIDIA B200 (300 s budget), the team ran 2.5 days of large-scale exploration on an **H200 cluster**, calibrating an H200 525 s budget as a tight proxy for B200 300 s (`exp022` H200 525 s at 0.887457 vs. `exp024` B200 300 s at 0.887791), before spending the final half-day verifying on B200—dramatically cutting search compute costs.
+2. **Empirical Lessons & Cautions from Meta-Campaign Self-Rewriting**:
+   - **Make Permissions Explicit**: One researcher mistakenly believed it could only modify configs and not add new modules; once corrected, it submitted hashed-bigram within minutes, dropping BPB from 0.98543 to 0.97990 (and later 0.97110).
+   - **Replace Hard Cutoffs with Feasibility Decisions**: Replacing a fixed 105-minute stop rule with a dynamic check of whether remaining time sufficed for staging + training + evaluation + logging yielded 4 extra completed valid experiments.
+   - **Atomic Publishing & Receipt-First Recovery**: Assigning a dedicated publisher to perform parse checking, atomic publishing, and read-back verification lowered median publish latency from **187 s to 142 s**, while receipt-first recovery avoided duplicate job submissions.
+   - **Counterintuitive Lesson (Workflow Optimization ≠ Higher Final Score)**: Each process fix improved valid job throughput, caught false claims, or cut publishing latency, yet **did not automatically yield the best terminal score** in its controlled cohort. Similarly, a Trigram team running 65 jobs beat a solo agent running 112 jobs, whereas in another wave a solo agent beat a large team and a 2-person squad outperformed larger, more expensive teams—proving that raw experiment volume, team expansion, or local workflow speedups do not equate to discovering breakthrough recipes.
+3. **Critical Confounder Warning: Inherited Advantage Masks True Research Skill**: In a controlled retrieval-strategy cohort, **how early an agent gained access to already-qualified inherited recipes explained 97.79%–100% of area-under-improvement over baseline**. Without explicitly separating inherited progress from net new contributions, horizontal comparisons across agents or strategies become severely distorted.
 
-1. **用可运行的继承配方做跨轮交接**：`Configgle` 用 Python 配置继承（`cfg = exp000()` 覆写局部参数）替代纯文字总结，让每轮造题或环境改动都可复现、可 diff、可回滚。
-2. **用低成本代理先探索、再迁移目标环境验证**：先在成本更低的代理配置上验证大规模搜索方向（如 H200 525s 代理 B200 300s），确认有效再迁回目标环境，但要注意过滤策略在跨分布时可能反转（filtering reversal），不能盲目照搬。
-3. **保留负结果并区分“实现失败”与“方向无效”**：记录每次造题实验的失败原因，避免后一轮重复踩坑，同时避免因单次粗糙实现失败就永久放弃一个好方向。
+## 3. Takeaways for Benchmark Construction (Builder)
 
-## 4. 原始资料与溯源
+1. **Use Runnable Inherited Recipes for Cross-Round Handoffs**: `Configgle`'s Python configuration inheritance (`cfg = exp000()` with targeted overrides) replaces prose handoffs with diffs that are reproducible, inspectable, and rollback-safe across iterative task-synthesis and environment-evolution rounds.
+2. **Explore on Cheap Proxy Environments Before Transferring to Target Stacks**: Validate broad search directions in cheaper proxy configurations (analogous to H200 525 s proxying B200 300 s) before verifying on expensive target infrastructure—while guarding against cross-distribution **filtering reversal**.
+3. **Preserve Negative Results and Distinguish "Implementation Failure" from "Dead Direction"**: Log structured failure causes for every task-construction experiment so subsequent rounds neither repeat broken attempts nor prematurely abandon promising ideas after a single flawed implementation.
 
-- **原始收录位置**：[`Material-Collection/20-AutoResearch-相关工作.md`](../../Material-Collection/20-AutoResearch-相关工作.md)（序号 2）
-- **作者与机构**：Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon（[rekursiv.ai](https://rekursiv.ai)）
-- **发布时间**：2026 年 9 月 14 日
-- **核心链接**：[技术博客](https://rekursiv.ai/blog/autoautoresearch/) · [NanoChat 配方代码 (`priml`)](https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat) · [`trackinizer`](https://github.com/rekursiv-ai/trackinizer) · [`priml`](https://github.com/rekursiv-ai/priml) · [`configgle`](https://github.com/rekursiv-ai/configgle) · [`sagent`](https://github.com/rekursiv-ai/sagent)（全栈 Apache-2.0）
-- **查阅范围**：已直接精读 `rekursiv.ai/blog/autoautoresearch/` 全文、`rekursiv-ai/priml/baselines/nanochat/README.md` 完整实验表与验证脚本说明，以及 `trackinizer`、`priml`、`configgle`、`sagent` 四个官方仓库 README。
+## 4. Primary Sources & Provenance
+
+- **Provenance in Material Collection**: [`Material-Collection/20-auto-research.md`](../../Material-Collection/20-auto-research.md) (Entry 2)
+- **Authors & Organization**: Dan Kondratyuk, Junpeng Lao, Ming-Chang Chiu, Joshua V. Dillon ([rekursiv.ai](https://rekursiv.ai))
+- **Publication Date**: September 14, 2026
+- **Primary Links**: [Technical Blog](https://rekursiv.ai/blog/autoautoresearch/) · [NanoChat Recipe Code (`priml`)](https://github.com/rekursiv-ai/priml/tree/main/priml/baselines/nanochat) · [`trackinizer`](https://github.com/rekursiv-ai/trackinizer) · [`priml`](https://github.com/rekursiv-ai/priml) · [`configgle`](https://github.com/rekursiv-ai/configgle) · [`sagent`](https://github.com/rekursiv-ai/sagent) (full stack Apache-2.0)
+- **Access Scope**: Directly reviewed the full text of `rekursiv.ai/blog/autoautoresearch/`, the complete experiment tables and verification script documentation in `rekursiv-ai/priml/baselines/nanochat/README.md`, and the official READMEs of `trackinizer`, `priml`, `configgle`, and `sagent`.

@@ -4,9 +4,9 @@ short_name: Soft-SVeRL (Cohere Labs)
 year: 2026
 authors: Cohere Labs & Cohere (Saurabh Dash, Pierre Clavier, John Dang, Matthias Galle, Marzieh Fadaee, Ahmet Üstün, Beyza Ermis)
 tags:
-- 真值与参考解
-category: 19-Auto-Benchmark-相关工作
-one_liner: 用离线原子 Checklist 软奖励替代严格二元判分，并借保守 Replay 稳定自验证 RL 训练。
+- Ground Truth & Reference Solutions
+category: 19-auto-benchmark
+one_liner: "Replaces strict binary grading with offline atomic checklist soft rewards and stabilizes self-verified RL using a conservative replay buffer."
 links:
   paper: https://arxiv.org/abs/2605.28561
   blog: https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27
@@ -15,75 +15,77 @@ links:
 
 # Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards
 
-> **论文总览**：Cohere Labs（Dash 等，2026 年 5 月）面向缺乏完备规则验证器的「部分可验证（partially verifiable）」指令跟随任务，提出用强推理模型**离线将自然语言指令拆解为冻结的原子必要条件清单（Checklist）**作为可计算真值表示，并以逐条满足比例构造连续软奖励（Soft-RLVR）。在 56,339 条指令数据上全程不使用规则脚本，仅凭离线清单与外部软裁判即可将 Command R7B 的 IFEval 从 **73.89%** 推升至 **85.00%（+11.1 pp）**，同时在域外数学基准（MATH500 90.20%、AIME 2024 40.00%）取得正迁移，避免强模型蒸馏 SFT 的遗忘。在数据与真值构造侧，论文实证解耦了清单质量与裁判能力的影响——固定 20B 裁判时，把清单来源从弱基座换为 DeepSeek-R1 即可带来 **+7.34 pp** 增益，换为真实元数据约束清单更升至 **85.90%**；并在自验证设定（Soft-SVeRL）中展示了如何用不可变 `Gold Buffer` 与非对称高置信 `Replay Buffer` 守住数据真值底线。
+**English** | [中文](./soft-sverl.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Targeting "partially verifiable" instruction-following tasks that lack complete rule-based verifiers, Cohere Labs (Dash et al., May 2026) proposes using a strong reasoning model to **offline decompose natural-language instructions into frozen checklists of atomic necessary conditions** as a computable ground-truth representation, turning item-level satisfaction fractions into continuous soft rewards (Soft-RLVR). Across 56,339 instructions—without invoking any rule scripts during training—offline checklists paired with an external soft judge raise Command R7B on IFEval from **73.89%** to **85.00% (+11.1 pp)** while yielding positive transfer to out-of-domain math benchmarks (MATH500 90.20%, AIME 2024 40.00%), avoiding the forgetting suffered by strong-model SFT distillation. On the data and ground-truth construction side, the paper empirically decouples checklist quality from judge strength: holding a 20B judge fixed, upgrading checklist generation from a weak base model to DeepSeek-R1 adds **+7.34 pp**, and switching to ground-truth metadata constraints lifts performance further to **85.90%**. In the self-verified setting (Soft-SVeRL), it demonstrates how an immutable `Gold Buffer` paired with an asymmetric, high-confidence `Replay Buffer` protects ground-truth integrity.
 
-- **核心问题**：真实开放与半开放任务往往包含多条隐式或显式约束，难以像代码与数学题那样手工编写全覆盖的确定性脚本；若退而求其次直接用强模型生成答案做 SFT 蒸馏，又容易在域外推理能力上出现明显遗忘。论文探索的核心路径是将每条复杂指令离线拆解为结构化、可复用的原子检查清单，在不手写规则验证器的前提下提供平滑且可学习的监督信号。
-- **两套渐进方案**：
-  1. **Soft-RLVR（离线冻结清单 + 外部软裁判）**：先由强推理模型离线把每条指令拆解为按重要性排序的原子 Yes/No 必要条件集合 $C(x)$ 并全程冻结，训练期按满足比例输出连续软奖励；
-  2. **Soft-SVeRL（策略自验证 + 双缓冲数据锚定）**：当不引入更大外部模型、由策略自身兼任验证时，必须通过外部 `Gold Buffer` 锚定标准，并以保守阈值筛选在策略 `Replay Buffer` 样本、辅以混合投票惩罚，防止伪标签反噬数据分布。
+## 1. Overview
 
-### 关键实验结果与局限
+- **Core Problem**: Realistic open and semi-open tasks often bundle multiple implicit or explicit constraints that cannot easily be covered by hand-crafted deterministic scripts as in coding or math. Falling back on SFT distillation from a stronger model risks noticeable forgetting on out-of-domain reasoning. This work instead decomposes each complex instruction offline into a structured, reusable atomic checklist, providing smooth, learnable supervision without handwritten rule verifiers.
+- **Two Progressive Schemes**:
+  1. **Soft-RLVR (Frozen Offline Checklist + External Soft Judge)**: A strong reasoning model offline decomposes each instruction into an importance-ordered set of atomic Yes/No necessary conditions $C(x)$ that stays frozen throughout training, yielding continuous soft rewards based on the fraction of satisfied items.
+  2. **Soft-SVeRL (Policy Self-Verification + Dual-Buffer Data Anchoring)**: When no larger external model is used and the policy serves as its own verifier, an external `Gold Buffer` must anchor grading standards alongside conservatively filtered on-policy `Replay Buffer` samples and a mixed-vote penalty to prevent noisy pseudo-labels from corrupting the data distribution.
 
-- **实验底座**：基座 `Command R7B`（经 math/code SFT 适配），在 `Llama-Nemotron-Post-Training` RL 集 **56,339 条**指令跟随题上使用 GRPO + DAPO 非对称裁剪（$\epsilon_{\text{low}}=0.1, \epsilon_{\text{high}}=0.2$，无 KL，batch 256，group 8，最大长度 16,384）训练；训练全程**不调用任何规则验证器**，测试集采用 IFEval（541 题、25 类确定性规则约束）与域外数学基准（MATH500、AIME 2024、AIME 2025）。
-- **离线清单 RL 显著优于强模型 SFT 蒸馏（Table 1 & Appendix A.2，500 steps）**：
+### Key Experimental Results & Limitations
 
-| 训练方案 / 监督来源 | IFEval (%) | MATH500 (%) | AIME 2024 (%) | AIME 2025 (%) |
+- **Experimental Setup**: Base model `Command R7B` (post math/code SFT), trained on **56,339** instruction-following prompts from `Llama-Nemotron-Post-Training` RL using GRPO + DAPO asymmetric clipping ($\epsilon_{\text{low}}=0.1, \epsilon_{\text{high}}=0.2$, no KL penalty, batch size 256, group size 8, max length 16,384). **No rule-based verifier is called during training.** Evaluation uses IFEval (541 prompts, 25 deterministic rule constraint categories) plus OOD math benchmarks (MATH500, AIME 2024, AIME 2025).
+- **Offline-Checklist RL Substantially Outperforms Strong-Model SFT Distillation (Table 1 & Appendix A.2, 500 steps)**:
+
+| Training Scheme / Supervision Source | IFEval (%) | MATH500 (%) | AIME 2024 (%) | AIME 2025 (%) |
 | :--- | :---: | :---: | :---: | :---: |
-| No RL（初始策略 Command R7B） | 73.89 | 87.60 | 35.67 | 27.33 |
-| SFT（6× 参数量 GPT-OSS-120B 蒸馏数据） | 81.93 | 83.60 (-4.0) | 31.83 (-3.8) | — |
-| **Soft-RLVR（R1 清单 + 20B 裁判，单次采样）** | **84.20 (+10.3)** | 89.60 | 39.33 | 28.67 |
-| **Soft-RLVR（R1 清单 + 120B 裁判，单次采样）** | **85.00 (+11.1)** | **90.20** | **40.00** | 28.50 |
-| Oracle 规则验证器（上界参考） | 88.92 | 87.80 | 36.83 | 28.00 |
+| No RL (initial Command R7B policy) | 73.89 | 87.60 | 35.67 | 27.33 |
+| SFT (distilled from 6× larger GPT-OSS-120B) | 81.93 | 83.60 (-4.0) | 31.83 (-3.8) | — |
+| **Soft-RLVR (R1 checklist + 20B judge, single sample)** | **84.20 (+10.3)** | 89.60 | 39.33 | 28.67 |
+| **Soft-RLVR (R1 checklist + 120B judge, single sample)** | **85.00 (+11.1)** | **90.20** | **40.00** | 28.50 |
+| Oracle Rule Verifier (upper-bound reference) | 88.92 | 87.80 | 36.83 | 28.00 |
 
-- **RL 对比蒸馏核心结论**：20B 软裁判配离线清单在 IFEval 上领先 120B 蒸馏 SFT **+2.3 pp**，且完全避免 SFT 在 MATH500（-4.0 pp）与 AIME 2024（-3.8 pp）上的退化，反而获得正向迁移。
-- **清单真值来源对下游结果的强支配效应（Section 6.1，step 200）**：
-  - **固定 20B 裁判、替换清单来源**：初始 7B 策略自生清单 **75.07%** → DeepSeek-R1 清单 **82.41%（+7.34 pp）** → 真实元数据约束清单 **85.90%**；
-  - **固定 120B 裁判、替换清单来源**：初始 7B 策略自生清单 **80.97%** → DeepSeek-R1 清单 **84.00%（+3.03 pp）** → 真实元数据约束清单 **86.58%**（已逼近规则 Oracle 的 87.20%）；
-  - **对照约束**：若固定 DeepSeek-R1 优质清单但仅以初始 7B 策略作为冻结裁判，IFEval 为 **73.83%**（几乎零提升），证明高质量真值清单仍需匹配足够可靠的验证执行端。
-- **双缓冲数据锚定对自验证稳定性的作用（Section 4.1 & 6.2）**：
-  - 无外部锚定的朴素自验证运行 400 steps 后，IFEval 从 **73.89% 崩塌至 55.1%（-18.8 pp）**；
-  - 引入外部 `Gold Buffer`、轻量惩罚（$\lambda_p=0.1$）、非对称保守 `Replay Buffer`（$\tau_+=0.75, \tau_-=0.375$）与 $J=8$ 票采样后，100 steps 内稳步升至 **77.02%**（其中加入 On-Policy Replay 带来 75.56% → 76.27% 的稳定增益）。
-- **局限与边界**：
-  1. **单模型规模与可规则化域局限**：实验集中在 7B 基座与可映射为明确约束的指令跟随任务，尚未在高度主观写作、长程多轮协作或更大参数规模上实证；
-  2. **原子可分解前提**：假设任务目标可拆为离散、近似独立的原子 Yes/No 项；对强整体审美、版式协调或跨维度权衡任务（如 [EvalOpt](https://arxiv.org/abs/2612.02431) 聚焦的幻灯片与网页设计）存在表达上限；
-  3. **等权线性平均的松弛偏差**：默认赋予每条检查项相同权重，可能导致漏掉核心约束的回答依旧拿到高部分分（例如漏写作者仍得 0.8）；
-  4. **外部强模型与金标准依赖**：离线清单依赖强推理模型（DeepSeek-R1）产出，自验证设定亦依赖外部 `Gold` 标注集锚定，且 100 steps 短程结果（77.02%）仍明显低于外部强裁判 500 steps 的 84–85%。
+- **RL vs. Distillation Finding**: A 20B soft judge with offline checklists beats 120B SFT distillation by **+2.3 pp** on IFEval while completely avoiding SFT's regressions on MATH500 (-4.0 pp) and AIME 2024 (-3.8 pp), delivering positive transfer instead.
+- **Dominant Impact of Checklist Ground-Truth Quality (Section 6.1, step 200)**:
+  - **Fixed 20B judge, varying checklist source**: initial 7B self-generated checklists **75.07%** → DeepSeek-R1 checklists **82.41% (+7.34 pp)** → ground-truth metadata constraint checklists **85.90%**.
+  - **Fixed 120B judge, varying checklist source**: initial 7B self-generated checklists **80.97%** → DeepSeek-R1 checklists **84.00% (+3.03 pp)** → ground-truth metadata constraint checklists **86.58%** (approaching the rule Oracle's 87.20%).
+  - **Control constraint**: Holding high-quality DeepSeek-R1 checklists fixed while using the frozen initial 7B policy as judge yields **73.83%** IFEval (virtually zero gain), proving that high-quality checklists still require a sufficiently reliable verifier.
+- **Role of Dual-Buffer Anchoring in Self-Verification Stability (Section 4.1 & 6.2)**:
+  - Naive self-verification without external anchoring collapses over 400 steps from **73.89% down to 55.1% (-18.8 pp)** on IFEval.
+  - Adding an external `Gold Buffer`, mild penalty ($\lambda_p=0.1$), asymmetric conservative `Replay Buffer` ($\tau_+=0.75, \tau_-=0.375$), and $J=8$ vote sampling steadily lifts IFEval to **77.02%** within 100 steps (with On-Policy Replay contributing a consistent 75.56% → 76.27% gain).
+- **Limitations & Boundaries**:
+  1. **Single Model Scale and Rule-Mappable Domain**: Experiments focus on a 7B base model and instruction-following tasks mappable to explicit constraints, leaving highly subjective writing, long-horizon multi-turn collaboration, and larger scales untested.
+  2. **Atomic Decomposability Assumption**: Assumes objectives can be factored into discrete, approximately independent Yes/No checks; holistic aesthetics, layout harmony, or cross-dimensional trade-offs (such as slide and web design in [EvalOpt](https://arxiv.org/abs/2612.02431)) hit an expressiveness ceiling.
+  3. **Relaxation Bias from Uniform Averaging**: Assigning equal weight to every checklist item allows responses that miss a critical constraint to still collect high partial credit (e.g., omitting the author yet scoring 0.8).
+  4. **Reliance on Stronger External Models and Gold Sets**: Offline checklists rely on a strong reasoning model (DeepSeek-R1), and self-verification still depends on an external `Gold` set for anchoring; moreover, 100-step self-verified performance (77.02%) remains well below the 84–85% reached by 500 steps with external judges.
 
-## 2. 任务、环境与数据构造机制
+## 2. Task, Environment & Data Construction
 
-- **离线冻结的原子 Checklist 生成管线**：
-  - 针对 56,339 条原始指令 $x$，离线调用强推理模型（实验为 `DeepSeek-R1-05-28`）将其拆解为按**重要性降序排列**的原子 Yes/No 条件清单 $C(x) = \{c_1, \dots, c_K\}$，多数题目包含 **5–8 项**；
-  - 生成提示词强制执行**最小必要集约束**：只抽取完成指令所绝对必需的客观条件，显式禁止引入题面未声明的“表达是否生动”等主观修饰项；
-  - 清单在训练前一次性生成并**全程冻结**，既消除在线反复拆题的开销与口径漂移，也保证所有候选轨迹对齐同一份静态真值契约。
-- **清单构造的四类高频数据缺陷（Appendix A.3.4）**：
-  1. **欠拆解（Under-decomposition）**：将多个独立约束捆绑进同一条目，导致局部错误难以归因；
-  2. **过拆解（Over-decomposition）**：把次要细节拆得过于细碎，在等权聚合下稀释关键硬约束的占比，人为拉大松弛间隙 $\Delta^* := \bar{S}^* - S^*$；
-  3. **伪标准（Spurious Criteria）**：凭空塞入指令原文未要求的风格或附加要求，直接扭曲任务目标；
-  4. **漏约束（Omitted Constraints）**：遗漏关键硬约束，导致后续环节无论投入多少算力都无法针对该约束形成有效监督。
-- **软奖励映射与部分给分折扣**：
-  - 给定清单项 $c_k$ 的 $J$ 次重复判定 $d_{kj} \in \{0,1\}$，计算经验通过率 $\hat{p}_k(x,y) = \frac{1}{J}\sum_{j=1}^J d_{kj}$ 及阈值裁决 $\rho_\phi(x,y,c_k) = \mathbf{1}[\hat{p}_k \ge \tau]$；
-  - 标准软奖励取满足比例 $s_i = \frac{1}{K}\sum_{k=1}^K \rho_\phi(x,y,c_k)$；为压低未全对样本的部分给分虚高，Soft-SVeRL 改用带折扣系数 $\beta$ 的目标 $R_i = \mathbf{1}[s_i=1] + \beta s_i \mathbf{1}[s_i<1]$，在平滑信号与严格完备间保持张力。
-- **“Gold 静态锚 + 保守 On-Policy Replay”双缓冲数据策展**：
-  - `Gold Buffer`：离线构造并冻结的外部标注 `(x, y, c, ℓ)` 样本池，用于锚定客观真值口径、破除策略与自裁判之间的相关先验；
-  - `Replay Buffer`：从当前策略在线采样轨迹，并施加**非对称高置信阈值过滤**——仅将 $\hat{p}_{ik} \ge \tau_+ = 0.75$ 标为正例、$\hat{p}_{ik} \le \tau_- = 0.375$ 标为负例收入数据池，直接丢弃中间模糊区间，防止噪声伪标签污染训练分布。
+- **Frozen Offline Atomic Checklist Generation Pipeline**:
+  - For each of the 56,339 raw instructions $x$, a strong reasoning model (`DeepSeek-R1-05-28`) is queried offline to decompose $x$ into an atomic Yes/No checklist $C(x) = \{c_1, \dots, c_K\}$ ordered by **descending importance**, typically containing **5–8 items**.
+  - The generation prompt enforces a **minimal necessary set constraint**: extract only objective requirements strictly necessary to fulfill the instruction, explicitly forbidding unstated subjective criteria such as "vivid expression."
+  - Checklists are generated once before training and **frozen throughout**, eliminating online decomposition overhead and rubric drift while aligning all candidate trajectories to a single static ground-truth contract.
+- **Four Frequent Checklist Construction Defects (Appendix A.3.4)**:
+  1. **Under-decomposition**: Bundling multiple independent constraints into a single item, obscuring attribution of localized errors.
+  2. **Over-decomposition**: Splitting minor details into overly fine items, diluting hard core constraints under equal-weight averaging and inflating the relaxation gap $\Delta^* := \bar{S}^* - S^*$.
+  3. **Spurious Criteria**: Injecting stylistic or extra requirements absent from the original instruction, distorting the task objective.
+  4. **Omitted Constraints**: Leaving out core hard constraints so no amount of downstream compute can produce supervision for them.
+- **Soft Reward Mapping and Partial-Credit Discounting**:
+  - Given $J$ repeated binary judgments $d_{kj} \in \{0,1\}$ for checklist item $c_k$, compute the empirical pass rate $\hat{p}_k(x,y) = \frac{1}{J}\sum_{j=1}^J d_{kj}$ and thresholded decision $\rho_\phi(x,y,c_k) = \mathbf{1}[\hat{p}_k \ge \tau]$.
+  - Standard soft reward averages satisfied items as $s_i = \frac{1}{K}\sum_{k=1}^K \rho_\phi(x,y,c_k)$. To curb inflated partial credit on incomplete outputs, Soft-SVeRL applies a discount factor $\beta$: $R_i = \mathbf{1}[s_i=1] + \beta s_i \mathbf{1}[s_i<1]$, balancing smooth signal with strict completeness.
+- **Dual-Buffer Curation ("Static Gold Anchor + Conservative On-Policy Replay")**:
+  - `Gold Buffer`: An offline-curated, frozen pool of externally labeled `(x, y, c, ℓ)` tuples anchoring objective grading standards and breaking correlated priors between policy and self-judge.
+  - `Replay Buffer`: Samples on-policy trajectories with **asymmetric high-confidence filtering**—admitting only items with $\hat{p}_{ik} \ge \tau_+ = 0.75$ as positives and $\hat{p}_{ik} \le \tau_- = 0.375$ as negatives while discarding the ambiguous middle band to stop noisy pseudo-labels from poisoning the training distribution.
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+## 3. Takeaways for Benchmark Construction (Builder)
 
-- **离线真值清单必须由最强推理模型生成并冻结，不可用弱模型凑合**：实验证明仅将清单来源从弱基座升级为 DeepSeek-R1 就可带来 **+7.34 pp** 提升，贴近真实元数据约束清单后更可再涨 **+3.49 pp**；造题阶段为半开放/开放题构造原子验收清单时，应统一调用顶级推理模型离线生成、按重要性降序排列、严控条目数量（如 5–8 条）并在发布前冻结版本。
-- **把 Appendix A.3.4 四类缺陷固化为清单入库质检规则**：在真值清单合入数据集前，逐项核查是否存在欠拆解、过拆解、伪标准与漏约束——尤其是要对照原始题干检查是否漏掉硬约束，以及是否因把细枝末节拆得过碎而稀释了核心目标。
-- **用重复投票经验通过率 $\hat{p}_k$ 反查含混条目与歧义题干**：对候选清单条目跑 $J$ 次独立采样（如 $J=3$ 或 $8$），凡长期落在高分歧灰区（如 $0.375 < \hat{p}_k < 0.75$）的条目，往往意味着检查条件表述不清或原题本身存在歧义，可直接筛出返工重写。
-- **数据自举迭代必须保留不可变 Gold 锚点与非对称高置信准入**：凡在合成或自训练闭环中回流模型自身产出的中间数据，必须配一份只读外部金标准池防分布漂移，同时对自采伪标签施加严格的非对称置信阈值并直接丢弃灰区样本。
+- **Generate and Freeze Offline Ground-Truth Checklists with the Strongest Reasoning Model**: Upgrading checklist generation alone from a weak base to DeepSeek-R1 adds **+7.34 pp**, and approaching true metadata constraints adds another **+3.49 pp**. When constructing atomic acceptance checklists for open or semi-open benchmark items, use top-tier reasoning models offline, order items by descending importance, cap item count tightly (e.g., 5–8), and freeze versions prior to release.
+- **Codify Appendix A.3.4's Four Defect Modes as Ingestion QA Rules**: Before merging checklists into a benchmark dataset, inspect every item for under-decomposition, over-decomposition, spurious criteria, and omitted constraints—especially checking against the raw prompt for dropped hard constraints or over-fragmented trivia that dilutes core requirements.
+- **Use Repeated-Vote Empirical Pass Rates $\hat{p}_k$ to Flag Ambiguous Items and Prompts**: Run $J$ independent grading samples (e.g., $J=3$ or $8$) on candidate checklist items; items that persistently fall into high-disagreement gray zones (such as $0.375 < \hat{p}_k < 0.75$) usually signal vague criteria or ambiguous prompts and can be routed straight back for rewriting.
+- **Bootstrapped Data Loops Require an Immutable Gold Anchor and Asymmetric High-Confidence Admission**: Any synthetic or self-training loop that recycles model-generated data must retain a read-only external gold pool against distribution drift, apply strict asymmetric confidence thresholds to pseudo-labels, and discard uncertain gray-zone samples.
 
-### 对闭环与演化的延伸启示
+### Extended Implications for Closed Loops & Evolution
 
-- **先隔离定位“清单瓶颈”还是“执行/验证瓶颈”**：在迭代升级基准或训练数据时，应仿照 Section 6.1 固定一端做交叉消融，确认失分源于真值清单漏约束/伪标准还是下游能力不足，避免在劣质清单上盲目拉长条目数 $K$ 或空耗算力。
+- **Isolate "Checklist Bottlenecks" from "Execution/Verification Bottlenecks" First**: Before iterating on a benchmark or training set, run a crossed ablation (as in Section 6.1) holding one side fixed to diagnose whether losses stem from omitted/spurious checklist items or weak downstream capability—avoiding blind increases in checklist length $K$ or wasted compute over defective rubrics.
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- 原始收集表：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 6）
-- 论文：[arXiv:2605.28561 — Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards](https://arxiv.org/abs/2605.28561)
-- 官方博客：[Cohere Research — Soft-SVeRL (2026-05-27)](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27)
-- 官方发布动态：[X (@Cohere_Labs)](https://x.com/Cohere_Labs/status/2125269188172464243)
-- 查阅范围：已核验一手原文（直接全文精读 `arXiv:2605.28561v1` HTML，含全部定理证明与附录清单生成 Prompt，并核对 Cohere 官方博客）。
+- Original Collection Table: [19-auto-benchmark.md](../../Material-Collection/19-auto-benchmark.md) (Entry 6)
+- Paper: [arXiv:2605.28561 — Soft-SVeRL: Self-Verified Reinforcement Learning with Soft Rewards](https://arxiv.org/abs/2605.28561)
+- Official Blog: [Cohere Research — Soft-SVeRL (2026-05-27)](https://cohere.com/research/papers/soft-sverl-self-verified-reinforcement-learning-with-soft-rewards-2026-05-27)
+- Official Announcement: [X (@Cohere_Labs)](https://x.com/Cohere_Labs/status/2125269188172464243)
+- Source Coverage: Verified against primary source (full-text read of `arXiv:2605.28561v1` HTML including all theorem proofs and appendix checklist-generation prompts, cross-checked with Cohere's official blog).

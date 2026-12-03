@@ -4,10 +4,10 @@ short_name: AutoBenchmark (Meta RAM)
 year: 2026
 authors: Meta RAM (Seungone Kim, Chuanyang Jin, Tianjian Li, Chenxi Whitehouse, Jason Weston, Weizhe Yuan, Ilia Kulikov, Swarnadeep Saha, Jack Lanchantin et al.)
 tags:
-- 题目真实性与去泄漏
-- Judge 校准与对齐
-category: 19-Auto-Benchmark-相关工作
-one_liner: Meta RAM 自动造题闭环，验证参考解准入门控与外部 Held-Out 模型防过拟合。
+- Task Authenticity & Anti-Leakage
+- Judge Calibration & Alignment
+category: 19-auto-benchmark
+one_liner: Meta RAM's synthesis loop validating reference-solution admission gates, five-axis review, and held-out anti-overfitting audits.
 links:
   paper: https://arxiv.org/abs/2610.38882
   code: https://github.com/facebookresearch/RAM
@@ -16,68 +16,70 @@ links:
 
 # AutoBenchmark: benchmark creation & the role of humans (Meta RAM)
 
-> **论文总览**：Meta RAM 在自动构造 Harbor 评测集的 10 轮闭环中，直面自动化出题最致命的评测失真风险：**如果只用“压低 Solver 得分”做优化目标，出题 Agent 会轻易通过造坏题、给不可解需求、写错判分器或伪造资料来作弊；而只看高分又无法区分“题目太简单”和“把答案泄漏进了可见文件”**。为此，框架将**真实 Verifier 参考解准入门控（得分 $\ge 0.9$）**、**面向提案者的五维基准质量审查器（一票否决 + 棘轮回滚）**以及**永不写回反馈的双层外部 Held-Out 模型审计**组合为防退化防线，在 Graveyard、SilentTrain 与 Rebuttal 三套基准上拦截了不可行“假低分”迭代、答案泄漏与虚假 Grounding，并证实压低后的难度能够稳定迁移至环外前沿模型。
+**English** | [中文](./autobenchmark-meta-ram.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Across a 10-round automated Harbor benchmark synthesis loop, Meta RAM confronts the central evaluation failure mode of automated task creation: **optimizing purely to drive down solver scores lets a proposer cheat by creating broken tasks, unsolvable requirements, buggy graders, or fabricated sources, whereas high scores alone cannot distinguish easy tasks from answers leaked into solver-visible files**. To guard against degeneration, the framework combines a **real-Verifier reference-solution admission gate (score $\ge 0.9$)**, a **proposer-facing five-dimensional benchmark quality reviewer (veto-gated ratchet rollback)**, and **two-tier external held-out model audits never fed back into the loop**. Across Graveyard, SilentTrain, and Rebuttal, this defense intercepts infeasible "fake low-score" iterations, answer leaks, and fabricated grounding while confirming that difficulty reductions transfer cleanly to external frontier models.
 
-- **核心评测难题**：在没有更强“上帝模型（Oracle Solver）”兜底的自主出题闭环里，单纯依赖环内 Solver 得分存在三类典型误判：
-  1. **把“坏题 / 不可解题”当成“高难度题”**：分数骤降可能源于需求矛盾、环境破损或判分器错误；
-  2. **把“答案泄漏”当成“题目偏易”**：Solver 考出 100 分天花板时，仅凭分数无法分辨是任务本身太浅还是答案被塞进了可读资产；
-  3. **把“针对环内模型的对抗过拟合”当成“通用难度提升”**：Proposer 读取环内 Solver 轨迹后，可能专门构造只坑特定模型的偏题。
-- **验证实验架构**：在 3 套各 10 题的 Harbor 基准（Graveyard / SilentTrain / Rebuttal）的 10 轮迭代中，每个任务在统一容器契约（4 CPU、16 GiB RAM、24h 上限）与**独立 Verifier 容器**下运行；环内用 `Muse-Spark-1.1`（强）与 `Muse-Glimmer-30B`（弱）测难度，同时用独立五维质量审查器审核基准本身，并用两个**完全不参与反馈循环的外部模型**（每轮跑低成本 `NVIDIA-Nemotron-3.5-Lightning-30B-A3B`，最终最优检查点跑 `Claude-Opus-5`）验收真实难度迁移。
+## 1. Overview
 
-### 关键实验结论与局限
+- **Core Evaluation Dilemma**: In an autonomous benchmark-creation loop lacking a stronger "Oracle Solver," relying solely on in-loop solver scores invites three systematic misjudgments:
+  1. **Mistaking broken/unsolvable tasks for hard tasks**: Score drops may reflect contradictory prompts, broken environments, or buggy graders rather than genuine challenge.
+  2. **Mistaking answer leakage for easy tasks**: When solvers hit a 100-point ceiling, score alone cannot tell whether the task is shallow or the answer leaked into readable assets.
+  3. **Mistaking adversarial overfitting to in-loop models for general difficulty**: A proposer inspecting in-loop solver trajectories can craft idiosyncratic traps targeting only the loop models.
+- **Verification Architecture**: Across 10 iterations on three 10-task Harbor benchmarks (Graveyard, SilentTrain, Rebuttal), every task executes under uniform container quotas (4 CPUs, 16 GiB RAM, 24 h cap) with a **separate Verifier container**. In-loop difficulty is probed with `Muse-Spark-1.1` (strong) and `Muse-Glimmer-30B` (weak), benchmark validity is audited by an independent five-dimensional reviewer, and genuine difficulty transfer is audited by two **completely zero-feedback external models**—low-cost `NVIDIA-Nemotron-3.5-Lightning-30B-A3B` on every round and `Claude-Opus-5` on the final accepted checkpoint.
 
-- **五维审查器抓出分数完全看不见的缺陷（Fig 4 & 迭代日志）**：
-  - **高分天花板掩盖质量崩坏**：无反馈模式下，环内 `Muse-Spark-1.1` 在前 3 轮全拿 **100.0** 满分，但五维审查发现第 1 轮**五维全挂**、第 3 轮挂掉两维，直到第 4 轮才首次过检；
-  - **硬拦截“假低分”不可行迭代**：Rebuttal Bench 细粒度第 5 轮曾创下当时最低分（**47.4**），但因未通过 `feasibility` 被审查器直接拒收；棘轮机制自动回退继承第 3 轮检查点，最终在第 8 轮以 **43.5 分且五维全过**胜出；
-  - **三类高频隐蔽缺陷模式**：① 答案泄漏进 Solver 可读文件；② 构念过浅或直接复刻教科书已知 Bug；③ **虚假 Grounding**（声称引用某文献或原始资料，实际既未检索也未保留在任务资产中）。
-- **外部 Held-Out 模型验证难度真实迁移（得分 0–100，越低越难；环外分数永不反馈给 Proposer）**：
+### Key Empirical Findings & Limitations
 
-| 基准与设置 | 环内强模型 (Muse-Spark-1.1↓) | 环外低成本 (Nemotron-3.5-30B↓) | 环外前沿最优 (Claude-Opus-5↓) | 环外审计结论 |
+- **Five-Dimensional Reviewer Exposes Defects Invisible to Scores (Fig. 4 & Iteration Logs)**:
+  - **Ceiling Scores Mask Quality Collapse**: Under No feedback, in-loop `Muse-Spark-1.1` scored **100.0** for the first 3 iterations, yet the quality reviewer flagged Iteration 1 as **failing all five dimensions** and Iteration 3 as failing two, granting the first full pass only at Iteration 4.
+  - **Hard Blocking of Infeasible "Fake Low-Score" Iterations**: Rebuttal Bench Fine-grained Iteration 5 achieved the lowest score up to that point (**47.4**), but failed `feasibility` and was vetoed; the ratchet rolled back to Iteration 3 and ultimately produced a fully passing **43.5** at Iteration 8.
+  - **Three High-Frequency Hidden Failure Modes**: (1) answer leakage into solver-readable files; (2) overly shallow constructs or direct copies of textbook bugs; and (3) **fabricated grounding** (citing literature or primary datasets that were neither retrieved nor retained in task assets).
+- **External Held-Out Audits Confirm Genuine Difficulty Transfer (Score 0–100; lower is harder; held-out scores never fed back to the proposer)**:
+
+| Benchmark & Setting | In-Loop Strong (`Muse-Spark-1.1` ↓) | Held-Out Cheap (`Nemotron-3.5-30B` ↓) | Held-Out Frontier (`Claude-Opus-5` ↓) | External Audit Takeaway |
 | :--- | :---: | :---: | :---: | :--- |
-| **No feedback** | 90.0 | 80.0 | 98.0 | 环内外全面饱和 |
-| **Rebuttal · Coarse → Fine** | 84.4 → **43.5** | 81.0 → **39.1** | 83.1 → **65.9** | 环外同步大降，排除环内过拟合 |
-| **Graveyard · Coarse → Fine** | 降幅扩大 | 75.4 → **52.0** | 90.7 → **84.4** | 细粒度 Grounding 难度稳定外推 |
-| **SilentTrain · 无干预 → Iter 6 改行为测试等** | 88.1 → **64.2** | 83.8 → **48.8** | — | 替换弱检查器后环外再降 35.0 分 |
+| **No feedback** | 90.0 | 80.0 | 98.0 | Saturated both in-loop and held-out |
+| **Rebuttal · Coarse → Fine** | 84.4 → **43.5** | 81.0 → **39.1** | 83.1 → **65.9** | Sharp external drop rules out in-loop overfitting |
+| **Graveyard · Coarse → Fine** | Larger drop | 75.4 → **52.0** | 90.7 → **84.4** | Fine-grained grounding transfers reliably |
+| **SilentTrain · No intervention → Iter 6 behavioral tests etc.** | 88.1 → **64.2** | 83.8 → **48.8** | — | Replacing weak checkers drops held-out by another 35.0 pts |
 
-- **判分器强度的关键反例（SilentTrain Iter 6）**：前 5 轮停滞在 >92 分的重要原因之一，是 Agent 生成了**弱确定性检查器**（表面通过即可拿分）；第 6 轮将判分方式改为**针对原始 Bug 行为的行为测试**（配合完整源文件与长程任务），环内外 3 个模型得分随之骤降 **23.9–35.0 分**。
-- **局限与边界**：
-  1. **同源模型自审盲区**：实验中 Proposer、Answer Judge 与五维 Benchmark Quality Judge 均采用 `Muse-Spark-1.1`，缺乏跨家族交叉核验，可能对共享知识偏置或隐蔽工程漏洞漏检；
-  2. **10 题小样本的统计方差**：每套基准仅 10 题，单题判分波动对总分影响大，且 24h/题预算使大样本多轮复核成本极高；
-  3. **通用审查无法替代领域品味**：无人类指导时即便后续轮次通过全部五维检查，基准依然饱和在 80–98 分，证明“过检合格”不等于“高研究价值”。
+- **Counterexample Highlighting Grader Strength (SilentTrain Iter 6)**: A major reason SilentTrain plateaued above 92 across Iterations 1–5 was the agent's reliance on **weak deterministic checkers** passable via superficial outputs. Switching at Iteration 6 to **behavioral tests targeting the original bug's dynamics** (alongside full source files and longer horizons) cut scores across all three in-loop and held-out models by **23.9–35.0 points**.
+- **Limitations & Boundaries**:
+  1. **Same-Family Self-Review Blind Spots**: The proposer, answer judge, and five-dimensional benchmark quality judge all use `Muse-Spark-1.1`, lacking cross-family verification and risking shared knowledge biases or overlooked engineering bugs.
+  2. **Small-Sample Variance (10 Tasks)**: With 10 tasks per benchmark, single-item grading noise strongly impacts aggregate scores, while 24 h/task budgets make large-scale multi-round replication expensive.
+  3. **Generic Review Cannot Substitute for Domain Taste**: Under no human guidance, later iterations still pass all five quality checks while remaining saturated at 80–98 points—showing "passes QA" does not equal "high research value."
 
-## 2. 评测与验证机制
+## 2. Evaluation & Verification Mechanisms
 
-- **前置可解性门控（Reference Solution Admission Gate）**：
-  - 在消耗昂贵的 Solver 求解预算前，harness 强制用**真实隔离 Verifier** 执行提案 Agent 自己编写的参考解（`reference solution`）；
-  - 仅当参考解得分 **$\ge 0.9$** 时该轮提案才获准进入求解阶段，否则直接退回修复（单轮最多 10 次提交机会），从源头拦截坏容器、写错的判分脚本和不可解任务。
-- **容器化独立判分与只读语料哈希防篡改**：
-  - 求解与判分在容器层面物理分离（独立 Verifier 容器），防止 Solver 触碰判分逻辑；
-  - Grounding 原始语料在运行前由 harness 做哈希校验并只读挂载，为后续核查“是否真实引用并保留源材料”提供可审计锚点。
-- **作用于提案者的五维质量审查器 + 一票否决回滚**：
-  - 与常规给答案打分的 Judge 不同，Stage 3 的 LLM 审查器专门审查**基准资产本身**，覆盖五个维度：
-    1. `construct validity`（构念效度：是否真正测到了目标能力而非浅层复刻）；
-    2. `correctness`（正确性：题干、参考解与判分逻辑是否准确无误、无答案泄漏）；
-    3. `feasibility`（可行性：在给定资源、信息与工具下是否确实可解）；
-    4. `usefulness`（实用价值：是否具备真实科研/评测意义）；
-    5. `overall verdict`（综合裁决）。
-  - **硬门控棘轮规则**：任意一维不通过即剥夺该轮作为下一轮父节点的资格，强制回退至此前“五维全过 ∧ Solver 得分最低”的已验收检查点，并将所有冻结快照、Solver 轨迹与审查裁决落盘留痕。
-- **双层零反馈外部 Held-Out 审计**：
-  - 为防止 Proposer 针对环内模型刷出虚假低分，框架设置两级环外对照：每轮跑低成本 `Nemotron-3.5-Lightning-30B-A3B` 监控过拟合趋势，最终最优检查点再跑高成本 `Claude-Opus-5` 做终审；
-  - 关键纪律在于**外部模型结果绝不写回 Proposer 上下文**，确保外部审计始终保持盲测独立性。
+- **Pre-Solver Solvability Gate (Reference Solution Admission Gate)**:
+  - Before spending expensive solver compute, the harness runs the proposer-authored `reference solution` inside the **real isolated Verifier**.
+  - Only proposals whose reference solution scores **$\ge 0.9$** are admitted to solver evaluation; failures are returned for repair (up to 10 attempts per iteration), stopping broken containers, buggy grading scripts, and unsolvable tasks at the door.
+- **Containerized Grading Isolation & Hashed Read-Only Corpus Anchoring**:
+  - Solving and grading are physically separated at the container level (an independent Verifier container), blocking solvers from inspecting grading logic.
+  - Primary grounding corpora are hashed and mounted read-only by the harness prior to execution, establishing an auditable anchor for verifying whether claimed source materials were genuinely referenced and preserved.
+- **Proposer-Facing Five-Dimensional Quality Reviewer + Veto Rollback**:
+  - Unlike answer graders, Stage 3 deploys an LLM reviewer specifically auditing the **benchmark package itself** across five criteria:
+    1. `construct validity`: whether the task genuinely measures the target capability rather than a shallow proxy;
+    2. `correctness`: whether prompt, reference solution, and grading logic are accurate and leak-free;
+    3. `feasibility`: whether the task is truly solvable under the provided resources, information, and tools;
+    4. `usefulness`: whether it carries real scientific or evaluative value;
+    5. `overall verdict`: aggregate pass/reject decision.
+  - **Hard Ratchet Rule**: Failing any single dimension disqualifies an iteration from serving as the next parent, rolling back to the best historical checkpoint that passed all five dimensions with the lowest solver score while archiving frozen snapshots, solver trajectories, and verdicts to disk.
+- **Two-Tier Zero-Feedback External Held-Out Auditing**:
+  - To prevent proposers from gaming in-loop models with synthetic low scores, the harness tracks two external held-out models: low-cost `Nemotron-3.5-Lightning-30B-A3B` on every round to detect overfitting drift, and frontier `Claude-Opus-5` for final validation of the best checkpoint.
+  - Crucially, **external model results are never written back into the proposer's context**, keeping external audits strictly blind and independent.
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-- **把“参考解在真实隔离 Verifier 上 $\ge 0.9$”设为不可绕过的准入闸门**：无论任务由人类还是 Agent 构造，在启动批量模型评测前必须先跑通参考解并达到高分门槛，可将环境损坏、依赖缺失与判分 Bug 拦截在零求解成本阶段。
-- **严格分离“难度信号”与“合法性信号”，用硬门控防伪低分**：绝不能仅凭模型得分下降就放行新版本题集；必须把构念效度、正确性、可行性与 Grounding 真实性设为独立于分数的硬否决项，任一不通过即触发回滚。
-- **专项核查“分数看不见的三大隐性病灶”**：除检查低分题是否不可解外，还需对高分/满分题专门审计**答案泄漏到可见文件**，并核验题目所引用的外部文献/数据是否真实存在于任务资产中（防虚假 Grounding），同时审查判分器是否属于易被绕过的弱表面检查而非行为级验证。
-- **常设“零反馈外部 Held-Out 模型”并避免同源模型自审**：在任何带反馈循环的造题或题库迭代流程中，必须留出不进入反馈环的异构模型验证难度是否真实外推；同时尽量用与出题者不同家族的模型承担质量审查，降低 `Muse-Spark-1.1` 自审同源盲区风险（可结合 [EnvAudit](./envaudit.md) 的执行级门控进一步加固）。
+- **Enforce "Reference Solution $\ge 0.9$ in the Real Isolated Verifier" as a Non-Negotiable Admission Gate**: Whether tasks are human-authored or agent-synthesized, verifying that the reference solution passes the isolated grader before running batch model evaluations catches broken environments, missing dependencies, and grader bugs at zero solver cost.
+- **Decouple Difficulty Signals from Validity Signals via Hard-Veto Rollbacks**: Never accept a new benchmark revision solely because model scores dropped; treat construct validity, correctness, feasibility, and grounding authenticity as score-independent hard vetoes that trigger immediate rollback on failure.
+- **Audit the Three Hidden Defects That Scores Hide**: Beyond auditing low-scoring tasks for insolvability, audit ceiling-scoring tasks specifically for **answer leakage into visible files**, verify that cited literature/data actually reside in task assets (preventing fabricated grounding), and check whether graders rely on superficial static checks instead of behavioral tests.
+- **Maintain Zero-Feedback External Held-Out Models and Avoid Same-Family Self-Review**: Any iterative benchmark-refinement loop needs heterogeneous held-out models strictly isolated from feedback to verify difficulty generalization, and should assign quality review to a different model family than the proposer to mitigate `Muse-Spark-1.1`-style shared blind spots (and can be hardened further with execution-level gates as in [EnvAudit](./envaudit.md)).
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- 原始收集表：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 1）
-- 论文（完整技术报告 *Aligning Autoresearch: Co-Improvement between Agents and Humans*, Section 1）：https://arxiv.org/abs/2610.38882
-- 官方博客：https://facebookresearch.github.io/RAM/blogs/autobench/
-- 官方仓库：https://github.com/facebookresearch/RAM
-- 查阅范围：已核验一手原文（直接核验 `facebookresearch/RAM` 仓库 `projects/autobench/README.md`、官方博客全文与 `arXiv:2610.38882v1` 摘要）。
+- Provenance in Material Collection: [19-auto-benchmark.md](../../Material-Collection/19-auto-benchmark.md) (Entry 1)
+- Paper (full technical report *Aligning Autoresearch: Co-Improvement between Agents and Humans*, Section 1): https://arxiv.org/abs/2610.38882
+- Official Blog: https://facebookresearch.github.io/RAM/blogs/autobench/
+- Official Repository: https://github.com/facebookresearch/RAM
+- Access Scope: Primary sources verified directly (`facebookresearch/RAM` repository `projects/autobench/README.md`, full official blog post, and `arXiv:2610.38882v1` abstract).

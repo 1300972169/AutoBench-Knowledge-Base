@@ -4,10 +4,10 @@ short_name: metabench
 year: 2025
 authors: Alex Kipnis, Konstantinos Voudouris, Luca M. Schulze Buschoff, Eric Schulz (Helmholtz Munich, University of Cambridge)
 tags:
-- 行为探针与筛选
-- 难度与抗饱和
-category: 19-Auto-Benchmark-相关工作
-one_liner: 基于 6,875 个模型作答构建的稀疏评测选点方法，配互斥 A/B 双集与选项置换防记忆。
+- Behavioral Probing & Filtering
+- Difficulty & Anti-Saturation
+category: 19-auto-benchmark
+one_liner: 'Data-driven sparse benchmark distillation across 6,875 LLMs, with disjoint A/B splits and option permutation to deter memorization.'
 links:
   paper: https://arxiv.org/abs/2407.12844
   code: https://github.com/adkipnis/metabench
@@ -16,72 +16,74 @@ links:
 
 # metabench: A Sparse Benchmark of Reasoning and Knowledge in Large Language Models
 
-> **论文总览**：主流大模型榜单动辄数万题，算力昂贵且题目间高度冗余。Helmholtz Munich 与剑桥大学团队（ICLR 2025）收集 Open LLM Leaderboard 6 大基准（ARC、GSM8K、HellaSwag、MMLU、TruthfulQA、WinoGrande，共 **28,632 题**）上 **$n = 6,875$ 个独立 LLM（其中 5,055 个跑全 6 项，逾 1.52 亿条逐题二元作答）**，提出数据驱动的心理测量学基准蒸馏流水线：**统计预清洗 → 交叉验证随机预抽样（各 350 题）→ 1 维 IRT（2PL/3PL/4PL）参数估计 → 全能力区间分位 Fisher 信息筛选（Information Filtering）→ 跨基准联合广义加性模型（Joint GAM）分数重构**。最终产出仅 **858 题（< 原规模 3%）** 的 `metabench`（另提供完全互斥的 751 题第二版本 `metabench-B` 及选项随机置换变体防记忆过拟合），重构单基准均方根误差均值仅 **1.24% RMSE**（MAE < 0.9%）、总分仅 **0.582% RMSE**（MAE 0.437%、Spearman $r = 0.998$），误差较 `tinyBenchmarks` 减半；因子分析进一步揭示 6 大基准背后存在单一通用元能力因子（解释 **79.3%** 潜能力方差，与总分相关 $r \approx 0.94$），计算机化自适应测试（CAT）仿真表明部分基准甚至可进一步压缩至 20–50 题。
+**English** | [中文](./metabench.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Mainstream LLM leaderboards span tens of thousands of items, making evaluation computationally expensive and heavily redundant. Researchers at Helmholtz Munich and the University of Cambridge (ICLR 2025) compiled item-level responses from **$n = 6,875$ independent LLMs** (5,055 evaluated across all six benchmarks, totaling over 152 million binary item responses) on the six Open LLM Leaderboard benchmarks (ARC, GSM8K, HellaSwag, MMLU, TruthfulQA, and WinoGrande; **28,632 items** in total). They propose a data-driven psychometric benchmark distillation pipeline: **statistical pre-cleaning → cross-validated random pre-sampling (350 items per benchmark) → 1D IRT (2PL/3PL/4PL) parameter estimation → full-spectrum quantile Fisher Information Filtering → cross-benchmark Joint Generalized Additive Model (Joint GAM) score reconstruction**. The resulting `metabench` contains only **858 items (<3% of the original size)**—paired with a completely disjoint 751-item secondary split (`metabench-B`) and option-permuted variants to guard against memorization—while reconstructing single-benchmark scores at a mean **1.24% RMSE** (MAE < 0.9%) and overall scores at **0.582% RMSE** (MAE 0.437%, Spearman $r = 0.998$), halving the error of `tinyBenchmarks`. Factor analysis further reveals a single general meta-ability factor underlying all six benchmarks (explaining **79.3%** of latent-ability variance, correlating at $r \approx 0.94$ with overall score), and computerized adaptive testing (CAT) simulations suggest some benchmarks can be compressed further to 20–50 items.
 
-大规模静态题库存在两个根本矛盾：(1) 算力与快速原型迭代瓶颈——在开发/消融/RL 训练高频评测时跑满数万题成本极高；(2) 测验效率与信息冗余——基准内外相关性极高（原始分数跨基准相关 $r \in [0.571, 0.956]$），大量题目要么过易、要么零区分度、要么信息高度重叠。
+## 1. Overview
 
-相较两类代表性先驱工作，metabench 的核心方法差异在于：
-- **对比 `BenchBuilder`（Arena-Auto-Hard）**：后者依赖 LLM 标注员按 7 条先验启发式规则打分挑题，易引入裁判模型先验偏置；metabench **完全数据驱动**，仅依据大规模 LLM 群体逐题作答分布建模题目统计信息量。
-- **对比 `tinyBenchmarks`（Polo et al., 2024）**：后者仅基于 395 个 LLM 拟合高达 15 维的多维 IRT（参数量远超观测样本量，拟合不稳定）并用 k-means 聚类挑题（易漏覆能力区间）；metabench 采用 **> 5,000 个 LLM + 交叉验证精选 1 维 IRT + 覆盖全能力分位点的 Fisher 信息筛选 + 跨基准协同 GAM 重构**，在 MMLU 与 Open LLM Leaderboard 上将 MAE 压至 **0.969% / 0.437%**，较 tinyBenchmarks 误差减半。
+Large static test suites suffer from two structural tensions: (1) a compute and iteration-speed bottleneck, where running tens of thousands of items during development, ablations, or RL training is prohibitively expensive; and (2) severe measurement inefficiency and redundancy, where cross-benchmark raw score correlations are already high ($r \in [0.571, 0.956]$) and large fractions of items are overly easy, non-discriminative, or informationally overlapping.
 
-### 核心实验结论（Tables 2, 3, 6, 7, 8, 11）
-1. **不到 3% 题量达成亚百分点级总榜还原，全面击败 10,000 次随机最优子集（Table 2 & Table 8）**：
-   - **metabench-A（858 / 28,632 = 2.997%）**：单基准边际模型平均测试 RMSE **1.60%**；启用跨基准联合 GAM 后平均 RMSE 降至 **1.24%**（ARC 1.166%、GSM8K 1.555%、HellaSwag 0.999%、MMLU 1.430%、TruthfulQA 1.104%、WinoGrande 1.195%；对应 MAE 仅 0.663%–1.172%），**6 项全部 100% 击败 10,000 次同等规模随机抽样的最优值（`% BTR = 100`）**。
-   - **Open LLM Leaderboard 总分重构**：测试集 **RMSE = 0.582%**（MAE = **0.437%**，Spearman $r = 0.998$），远优于最优随机抽样（RMSE 0.803%）。
-   - **metabench-B 互斥集（751 题）一致性优异（Table 7）**：联合 GAM 总分 RMSE = **0.675%**（MAE 0.513%），两版本间的单基准预测排序相关全部 $r > 0.96$、总分差异中位数仅 0.47 分且无显著系统偏差。
-2. **Fisher 信息筛选全面战胜聚类选点与随机种子/架构稳健（Tables 6 & Appendices B.11–B.12）**：
-   - 固定同等题量对比 `tinyBenchmarks` 式 k-means 聚类选点（Table 6）：Information Filtering 在全部 6 项及总分上完胜（如 HellaSwag 0.999 vs 1.697，WinoGrande 1.195 vs 2.494，总分 0.582 vs 0.775）。
-   - 5 组随机种子重复全流程（Appendix B.11）与按模型架构分组（Llama / Mistral / Mixtral / Other，Appendix B.12）均未出现显著种子敏感或架构偏置。
-3. **直接微调刷榜防御实验（Section 3.2, Table 3）**：
-   - 在 Llama-3.2-1B / 3.2-3B / 3.1-8B 上用 Unsloth 4-bit LoRA 直接在 `metabench-A (Fixed)` 上微调：
-     - 训练集 `A-Fixed` 暴涨 **+5.8 至 +8.1 分**；
-     - 仅置换选项顺序的 `A-Permuted` 涨幅立减大半（降至 +1.3 至 +3.9 分）；
-     - 迁移到互斥集 `B-Permuted` 几乎归零（**+0.3 / +3.0 / -0.2 分**，8B 模型反而降 0.2 分），证明“互斥双集 + 选项置换”能有效拆穿针对稀疏题库的过拟合/背题作弊。
-4. **CAT 自适应评测的潜力与早停风险（Appendix C, Table 11）**：
-   - 3PL + MAP 的 CAT 仅用中位数 **21.5–45 题/基准** 即可将原分重构至 1.93%–4.67% RMSE；但如图 11 所示，CAT 步数呈双峰分布，部分模型因 $\text{SE}$ 估计过早自信而提前终止，反而引发较大误差，因此现阶段固定稀疏集 `metabench` 在稳定性上仍优于朴素 CAT。
+Compared with two representative predecessors, `metabench` introduces distinct methodological choices:
+- **Versus `BenchBuilder` (Arena-Auto-Hard)**: `BenchBuilder` relies on LLM annotators scoring candidate prompts against seven hand-crafted heuristic criteria, risking judge-model prior bias; `metabench` is **purely data-driven**, modeling statistical item information strictly from the item-level response matrix of thousands of LLMs.
+- **Versus `tinyBenchmarks` (Polo et al., 2024)**: `tinyBenchmarks` fits a 15-dimensional multidimensional IRT model on only 395 LLMs (leaving parameter counts far larger than sample size and causing estimation instability) and selects anchors via k-means clustering (which can under-cover parts of the ability spectrum). By combining **>5,000 LLMs, cross-validated 1D IRT, full-spectrum quantile Fisher Information Filtering, and cross-benchmark Joint GAM reconstruction**, `metabench` cuts MAE on MMLU and the Open LLM Leaderboard to **0.969% and 0.437%**, roughly halving `tinyBenchmarks` error.
 
-### 局限与边界
-- **小样本静态基准天然面临更高记忆/泄露风险**：858 题比 28,632 题更容易被恶意定向刷题；虽有 B 集与选项置换，作者仍建议未来叠加同义改写、前缀补全污染检测与大题库在线 CAT。
-- **LLM 受试者非条件独立（“克隆体”相关性）**：Open LLM Leaderboard 上同一用户常上传多个微调衍生模型，且大量模型共享基座（如 Llama/Mistral）与训练语料，严格意义上违背 IRT 受试者条件独立假设，可能扭曲 Fisher 信息曲线（尽管 Appendix B.1 验证仅取每用户最新模型时得分分布近似不变）。
-- **依赖既有大规模历史跑分矩阵与二元评分假设**：整套蒸馏依赖 $n > 5,000$ 模型已完成全量二元作答；对全新创建的 Agentic 基准（冷启动期仅十余个基线模型、或连续/多维评分任务），无法直接套用高参数 3PL/4PL IRT 拟合，需结合贝叶斯先验、分层池化或小样本探针改造。
-- **单维主因子假设的视野盲区**：6 大基准均属传统静态知识与常识选择题，单维元能力解释 79.3% 方差并不必然外推至多轮工具使用、长程代码工程或视觉定位等高维异构 Agent 能力。
+### Key Experimental Findings (Tables 2, 3, 6, 7, 8, 11)
+1. **Sub-percentage leaderboard reconstruction at <3% item count, outperforming 10,000 random draws (Tables 2 & 8)**:
+   - **`metabench-A` (858 / 28,632 = 2.997%)**: Marginal single-benchmark models achieve a mean test RMSE of **1.60%**. Enabling cross-benchmark Joint GAM lowers mean single-benchmark RMSE to **1.24%** (ARC 1.166%, GSM8K 1.555%, HellaSwag 0.999%, MMLU 1.430%, TruthfulQA 1.104%, WinoGrande 1.195%; corresponding MAE 0.663%–1.172%), beating the best of 10,000 equal-size random draws on all six benchmarks (**`% BTR = 100`**).
+   - **Open LLM Leaderboard aggregate reconstruction**: Test **RMSE = 0.582%** (**MAE = 0.437%**, Spearman $r = 0.998$), substantially outperforming the best random draw (RMSE 0.803%).
+   - **High consistency on the disjoint `metabench-B` split (751 items, Table 7)**: Joint GAM achieves overall RMSE = **0.675%** (MAE 0.513%). Across all single benchmarks, rank correlations between Version A and Version B predictions exceed $r > 0.96$, with a median overall score difference of only 0.47 points and no significant systematic bias.
+2. **Fisher Information Filtering outperforms clustering and remains robust across seeds and architectures (Table 6 & Appendices B.11–B.12)**:
+   - At matched item counts against `tinyBenchmarks`-style k-means clustering (Table 6), Information Filtering wins across all six benchmarks and the aggregate score (e.g., HellaSwag 0.999 vs. 1.697, WinoGrande 1.195 vs. 2.494, overall 0.582 vs. 0.775).
+   - Repeating the full pipeline across 5 random seeds (Appendix B.11) and stratifying results by architecture family (Llama / Mistral / Mixtral / Other, Appendix B.12) shows neither seed sensitivity nor architectural bias.
+3. **Defense against direct fine-tuning and leaderboard gaming (Section 3.2, Table 3)**:
+   - Fine-tuning Llama-3.2-1B, Llama-3.2-3B, and Llama-3.1-8B with Unsloth 4-bit LoRA directly on `metabench-A (Fixed)` yields:
+     - A jump of **+5.8 to +8.1 points** on the training split `A-Fixed`;
+     - More than half of the gain vanishing simply by permuting option order (`A-Permuted`: down to +1.3 to +3.9 points);
+     - Near-zero transfer to the disjoint permuted split `B-Permuted` (**+0.3 / +3.0 / -0.2 points**, with the 8B model dropping by 0.2 points)—confirming that combining disjoint splits with option permutation effectively exposes memorization and overfitting on sparse test sets.
+4. **Potential and early-stopping risks of CAT adaptive evaluation (Appendix C, Table 11)**:
+   - 3PL + MAP computerized adaptive testing reconstructs full scores to 1.93%–4.67% RMSE using a median of just **21.5–45 items per benchmark**. However, as shown in Figure 11, CAT test lengths follow a bimodal distribution: some models trigger premature stopping because the $\text{SE}$ estimate becomes overconfident too early, causing larger reconstruction errors. Consequently, the fixed sparse `metabench` suite remains more stable than naive CAT at present.
 
-## 2. 任务、环境与数据构造机制
+### Limitations & Boundaries
+- **Elevated memorization and leakage risk for small static sets**: An 858-item benchmark is far easier to target for malicious fine-tuning than 28,632 items. Even with a secondary split and option permutation, the authors recommend layering paraphrasing, prefix-completion contamination audits, and large-pool online CAT in future work.
+- **Violation of conditional independence among LLM examinees ("clone" correlation)**: Individual users frequently upload multiple fine-tuned derivatives to the Open LLM Leaderboard, and many models share base weights (e.g., Llama or Mistral) and training corpora. Strictly speaking, this violates IRT's conditional independence assumption and can distort Fisher information curves (though Appendix B.1 shows that keeping only each user's most recent model leaves the score distribution nearly unchanged).
+- **Dependence on large historical binary response matrices**: The distillation pipeline requires $n > 5,000$ models with complete binary item scores. Newly built agentic benchmarks (with only a dozen baseline models at cold start, or continuous/multi-dimensional rubrics) cannot directly fit high-parameter 3PL/4PL IRT models without Bayesian priors, hierarchical pooling, or small-sample probing adaptations.
+- **Blind spots of a single-factor assumption**: All six benchmarks are static knowledge and commonsense multiple-choice/short-answer suites. The fact that a single general factor accounts for 79.3% of variance here does not necessarily generalize to multi-turn tool use, long-horizon software engineering, or visual grounding, where capabilities are higher-dimensional and heterogeneous.
 
-metabench 给出了一套高度通用、数学严密的**五步稀疏基准蒸馏配方**（Figure 2，可迁移到任何已有大题库 + 多基线跑分矩阵的 AutoBench 筛选环节）：
+## 2. Task, Environment & Data Construction
 
-1. **Step 1 — 大规模作答矩阵清洗与经典测验学预筛（§2.1 & Appendix A）**：
-   - 剔除标记异常/合并模型，保留 $n = 6,875$ 个独立 LLM（5,055 个全测 6 项），按全局总分分层切出 **10% 全局测试集**，再按单基准分数分层切出 **10% 局部验证集**，严格防数据泄露。
-   - **剔除极弱噪声受试者**：每基准删去最低 0.1% 极端低分模型（如 GSM8K 全 0 分模型），稳定 IRT Sigmoid 尾端拟合。
-   - **三项题目预过滤**：(a) 去重题（MMLU 发现 27 道重复 Prompt）；(b) 剔除方差过低题（$s_{n-1} < 1\%$）与过易饱和题（平均正确率 $> 95\%$，仅 HellaSwag 就清掉 2,729 道过易题）；(c) 计算每题与总分的**点双列相关系数 $r_{\text{pb}}$**（Point-Biserial Correlation），剔除 $r_{\text{pb}} \approx 0$ 的零信息废题（如 HellaSwag 1,601 题、MMLU 1,507 题）。**值得注意的是**：作者**特意保留负 $r_{\text{pb}}$ 题目**，因为“答对反而总分更低”在统计上仍携带反向区分信息（不同于传统人因测验直接当脏题删除的做法）。经预处理后，28,632 题精简为 22,058 题。
-2. **Step 2 — 交叉验证随机预抽样降至 350 题/基准（§2.2）**：
-   - 直接在 $d=12,508$ 题上做组合搜索复杂度达 $O(d!)$，且 IRT 拟合要求高的“受试者数 / 题目数”比例。
-   - 通过 10,000 次随机抽样 + GAM 验证集 RMSE 遴选，将 6 个基准各预压缩至 **350 题**，兼顾信息保真与 IRT 参数估计稳定性（此时 350 题 IRT+GAM 已达平均 1.0% 测试 RMSE，Spearman $r > 0.96–0.995$，Table 1）。
-3. **Step 3 — 分位点 Fisher 信息筛选（Information Filtering, §2.4）**：
-   - 为每个 1D-IRT 候选题目计算关于能力 $\vartheta$ 的 **Fisher 信息函数**（对 2PL：$I_i(\vartheta) = a_i^2 f(\vartheta \mid \alpha_i)(1 - f(\vartheta \mid \alpha_i))$），量化该题在能力点 $\vartheta$ 处区分相近模型的能力（方差下界由 Cramér-Rao 界 $1/\sum I_i(\vartheta)$ 决定）。
-   - **覆盖全能力光谱的贪心选点**：将 $\vartheta$ 的支集均分为 $q$ 个分位点（quantiles），在每个分位点挑选当前 Fisher 信息最高且超过阈值 $\tau$ 的**未选题目**（防重复入选），确保低/中/高各档模型都有高区分度“锚点题”（Appendix B.13 Table 9 展示了各基准 20/40/60/80/100 能力分位最具信息量的代表题）。
-   - 用 **贝叶斯优化（`rBayesianOptimization`）** 在验证集上联合调优超参 $(\mu \in \{\text{2PL,3PL,4PL}\}, \nu \in \{\text{MAP,EAPsum}\}, \tau)$，最小化带题量惩罚的目标函数 $\text{RMSE}(\vartheta, s) + \lambda k$（取 $\lambda = 0.005$）。
-4. **Step 4 — 双互斥版本防反复评测过拟合（Appendix B.9）**：
-   - 将主集 `metabench-A`（858 题：ARC 145、GSM8K 237、HellaSwag 93、MMLU 96、TruthfulQA 154、WinoGrande 133）的全部入选题目从原池剔除后，从 Step 2 起完整重跑整套蒸馏流水线，产出完全互斥的验证/终测分集 `metabench-B`（751 题：100 / 249 / 58 / 102 / 136 / 106），供开发者“A 集调参、B 集终考”。
-5. **Step 5 — 计算机化自适应测试（CAT）前瞻验证（Appendix C）**：
-   - 用 R `catR` 包仿真序贯自适应出题：初始化 $\hat{\vartheta}_j \in [-2,2]$ → 每步选当前 $\hat{\vartheta}_j$ 处 **最大 Fisher 信息（MFI）** 题目作答 → 用 MAP/EAP 更新 $\hat{\vartheta}_j$ → 直到标准误 $\text{SE}(\hat{\vartheta}_j) < 0.1$ 停止。
+`metabench` formalizes a general, mathematically rigorous **five-step sparse benchmark distillation recipe** (Figure 2) that transfers directly to the item-filtering stage of any AutoBench pipeline equipped with a large candidate pool and a multi-baseline response matrix:
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+1. **Step 1 — Large-Scale Response Matrix Cleaning & Classical Test Pre-Filtering (§2.1 & Appendix A)**:
+   - Remove flagged anomalous or merged models, retaining $n = 6,875$ unique LLMs (5,055 evaluated on all six benchmarks). Stratify by overall score to hold out a **10% global test set**, then stratify per benchmark to carve out a **10% local validation set**, preventing data leakage.
+   - **Prune extreme low-scoring noise models**: Drop the bottom 0.1% of models per benchmark (e.g., all-zero models on GSM8K) to stabilize IRT sigmoid tail fitting.
+   - **Three deterministic item pre-filters**: (a) exact prompt deduplication (identifying 27 duplicate prompts in MMLU); (b) removal of near-zero-variance items ($s_{n-1} < 1\%$) and saturated easy items (mean accuracy $> 95\%$, removing 2,729 easy items from HellaSwag alone); and (c) **point-biserial correlation $r_{\text{pb}}$** filtering against total score, discarding uninformative $r_{\text{pb}} \approx 0$ items (1,601 in HellaSwag; 1,507 in MMLU). **Notably**, the authors **deliberately retain negative-$r_{\text{pb}}$ items**, since answering correctly while scoring lower overall still carries reverse discriminative signal (unlike traditional human psychometrics that immediately discard them as flawed items). Pre-cleaning trims 28,632 items down to 22,058.
+2. **Step 2 — Cross-Validated Random Pre-Sampling to 350 Items/Benchmark (§2.2)**:
+   - Exhaustive combinatorial search over pools as large as $d = 12,508$ scales as $O(d!)$, and stable IRT estimation requires a high examinee-to-item ratio.
+   - Running 10,000 random draws evaluated by GAM validation RMSE pre-compresses each of the six benchmarks to **350 items**, balancing fidelity with IRT parameter stability (at 350 items, IRT+GAM already reaches ~1.0% mean test RMSE and Spearman $r$ ranging from $> 0.96$ to $0.995$, Table 1).
+3. **Step 3 — Quantile Fisher Information Filtering (§2.4)**:
+   - For each candidate item under 1D IRT, compute the **Fisher Information Function** with respect to latent ability $\vartheta$ (for 2PL: $I_i(\vartheta) = a_i^2 f(\vartheta \mid \alpha_i)(1 - f(\vartheta \mid \alpha_i))$), quantifying how sharply the item separates neighboring models at ability level $\vartheta$ (with estimation variance lower-bounded by the Cramér-Rao bound $1 / \sum I_i(\vartheta)$).
+   - **Greedy full-spectrum anchor selection**: Partition the support of $\vartheta$ into $q$ uniform quantiles and greedily select, at each quantile, the **unselected item** with the highest Fisher information above threshold $\tau$ (preventing duplicates). This guarantees high-discrimination "anchor items" across weak, mid-tier, and frontier capability bands (Appendix B.13 Table 9 showcases the most informative items at the 20th/40th/60th/80th/100th ability percentiles for each benchmark).
+   - Jointly tune hyperparameters $(\mu \in \{\text{2PL}, \text{3PL}, \text{4PL}\}, \nu \in \{\text{MAP}, \text{EAPsum}\}, \tau)$ on the validation split via **Bayesian optimization (`rBayesianOptimization`)**, minimizing the size-penalized objective $\text{RMSE}(\vartheta, s) + \lambda k$ (with $\lambda = 0.005$).
+4. **Step 4 — Disjoint Dual-Split Generation Against Iterative Overfitting (Appendix B.9)**:
+   - Remove all items selected for the primary split `metabench-A` (858 items: ARC 145, GSM8K 237, HellaSwag 93, MMLU 96, TruthfulQA 154, WinoGrande 133) from the pool and re-run the entire pipeline from Step 2 onward to produce the strictly disjoint holdout split `metabench-B` (751 items: 100 / 249 / 58 / 102 / 136 / 106), enabling developers to iterate on Split A and run final verification on Split B.
+5. **Step 5 — Computerized Adaptive Testing (CAT) Forward Simulation (Appendix C)**:
+   - Simulate sequential adaptive item administration using the R `catR` package: initialize $\hat{\vartheta}_j \in [-2, 2]$, select at each step the item with **Maximum Fisher Information (MFI)** at the current $\hat{\vartheta}_j$, update $\hat{\vartheta}_j$ via MAP/EAP, and terminate once the standard error satisfies $\text{SE}(\hat{\vartheta}_j) < 0.1$.
 
-- **全能力区间分位点 Fisher 信息筛选**：在 AutoBench 行为探针（Behavior Probe）过滤候选题目池时，不要只保留“平均难度适中”或聚类中心题，而应按强弱基线谱划分能力分位区间，在每个分位点挑选**最高区分度（Fisher 信息峰值）**题目，使最终精炼题集能同时精准分辨入门、中坚与顶尖前沿模型（在目标函数 $\text{RMSE} + \lambda k$ 下实现题量-精度帕累托最优）。
-- **互斥第二版本一键蒸馏配方**：AutoBench 生产出的高质量基准若需支持模型团队反复迭代验证，可在剔除主发布集后直接重跑同套筛选管线生成统计等价的 `Version B` 盲测集，防止开发迭代过拟合。
-- **预过滤流水线标准化**：强制执行“重复 Prompt 去重 → 极低方差/超 95% 饱和题剔除 → 零相关 $r_{\text{pb}} \approx 0$ 题剔除”的确定性前置清洗，先砍掉 20%–40% 冗余废题再进入昂贵评测。
+## 3. Takeaways for Benchmark Construction (Builder)
 
-### 对闭环与演化的延伸启示
+- **Full-Spectrum Quantile Fisher Information Filtering**: When filtering candidate task pools via behavioral probes in AutoBench, avoid keeping only "average-difficulty" items or cluster centroids. Partition the strong-to-weak baseline spectrum into ability quantiles and select **peak Fisher information (maximum discrimination)** items in each band, ensuring the compact benchmark cleanly separates entry-level, mid-tier, and frontier models along the size–accuracy Pareto frontier ($\text{RMSE} + \lambda k$).
+- **One-Click Disjoint Secondary Split Recipe**: Whenever an AutoBench-synthesized benchmark is intended for repeated model iteration, remove the primary release split and re-execute the exact same selection pipeline on the residual pool to produce a statistically equivalent blind `Version B` split that guards against development overfitting.
+- **Standardized Deterministic Pre-Filtering**: Enforce a deterministic front-end pipeline—exact prompt deduplication → near-zero variance and >95% saturation pruning → near-zero point-biserial ($r_{\text{pb}} \approx 0$) pruning—to strip 20%–40% of redundant deadweight items before spending budget on costly evaluations.
 
-- **高性价比“棘轮（Ratchet）”快速评测代理引擎**：Auto-Research / Agent 自动演化闭环最大的工程瓶颈是每次改动都要重跑耗时耗钱的全量 Benchmark；metabench 证明只要保留 ~3% 高信息量锚点题 + 联合 GAM 重构（总榜 RMSE 仅 0.58%、排序相关 0.998），即可将单次评估成本压低 **30 倍以上**，并在主集 A 上高速演化、在互斥集 B 上做最终晋级验收，避免演化循环对代理评估集过拟合。
-- **跨基准协同预测与在线自适应评测（CAT）演进方向**：当 AutoBench 同时维护多领域 Benchmark 时，可利用领域间潜能力相关性构建 Joint GAM 进一步压缩单次验证所需题量；并针对 CAT“标准误过早收敛导致早停误判”的失败诊断，设计带最小题数下限或不确定性保守界的新一代动态自适应评测器。
+### Broader Implications for Closed Loops & Evolution
 
-## 4. 原始资料与溯源
+- **Cost-Effective "Ratchet" Proxy Engine for Iterative Evolution**: The primary engineering bottleneck in Auto-Research and automated agent evolution loops is re-running expensive full benchmarks on every candidate change. `metabench` demonstrates that retaining ~3% high-information anchor items paired with Joint GAM reconstruction (0.58% overall RMSE, 0.998 rank correlation) slashes per-iteration evaluation cost by **more than 30×**—allowing rapid search on Split A and clean promotion gating on disjoint Split B to prevent proxy overfitting.
+- **Cross-Benchmark Joint Prediction & Safer Online CAT**: When AutoBench maintains benchmarks across multiple domains, cross-domain latent-ability correlations can power Joint GAMs to shrink per-validation item budgets further. At the same time, the diagnosis of premature CAT stopping due to overconfident $\text{SE}$ estimates motivates adding minimum item floors or conservative uncertainty bounds in next-generation dynamic adaptive evaluators.
 
-- 原始调研汇总条目：[19-Auto-Benchmark-相关工作.md](../../Material-Collection/19-Auto-Benchmark-相关工作.md)（序号 2，metabench）
-- 正式论文（ICLR 2025 / arXiv:2407.12844v2）：<https://arxiv.org/abs/2407.12844> · <https://openreview.net/forum?id=4T33izzFpK>
-- 核实后的官方代码与数据集仓库：<https://github.com/adkipnis/metabench> · <https://huggingface.co/datasets/HCAI/metabench> · 完整原始作答数据归档：<https://zenodo.org/records/12819251>
-  - *溯源勘误注*：早期外部整理链接中曾误作 `github.com/kipgparker/metabench`（HTTP 404）与 `huggingface.co/datasets/metabench/metabench`（HTTP 401）；现已按 ICLR 2025 论文正文核实并统一修正为官方可访问地址（`adkipnis/metabench` 与 `HCAI/metabench`）。
+## 4. Primary Sources & Provenance
+
+- Original survey collection entry: [19-auto-benchmark.md](../../Material-Collection/19-auto-benchmark.md) (Item 2, metabench)
+- Published paper (ICLR 2025 / arXiv:2407.12844v2): <https://arxiv.org/abs/2407.12844> · <https://openreview.net/forum?id=4T33izzFpK>
+- Verified official code, dataset, and raw archive: <https://github.com/adkipnis/metabench> · <https://huggingface.co/datasets/HCAI/metabench> · Complete raw response archive: <https://zenodo.org/records/12819251>
+  - *Provenance errata note*: Earlier external compilations erroneously cited `github.com/kipgparker/metabench` (HTTP 404) and `huggingface.co/datasets/metabench/metabench` (HTTP 401); both have been verified against the ICLR 2025 paper text and corrected to the official accessible repositories (`adkipnis/metabench` and `HCAI/metabench`).

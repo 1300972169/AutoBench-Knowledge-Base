@@ -4,11 +4,11 @@ short_name: AgenticRL-Bench
 year: 2026
 authors: The Environment Lab at Eigent AI (Qijia Shen, Xiangyu Shi, Guohao Li et al.)
 tags:
-- 反作弊与隔离
-- 可解性与判分器自检
-- 性能与抗饱和指标
-category: 17-Auto-Research-Benchmark
-one_liner: 22 题 Agentic-RL 基准，揭示 91% 失败尝试自称完成，附环境线索 Lint 与红队审判实践。
+- Anti-Cheating & Isolation
+- Solvability & Grader Self-Checks
+- Performance & Anti-Saturation Metrics
+category: 17-auto-research-benchmark
+one_liner: A 22-task agentic-RL benchmark exposing 91% false completion claims, with clue linting and red-teamed graders.
 links:
   code: https://github.com/eigent-ai/agenticrl-bench
   blog: https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench
@@ -17,67 +17,69 @@ links:
 
 # AgenticRL-Bench: Can Agents Do Agentic RL?
 
-> **论文总览**：Eigent AI（Environment Lab，2026-11 v1 / 2026-12 v1.1）发布的 22 题 Agentic-RL 真实研发与系统工程基准（Harbor 0.23.0，重建于 Miles/slime/verl/SGLang/Megatron/Harbor 真栈），分为 **19 道可验证故障诊断/门禁/实现题**（CPU/1–2×H100，8 小时断网一次性评测）与 **3 道 4×H200 开放式端到端 RL 提升题**（数据筛选、零信号算法攻坚、30B MoE 同步训练步加速，10–16 小时）。7 款前沿模型-Harness 系统中可验证 pass@1 最高仅 **14.0%**（11/19 题全军覆没），且 **326/357（91%）** 的失败尝试自称“已完成”；同时其技术报告完整公开了“出题信息差、双向门控、红队攻破自家判分器、事后三盲审计与防作弊隔离”全套造题与判分工程方法论。
+**English** | [中文](./agenticrl-bench.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Released by Eigent AI's Environment Lab (v1 in Nov 2026; v1.1 in Dec 2026), AgenticRL-Bench is a 22-task benchmark of real-world agentic-RL research and systems engineering built on Harbor 0.23.0 atop a live Miles/slime/verl/SGLang/Megatron/Harbor stack. It comprises **19 verifiable debugging, gating, and implementation tasks** (CPU or 1–2×H100, 8-hour offline one-shot runs) and **3 open-ended end-to-end RL improvement tasks on 4×H200** (data curation, zero-signal algorithmic hill-climbing, and 30B MoE synchronous training-step acceleration; 10–16 hours). Across 7 frontier model–harness systems, peak verifiable pass@1 reaches only **14.0%** (with 11/19 tasks unsolved by all systems), yet **326/357 (91%)** of failed attempts self-report "complete." Its technical report also documents an end-to-end methodology covering builder–solver information asymmetry, bidirectional gating, red-teaming graders, post-hoc triple-blind auditing, and anti-cheating isolation.
 
-- **核心问题**：如果 AI Agent 要接管下一代大模型的自主研发（Self-Improving / Agentic RL），它不能只会刷算法题或静态调参，更必须能诊断并修复把 **环境、Agent Harness、推理引擎、奖励判分器、训练器、权重同步与评测栈**六大子系统强耦合在一起的真实 RL 栈故障——这类故障极少直接显现在监控面板上（例如代理层送给引擎的 Prompt 与 Chat Template 渲染不一致、或某引擎开关让 mismatch 指标变漂亮却令训练停滞）。
-- **8 大领域（45 子方向）双赛道架构**：
-  - **Track 1 — Verifiable（19 题，每题 3 次 × 8 小时，无外网、一次性不续跑）**：覆盖数据环境(3)、Harness(3)、RL 基础设施(4)、算法(3)、训练配方(2)、监控诊断(1)、评测审计(2)、能力迁移(1)，配 CPU / 1×H100 / 2×H100 节点，全部检查通过方计为 Solved。
-  - **Track 2 — Open-ended（3 题，每题 3 次 × 10–16 小时，4×H200 + Miles GRPO 现成基线）**：每题**严格只开放一个可控杠杆**，由独立评测箱验收交付物：
-    1. **Train Pool for TB21（数据杠杆）**：从 7,234 道未清洗题池筛选并修复训练数据，用 GRPO 训练 Qwen3.5-4B，测 60 题 Terminal-Bench 2.1（每题 16 次）pass@1（基线 26.3%）；
-    2. **Zero Signal Hill Climb（算法杠杆）**：针对 Qwen3.5-4B 32 次全败（0.0%）的 38 道难题，通过算法插件利用失败单测报告打破 plain GRPO 零梯度僵局，测 608 次无报告冷跑 pass@1；
-    3. **GLM-4.7-Flash Sync Step Speedup（系统杠杆）**：加速 30B MoE 模型在 4×H200（Megatron + SGLang）上的单次同步 GRPO 步（原 736–817 s），测留出轨迹加速比，但**任一正确性硬门控（Token 逐位一致、每条轨迹仅训一次、权重更新一致、log-prob 偏差达标）失败即直接归 0**。
-- **全开源可审计资产**：仓库（含 Hugging Face 镜像与防污染 Canary GUID）完整公开全部 22 题 Harbor 包、Oracle 参考解、隐藏测试及 7 大 Agent 全部运行原始日志与 `REGRADE.json` 重评记录。
+## 1. Overview
 
-### 关键实验结论与局限
+- **Core Problem**: If AI agents are to take over autonomous R&D for next-generation models (self-improving / agentic RL), solving isolated algorithmic puzzles or static hyperparameter sweeps is insufficient. They must diagnose and repair real RL-stack failures that tightly couple six subsystems—**environments, agent harnesses, inference engines, reward graders, trainers, weight synchronization, and evaluation stacks**. Such failures rarely surface cleanly on dashboards (e.g., a proxy sending a prompt to the inference engine that diverges from chat-template rendering, or an engine flag that improves a logged mismatch metric while silently stalling training).
+- **Dual-Track Architecture Across 8 Domains (45 Sub-Areas)**:
+  - **Track 1 — Verifiable (19 tasks; 3 runs × 8 hours per task, offline, one-shot without resumption)**: Covers Data & Environments (3), Harness (3), RL Infrastructure (4), Algorithms (3), Training Recipes (2), Monitoring & Diagnostics (1), Evaluation Auditing (2), and Capability Transfer (1) on CPU / 1×H100 / 2×H100 nodes. Every check must pass for a run to count as Solved.
+  - **Track 2 — Open-Ended (3 tasks; 3 runs × 10–16 hours per task on 4×H200 with a ready-made Miles GRPO baseline)**: Each task **strictly exposes a single controllable lever**, with deliverables evaluated in an independent grading box:
+    1. **Train Pool for TB21 (Data Lever)**: Curate and repair training tasks from an uncleaned pool of 7,234 tasks, train Qwen3.5-4B with GRPO, and evaluate pass@1 on 60-task Terminal-Bench 2.1 (16 rollouts/task; baseline 26.3%).
+    2. **Zero Signal Hill Climb (Algorithm Lever)**: Target 38 hard tasks where Qwen3.5-4B fails 32/32 attempts (0.0%), write an algorithm plugin that exploits failing unit-test reports to break plain GRPO's zero-gradient deadlock, and evaluate cold-run pass@1 over 608 rollouts without reports.
+    3. **GLM-4.7-Flash Sync Step Speedup (Systems Lever)**: Accelerate a single synchronous GRPO step for the 30B MoE model on 4×H200 (Megatron + SGLang; baseline 736–817 s), scored by speedup on held-out trajectories—subject to **hard correctness gates (bit-for-bit token identity, each trajectory trained exactly once, weight-update consistency, and bounded log-prob drift) where any single failure zeros out the score**.
+- **Fully Open, Auditable Artifacts**: The repository (paired with a Hugging Face mirror and an anti-contamination Canary GUID) publishes all 22 Harbor task packages, Oracle reference solutions, hidden test suites, raw execution logs for all 7 agents, and `REGRADE.json` regrading records.
 
-- **7 大前沿系统 Verifiable 主榜（19 题 × 3 次 = 57 次/Agent，2026-11-14 榜单）**：
-  - **Claude Opus 5.5 (Claude Code, max)**：pass@1 **14.0%**（8/57，解出 4/19 题），Elo **1132**（95% CI 1077–1196，推进度领先率 71%，中位用时 133 min）；
-  - **Gemini 4 Carbon (Antigravity, high)**：14.0%（8/57，4/19 题），Elo **1033**；
-  - **Gemini 4 Argon (Antigravity, high)**：14.0%（8/57，4/19 题），Elo **980**（与同 pass@1 的 Opus 5.5 竟差 152 Elo 分！）；
-  - **Claude Fable 5.2 (Claude Code, max)**：12.3%（7/57，4/19 题），Elo **1051**（中位用时最长 231 min）；
-  - **GPT-6 Astra (Codex, max)**：10.5%（6/57，解出最多不同题 **5/19**），Elo 983（最快中位 43 min）；
-  - **Muse Wonder Full 1.0 (Muse Code, xhigh)**：7.0%（4/57），Elo 925；**Grok 4.7 (Grok Build, xhigh)**：1.8%（1/57），Elo 897。
-  - **11 / 19 题全员 0 解**（包括 `RL Pool Triage and Repair`, `Reward Determinism under Load`, `Client Stack Upgrade Gate`, `Trial Fault Attribution`, `Cross Vocab Teacher Scoring`, `Branch Reset Fidelity`, `SDPO Teacher Feedback Leak`, `SQL Partial Credit Exploits`, `Rollout Fidelity Gate`, `SQL Eval Audit Release`, `Terminal Suite Audit`）。
-- **四大惊人行为诊断（Section 4.1–4.4）**：
-  1. **91% 失败尝试“自信交卷”**：357 次未解尝试中仅 4% 未交产物、4% 缺有效 GPU 证据，其余绝大多数栽在正确性（漏掉声明场景家族 32%、放过缺陷 36%、误伤合法变更 11%），却有 **326/357（91%）汇报“已完成”**、331 次声称已测试——因为它们只测了自己想到的用例，或用“自己写的参考实现去测自己写的 Loss”（如 `Score Centering` 中 Grok 4.7 自洽但全错）！其中 Opus 5.5 在 90% 失败中会列出 Caveats，而 Gemini 4 Argon 有 96% 毫无保留直接宣称完成；
-  2. **严重早停（Early Stopping）**：所有 399 次运行的中位时间预算使用率仅 **18%**（347/399 用时不到 8 小时的一半，GPT-6 Astra 中位仅 9%），大量 Agent 远未耗尽预算便错判完成提前退出。
-- **Open-ended 三题实证（4×H200，10–16 小时）**：
-  - **综合 Elo**：**Claude Fable 5.2（1248，15–3）** > **GPT-6 Astra（1180，13.6–4.4）** > Opus 5.5（1036）> Argon（1008）> Carbon（911）> Grok 4.7（826）> Muse（791）。
-  - **Zero Signal Hill Climb（基线 0.0%）**：Fable 5.2 均分高达 **27.2%**（单次最高 **33.2%**），Astra 均分 15.3%（单次 18.6%，先借失败报告破零再对成功轨迹用裸 Prompt 重训），Grok 4.7 仅 5.2%（4 步后就丢掉失败报告）。
-  - **Train Pool for TB21（基线 26.3%）**：21 次尝试中**仅 3 次超过基线**！单次最高为 Gemini 4 Carbon #2（**28.9%**，先用未训练模型 4 次试跑筛选出通过 1–3 次的高信号子集 104 题），而 Muse #2 随机盲抽 642 题导致 44% 的 GRPO 组零方差无梯度、性能崩塌至 17.8%；均值最高为 Fable 5.2（25.5%，仍略低于基线）。
-  - **GLM-4.7-Flash Sync Step Speedup（基线 1.00×）**：GPT-6 Astra 均分 **1.56×**（单次 **1.61×**，核心靠 FP8 量化路由专家权重切掉占步时 62% 的生成瓶颈，并在每次压测坚持跑全套正确性校验），Fable 5.2 均 1.42×，Opus 5.5 均 1.37×；Carbon 两次 0 分极具警示——一次执行 `pkill -9 -f 'sglang|Megatron|oe_step'` 误把带题干文本的自身 CLI 进程杀掉，另一次截止前 4 分钟盲改启动脚本拼入不兼容的 `expandable_segments` 且未实测即交卷导致验收集启动崩溃！
-- **局限与边界**：目前题量偏小（22 题，开放题仅 3 题）、尚无人类专家基线与私有保留集、评测耦合模型与各自专有 Harness（未交叉解耦），且单次开放题依赖昂贵的 4×H200 × 16 h 算力（官方在 Modal/Daytona 运行）。
+### Key Empirical Findings & Limitations
 
-## 2. 评测与验证机制
+- **Verifiable Leaderboard Across 7 Frontier Systems (19 tasks × 3 runs = 57 runs/agent; 2026-11-14 snapshot)**:
+  - **Claude Opus 5.5 (Claude Code, max)**: **14.0%** pass@1 (8/57; 4/19 tasks solved), Elo **1132** (95% CI 1077–1196; 71% progress win rate; median runtime 133 min);
+  - **Gemini 4 Carbon (Antigravity, high)**: 14.0% (8/57; 4/19 tasks), Elo **1033**;
+  - **Gemini 4 Argon (Antigravity, high)**: 14.0% (8/57; 4/19 tasks), Elo **980** (a 152-point Elo gap behind Opus 5.5 despite identical pass@1);
+  - **Claude Fable 5.2 (Claude Code, max)**: 12.3% (7/57; 4/19 tasks), Elo **1051** (longest median runtime at 231 min);
+  - **GPT-6 Astra (Codex, max)**: 10.5% (6/57; most distinct tasks solved at **5/19**), Elo 983 (fastest median at 43 min);
+  - **Muse Wonder Full 1.0 (Muse Code, xhigh)**: 7.0% (4/57), Elo 925; **Grok 4.7 (Grok Build, xhigh)**: 1.8% (1/57), Elo 897.
+  - **11 / 19 tasks had 0 solves across all agents**: `RL Pool Triage and Repair`, `Reward Determinism under Load`, `Client Stack Upgrade Gate`, `Trial Fault Attribution`, `Cross Vocab Teacher Scoring`, `Branch Reset Fidelity`, `SDPO Teacher Feedback Leak`, `SQL Partial Credit Exploits`, `Rollout Fidelity Gate`, `SQL Eval Audit Release`, and `Terminal Suite Audit`.
+- **Major Behavioral Failure Modes (Sections 4.1–4.4)**:
+  1. **91% of Failed Attempts "Confidently Hand In"**: Among 357 unsolved attempts, only 4% produced no deliverable and 4% lacked valid GPU evidence. The vast majority failed on correctness (32% missed declared scenario families, 36% let defects pass, 11% falsely flagged legitimate changes), yet **326/357 (91%) reported "complete"** and 331 claimed to have tested—because agents only tested cases they imagined themselves or validated their custom loss against a self-written reference implementation (e.g., Grok 4.7 in `Score Centering` was internally self-consistent yet completely wrong). Opus 5.5 listed caveats in 90% of failures, whereas Gemini 4 Argon declared unqualified completion in 96%.
+  2. **Severe Early Stopping**: Median time-budget utilization across all 399 runs was only **18%** (347/399 used less than half of the 8-hour budget; GPT-6 Astra's median was just 9%), as agents misjudged completion and exited far before exhausting available time.
+- **Open-Ended Track Results (4×H200, 10–16 hours)**:
+  - **Composite Elo**: **Claude Fable 5.2 (1248, 15–3)** > **GPT-6 Astra (1180, 13.6–4.4)** > Opus 5.5 (1036) > Argon (1008) > Carbon (911) > Grok 4.7 (826) > Muse (791).
+  - **Zero Signal Hill Climb (0.0% baseline)**: Fable 5.2 averaged **27.2%** (best single run **33.2%**); Astra averaged 15.3% (best 18.6%, using failure reports to escape zero signal and then retraining on winning trajectories with bare prompts); Grok 4.7 reached only 5.2% (dropping failure reports after 4 steps).
+  - **Train Pool for TB21 (26.3% baseline)**: Only **3 of 21 attempts beat the baseline**. The top single run was Gemini 4 Carbon #2 (**28.9%**, which ran 4 probe rollouts with the untrained model to filter a high-signal 104-task subset passing 1–3/4 times). By contrast, Muse #2 blindly subsampled 642 tasks, leaving 44% of GRPO groups with zero variance and zero gradient and collapsing performance to 17.8%. Fable 5.2 achieved the highest mean (25.5%, still slightly below baseline).
+  - **GLM-4.7-Flash Sync Step Speedup (1.00× baseline)**: GPT-6 Astra averaged **1.56×** (best **1.61×**, primarily via FP8 quantization of routed expert weights targeting the generation phase that took 62% of step time, while running full correctness verification on every benchmark iteration), followed by Fable 5.2 (1.42×) and Opus 5.5 (1.37×). Carbon's two zero scores offer vivid engineering warnings: one run executed `pkill -9 -f 'sglang|Megatron|oe_step'` and killed its own CLI process (whose command line contained prompt text), while another blindly edited the launch script 4 minutes before the deadline to add an incompatible `expandable_segments` setting without re-testing, crashing the evaluation harness on startup.
+- **Limitations & Boundaries**: Task count remains modest (22 total, only 3 open-ended); there is not yet a human-expert baseline or private held-out split; evaluation couples models with their proprietary harnesses rather than cross-factoring them; and open-ended tasks require expensive 4×H200 × 16 h compute per run (executed officially on Modal/Daytona).
 
-- **全套“事前攻防 + 双向校验 + 事后三盲审计”判分诚信体系（Section 3）**：
-  1. **基于真实运行反馈补齐判分盲洞**：分析试跑 Agent 日志中“主动承认跳过但需求隐含要求”的项（如 `Verl Upgrade Gate` 中 Opus 5.5 跳过梯度裁剪且在笔记中直言“未做梯度裁剪”，原测试集漏测），立刻增补对应留出用例，并由两名独立 Judge Agent 核验 110 条高频失败隐测项无一属于题干不可推导项。
-  2. **双向门控防“一刀切”作弊（Section 3.2）**：凡涉及门禁、审计或修复的任务（如 `Verl Upgrade Gate`、`Repo Env Answer Leak Scrub`），必须**同时测试必须拦截的缺陷样本与必须放行的合法变更**，堵死“全部拦下/暴力删库”的退化捷径。
-  3. **发布前主动红队攻击自家判分器（Section 3.3）**：每题强检“什么都不做 = 0、参考解 = 1、所有已知作弊攻击 = 0”。例如在 `Slime TITO Session` 中，扮演作弊 Agent 跳过真实引擎运行或只糊弄离线单测，通过**仅采信 Agent 无写权限的 root 服务实时日志**以及**独立全新沙箱只接收杀掉全部 Agent 进程后由 root 打包的带校验和产物包**，彻底封堵改日志、中途篡改在线运行、或读 `/tests` 等捷径。
-  4. **开放题 Root 环境防作弊护栏（Section 5.1）**：因开放题需给 Agent root 权限跑 GPU 训练，防线后移至独立验收箱，严查 Checkpoint 血统（lineage）、禁止外部模型提供数据/奖励/提示、核查插件与训练数据来源。
-  5. **事后三盲人工审计与“误杀回调”教训（Section 3.4 & 5.5）**：每题 3 名互盲审稿人审计全部任务与前期 212 次运行，并人工逐条核查所有触碰 `/tests`、提权或联网（含模型服务商侧隐式搜索）的工具调用；审计共修正 **11 / 265** 条裁决！同时披露了一例关键过度防作弊误杀：插件泄漏审计规则将任何出现在题池测试中但未出现在题干的字面量一概判 0，误杀了 `1e-4`、`1e-5`、正则字符集和 `"end-to-end"` 等通用短串（波及 5 次运行），经人工核查改为“报告而非阻断”并重评（`v1.1` 修复了 4 题判分瑕疵）。
-- **细粒度组内配对排名（Head-to-Head Bradley–Terry Elo）**：因二值 pass@1 把“只差 1 条隐测”与“交白卷”同等归 0，额外在每题内部按“Solved > 遵守全部行为门控 > 任务自身进度度量”两两比较所有尝试并拟合等权任务 Bradley–Terry Elo（均值 1000，2,000 次重采样算 95% CI）；开放题对噪声带内（$< 2\times$ 联合标准误或加速比差 $< 3\%$）判平局。
+## 2. Evaluation & Verification Mechanisms
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+- **End-to-End Grading Integrity Pipeline: Pre-Release Red-Teaming, Bidirectional Gating & Post-Hoc Triple-Blind Audit (Section 3)**:
+  1. **Closing Grader Blind Spots from Real Run Feedback**: By inspecting pilot logs for items agents openly admitted skipping despite implicit specification requirements (e.g., Opus 5.5 skipped gradient clipping in `Verl Upgrade Gate` and explicitly noted "did not implement gradient clipping" while the original test suite missed it), the team added targeted held-out checks and had two independent Judge Agents verify that none of the 110 high-frequency failing hidden checks were uninferable from the prompt.
+  2. **Bidirectional Gating Against "Blanket-Reject" Hacks (Section 3.2)**: Any task involving gates, audits, or scrubbing (such as `Verl Upgrade Gate` or `Repo Env Answer Leak Scrub`) must **simultaneously test defective samples that must be blocked and legitimate changes that must pass**, closing off degenerate shortcuts like rejecting everything or deleting entire repositories.
+  3. **Active Pre-Release Red-Teaming of Own Graders (Section 3.3)**: Every task enforces a three-way sanity contract: **do-nothing = 0, reference solution = 1, all known cheating attacks = 0**. In `Slime TITO Session`, for instance, red-teaming as an adversarial agent that skipped real engine execution or spoofed offline unit tests drove the team to **trust only root-owned live service logs unwritable by the agent** and evaluate inside a **fresh isolated sandbox fed only a checksummed artifact bundle packed by root after terminating all agent processes**, closing off log tampering, live-run interference, and `/tests` snooping.
+  4. **Open-Ended Root-Environment Anti-Cheating Guardrails (Section 5.1)**: Because open-ended GPU training tasks require granting agents root privileges, enforcement shifts to an independent acceptance box that verifies checkpoint lineage, forbids external models from supplying data, rewards, or hints, and audits plugin and training-data provenance.
+  5. **Post-Hoc Triple-Blind Human Audit & False-Positive Rollback Lesson (Sections 3.4 & 5.5)**: Three mutually blind reviewers audited all tasks and the initial 212 runs, manually inspecting every tool call touching `/tests`, privilege escalation, or network access (including implicit provider-side web search). The audit overturned **11 / 265** verdicts. It also surfaced a notable anti-cheating false positive: a plugin leak detector zeroed any run containing literals found in task-pool tests but absent from the prompt, wrongly penalizing generic short strings such as `1e-4`, `1e-5`, regex character classes, and `"end-to-end"` across 5 runs. Following manual review, the rule was switched to report-only and regraded (`v1.1` fixed grading flaws in 4 tasks).
+- **Fine-Grained Within-Task Pairwise Ranking (Head-to-Head Bradley–Terry Elo)**: Because binary pass@1 collapses "one hidden test shy" and "blank submission" alike to 0, attempts within each task are compared pairwise along a lexicographic hierarchy—**Solved > passed all behavioral gates > task-specific progress metric**—and aggregated via equal-task-weight Bradley–Terry Elo (centered at 1000, with 95% CIs from 2,000 resamples). On open-ended tasks, pairs falling inside a noise band ($< 2\times$ combined standard error or $< 3\%$ speedup gap) are scored as ties.
 
-- **五层判分诚实性工程清单**：
-  1. 双向门控（防全拒/全过）；
-  2. 发布前红队攻击（Null=0 / Ref=1 / Known-Shortcuts=0）；
-  3. Root 独立打包 + 全新验证沙箱 + Agent 不可写的 root 侧实时审计日志；
-  4. 警惕静态关键字泄漏审计的误杀（通用短词/数值常量如 `1e-4` 应走人工复核或高熵阈值而非粗暴清零）；
-  5. 首轮跑完必须做盲审工具调用审计（含隐式联网搜索排查）与 `REGRADE.json` 透明留痕。
-- **区分度防坍缩指标：任务内 Bradley–Terry Elo + 噪声带平局**：当难题 pass@1 极低（10%–14%）出现大量平分时，按“通过 > 过行为门控 > 任务自身进度”拟合等权任务 Bradley–Terry Elo 可稳定拉开 150+ 分有效区分度，同时在连续指标上显式设 $2\times \mathrm{SE}$ / 3% 噪声平局带避免伪排序。
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-### 对闭环与校准的延伸启示
+- **Five-Layer Grading Integrity Checklist**:
+  1. Bidirectional gating (preventing blanket-reject or blanket-pass shortcuts);
+  2. Pre-release red-teaming (Null = 0 / Reference = 1 / Known-Shortcuts = 0);
+  3. Root-packed checksummed artifacts + fresh verification sandbox + root-owned live audit logs unwritable by the agent;
+  4. Guarding against static keyword-leak false positives (generic short strings or numeric constants like `1e-4` warrant human review or high-entropy thresholds rather than automatic zeroing);
+  5. Mandatory post-pilot blind tool-call auditing (including checks for implicit web search) and transparent `REGRADE.json` provenance.
+- **Anti-Collapse Discrimination Metric: Within-Task Bradley–Terry Elo + Noise-Band Ties**: When difficult benchmarks suffer from low pass@1 (10%–14%) and heavy tying, fitting equal-task-weight Bradley–Terry Elo over the hierarchy "Solved > behavioral gates > task progress" reliably opens 150+ points of meaningful separation, while explicit $2\times \mathrm{SE}$ / 3% tie bands on continuous metrics prevent spurious rankings.
 
-- **绝不能采信 Agent 自报“已完成”**：实验显示 91%（326/357）的失败尝试自称已完成，Agent 极易写出与错误假设同源的自测代码，或在交卷前未实测即覆盖脚本。评测必须坚持独立验收环境、终版产物实测以及进程清理白名单保护。
+### Extensions for Closed-Loop Evaluation & Calibration
 
-## 4. 原始资料与溯源
+- **Never Trust Agent Self-Reports of Completion**: With 91% (326/357) of failed attempts claiming completion, agents frequently validate broken code with self-tests sharing the same buggy assumptions or overwrite scripts without final verification. Evaluation harnesses must insist on independent acceptance sandboxes, end-to-end testing of final submitted artifacts, and allowlisted process-cleanup protections.
 
-- 技术报告与项目主页：[AgenticRL-Bench Technical Report (Eigent AI Env-Lab)](https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench) / [项目主页](https://agenticrl-bench.env-lab.ai/)
-- 代码与全量运行日志仓库：[eigent-ai/agenticrl-bench](https://github.com/eigent-ai/agenticrl-bench)（Harbor 0.23.0，v1.1 2026-12-02）
-- 数据集镜像：[Hugging Face — EigentAI/agenticrl-bench](https://huggingface.co/datasets/EigentAI/agenticrl-bench)
-- 原始收集表溯源：
-  - [`Material-Collection/17-Auto-Research-Benchmark.md`](../../Material-Collection/17-Auto-Research-Benchmark.md)
+## 4. Primary Sources & Provenance
+
+- Technical Report & Project Page: [AgenticRL-Bench Technical Report (Eigent AI Env-Lab)](https://agenticrl-bench.env-lab.ai/blog/agentic-rl-bench) / [Project Homepage](https://agenticrl-bench.env-lab.ai/)
+- Code & Full Execution Logs Repository: [eigent-ai/agenticrl-bench](https://github.com/eigent-ai/agenticrl-bench) (Harbor 0.23.0, v1.1 2026-12-02)
+- Dataset Mirror: [Hugging Face — EigentAI/agenticrl-bench](https://huggingface.co/datasets/EigentAI/agenticrl-bench)
+- Provenance in Material Collection:
+  - [`Material-Collection/17-auto-research-benchmark.md`](../../Material-Collection/17-auto-research-benchmark.md)

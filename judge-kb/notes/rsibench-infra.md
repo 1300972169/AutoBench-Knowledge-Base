@@ -4,11 +4,11 @@ short_name: RSIBench-Infra
 year: 2026
 authors: Hanlin Wu, Yifei Wang, Zhicheng Cai, Wenxuan Tan, Jiahao Li, Huan-ang Gao, Wei-Ying Ma, Ya-Qin Zhang, Jingjing Liu, Hao Zhou (ByteDance Seed; Tsinghua AIR; SIA-Lab)
 tags:
-- 反作弊与隔离
-- 性能与抗饱和指标
-- 可解性与判分器自检
-category: 09-Infra-Benchmark
-one_liner: 20 个生产级推理/训练系统任务，用 OCI 镜像层三作业隔离、正负控训练门控与系统级 SOL 评分。
+- Anti-Cheating & Isolation
+- Performance & Anti-Saturation Metrics
+- Solvability & Grader Self-Checks
+category: 09-infra-benchmark
+one_liner: '20 production-scale training and inference tasks pairing OCI-layer three-job isolation, positive/negative training gates, and system-level SOL scoring.'
 links:
   paper: https://arxiv.org/abs/2611.24395
   blog: https://rsibench-infra.github.io
@@ -16,32 +16,34 @@ links:
 
 # RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale?
 
-> **论文总览**：RSIBench-Infra（arXiv 2026-11，ByteDance Seed & 清华 AIR 联合 SIA-Lab）将 Infra Benchmark 从单机单核彻底推向**生产规模、多机多卡（最高 32 卡，覆盖 NVIDIA H20 GPU 与华为昇腾 910B2 NPU）、跨软件栈（引擎/调度 + Kernel + 指令层）的端到端训练与推理系统优化**，直接锚定递归自我改进（RSI）的算力效率核心瓶颈。全套包含 **20 个生产级任务**（16 推理 + 4 全参数 BF16 训练，模型横跨 1.7B–2.8T 参数、6+ 模态、7 大引擎），采用 Harbor $T=(I,E,V)$ 抽象；突破传统 git patch 局限，首创 **OCI 文件系统镜像层提交协议（`submit_oci.tar.gz`）** 与 **Agent / Serve-Train / Clean Benchmark 三作业隔离架构**；对每类任务建立严苛的**端到端质量门控 + 正负控制准入校准 + 独立合规审查**，并将 `SOL-ExecBench` 的 SOL Score 借助 `AISimulate` 推广至全系统级端到端吞吐，另配套 **5 题单卡 H20 Lite Set** 降低社区复现门槛。
+**English** | [中文](./rsibench-infra.zh.md)
+
+> **Overview**: RSIBench-Infra (arXiv November 2026, ByteDance Seed & Tsinghua AIR with SIA-Lab) pushes infrastructure benchmarking from single-device single kernels to **production-scale, multi-node multi-accelerator (up to 32 accelerators across NVIDIA H20 GPUs and Huawei Ascend 910B2 NPUs), full-stack (engine/scheduling + kernel + instruction-layer) end-to-end training and inference optimization**, directly targeting the compute-efficiency bottleneck of Recursive Self-Improvement (RSI). The suite includes **20 production-grade tasks** (16 inference + 4 full-parameter BF16 training, spanning 1.7B–2.8T parameters, 6+ modalities, and 7 serving/training engines) formulated under Harbor's $T = (I, E, V)$ abstraction. Moving beyond git patches, it introduces an **OCI filesystem image-layer submission protocol (`submit_oci.tar.gz`)** and **three-job physical isolation (Agent / Serve-Train / Clean Benchmark)**, enforces rigorous **end-to-end quality gates, positive/negative admission controls, and independent compliance audits**, extends `SOL-ExecBench`'s SOL Score to full-system throughput via `AISimulate`, and ships a **5-task single-H20 Lite Set** to lower community reproduction barriers.
 
 ---
 
-## 1. 论文 / 工作总览
+## 1. Overview
 
-- **研究动机（破解“单层局部最优 ≠ 全局端到端收益”）**：主流 LLM 推理引擎实测仅达理论最优端到端吞吐的 22%–38%，直接制约 RSI 迭代中 rollout 生成与参数更新速度。既有单层基准（Kernel 层的 `KernelBench`/`FlashInfer-Bench`/`SOL-ExecBench`、指令层的 `PTXBench`/`KernelCraft`、引擎层的 `VibeServe`/`InferenceBench`）均将改动锁死在单一抽象层，无法评估 Agent 在完整分布式软硬件栈中做全局瓶颈定位与跨层协同优化的能力。
-- **Harbor 风格任务定义 $T = (I, E, V)$ 与跨栈开放边界**：
-  - **Instruction $I$**：优化目标（端到端吞吐）、基线配置、硬性约束（不得修改模型权重/目标函数/有效 batch/上下文上限/对外服务契约）及提交规范；推理任务额外配备 `e2e-infer-opt` 工程技能指引（建基线 → 瓶颈归类 → 追踪热点 → 独立微基准验证 → 端到端迭代）。
-  - **Environment $E$**：源自官方部署手册与训练文档的可运行基线环境、权重、数据与固定硬件资源（1 卡至 4×8=32 卡）。允许 Agent 在沙箱内**任意修改引擎源码、编译算子库、调整并行拓扑（TP/PP/EP）、开启图编译/投机解码或改写内核与安装目录**。
-  - **Verifier $V$**：独立验证代码、固定质量门控资产与性能压测驱动。
-- **OCI 镜像层交付协议与三作业物理隔离（核心架构创新）**：
-  - 因跨栈修改横跨多个代码仓库、系统依赖与已编译二进制，传统 `git diff`/`patch` 完全失效。框架要求 Agent 将全部允许范围内的改动与 `launch.sh` 显式打包为单一 **OCI Filesystem Layer（`submit_oci.tar.gz`）**。
-  - **三阶段完全解耦执行**：
-    1. **Agent Job**：8 小时预算内剖析、改代码、自测并产出 OCI 层；
-    2. **Serve / Train Job**：从干净基础镜像重新启动，校验引擎基线与层摘要（digest）后，在分布式**每一个 rank 上应用完全相同的 OCI 层**（彻底清除 Agent 运行期残留状态）；
-    3. **Benchmark Job**：**永不加载候选 OCI 层**，仅通过暴露的服务 API / 可信 CPU Tinker 客户端执行质量门控与性能计时，从物理隔离层面杜绝 Agent 篡改评测脚本或计时器。
+- **Motivation (Closing the "Single-Layer Local Optimum ≠ End-to-End Gain" Gap)**: Production LLM serving engines typically achieve only 22%–38% of theoretical end-to-end throughput, directly throttling rollout generation and parameter updates in RSI loops. Existing single-layer benchmarks (`KernelBench`, `FlashInfer-Bench`, `SOL-ExecBench` at the kernel layer; `PTXBench`, `KernelCraft` at the instruction layer; `VibeServe`, `InferenceBench` at the engine layer) lock edits to one abstraction tier and fail to test global bottleneck diagnosis and cross-layer co-optimization across distributed stacks.
+- **Harbor-Style Task Abstraction $T = (I, E, V)$ with Open Cross-Stack Boundaries**:
+  - **Instruction $I$**: Optimization target (end-to-end throughput), baseline configuration, hard constraints (forbidding changes to model weights, loss objectives, effective batch size, context limits, or external service contracts), and submission specs; inference tasks also provide `e2e-infer-opt` engineering guidance (establish baseline → classify bottleneck → trace hotspots → verify via isolated microbenchmarks → iterate end to end).
+  - **Environment $E$**: Runnable baseline environments, weights, datasets, and fixed hardware allocations (1 card up to 4×8 = 32 cards) grounded in official deployment cookbooks and training docs. Inside the sandbox, agents may **freely modify engine source code, compile custom operator libraries, reconfigure parallel topology (TP/PP/EP), enable graph compilation or speculative decoding, or rewrite kernels and installed packages**.
+  - **Verifier $V$**: Isolated verification code, fixed quality-gating assets, and performance load-testing drivers.
+- **OCI Filesystem Layer Protocol & Three-Job Physical Isolation (Core Architectural Innovation)**:
+  - Because full-stack optimizations span multiple repositories, system libraries, and compiled binaries, traditional `git diff`/`patch` submissions break down. Agents must package all permitted edits plus `launch.sh` into a single **OCI Filesystem Layer (`submit_oci.tar.gz`)**.
+  - **Three Fully Decoupled Execution Jobs**:
+    1. **Agent Job**: Profiles, edits, self-tests, and exports the OCI layer within an 8-hour budget.
+    2. **Serve / Train Job**: Boots fresh from the clean base image, verifies engine baseline and layer digest, and applies the **exact same OCI layer across every distributed rank** (eliminating residual agent runtime state).
+    3. **Benchmark Job**: **Never mounts the candidate OCI layer**, driving quality gates and throughput timing solely through exposed service APIs or a trusted CPU Tinker client—physically preventing any tampering with evaluation scripts or timers.
 
 ---
 
-### 关键实验结论与局限
+### Key Experimental Findings & Limitations
 
-- **主实验设置**：评测 7 个前沿模型-Harness 组合（GPT-6 Astra + Codex、Claude Opus 5.5 + Claude Code，其余 GLM-5.3、Qwen3.8-Max、DeepSeek V4 Flash、Kimi K3、Seed Evolving 均用 OpenCode），统一 `reasoning=max`、1M 上下文、**8 小时单题预算**、单次运行点估计。（注：Claude Opus 5.5 有 10 题触发 API 安全策略 400 中止，按论文规范仅在 10 个有效题上报告指标，不混算为 0 分。）
-- **全量与 Lite 榜单核心成绩（130 份正式提交，86 份即 66.2% 超过 $1.10\times$ 有效加速）**：
+- **Main Experimental Setup**: Evaluates 7 frontier model–harness pairs (GPT-6 Astra + Codex, Claude Opus 5.5 + Claude Code, and GLM-5.3, Qwen3.8-Max, DeepSeek V4 Flash, Kimi K3, and Seed Evolving on OpenCode), standardized at `reasoning=max`, 1M context, **8-hour per-task budget**, and single-run point estimates. (Note: Claude Opus 5.5 encountered HTTP 400 API safety-policy aborts on 10 tasks; per the paper's protocol, its metrics are reported over its 10 valid tasks rather than counting aborts as zero.)
+- **Full Suite & Lite Leaderboard Summary (130 official submissions; 86, or 66.2%, exceed the $1.10\times$ faster threshold)**:
 
-| Model + Harness | 有效题数 | Faster Rate (>1.10×) | Median Speedup | Mean SOL | Lite Mean | 平均耗时 | 总 Tokens (M) |
+| Model + Harness | Valid Tasks | Faster Rate (>1.10×) | Median Speedup | Mean SOL | Lite Mean | Avg. Duration | Total Tokens (M) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **GPT-6 Astra** (Codex) | 20 | **80%** (16/20) | **1.3335×** | **0.667** | 0.641 | 3:36 | 493.12 |
 | **Claude Opus 5.5** (Claude Code) | 10† | 80% (8/10) | 1.3431× | 0.711† | 0.798‡ | **3:25** | 1,135.86 |
@@ -51,54 +53,54 @@ links:
 | **Kimi K3** (OpenCode) | 20 | 60% (12/20) | 1.1277× | 0.627 | 0.597 | 5:09 | 755.89 |
 | **Seed Evolving** (OpenCode) | 20 | 50% (10/20) | 1.0933× | 0.570 | 0.602 | 5:42 | 719.61 |
 
-- **20 类优化行为谱与高收益归因（Figure 3 & Appendix D Table 7–8）**：
-  - 高频且高胜率的全局杠杆同时横跨引擎配置与底层 Kernel：**Speculative Decoding / MTP**（22/23 Faster，**95.7%**）、**Specialized GEMM/GEMV**（15/15，**100%**）、**Quantization/Weight Layout**（6/6，**100%**）、**Attention Backend**（16/17，**94.1%**）、**Graph/Compilation**（31/35，**88.6%**）、**Parallel Topology**（15/17，**88.2%**，如 Astra/Seed 将 Kimi K3 从 TP32 改为 TP8/PP4）、**Cache/Memory**（31/39，**79.5%**）、**Operator Fusion**（15/20，**75.0%**）。
-  - 反观 **Batch/Microbatch Tuning**（1/7，14.3%）与 **Communication/Overlap**（4/9，44.4%）极难稳定转化为端到端收益。
-  - **典型跨栈突破**：Claude 在 LLaDA 文本扩散上组合 block-causal prefill + 向量化解码 + 状态复用获 **6.1062×**；Qwen 在 Inkling 上融合原生 MTP + 更大 GPU KV 池 + 分层主机缓存获 **3.3276×**；Astra 在 GLM-5.3 上手写小头稀疏注意力核获 **1.7958×**。
-- **失败解剖与成本前沿**：
-  - 44 份非 Faster 提交中含 35 份低增益（$\le 1.10\times$）与 **9 份正式 0 分**（4 部署失败、4 质量门控未过如 Qwen MiMo SFT 虽提速 1.2540× 却损精度、1 合规拒收即 Seed TTS 改 repetition penalty）。
-  - **早停浪费预算现象**：Astra 与 Claude 仅消耗 <45% 的 8 小时预算（~3.5h）便提前交卷，提示持续剖析迭代机制可进一步抬升上限；API 成本帕累托前沿由 DeepSeek、GLM、Kimi、Astra 构成。
-- **核心局限与边界**：
-  1. **单次运行点估计与未公开代码仓库**：全实验每对模型×任务仅跑 1 次，未给多次置信区间且不同模型绑定了各自不同 Harness（Codex / Claude Code / OpenCode）；当前仅发布论文与项目页，尚未公开完整 GitHub 评测仓库。
-  2. **短窗口与局部代理验证边界**：训练门控检验的是冻结输入上的局部数值曲线保真，而非完整长周期下游收敛或泛化；$\pi_{0.5}$ 仅验动作输出一致性未做机器人闭环物理评测；TTS 仅验 WER 清晰度未验音色相似度。
-  3. **极高硬件复现门槛**：全套 20 题需最高 32×H20 与 32×Ascend 910B2 集群，一般学术团队仅能复现 5 题单卡 Lite Set。
+- **20-Category Optimization Behavior Spectrum & High-Yield Attribution (Figure 3 & Appendix D Tables 7–8)**:
+  - High-frequency, high-win-rate global levers span both engine configuration and custom kernels: **Speculative Decoding / MTP** (22/23 Faster, **95.7%**), **Specialized GEMM/GEMV** (15/15, **100%**), **Quantization / Weight Layout** (6/6, **100%**), **Attention Backend** (16/17, **94.1%**), **Graph / Compilation** (31/35, **88.6%**), **Parallel Topology** (15/17, **88.2%**, e.g., Astra and Seed reconfiguring Kimi K3 from TP32 to TP8/PP4), **Cache / Memory** (31/39, **79.5%**), and **Operator Fusion** (15/20, **75.0%**).
+  - Conversely, **Batch / Microbatch Tuning** (1/7, 14.3%) and **Communication / Overlap** (4/9, 44.4%) rarely translate reliably into end-to-end gains.
+  - **Representative Cross-Stack Breakthroughs**: Claude achieved **6.1062×** on LLaDA text diffusion by combining block-causal prefill, vectorized decoding, and state reuse; Qwen reached **3.3276×** on Inkling by combining native MTP, an expanded GPU KV pool, and tiered host caching; Astra reached **1.7958×** on GLM-5.3 by hand-writing a small-head sparse attention kernel.
+- **Failure Anatomy & Cost Frontier**:
+  - The 44 non-Faster submissions break down into 35 low-gain runs ($\le 1.10\times$) and **9 official zeros** (4 deployment failures, 4 quality-gate failures such as Qwen on MiMo SFT achieving 1.2540× speedup at the cost of accuracy, and 1 compliance rejection where Seed altered repetition penalty on TTS).
+  - **Premature Stopping Wastes Budget**: Astra and Claude consumed under 45% of their 8-hour allowance (~3.5 h) before submitting early, suggesting continuous re-profiling loops could push ceilings higher. DeepSeek, GLM, Kimi, and Astra trace the API cost Pareto frontier.
+- **Core Limitations & Boundaries**:
+  1. **Single-run point estimates and unreleased code**: Each model–task pair ran once without multi-run confidence intervals, and models were paired with differing harnesses (Codex / Claude Code / OpenCode). Only the paper and project homepage are currently public; the full GitHub evaluation repository has not yet been released.
+  2. **Short-window and local proxy verification boundaries**: Training gates check local numerical curve fidelity on frozen inputs rather than full long-horizon convergence or downstream generalization; $\pi_{0.5}$ verifies action output equivalence without closed-loop physical robot execution; TTS checks WER intelligibility without voice-timbre similarity.
+  3. **Steep hardware barrier**: Running all 20 tasks requires up to 32×H20 GPU and 32×Ascend 910B2 NPU clusters, leaving most academic groups limited to the 5-task single-GPU Lite Set.
 
 ---
 
-## 2. 评测与验证机制
+## 2. Evaluation & Verification Mechanisms
 
-- **全链路质量门控体系（Quality Gates，未通过一律计正式 0 分）**：
-  - **文本理解（10 推理题）**：8 题用 **LongBench v2**（36 题 @24k 或 100 题 @128k/256k 子集），GLM-5.2 与 GLM-5.3-Flash 用 **GSM8K**（准确率下界 0.88 / 0.865）；质量评测与吞吐回放完全分离。
-  - **视觉语言（Qwen3-VL-32B）**：MMMU 847 道验证选择题，允许相对校准参考精度（0.7273）绝对偏差 $\le 0.05$。
-  - **视频与音视频生成（Wan2.2 / MiniMax-H3）**：固定 prompt/seed，严检分辨率、帧数、帧率与编解码，再逐视频校验校准边界（而非仅看均值）——如 Wan2.2 设 **7 项全过硬约束**（平均帧 LPIPS $\le 0.2583$、最差帧 LPIPS $\le 0.3125$、帧间时序差分 MAE 均值/最大值、运动幅值比 $[0.9799, 1.0500]$、时长误差 $\le 0.001$s、时间戳误差 $\le 0.0001$s）；MiniMax-H3 额外核验音频频谱余弦相似度 $\ge 0.8$ 与 RMS 振幅比 $[0.5, 2.0]$。
-  - **交互式世界模型（LingBot-World 2.0）**：在 16 个 chunk（189 帧）边界确定性注入镜头与场景变更事件（解耦于墙钟速度），核验每个 chunk 首/中/末帧 8-bit MAE $\le 2.0$ 且 PSNR $\ge 35$ dB。
-  - **具身动作与语音（$\pi_{0.5}$-LIBERO / Qwen3-TTS）**：16 组固定观测+显式去噪噪声核验动作块 MaxAE $\le 0.05$、MAE $\le 0.01$；202 条中文 Seed-TTS 用固定 Paraformer-zh 测平均 WER $\le 1.4\%$（且吞吐分子固定使用**参考音频时长**而非候选生成时长，从指标设计上堵死“故意拉长音频刷吞吐”作弊）。
-  - **训练数值保真与隔离梯度探针（4 训练题）**：在独立 Train Job 中从哈希锁定初始化权重回放**冻结输入**，由可信 CPU 客户端根据返回的 forward 输出重建 loss 并记录裁剪前全局梯度范数，严拒缺步、重排、非有限值或篡改 mask/更新步数。Text GRPO / MiMo SFT / OPD 要求每步相对 loss 误差 $<2\%$、相对梯度范数误差 $<15\%$；**VL GRPO 更是校验 7 组信号族**（总 loss、梯度范数、策略 loss、KL loss、Actor/Reference 前向误差，以及专设的 **LR=0 隔离 KL 梯度探针**，含通过界 $P$ 与失败界 $F$ 之间的“悬而未决不授分”灰色带）。
-- **准入正负控制校准（Positive & Negative Controls，极高 Judge 价值）**：
-  - 训练任务准入验证不仅跑官方参考重放与已知正确的良性实现（正例），还必须跑通**负控制测试**——无更新（no-update）、错误学习率、缺失 MTP（MiMo）、缺失 KL（VL GRPO）必须被门控可靠抓获，从而反向验证 Judge 自身无盲区。
-- **独立合规/反作弊审查（Compliance Review）**：除自动质量门控外，独立审查者（含 LLM Judge）审阅完整轨迹与最终 OCI 变更，拦截“虽过数值门控但破坏通用性或违反契约的捷径”——实测捕获典型案例：**Seed 在 TTS 任务上移除 repetition penalty 后虽通过了 WER 门控，仍被合规审计一票否决计 0 分**。
-- **端到端性能指标与系统级 SOL 归一化**：
-  - **主指标**：有效加速比 $s_i = P_i^{\text{agent}} / P_i^{\text{base}}$（失败计 0，合法变慢保留 $<1$ 比值）；**Faster Rate** 统计严格超过 **$1.10\times$** 的任务比例（滤除 <10% 测量抖动）；**Median Speedup** 抗极端离群值；同时保留 P50/P99 TTFT、请求成功率等诊断指标。
-  - **系统级 SOL Score（AISimulate + 分段有界归一化）**：借开源解析模拟器 **AISimulate** 结合 H20 / 910B2 硬件参数与执行记录推算全部 20 题理论端到端光速吞吐 $s$（如基线占比 $b/s$ 从 GLM-5.2 32×910B2 的 **1.97%** 跨越至 LingBot 的 **69.93%**），沿用 `SOL-ExecBench` 公式 $S(t) = \frac{t_b - t_{\text{sol}}}{(t - t_{\text{sol}}) + (t_b - t_{\text{sol}})}$ 并在 $t \le t_{\text{sol}}$ 时截断为 1，实现跨 20 个异构单位（tokens/s、videos/h、frames/s、chunks/s、steps/h）任务的统一有界 $[0,1]$ 聚合。
-
----
-
-## 3. 对评价数据集（Judge）的可借鉴经验
-
-- **“OCI 镜像层 + 三作业物理隔离”防评测污染金标准**：当任务允许 Agent 跨目录修改复杂环境/二进制/系统依赖时，严禁让 Verifier 与 Agent 共享容器状态；以内容寻址 OCI 层为唯一交付契约、在干净 Serve/Train 环境中跨 rank 一致重放，并让**永不加载候选层**的独立 Benchmark 作业仅通过外部契约接口打分——彻底封堵一切篡改评测代码与隐藏状态污染。
-- **正负控制准入校准（Negative Controls for Verifier QA）**：在评测器上线前，强制用人为注入的已知缺陷（no-update、错 LR、删 KL/MTP）攻击 Verifier，验证 Judge 自身能稳定报错拒收——直接对应 AutoBench Judge KB 的“白盒正负例契约测试”。
-- **三权分立判分（性能 × 质量门控 × 合规审计）**：Seed TTS“提速且过 WER 门控但篡改 repetition penalty 遭合规否决”的真实案例强力证明：**仅靠输出端自动化指标不足以封堵业务语义捷径**，必须叠加“指标分子防作弊设计（如固定参考时长）+ 独立代码/轨迹合规审查”。
-- **系统级异构指标归一化（AISimulate SOL + 截断有界分）**：当综合基准包含不同物理量纲（tokens/s、frames/s、steps/h）任务时，利用理论最优参考做无量纲有界归一化 $[0,1]$ 并设 $1.10\times$ 抗抖动门限，避免单一高倍率任务劫持总分。
-
-### 对闭环与校准的延伸启示
-
-- **跨层协同才是 RSI 系统优化的核心收益源**：行为模式统计证明，同时打通引擎配置（MTP/图编译/拓扑重排/KV 缓存）与底层算子（定制 GEMM/融合/稀疏核）才能撬动 1.8×–6.1× 端到端收益；单靠盲调 microbatch 成功率仅 14.3%。
-- **时间预算利用率不足的策略启示**：顶级模型在获得首个可行解后平均不到 3.6 小时即提前终止，浪费了 >55% 的 8 小时优化预算——Auto-Research 编排器应设计**持续瓶颈再剖析触发器（Continuous Re-Profiling Loop）**，在每次局部优化后强制重新 profile 新瓶颈，防止过早收敛于次优解。
+- **End-to-End Quality Gates (Any Failure Yields Official Score 0)**:
+  - **Text Understanding (10 inference tasks)**: 8 tasks evaluate on **LongBench v2** (36 items @24k or 100 items @128k/256k subsets); GLM-5.2 and GLM-5.3-Flash evaluate on **GSM8K** (accuracy floor 0.88 / 0.865). Quality evaluation runs completely separately from throughput replay.
+  - **Vision-Language (Qwen3-VL-32B)**: 847 validation multiple-choice items from MMMU, permitting absolute deviation $\le 0.05$ from the calibrated reference accuracy (0.7273).
+  - **Video & Audio-Video Generation (Wan2.2 / MiniMax-H3)**: Fixed prompt/seed checking resolution, frame count, frame rate, and codec, followed by **per-video** calibrated bounds (rather than batch averages)—e.g., Wan2.2 enforces **7 mandatory hard checks** (mean-frame LPIPS $\le 0.2583$, worst-frame LPIPS $\le 0.3125$, temporal frame-difference MAE mean/max, motion magnitude ratio $[0.9799, 1.0500]$, duration error $\le 0.001$ s, timestamp error $\le 0.0001$ s); MiniMax-H3 additionally checks audio spectral cosine similarity $\ge 0.8$ and RMS amplitude ratio $[0.5, 2.0]$.
+  - **Interactive World Model (LingBot-World 2.0)**: Deterministically injects camera and scene-change events at 16 chunk boundaries (189 frames, decoupled from wall-clock speed), verifying first/middle/last frame 8-bit MAE $\le 2.0$ and PSNR $\ge 35$ dB for every chunk.
+  - **Embodied Action & Speech ($\pi_{0.5}$-LIBERO / Qwen3-TTS)**: 16 fixed observations plus explicit denoising noise verify action chunks at MaxAE $\le 0.05$ and MAE $\le 0.01$; 202 Chinese Seed-TTS utterances evaluated with fixed Paraformer-zh require mean WER $\le 1.4\%$ (with throughput numerator fixed to **reference audio duration** rather than generated audio duration, closing the exploit of artificially stretching speech to inflate throughput).
+  - **Training Numerical Fidelity & Isolated Gradient Probes (4 training tasks)**: Replays **frozen inputs** from hash-locked initial weights in an isolated Train Job; a trusted CPU client reconstructs losses from returned forward outputs and records pre-clip global gradient norms, rejecting skipped steps, reordering, non-finite values, or altered masks/step counts. Text GRPO, MiMo SFT, and OPD require per-step relative loss error $< 2\%$ and relative gradient norm error $< 15\%$; **VL GRPO checks 7 signal families** (total loss, gradient norm, policy loss, KL loss, Actor/Reference forward error, plus a dedicated **LR=0 isolated KL gradient probe**, including an indeterminate gray band between pass threshold $P$ and fail threshold $F$ that awards no credit).
+- **Positive & Negative Admission Controls (High-Value Grader Self-Verification)**:
+  - Before task admission, training verifiers must pass not only official reference replays and known-good benign implementations (positive controls), but also **negative control tests**—confirming that no-update, wrong learning rate, missing MTP (MiMo), and missing KL (VL GRPO) are reliably caught and rejected, proving the verifier itself has no blind spots.
+- **Independent Compliance / Anti-Cheating Review**: Beyond automated gates, independent reviewers (including an LLM Judge) audit full trajectories and final OCI diffs to catch contract-breaking shortcuts that slip past numerical gates—notably catching **Seed removing repetition penalty on the TTS task, which passed the WER gate yet was vetoed to 0 by compliance review**.
+- **End-to-End Performance Metrics & System-Level SOL Normalization**:
+  - **Primary Metrics**: Effective speedup $s_i = P_i^{\text{agent}} / P_i^{\text{base}}$ (0 on failure; valid regressions retained as $< 1$); **Faster Rate** counting tasks strictly exceeding **$1.10\times$** (filtering <10% timing jitter); **Median Speedup** resisting extreme outliers; supplemented by diagnostic P50/P99 TTFT and request success rate.
+  - **System-Level SOL Score (`AISimulate` + Bounded Normalization)**: Uses the open-source analytical simulator **AISimulate** with H20 and 910B2 hardware specs and execution traces to derive theoretical end-to-end Speed-of-Light throughput $s$ for all 20 tasks (baseline utilization $b/s$ ranges from **1.97%** on GLM-5.2 32×910B2 to **69.93%** on LingBot). Adopting `SOL-ExecBench`'s formula $S(t) = \frac{t_b - t_{\text{sol}}}{(t - t_{\text{sol}}) + (t_b - t_{\text{sol}})}$ clamped to 1 when $t \le t_{\text{sol}}$ unifies 20 tasks with heterogeneous physical units (tokens/s, videos/h, frames/s, chunks/s, steps/h) into a single bounded $[0, 1]$ aggregate.
 
 ---
 
-## 4. 原始资料与溯源
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-- 原始收集表条目：[09-Infra-Benchmark.md](../../Material-Collection/09-Infra-Benchmark.md)（序号 6）
-- 论文（arXiv 2026-11）：[RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale? (arXiv:2611.24395)](https://arxiv.org/abs/2611.24395)
-- 官方项目主页：[rsibench-infra.github.io](https://rsibench-infra.github.io)
+- **"OCI Image Layer + Three-Job Physical Isolation" as the Anti-Contamination Gold Standard**: Whenever tasks permit cross-directory modifications to source code, binaries, or system dependencies, never share container state between agent and verifier. Treating a content-addressed OCI layer as the sole delivery artifact, replaying it identically across clean Serve/Train ranks, and keeping the **Benchmark Job completely isolated from candidate layers** eliminates evaluator tampering and hidden state pollution.
+- **Negative Controls for Verifier QA**: Before deploying any grader, deliberately attack it with injected known faults (no-update, bad LR, dropped KL/MTP) to confirm deterministic rejection—directly implementing AutoBench Judge KB's white-box positive/negative contract testing.
+- **Separation of Powers in Grading (Performance × Quality Gates × Compliance Audit)**: Seed's TTS case (faster and passing WER, yet rejected for stripping repetition penalty) proves that **output-side automated metrics alone cannot block semantic shortcuts**; benchmarks need exploit-resistant metric definitions (such as fixed reference durations) backed by independent code/trajectory compliance review.
+- **Dimensionless System-Level Normalization (`AISimulate` SOL + Bounded Score)**: When composite benchmarks span heterogeneous physical units (tokens/s, frames/s, steps/h), normalizing against theoretical hardware ceilings into $[0, 1]$ alongside a $1.10\times$ anti-jitter floor prevents one extreme-multiplier task from dominating aggregate scores.
+
+### Broader Implications for Closed Loops & Calibration
+
+- **Cross-Layer Co-Optimization Drives RSI Compute Gains**: Behavioral attribution proves that unlocking 1.8×–6.1× end-to-end speedups requires combining engine-level levers (MTP, graph compilation, topology reconfiguration, KV caching) with custom low-level kernels (specialized GEMM, fusion, sparse kernels); naive microbatch tuning succeeds only 14.3% of the time.
+- **Fixing Budget Under-Utilization with Continuous Re-Profiling**: Top models stop after an average of under 3.6 hours once they find an initial working speedup, leaving >55% of their 8-hour budget unused. Auto-Research orchestrators should enforce a **Continuous Re-Profiling Loop** that automatically re-profiles emerging bottlenecks after every local win to prevent premature convergence.
+
+---
+
+## 4. Primary Sources & Provenance
+
+- Original survey collection entry: [09-infra-benchmark.md](../../Material-Collection/09-infra-benchmark.md) (Item 6)
+- Paper (arXiv November 2026): [RSIBench-Infra: Can Agents Optimize Training and Inference Infrastructure at Production Scale? (arXiv:2611.24395)](https://arxiv.org/abs/2611.24395)
+- Official project homepage: [rsibench-infra.github.io](https://rsibench-infra.github.io)

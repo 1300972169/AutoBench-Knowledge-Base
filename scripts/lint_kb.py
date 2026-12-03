@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lightweight structural lint for AutoBench Dual Knowledge Base."""
+"""Structural lint for the bilingual (EN primary + optional ZH companion) AutoBench Dual Knowledge Base."""
 
 from __future__ import annotations
 
@@ -16,11 +16,24 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = REPO_ROOT / "Material-Collection"
 
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
-NOTE_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9.-]*\.md$")
-EXP_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*_(\d{4}-\d{2}-\d{2})_[a-z0-9]{4}\.md$")
-VALID_LINK_KEYS = {"paper", "code", "blog", "dataset", "social"}
+NOTE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
+EXP_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*_(\d{4}-\d{2}-\d{2})_[a-z0-9]{4}$")
+VALID_LINK_KEYS = {"paper", "code", "blog", "site", "dataset", "social"}
 ALLOWED_NOTE_KEYS = {"title", "short_name", "year", "authors", "tags", "category", "one_liner", "links"}
 ALLOWED_EXP_KEYS = {"title", "date"}
+SPECIAL_FILES = {"README.md", "README.zh.md", "TEMPLATE.md", "TEMPLATE.zh.md"}
+
+
+def is_zh_file(name: str) -> bool:
+    return name.endswith(".zh.md")
+
+
+def base_slug(name: str) -> str:
+    if name.endswith(".zh.md"):
+        return name[:-len(".zh.md")]
+    if name.endswith(".md"):
+        return name[:-len(".md")]
+    return name
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | None]:
@@ -76,12 +89,19 @@ def lint_links(md_path: Path, errors: list[str]) -> set[Path]:
 def main() -> int:
     errors: list[str] = []
 
-    bnote_count = 0
-    jnote_count = 0
-    bexp_count = 0
-    jexp_count = 0
+    counts = {
+        ("builder", "note", "en"): 0,
+        ("builder", "note", "zh"): 0,
+        ("builder", "exp", "en"): 0,
+        ("builder", "exp", "zh"): 0,
+        ("judge", "note", "en"): 0,
+        ("judge", "note", "zh"): 0,
+        ("judge", "exp", "en"): 0,
+        ("judge", "exp", "zh"): 0,
+    }
     unique_works: set[str] = set()
-    content_files: list[Path] = []
+    en_content_files: list[Path] = []
+    zh_content_files: list[Path] = []
 
     scan_specs = [
         ("note", "builder", REPO_ROOT / "builder-kb" / "notes"),
@@ -97,26 +117,40 @@ def main() -> int:
         for sub in sorted(base.iterdir()):
             if sub.is_dir():
                 errors.append(f"[UNEXPECTED SUBDIR] {sub.relative_to(REPO_ROOT)}: subdirectories are not indexed")
+
+        en_metas: dict[str, dict[str, Any]] = {}
+        zh_metas: dict[str, tuple[Path, dict[str, Any]]] = {}
+
         for md_path in sorted(base.glob("*.md")):
-            if md_path.name in ("README.md", "TEMPLATE.md"):
+            if md_path.name in SPECIAL_FILES:
                 continue
-            content_files.append(md_path)
             rel = md_path.relative_to(REPO_ROOT)
+            zh = is_zh_file(md_path.name)
+            lang = "zh" if zh else "en"
+            slug = base_slug(md_path.name)
+
+            if zh:
+                zh_content_files.append(md_path)
+            else:
+                en_content_files.append(md_path)
 
             meta, _, err = parse_frontmatter(md_path)
             if err or meta is None:
                 errors.append(f"[FRONTMATTER] {rel}: {err}")
                 continue
 
-            if kind == "note":
-                unique_works.add(md_path.stem)
-                if kb == "builder":
-                    bnote_count += 1
-                else:
-                    jnote_count += 1
+            counts[(kb, kind, lang)] += 1
+            if zh:
+                zh_metas[slug] = (md_path, meta)
+            else:
+                en_metas[slug] = meta
 
-                if not NOTE_NAME_RE.match(md_path.name):
-                    errors.append(f"[NAMING] {rel}: note filename must use lowercase letters, digits, hyphens, or dots")
+            if kind == "note":
+                if not zh:
+                    unique_works.add(slug)
+
+                if not NOTE_SLUG_RE.match(slug) or slug.endswith(".zh") or ".." in slug:
+                    errors.append(f"[NAMING] {rel}: note filename must be <slug>.md or <slug>.zh.md (lowercase letters, digits, hyphens, dots)")
 
                 unknown_keys = set(meta.keys()) - ALLOWED_NOTE_KEYS
                 if unknown_keys:
@@ -153,18 +187,13 @@ def main() -> int:
                                 errors.append(f"[SCHEMA] {rel}: invalid URL in links.{lk}")
 
             else:
-                if kb == "builder":
-                    bexp_count += 1
-                else:
-                    jexp_count += 1
-
                 unknown_keys = set(meta.keys()) - ALLOWED_EXP_KEYS
                 if unknown_keys:
                     errors.append(f"[SCHEMA] {rel}: unknown frontmatter keys {sorted(unknown_keys)}")
 
-                m = EXP_NAME_RE.match(md_path.name)
+                m = EXP_SLUG_RE.match(slug)
                 if not m:
-                    errors.append(f"[NAMING] {rel}: must match <benchmark>_YYYY-MM-DD_<uid4>.md (e.g. infra-bench_2026-12-10_a3f9.md)")
+                    errors.append(f"[NAMING] {rel}: must match <benchmark>_YYYY-MM-DD_<uid4>.md (or .zh.md)")
 
                 for req in ("title", "date"):
                     if not str(meta.get(req) or "").strip():
@@ -179,42 +208,91 @@ def main() -> int:
                     if m and m.group(1) != date_val:
                         errors.append(f"[DATE MISMATCH] {rel}: filename date ({m.group(1)}) != frontmatter date ({date_val})")
 
-    # Check required generated ranking files exist
-    for rfile in (REPO_ROOT / "builder-kb" / "RANKING.md", REPO_ROOT / "judge-kb" / "RANKING.md"):
-        if not rfile.exists():
-            errors.append(f"[MISSING FILE] {rfile.relative_to(REPO_ROOT)}")
+        # Ensure every .zh.md has an English primary .md and consistent core metadata
+        for slug, (zh_path, zh_meta) in zh_metas.items():
+            rel = zh_path.relative_to(REPO_ROOT)
+            if slug not in en_metas:
+                errors.append(f"[ORPHAN ZH] {rel}: missing primary English file {slug}.md")
+                continue
+            en_meta = en_metas[slug]
+            if kind == "note":
+                if str(zh_meta.get("category") or "").strip() != str(en_meta.get("category") or "").strip():
+                    errors.append(f"[PARITY] {rel}: category differs from {slug}.md")
+                if str(zh_meta.get("year") or "").strip() != str(en_meta.get("year") or "").strip():
+                    errors.append(f"[PARITY] {rel}: year differs from {slug}.md")
+            else:
+                if str(zh_meta.get("date") or "").strip() != str(en_meta.get("date") or "").strip():
+                    errors.append(f"[PARITY] {rel}: date differs from {slug}.md")
 
-    # Link & orphan checks
-    index_targets: set[Path] = set()
-    mc_index_targets: set[Path] = set()
-    docs = [REPO_ROOT / "README.md", REPO_ROOT / "CONTRIBUTING.md", REPO_ROOT / "AGENTS.md"]
+    # Check required generated index & ranking files exist
+    for kb_folder in ("builder-kb", "judge-kb"):
+        for req_rel in (
+            "README.md",
+            "README.zh.md",
+            "RANKING.md",
+            "RANKING.zh.md",
+            "notes/README.md",
+            "notes/README.zh.md",
+            "experiences/README.md",
+            "experiences/README.zh.md",
+        ):
+            rfile = REPO_ROOT / kb_folder / req_rel
+            if not rfile.exists():
+                errors.append(f"[MISSING FILE] {rfile.relative_to(REPO_ROOT)}")
+
+    # Link & orphan checks across all Markdown files
+    en_index_targets: set[Path] = set()
+    zh_index_targets: set[Path] = set()
+    mc_en_targets: set[Path] = set()
+    mc_zh_targets: set[Path] = set()
+
+    docs = [
+        REPO_ROOT / name
+        for name in ("README.md", "README.zh.md", "CONTRIBUTING.md", "CONTRIBUTING.zh.md", "AGENTS.md", "AGENTS.zh.md")
+    ]
     for folder in ("Material-Collection", "builder-kb", "judge-kb"):
         p = REPO_ROOT / folder
         if p.exists():
             docs.extend(sorted(p.rglob("*.md")))
 
     for doc in docs:
-        if not doc.exists() or doc.name == "TEMPLATE.md":
+        if not doc.exists() or doc.name in ("TEMPLATE.md", "TEMPLATE.zh.md"):
             continue
         targets = lint_links(doc, errors)
         if doc.name == "README.md":
-            index_targets.update(targets)
+            en_index_targets.update(targets)
             if doc.parent == RAW_ROOT:
-                mc_index_targets.update(targets)
+                mc_en_targets.update(targets)
+        elif doc.name == "README.zh.md":
+            zh_index_targets.update(targets)
+            if doc.parent == RAW_ROOT:
+                mc_zh_targets.update(targets)
 
-    for cf in content_files:
-        if cf.resolve() not in index_targets:
+    for cf in en_content_files:
+        if cf.resolve() not in en_index_targets:
             errors.append(f"[ORPHAN] {cf.relative_to(REPO_ROOT)} not linked from any README.md")
+
+    for cf in zh_content_files:
+        if cf.resolve() not in zh_index_targets:
+            errors.append(f"[ORPHAN] {cf.relative_to(REPO_ROOT)} not linked from any README.zh.md")
 
     if RAW_ROOT.exists():
         for raw_md in sorted(RAW_ROOT.glob("[0-9][0-9]-*.md")):
-            if raw_md.resolve() not in mc_index_targets:
+            if raw_md.resolve() not in mc_en_targets:
                 errors.append(f"[ORPHAN] {raw_md.relative_to(REPO_ROOT)} not linked from Material-Collection/README.md")
+            if raw_md.resolve() not in mc_zh_targets:
+                errors.append(f"[ORPHAN] {raw_md.relative_to(REPO_ROOT)} not linked from Material-Collection/README.zh.md")
 
     print("=== AutoBench Dual-KB Lint Report ===")
     print(f"Unique Works in KBs:  {len(unique_works)}")
-    print(f"Builder KB:           {bnote_count} notes | {bexp_count} experiences")
-    print(f"Judge KB:             {jnote_count} notes | {jexp_count} experiences")
+    print(
+        f"Builder KB:           {counts[('builder', 'note', 'en')]} EN / {counts[('builder', 'note', 'zh')]} ZH notes"
+        f" | {counts[('builder', 'exp', 'en')]} EN / {counts[('builder', 'exp', 'zh')]} ZH experiences"
+    )
+    print(
+        f"Judge KB:             {counts[('judge', 'note', 'en')]} EN / {counts[('judge', 'note', 'zh')]} ZH notes"
+        f" | {counts[('judge', 'exp', 'en')]} EN / {counts[('judge', 'exp', 'zh')]} ZH experiences"
+    )
     print(f"Errors:               {len(errors)}")
     for e in errors:
         print("  ERR: ", e)

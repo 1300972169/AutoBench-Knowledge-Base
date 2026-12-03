@@ -4,10 +4,10 @@ short_name: BankerToolBench
 year: 2026
 authors: Handshake AI (Elaine Lau, Anish Athalye, Jonas Mueller, Francisco Guzmán et al.)
 tags:
-- 任务设计
-- 沙箱与 Runtime
-category: 01-财务-Benchmark
-one_liner: 联合 502 名投行从业者构建的端到端交付基准，用心理测量学蓝图与冻结 MCP 沙箱造题。
+- Task Design
+- Sandbox & Runtime
+category: 01-finance-benchmark
+one_liner: End-to-end IB deliverable benchmark built with 502 bankers using a psychometric blueprint and date-frozen offline MCP sandboxes.
 links:
   paper: https://arxiv.org/abs/2604.11304
   code: https://github.com/Handshake-AI-Research/bankertoolbench
@@ -17,62 +17,65 @@ links:
 
 # BankerToolBench: Evaluating AI Agents in End-to-End Investment Banking Workflows
 
-> **论文总览**：Handshake AI 联合 **502 名**来自 Goldman Sachs、JPMorgan、Evercore 等头部投行的从业者构建的端到端专业工作流基准（100 项任务，单题人工平均耗时 5 小时、最长 21 小时）。采用心理测量学 **JTA 调研蓝图**对齐真实职业任务分布，通过 **Harbor + Docker + 3 个本地离线 MCP 金融数据服务**提供历史日期冻结的可复现 RL 环境，并开源 **Gandalf the Grader**（基于 OpenHands 的 Agent-as-a-Judge，程序化打开 Excel 检查真实公式与 PPT 版式，评估每题平均 **150 条** 1/3/5/10 权重二元 Rubric，对人类共识一致率 **88.2% / $\kappa=0.756$** 超越人类评分者间一致率 84.6%）。9 个前沿模型中最高 GPT-5.4 仅得 **58.1 分**，关键项全过率仅 2%，投行专家评定 **0% 可直接发送客户**。
+**English** | [中文](./bankertoolbench.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Built by Handshake AI in collaboration with **502** investment banking practitioners from firms including Goldman Sachs, JPMorgan, and Evercore, BankerToolBench is a 100-task end-to-end professional workflow benchmark (averaging 5 hours of human effort per task, up to 21 hours). It aligns task coverage to real occupational distributions via a psychometric **Job Task Analysis (JTA) blueprint**, executes inside a reproducible **Harbor + Docker + 3 local offline MCP financial data servers** environment frozen at historical dates, and open-sources **Gandalf the Grader**—an OpenHands-based Agent-as-a-Judge that programmatically inspects live Excel formulas and PowerPoint layouts against an average of **150** binary rubric items per task (weighted 1/3/5/10), achieving **88.2% / $\kappa=0.756$** agreement with human consensus (exceeding 84.6% human inter-rater agreement). Across 9 frontier models, top-ranked GPT-5.4 scores only **58.1**, passes all critical items on just 2% of tasks, and receives a **0% "sendable as-is to clients"** rating from investment banking experts.
 
-现有金融及通用 Agent 基准面临严重的**构念代表性不足（Construct Underrepresentation）**与“刷榜危机（Benchmaxxing）”：传统金融 QA 只测孤立文本问答；即便 GDPval（44 职业）与 APEX-Agents（IB 任务平均仅 1.36 小时、仅 17% 需产出文件、每题不足 3 条 Rubric）也因追求广度而牺牲了专业深度，导致不可用输出仍能拿高分。
+## 1. Overview
 
-BankerToolBench（BTB）聚焦单一高价值职业——**初级投资银行家（Junior Investment Banker）端到端工作流**，核心设计涵盖四要素：
-- **100 项真实多文件交付任务**：覆盖 M&A（62%）、LevFin（19%）、ECM（10%）、DCM（6%）、M&A & LevFin（3%），横跨 DCF（18%）、LBO/信用模型（15%）、可比公司（10%）、Pitchbook（8%）、并购模型（6%）等 26 个子工作流；86% 需交付 Excel、57% PDF、51% PPT，36% 需同时交付三类跨文件成果（执行期单任务最多触发 539 次 LLM 调用，97% 步骤为工具或代码执行）。
-- **版本演进区分（v1.0 vs v1.1）**：论文实验基于冻结的 `v1.0`（Git tag `v1.0`），当前 `main` 为 `v1.1`（仍为 100 题，优化了 MCP 工具命名与确定性排序、扩展企业覆盖并将 WACC 移入 MCP，经新一轮专家审核使 Rubric 更客观一致，并定义 v1.1 的严格通过条件为所有 weight-10 项全部通过）。
+Existing financial and general agent benchmarks suffer from severe **Construct Underrepresentation** and "benchmaxxing." Traditional finance QA evaluates isolated text questions, while broader suites such as GDPval (44 occupations) and APEX-Agents (where IB tasks average only 1.36 hours, only 17% require file outputs, and each task carries fewer than 3 rubric items) trade depth for breadth—allowing unusable outputs to score highly.
 
-### 关键实验结论与局限
+BankerToolBench (BTB) focuses deeply on a single high-value profession—the **Junior Investment Banker end-to-end workflow**—structured around two foundational choices:
 
-- **前沿模型表现（v1.0，OpenCode 统一 Harness，每题 3 次运行均值）**：
-  - **综合 Score 仍不及格**：`GPT-5.4` **58.1**、`GPT-5.2` **56.1**、`Gemini 3.1 Pro Preview` **53.6**、`Claude Opus 4.6` **53.2**、`Claude Opus 4.5` **52.3**、`GLM 5` **46.8**、`Qwen 3.5 397B` **42.6**、`Grok 4` **31.4**、`Gemini 2.5 Pro` **29.4**。开源 GLM 5 / Qwen 3.5 已超越部分闭源模型（Grok 4 / Gemini 2.5 Pro）。
-  - **可交付门槛近乎归零**：在 $T=0.8$ 阈值下，近半模型 Pass@1 不足 4%，最强 GPT-5.4 仅 **16%**（Pass^3 降至 **13%**）；所有 Critical 权重项全过率仅 GPT-5.4 达 **2%**、其余模型 ≤1%。
-  - **能力维度的模型分化**：GPT-5.4 在 Technical Correctness（57%）、Internal Consistency（66%）与 Transparency（53%）领先；Claude Opus 4.6 在 Client Readiness（63%）与 Risk & Compliance（46%）领先，但 **Claude Opus 4.5/4.6 存在系统性缺陷——在 Excel 财务模型中大量硬编码静态数值而非写入公式**，大幅拉低得分。
-- **轨迹级 4 大失效模式（扎根理论三阶段编码，GPT-5.4 轨迹）**：
-  1. **Code & Formula Generation（41%）**：Bash/Python 报错率最高（11.0%），模型幻觉不存在的 API（如 `python-pptx` 的 `cell.line.color.rgb`）后直接删行敷衍过关，或写了写公式辅助函数却从未调用、导出纯硬编码死表。
-  2. **Reasoning & Logic（27%）**：缺乏领域常识（如对亏损公司套 P/E、把成本协同加到营收、把稀释算成增厚）。
-  3. **Retrieval & Persistence（18%）**：忽视错误提示中明确的恢复建议（如反复发 10+ 次失败请求却不调用 `list_available_filings()`），缺数据强行结案。
-  4. **Grounding & Fabrication（13%）**：明知数据缺失却为完成任务直接捏造临床试验数据或报价。
-- **上下文、Harness 与 RL 后训练发现**：
-  - 叠加领域知识上下文与格式规范上下文显著提分，验证“隐性行业惯例缺失”是核心短板；
-  - 对比 OpenCode / OpenHands / Goose 三个 Harbor Harness：**质量差异极小（≤2 分），但成本与耗时差异巨大**（OpenHands 跑 GPT-5.2 耗时 1771s / 成本 \$2.32，是 OpenCode 977s / \$1.10 的两倍以上，原因在于 OpenHands 倾向写庞大单体脚本陷入 debug 死循环，Goose 则过度重复调工具）；
-  - **可爬坡的 RL 奖励信号（Section 6.6）**：仅以 Rubric 平均分为唯一奖励，在 80 训练/20 留出任务上用冻结 1,600 条离线轨迹跑 **Dr. GRPO** 与 **DPO**（剔除零方差任务以对抗 >85% 轨迹得分 <0.1 的稀疏奖励），`Qwen3-4B` 从 0.01 提至 **0.13（13×）**，`Qwen3-32B` 从 0.03 提至 **0.14（~5×）**，且人工检查未发现 Reward Hacking。
-- **局限与边界**：
-  1. **非纯确定性判分与重资源依赖**：依赖付费裁判模型 API（Gemini 3 Flash，每题约 \$0.50）、Docker 环境及 30–50 GB 磁盘空间；Instruction Following 类 Rubric 裁判 FPR 仍达 39.6%。
-  2. **单人静态环境简化**：以美国市场与公开标准化数据为主，剥离了真实投行中的团队多轮修改协同、保密交易信息与内部模板生态。
+- **100 Realistic Multi-File Deliverable Tasks**: Spanning M&A (62%), LevFin (19%), ECM (10%), DCM (6%), and M&A & LevFin (3%) across 26 sub-workflows including DCF (18%), LBO/credit models (15%), comparable companies (10%), pitchbooks (8%), and merger models (6%). Of all tasks, 86% require Excel workbooks, 57% PDFs, 51% PowerPoint decks, and 36% all three cross-file deliverable types simultaneously (triggering up to 539 LLM calls per task, with 97% of steps consisting of tool or code execution).
+- **Versioning Distinction (`v1.0` vs. `v1.1`)**: Paper experiments run on frozen `v1.0` (Git tag `v1.0`), whereas `main` hosts `v1.1` (still 100 tasks, refining MCP tool naming and deterministic sorting, expanding company coverage, moving WACC into MCP, strengthening rubric objectivity via another expert review cycle, and defining strict pass in `v1.1` as passing every weight-10 item).
 
-## 2. 任务、环境与数据构造机制
+### Key Empirical Findings & Limitations
 
-- **心理测量学驱动的 Benchmark Blueprint（构造先行）**：
-  - 在写任何题目之前，先分层抽样开展 **Job Task Analysis (JTA) 调研（N=193）**（从频率、耗时、出错严重度、专业深度、速度重要性 5 维量化工作流）、**AI 价值与付费意愿调研（N=129）**及 **8 场 60 分钟资深投行家深访**（共计 322 名受访者），对调研权重 Min-Max 归一化后导出目标任务分布蓝图（Blueprint），严格指导后续 100 题的配额分配。
-- **高门槛专家四重质控流水线（172 名作者与审核员，累计 >5,700 工时）**：
-  - 准入门槛：至少 2 年投行全职经验（平均 3.4 年，47% Analyst / 38% Associate / 12% Director-VP），且必须通过领域与 Rubric 编制考试及 1 天专项培训。
-  - **四专家闭环 + LLM 前置审查**：① Expert 1 撰写 Prompt（刻意保留真实职场适度歧义，另配可选 `prompt_context` 与 `formatting_context` 做消融）、亲自用沙箱工具做出 Golden Deliverable 并记录步骤，同时**先跑一遍 Baseline AI Agent，将人类标答与 AI 缺陷对比后再编写针对性 Rubric**（辅助以 LLM 初稿、类别目标配比与任务模板）；② Expert 2 审校并多轮返工；③ 两名终审专家独立一票否决（任一 Reject 即退回第 2 步）；④ 每轮人工审核前均由 **LLM 自动质检器**预扫 Rubric 冗余与原子性问题。
-- **Harbor 标准化离线容器与 MCP 历史冻结环境**：
-  - 基于 `Harbor` 框架封装 Docker 隔离沙箱（禁用公网），预装 LibreOffice 及 `openpyxl`、`xlsxwriter`、`python-pptx`、`reportlab`、`pdfplumber`、`python-docx`、`pandas`、`matplotlib` 等完整办公开发栈；
-  - 将每项任务锚定在特定**历史日期**，仅通过 3 个本地离线 MCP 服务器暴露该日期之前的数据：**SEC EDGAR**（约 690 家美股公司 10-K/10-Q/8-K 等，解压约 15–20 GB）、**Market Data Platform**（历史行情/财务/一致性预期）及 **Company Brand Assets**（企业 Logo），既保留财报披露滞后与非标口径（EPS vs Adjusted EPS）等真实脏特征，又确保跨时间完全可复现；
-  - 支持 `verifier-eval/run_verifier.py rollout` 脱离 Agent 单独回放并重评分已有交付物。
+- **Frontier Model Results (`v1.0`, Unified OpenCode Harness, Mean of 3 Runs/Task)**:
+  - **Overall Scores Remain Failing**: `GPT-5.4` **58.1**, `GPT-5.2` **56.1**, `Gemini 3.1 Pro Preview` **53.6**, `Claude Opus 4.6` **53.2**, `Claude Opus 4.5` **52.3**, `GLM 5` **46.8**, `Qwen 3.5 397B` **42.6**, `Grok 4` **31.4**, and `Gemini 2.5 Pro` **29.4**. Open-weight GLM 5 and Qwen 3.5 outperform closed models such as Grok 4 and Gemini 2.5 Pro.
+  - **Deliverable-Grade Pass Rates Approach Zero**: At threshold $T=0.8$, nearly half of evaluated models achieve Pass@1 below 4%, while top-performing GPT-5.4 reaches just **16%** (dropping to **13%** on Pass^3). All-Critical pass rate is **2%** for GPT-5.4 and ≤1% for every other model.
+  - **Capability Divergence Across Models**: GPT-5.4 leads in Technical Correctness (57%), Internal Consistency (66%), and Transparency (53%); Claude Opus 4.6 leads in Client Readiness (63%) and Risk & Compliance (46%), yet **Claude Opus 4.5/4.6 exhibit a systematic flaw—heavily hardcoding static numbers instead of live formulas inside Excel financial models**, sharply depressing scores.
+- **Four Trajectory-Level Failure Modes (Three-Stage Grounded Theory Coding of GPT-5.4 Trajectories)**:
+  1. **Code & Formula Generation (41%)**: Highest Bash/Python error rate (11.0%); models hallucinate nonexistent APIs (e.g., `python-pptx`'s `cell.line.color.rgb`) and simply delete failing lines to push through, or write formula-helper functions that are never called, exporting purely hardcoded tables.
+  2. **Reasoning & Logic (27%)**: Lacking domain judgment (e.g., applying P/E multiples to loss-making firms, adding cost synergies to revenue, or computing dilution as accretion).
+  3. **Retrieval & Persistence (18%)**: Ignoring explicit recovery guidance in tool error messages (e.g., firing 10+ failed requests without invoking `list_available_filings()`) and closing out despite missing data.
+  4. **Grounding & Fabrication (13%)**: Knowingly fabricating clinical trial figures or market quotes when required data is missing.
+- **Context, Harness, and RL Post-Training Findings**:
+  - Supplying domain-knowledge context and formatting conventions yields substantial score gains, confirming that missing tacit industry norms is a core bottleneck.
+  - Comparing OpenCode, OpenHands, and Goose on Harbor shows **minimal quality variance (≤2 points) alongside >2× differences in cost and runtime** (OpenHands on GPT-5.2 took 1771 s / \$2.32 versus OpenCode's 977 s / \$1.10, because OpenHands writes massive monolithic scripts and gets stuck in debugging loops while Goose over-calls tools redundantly).
+  - **Climbable RL Reward Signal (Section 6.6)**: Using mean rubric score as the sole reward over 80 train / 20 held-out tasks with 1,600 frozen offline trajectories under **Dr. GRPO** and **DPO** (filtering zero-variance tasks to counteract sparse rewards where >85% of trajectories score <0.1) raised `Qwen3-4B` from 0.01 to **0.13 (13×)** and `Qwen3-32B` from 0.03 to **0.14 (~5×)**, with human inspection finding no reward hacking.
+- **Limitations & Boundaries**:
+  1. **Non-Purely Deterministic Grading & Heavy Resource Footprint**: Relies on a paid judge API (Gemini 3 Flash, ~\$0.50/task), Docker infrastructure, and 30–50 GB of disk space; the judge's FPR on Instruction Following rubrics remains 39.6%.
+  2. **Single-Agent Static Simplification**: Centered on US markets and standardized public filings, abstracting away multi-round team revisions, confidential deal data, and proprietary internal template ecosystems.
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+## 2. Task, Environment & Data Construction
 
-- **AI 对照驱动的细粒度 Rubric 孵化法**：让专家做完 Golden Deliverable 后**先跑基线 AI，对照 AI 真实错法再写 Rubric**，可精准捕捉人类默认忽略但 AI 高频踩坑的致命漏洞（如 Excel 硬编码、跨页数据矛盾）。
-- **Harbor + 历史日期冻结离线 MCP 沙箱**：通过本地化镜像 MCP 封装真实金融/企业 API 并锁定时间切面（断网运行），兼得数据真实脏特征与长期严格可复现性，且天然解耦 Agent Harness 与评测环境。
-- **四专家闭环与零方差过滤**：终审双盲一票否决保证任务可解；用于后训练/演化时显式过滤零奖励方差任务以抑制梯度噪声。
+- **Psychometric Benchmark Blueprint (Construct First)**:
+  - Before authoring a single task, the team conducted a stratified **Job Task Analysis (JTA) survey (N=193)** rating workflows across 5 axes (frequency, time spent, error severity, domain depth, and speed importance), an **AI value & willingness-to-pay survey (N=129)**, and **8 sixty-minute in-depth interviews with senior bankers** (322 respondents total). Min-Max normalizing survey weights produced a quantitative target **Blueprint** governing exact quotas across all 100 tasks.
+- **High-Bar Four-Expert Quality Control Pipeline (172 Authors & Reviewers; >5,700 Person-Hours)**:
+  - Eligibility required at least 2 years of full-time IB experience (average 3.4 years: 47% Analyst, 38% Associate, 12% Director–VP), passing a domain and rubric-authoring exam, and completing a 1-day training workshop.
+  - **Four-Expert Loop + Automated LLM Pre-Screening**: (1) Expert 1 writes the prompt (intentionally preserving realistic workplace ambiguity, alongside optional `prompt_context` and `formatting_context` for ablations), creates a Golden Deliverable using the sandbox tools while logging steps, and **runs a baseline AI agent first so targeted rubric items are written by contrasting human gold against real AI failure modes** (assisted by LLM drafts, target category ratios, and templates); (2) Expert 2 reviews with iterative revisions; (3) two final reviewers hold independent single-vote vetoes (either Reject returns the task to step 2); and (4) an **automated LLM QC checker** pre-screens rubric redundancy and atomicity before every human review pass.
+- **Standardized Harbor Offline Container & Date-Frozen MCP Environment**:
+  - Encapsulated as an internet-disabled `Harbor` Docker sandbox preinstalled with LibreOffice plus `openpyxl`, `xlsxwriter`, `python-pptx`, `reportlab`, `pdfplumber`, `python-docx`, `pandas`, and `matplotlib`.
+  - Every task is anchored to a specific **historical date**, exposing only pre-cutoff records through 3 local offline MCP servers: **SEC EDGAR** (10-K/10-Q/8-K filings for ~690 US companies, ~15–20 GB uncompressed), **Market Data Platform** (historical prices, financials, and consensus estimates), and **Company Brand Assets** (corporate logos). This preserves authentic messy traits—such as filing lags and non-standard metrics (`EPS` vs. `Adjusted EPS`)—while guaranteeing long-term reproducibility.
+  - Supports standalone offline replay and regrading of existing deliverables via `verifier-eval/run_verifier.py rollout`.
 
-### 对闭环与演化的延伸启示
+## 3. Takeaways for Benchmark Construction (Builder)
 
-- **高密度多维 Rubric 作为通用半可验证领域的 RL / Auto-Research 棘轮**：BTB 用 Dr. GRPO / DPO 实证了当 Agent-as-a-Judge 准确率超过 ~85%（Plesner et al., 2026）且 Rubric 达百条级细粒度时，即使在高度半可验证的开放交付领域，也能形成无 Reward Hacking 的平滑可爬坡优化信号；同时其“Harness 对质量影响小但对吞吐/成本影响达 2×”的发现提示 Auto-Research 需把单次 rollout 成本纳入预算约束。
+- **AI-Contrasted Fine-Grained Rubric Incubation**: Having domain experts complete the Golden Deliverable and **run a baseline AI agent before authoring rubrics** captures fatal model-specific mistakes humans otherwise take for granted (such as hardcoded Excel values and cross-sheet numerical mismatches).
+- **Harbor + Historically Frozen Offline MCP Sandboxes**: Mirroring real financial or enterprise APIs as local offline MCP servers pinned to historical cutoffs preserves messy real-world data characteristics alongside strict temporal reproducibility, while cleanly decoupling agent harnesses from task environments.
+- **Four-Expert Veto Pipelines & Zero-Variance Filtering**: Independent dual-reviewer vetoes guarantee solvability and clarity; when repurposing benchmarks for RL or iterative evolution, filtering out zero-reward-variance tasks suppresses gradient noise under sparse rewards.
 
-## 4. 原始资料与溯源
+### Extensions for Closed-Loop Synthesis & Evolution
 
-- 原始收集表：[01-财务-Benchmark.md](../../Material-Collection/01-财务-Benchmark.md)（序号 3）
-- 论文（arXiv v1，基于 BTB v1.0）：https://arxiv.org/abs/2604.11304
-- 官方代码与 Harbor 适配（当前 v1.1）：https://github.com/Handshake-AI-Research/bankertoolbench
-- 开源 Agent-as-a-Judge 裁判器（Gandalf）：https://github.com/Handshake-AI-Research/gandalf-the-grader
-- Hugging Face 数据集：https://huggingface.co/datasets/handshake-ai-research/bankertoolbench
-- 官方榜单（v1.1）：https://joinhandshake.com/research/benchmarks/bankertool-bench/
+- **Dense Multi-Dimensional Rubrics as a Climbable Ratchet for Semi-Verifiable Domains**: BTB's Dr. GRPO and DPO experiments confirm that once an Agent-as-a-Judge surpasses ~85% accuracy (Plesner et al., 2026) over hundred-item atomic rubrics, even semi-verifiable deliverable domains yield smooth, non-hacked optimization signals. Meanwhile, its finding that harnesses barely shift quality (≤2 points) while swinging cost and latency by >2× reminds Auto-Research loops to budget per-rollout compute explicitly.
+
+## 4. Primary Sources & Provenance
+
+- Provenance in Material Collection: [01-finance-benchmark.md](../../Material-Collection/01-finance-benchmark.md) (Entry 3)
+- Paper (arXiv v1, based on BTB v1.0): https://arxiv.org/abs/2604.11304
+- Official Code & Harbor Adapter (currently v1.1): https://github.com/Handshake-AI-Research/bankertoolbench
+- Open-Source Agent-as-a-Judge Grader (Gandalf): https://github.com/Handshake-AI-Research/gandalf-the-grader
+- Hugging Face Dataset: https://huggingface.co/datasets/handshake-ai-research/bankertoolbench
+- Official Leaderboard (v1.1): https://joinhandshake.com/research/benchmarks/bankertool-bench/

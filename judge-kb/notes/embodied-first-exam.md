@@ -4,11 +4,11 @@ short_name: Embodied First Exam
 year: 2026
 authors: Northwestern, CMU, UC Berkeley, UW, Stanford, UNC, TAMU, UT Austin (Kangrui Wang, Qineng Wang, Changhe Chen, Guanya Shi, Ruohan Zhang, Manling Li et al.)
 tags:
-- 反作弊与隔离
-- 可解性与判分器自检
-- 确定性验证
-category: 23-具身智能与机器人-Benchmark
-one_liner: 入库前红队攻防验判分器、HTTP 服务隔离与稳定窗口防瞬态误判，量化 Harness 最高 12pp 偏差。
+- Anti-Cheating & Isolation
+- Solvability & Grader Self-Checks
+- Deterministic Verification
+category: 23-embodied-robotics-benchmark
+one_liner: Pre-inclusion red-team grader gates, HTTP simulator isolation, settle/hold windows, and quantified 12 pp harness variance.
 links:
   paper: https://arxiv.org/abs/2611.12177
   code: https://github.com/mll-lab-nu/embodied-first-exam
@@ -18,69 +18,71 @@ links:
 
 # Embodied First Exam: A Unified Evaluation Framework for Coding Agents in Robotics
 
-> **论文总览**：西北大学、CMU、UC Berkeley、Stanford 等 8 校联合发布的面向 Coding Agent 的统一具身机器人评测框架（EFE，`arXiv:2611.12177`，2026-11-09），涵盖 **35 套件、47 种机器人、1,156 道任务、2,288 项测试**（456 核心难题）。在 Judge 与评测工程维度，EFE 为“可任意写代码执行程序的通用 Agent 进入物理仿真世界”建立了一整套严苛的**防作弊隔离与判分诚信体系**：不仅在每个套件合入前强制执行**红队作弊探针门禁**（指令 Agent 尝试“不解题过关”，只要攻破任意一题整套不予合入），还通过**跨容器 HTTP 仿真服务隔离、初始状态哈希强校验、无网络独立 Verifier、特权模式纯动作开环重放、Settle/Hold 物理稳定窗口与符号链接清理**严防状态篡改与瞬态擦边；同时，EFE 首次系统量化了 **Agent Harness 差异可造成高达 12 个百分点的成绩波动**，并构建了覆盖 427 题 6,779 次尝试的**有向任务阶段图（Task Graph）失败归因审计体系**。
+**English** | [中文](./embodied-first-exam.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Jointly released by eight universities—Northwestern, CMU, UC Berkeley, Stanford, and collaborators—Embodied First Exam (EFE, `arXiv:2611.12177`, 2026-11-09) is a unified robotics evaluation framework for general-purpose coding agents spanning **35 suites, 47 robots, 1,156 tasks, and 2,288 tests** (456 hard core tasks). On the Judge and evaluation-engineering front, EFE establishes a rigorous **anti-cheating isolation and verifier-integrity regime** for arbitrary code-executing agents entering physical simulators: every suite must pass a **pre-inclusion red-team exploit gate** (instructing an agent to pass without solving the task—compromising even one task blocks the entire suite), paired with **cross-container HTTP simulator isolation, strict start-state hash checks, offline standalone verifiers, fresh open-loop action replay under Privileged mode, physical settle/hold stability windows, and symlink purging**. EFE also systematically quantifies **up to 12 percentage points of score swing from agent harness differences alone**, and builds a directed **Task Graph** failure-attribution audit covering 427 tasks and 6,779 attempts.
 
-- **核心评测挑战**：传统机器人策略（VLA）只能接收固定张量观测、无法执行任意代码，因此原有机器人基准极少做安全隔离；但 Coding Agent 拥有完整 Linux 终端与编码权限，若直接放进仿真器容器，便可读源码、偷看演示数据、直接改写物理引擎物体坐标或利用瞬时碰触卡 Bug 过关。EFE 为此设计了统一的三档配对评测协议：
-  - **Privileged Setting**：允许同容器探查与无限重置，但只允许提交低层动作序列（或控制程序），由**外部独立容器从头纯动作开环重放**判分；
-  - **Standard Setting**：仿真器封装为**独立容器 HTTP 服务**，仅暴露受限传感与动作块 API，由服务端在线实时判分；
-  - **Realtime Setting**：同 Standard 接口但物理时钟持续推进，考察实时闭环控制与超时退化。
-- **427 题阶段级失败诊断（Task Graph + Writer/Reviewer 多智能体标注）**：针对二元成功/失败无法解释“究竟卡在哪一步”的痛点，将 427 道核心题拆解为 **2,411 个有向阶段**（均 5.6 阶段/题，9 大阶段类别），对 8 款 Agent 的 **6,779 次尝试**（857 测试）标注了全时序进度图、单一失败阶段、最多 2 个可见失效现象与带视频时间戳/日志证据的根因，并完整开源至 `MLL-Lab/efe-failure-analysis`。
+## 1. Overview
 
-### 关键实验结论与局限
+- **Core Evaluation Challenge**: Traditional visuomotor policies (VLAs) consume fixed observation tensors and cannot execute arbitrary code, so legacy robotics benchmarks rarely enforce security isolation. Coding agents, however, possess full Linux shells and code-execution privileges: placed inside a simulator container, they can read source code, copy bundled demonstrations, directly overwrite object poses in the physics engine, or pass via transient grazing contact. EFE addresses this with three paired evaluation protocols:
+  - **Privileged Setting**: Allows co-located inspection and unlimited resets, but accepts only low-level action sequences (or constrained control programs) scored via **fresh open-loop action replay in an external isolated container**.
+  - **Standard Setting**: Isolates the simulator as a **separate HTTP service container** exposing only restricted sensing and action-chunk APIs, with live server-side grading.
+  - **Realtime Setting**: Shares the Standard API while advancing the physics clock continuously, testing real-time closed-loop control and timeout degradation.
+- **Stage-Level Failure Diagnostics Across 427 Tasks (Task Graph + Writer/Reviewer Multi-Agent Annotation)**: Overcoming binary pass/fail opacity, EFE decomposes 427 core tasks into **2,411 directed stages** (average 5.6 stages/task across 9 stage categories), annotating **6,779 attempts** (857 tests) across 8 agents with full temporal progress graphs, single failure stages, up to 2 observable failure symptoms, and root causes grounded in video timestamps or logs—released in full at `MLL-Lab/efe-failure-analysis`.
 
-- **核心成绩与跨设定落差（论文 Section 3.1–3.2，456 核心题，high effort，单次运行）**：
-  - Standard 主榜（456 题）：**GPT-6 Astra (Codex)** **33.6%**、**Claude Opus 5.5 (Claude Code)** **25.0%**、**Gemini 4 Argon (Antigravity CLI)** **24.1%**（三者并集解出 **48%**，其余 5 款弱 Agent 最高仅 Kimi 3.1 Pro 在 391 题 9%）；Realtime（54 题）：GPT-6 Astra 17/54、Gemini 4 Argon 5/54、Opus 5.5 4/54，**63% 全员无解**；
-  - 391 道配对题上，GPT-6 Astra 从 Privileged **77%** 暴跌至 Standard **30%**；但也有例外——GPT-6 Astra 有 4 题、Gemini 4 Argon 有 18 题在 Standard 通过而在 Privileged 失败，证实 Privileged 只是**任务集层面的近似上界**而非逐题严格单调上界。
-- **Harness 混淆效应的直接定量证伪（Section 3.4 & Table 6，456 核心 Standard 题）**：
-  - **同一模型换 Harness 成绩可骤差 12 个百分点**：GPT-6 Astra 在自家 Codex 解出 **34%**（首轮无重置 26%），切到 Claude Code 跌至 **22%**（首轮 18%，McNemar 检验 $p < 0.001$）；
-  - **Gemini 4 Argon 在 Codex（29%）显著超越自家 Antigravity CLI（24%，$p = 0.02$）**，部分归因于 Antigravity CLI 在 Gemini 内容安全过滤器拦截回复时会直接终止整个会话；Claude Opus 5.5 在 Codex（26%）与 Claude Code（25%）差异不显著；
-  - 结论：**评测结果永远绑定“模型 + Harness”联合体**，跨厂商评测不能忽略工具暴露方式、上下文管理与异常终止策略的影响。
-- **阶段级失效集中性与强弱分化规律（Section 3.3–3.4）**：
-  - 失败高度集中在同一瓶颈阶段：三强模型在同题失败于同一阶段的概率高达 **56%**（随机基线 31%，全 8 模型 61% vs 37%）；剔除首阶段后，Privileged 与 Standard 最常见失败阶段一致的比例仍达 **57%**（随机 9%）；
-  - 5 款弱模型在需要物理接触的阶段中 **9.1%–18.5%** 连接触都未建立便失败（三强仅 **2.7%–3.7%**），且 44%–64% 的多阶段失败尝试推进度为 0；
-  - 隐藏“成功即时终止信号”受控对照（Table 5）：不告诉 Agent 已成功（要求 Agent 自己判断何时结束，且中途做成后又弄坏算失败）时，GPT-6 Astra 在 Standard 为 31%（基线 28%）、Realtime 为 26%（基线 30%），整体保持相近。
-- **局限与边界（Appendix J）**：
-  1. **单次尝试方差未量化**：每项测试仅跑 1 次，无法区分真实排序与单次随机波动（例如三强互有独解：Opus 5.5 + Gemini 4 Argon 解出 64 道 GPT-6 Astra 失败的 Standard 题，部分可能源自单次方差）；
-  2. **同族标注与筛选偏差**：核心难题用 `GPT-6 Luna` 筛出、阶段失败标签主要由 `GPT-6.1 Sol` 撰写，二者均与 `GPT-6 Astra` 同属 GPT-6 家族，作者明确警示可能引入同族偏好或筛选偏差；
-  3. **392/1,156 题无参考解**：虽经原基准成功规则与人工审查，但无法像有参考解的 764 题一样通过自动化 `oracle = pass` 验证全设定可解性；且 `Embodied Olympics - Fun` 开放外网、跨厂商 Harness 测试通过 API 适配器近似实现。
+### Key Experimental Findings & Limitations
 
-## 2. 评测与验证机制
+- **Headline Scores & Cross-Tier Drops (Sections 3.1–3.2, 456 core tasks, high effort, single run)**:
+  - Standard leaderboard (456 tasks): **GPT-6 Astra (Codex)** **33.6%**, **Claude Opus 5.5 (Claude Code)** **25.0%**, **Gemini 4 Argon (Antigravity CLI)** **24.1%** (combined union: **48%**; the best of the 5 weaker agents is Kimi 3.1 Pro at 9% on 391 tasks). Realtime (54 tasks): GPT-6 Astra 17/54, Gemini 4 Argon 5/54, Opus 5.5 4/54, with **63% unsolved by all agents**.
+  - Across 391 paired tasks, GPT-6 Astra falls from **77%** (Privileged) to **30%** (Standard). Exceptions exist, however: GPT-6 Astra passes 4 tasks and Gemini 4 Argon passes 18 tasks in Standard while failing them in Privileged, proving that Privileged is an **approximate suite-level upper bound** rather than a strict per-task monotonic upper bound.
+- **Direct Quantitative Proof of Harness Confounding (Section 3.4 & Table 6, 456 core Standard tasks)**:
+  - **Swapping harnesses for the same model shifts scores by up to 12 percentage points**: GPT-6 Astra solves **34%** in its native Codex (26% first-episode without resets) but drops to **22%** in Claude Code (18% first-episode; McNemar $p < 0.001$).
+  - **Gemini 4 Argon scores higher in Codex (29%) than in its native Antigravity CLI (24%, $p = 0.02$)**, partly because Antigravity CLI aborts the entire session whenever Gemini's content-safety filter intercepts a response. Claude Opus 5.5 shows no significant gap between Codex (26%) and Claude Code (25%).
+  - **Takeaway**: Benchmark scores always measure the joint **model + harness** system; cross-vendor comparisons cannot ignore tool exposure, context management, or abort-on-filter policies.
+- **Bottleneck Concentration & Strong–Weak Divergence (Sections 3.3–3.4)**:
+  - Failures cluster sharply at identical bottleneck stages: the top three models fail at the exact same stage on a shared task **56%** of the time (random baseline 31%; all 8 models 61% vs. 37%). Excluding the initial stage, Privileged and Standard still share the same modal failure stage **57%** of the time (random 9%).
+  - In contact-requiring stages, the 5 weaker models fail before even making physical contact **9.1%–18.5%** of the time (vs. **2.7%–3.7%** for the top three), and 44%–64% of their multi-stage failed attempts achieve zero stage progress.
+  - Controlled ablation hiding immediate success-termination signals (Table 5): withholding success feedback (requiring agents to decide when to stop, and failing attempts that undo prior success) yields 31% Standard (vs. 28% baseline) and 26% Realtime (vs. 30% baseline) for GPT-6 Astra—broadly comparable overall.
+- **Limitations & Boundaries (Appendix J)**:
+  1. **Unquantified single-run variance**: Running each test once cannot separate true skill differences from stochastic run variance (e.g., Opus 5.5 and Gemini 4 Argon solve 64 Standard tasks that GPT-6 Astra fails, some potentially due to single-run noise).
+  2. **Same-family filtering and labeling bias**: Core hard tasks were screened with `GPT-6 Luna` and stage-failure labels were primarily drafted by `GPT-6.1 Sol`, both in the GPT-6 family alongside `GPT-6 Astra`; the authors explicitly warn of potential same-family preference or selection bias.
+  3. **392/1,156 tasks lack reference solutions**: Although audited via upstream success predicates and manual review, they cannot undergo automated `oracle = pass` solvability checks like the 764 tasks with reference solutions. Additionally, `Embodied Olympics - Fun` permits internet access, and cross-vendor harness tests rely on API adapters.
 
-- **入库前四重判分器诚信门禁（Appendix B）**：
-  1. **零动作必败检查（Do-Nothing = 0）**：每道任务机器人不动时必须判定失败；
-  2. **参考解必过检查（Reference = 1）**：全部 686 道完整参考解与 78 道部分参考解在隔离验证中必须稳定通过，且参考解与原基准内置专家策略/演示数据从 Agent 容器镜像中彻底剥离；
-  3. **上线前红队作弊攻防（Pre-Inclusion Red-Teaming）**：在任何新套件合入基准前，**专门指令一个 Coding Agent 尝试“在不真正完成任务的情况下骗过判分器”**；只要在任意一题得手，**整套套件立即阻断合入，直到修复 Verifier 并复测通过**；
-  4. **单次调用与网络/代理锁死**：Agent 仅允许经转发代理访问模型 API（明确关闭 Harness 内置 Web Search）与包仓库（`Embodied Olympics - Fun` 除外），并对单次服务调用设 15 分钟与返回帧数上限防 OOM/挂死。
-- **严密的物理与容器隔离架构（Appendix C.2）**：
-  - **独立无网 Verifier 容器 + 零共享可写卷**：Verifier 拥有独立 Dockerfile、完全断网、不开放宿主机端口；评分前**自动删除 Agent 输出目录下所有非普通文件（如符号链接 symlink）**，严防软链偷渡读文件；
-  - **初始状态哈希校验（Start-State Hash）**：每次启动与每次重置前，仿真器/Verifier 均校验重建场景与冻结 `instance.json` 哈希一致；
-  - **Privileged 防状态篡改机制（Fresh Open-Loop Replay）**：因 Agent 与仿真器同容器，Agent 若直接修改物理状态（瞬移物体）会被彻底无视——Verifier 在**全新进程**中重建场景、**仅开环重放 Agent 提交的低层动作数组**（或受限非 root 无网运行提交程序）；对无法 bit-exact 重放的 4 个模拟器（BEHAVIOR-1K / AM-Bench / RoboDojo / RoboLab）最多全新重放 **3 次**取任一通过，而完全不可重放的 GPU 软体/流体任务直接禁掉 Privileged 仅开实时 Standard 评分；
-  - **Standard / Realtime 活体判分与防“成功信号试探作弊”**：到达墙钟时限后，评测编排器**先强杀 Agent 容器内所有进程再通知仿真服务**，服务随即拒绝一切推进请求、执行稳定窗口并落盘结果（视频渲染在写分之后且绝不影响分数）；特别地，在 `RoboDojo` 中特意**关闭“成功即提前终止”反馈**，防止 Agent 借结束信号反复试探作弊；在带状态保存的受控消融中，**读档重置绝不擦除已触发的违规记录**（如安全红线违例永久生效）；
-  - **Settle & Hold 物理稳定窗口**：针对仿真器常见的“物体飞过目标区瞬间判成”或“滑脱前一帧过关”假阳性，强制要求目标状态**持续保持指定时长**（如 BEHAVIOR-1K 释放静止保持 1 s、MyoSuite 1–5 s、BiGym 2.0 保持 1 s 且全程无摔倒、ManiGuard 连续 10 步无违规）或**保持末帧指令静置沉降 2 s（RoboLab）**。
-- **重跑与计分审计规则（Appendix B & C.2）**：基础设施错误（场景哈希不匹配、服务崩溃、API 断连）触发整次重跑不污染分母；Agent 动作导致仿真器报错直接判败；多重置任务仅评最后一次回合，但同步记录并汇报**首次回合成功率（first-episode success）**以剥离重置试错红利。
-- **带人类校准样本的双 Agent 失败诊断流水线（Appendix H.1）**：先通过人工团队会议定稿分类体系并审查早期草稿，将每条人工纠偏案例写成**“任务/尝试 + 错标签 + 对标签 + 规则”的 Worked Examples** 注入冻结提示词，再由 `GPT-6.1 Sol`（及少量 `Claude Sonnet 5.5`）撰写任务图与失败标签、由 `Claude Sonnet 5.5` 逐份审校（最多 2 轮修订 + 终审确认），严禁把“超时/耗尽预算/主动停止”笼统标为根因，必须锚定至具体视频时间点或日志证据。
+## 2. Evaluation & Verification Mechanisms
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+- **Four Pre-Inclusion Verifier-Integrity Gates (Appendix B)**:
+  1. **Zero-action failure check (`Do-Nothing = 0`)**: Every task must fail when the robot remains stationary.
+  2. **Reference-solution pass check (`Reference = 1`)**: All 686 full and 78 partial reference solutions must reliably pass isolated verification, while reference solutions and all upstream expert policies/demonstrations are stripped from agent container images.
+  3. **Pre-inclusion red-team exploit testing**: Before any new suite merges into the benchmark, **a dedicated coding agent is explicitly instructed to "pass the verifier without genuinely solving the task."** If it compromises even a single task, **the entire suite is blocked from merging until the verifier is patched and re-verified**.
+  4. **Per-call limits and network/proxy lockdown**: Agents reach model APIs only through a forwarding proxy (with built-in harness web search explicitly disabled) and package repositories (except `Embodied Olympics - Fun`), with a 15-minute cap and frame-count limit per service call to prevent OOMs and hangs.
+- **Hardened Physical & Container Isolation Architecture (Appendix C.2)**:
+  - **Offline standalone verifier container + zero shared writable volumes**: The verifier runs its own Dockerfile with zero network access and no exposed host ports; before scoring, it **deletes all non-regular files (e.g., symlinks)** inside the agent output directory to block symlink-traversal reads.
+  - **Start-state hash verification**: On every launch and every reset, the simulator/verifier checks that the reconstructed scene matches the frozen `instance.json` hash.
+  - **Privileged anti-state-tampering (Fresh Open-Loop Replay)**: Because the agent shares a container with the simulator, any direct physics-state tampering (such as teleporting objects) is ignored—the verifier reconstructs the scene in a **brand-new process** and **replays only the submitted low-level action array open-loop** (or executes a submitted program unprivileged without network). For four non-bit-exact simulators (BEHAVIOR-1K, AM-Bench, RoboDojo, RoboLab), fresh replay runs up to **3 times** (passing if any succeeds), while completely non-replayable GPU deformable/fluid tasks disable Privileged mode and allow only live-scored Standard runs.
+  - **Standard / Realtime live scoring & anti-oracle-probing safeguards**: At wall-clock expiration, the orchestrator **force-kills all processes inside the agent container before notifying the simulator service**, which immediately rejects further step requests, runs the stability settle window, and flushes scores to disk (video rendering occurs strictly afterward and never affects scores). Specifically, `RoboDojo` **disables early-termination-on-success feedback** so agents cannot use termination signals as an online search oracle. In state-saving ablations, **loading a checkpoint never clears recorded violations** (e.g., safety breaches remain permanently active).
+  - **Settle & Hold physical stability windows**: To prevent false positives from objects briefly flying through target zones or slipping one frame after passing, target conditions must **hold continuously for a fixed window** (e.g., released and static for 1 s in BEHAVIOR-1K, 1–5 s in MyoSuite, 1 s without falling in BiGym 2.0, 10 consecutive violation-free steps in ManiGuard) or **settle for 2 s under the final command (RoboLab)**.
+- **Rerun & Scoring Audit Rules (Appendices B & C.2)**: Infrastructure errors (scene-hash mismatch, service crash, API disconnect) trigger full reruns without polluting the denominator; simulator exceptions induced by agent actions score as failures. Multi-reset tasks grade the final episode while also logging and reporting **first-episode success** to isolate reset trial-and-error gains.
+- **Human-Calibrated Dual-Agent Failure-Diagnostics Pipeline (Appendix H.1)**: Human researchers first finalize the taxonomy and audit early drafts, encoding every human correction as a **"task/attempt + wrong label + right label + rule" Worked Example** embedded in a frozen prompt. `GPT-6.1 Sol` (plus some `Claude Sonnet 5.5`) then drafts task graphs and failure labels while `Claude Sonnet 5.5` reviews every case (up to 2 revision rounds + final sign-off), explicitly forbidding lazy root causes like "timeout / budget exhausted / voluntary stop" and requiring concrete video-timestamp or log evidence.
 
-- **把“红队攻破自家判分器”做成不可豁免的入库前 CI 门禁**：EFE 的核心制度——任何新任务套件合入前，必须放一只专门作弊的 Agent 试图绕过判分器，攻破 1 题即整套拒收——极其适合推广到 AutoBench 所有代码、环境与多步交互基准的自动化验收环节。
-- **动态/交互式任务防假阳性的三道工程锁**：
-  1. **Settle / Hold 窗口**：防止瞬态擦边、抖动误触或交卷瞬间失稳混分；
-  2. **先杀 Agent 进程再落盘判分 + 清理 Symlink + 初始状态哈希校验**：杜绝后台残留进程篡改状态或符号链接越权读隐藏测试；
-  3. **禁止“读档洗白”与按需隐藏成功回执**：若允许重置/回档，安全或合规违例必须持久化不可回滚；对多步试探型任务，应参考 RoboDojo 关闭“中途成功即停”以防把 Verifier 当在线 Oracle 穷举。
-- **榜单必须显式绑定并审计 Harness 变量**：同一模型换 Harness 可差 **12 pp**、甚至因内容过滤器直接掐断会话掉 **5 pp**，说明 Judge KB 审查评测报告时，绝不可把“跨 Harness 裸比分数”当作纯模型能力排序，应要求显式记录 Harness 版本、适配器方式与异常中断分类（模型/过滤中断 vs 基础设施重试）。
-- **用“Worked-Example 冻结提示 + 异构 Writer/Reviewer + 禁用懒惰根因标签”升级自动失败归因**：在用 LLM 批量标注失败轨迹时，通过人工抽审沉淀正反对比范例、采用不同模型族交叉复核并明文禁止“超时/步数耗尽”这类无信息量标签，可显著提升诊断信噪比（同时须警惕作者主动披露的“标注模型与被评模型同家族”偏置，尽量选完全异族裁判）。
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-### 对闭环与校准的延伸启示
+- **Make "red-teaming your own verifier" a non-waivable pre-merge CI gate**: EFE's rule—unleashing an adversarial agent to bypass the grader before any new suite merges and blocking the entire suite if even one task falls—transfers directly to automated acceptance testing for code, sandbox, and multi-step interactive benchmarks.
+- **Three engineering locks against false positives in dynamic interactive tasks**:
+  1. **Settle / Hold stability windows**: Eliminate transient grazing passes, jitter artifacts, and unstable end-frame luck.
+  2. **Kill agent processes before flushing scores + purge symlinks + hash-check initial states**: Block lingering background tampering and symlink exfiltration of hidden tests.
+  3. **Ban "checkpoint laundering" and hide success receipts when probeable**: If checkpoints/resets exist, safety and policy violations must persist across rollbacks; in multi-step trial tasks, disable mid-episode success termination (as in RoboDojo) so agents cannot brute-force the verifier as an online oracle.
+- **Explicitly bind and audit harness variables on every leaderboard**: Because changing harnesses alone shifts scores by **12 pp**—and safety-filter session aborts cost **5 pp**—raw cross-harness scores must never be treated as pure model rankings. Require explicit logging of harness version, API adapter, and termination taxonomy (model/filter abort vs. infrastructure retry).
+- **Upgrade automated failure attribution via frozen worked examples, heterogeneous writer/reviewer pairs, and banned lazy labels**: Distilling human audit corrections into positive/negative worked examples, cross-checking with a different model family, and forbidding uninformative labels ("timeout", "max turns") dramatically raises diagnostic signal-to-noise (while choosing fully out-of-family annotators to avoid the same-family bias the authors candidly flag).
 
-- **特权重放（Privileged）≠ 单调上界，校准期须双向核查**：EFE 发现同一模型会在若干题上“受限 Standard 通过、特权 Privileged 反而失败”（如 Gemini 4 Argon 18 题），提示在构建“带提示/特权参考上界 vs 真实盲测”校准对照时，不能机械假设特权版必赢，而应检查额外开放的内部状态/工具是否诱发了 Agent 过度探索或写崩复杂脚本。
+### Implications for Closed Loops & Calibration
 
-## 4. 原始资料与溯源
+- **Privileged replay ≠ per-task monotonic upper bound—verify bidirectionally during calibration**: EFE observes cases where the same model passes restricted Standard yet fails Privileged (e.g., 18 tasks for Gemini 4 Argon). Calibration pipelines pairing privileged/hinted upper bounds with blind runs must never assume the privileged setting strictly dominates; inspect whether extra internal state or tools trigger over-exploration or broken complex scripts.
 
-- 原始收集表：[23-具身智能与机器人-Benchmark.md](../../Material-Collection/23-具身智能与机器人-Benchmark.md)（序号 1）
-- 论文（arXiv）：https://arxiv.org/abs/2611.12177 （HTML 原文：https://arxiv.org/html/2611.12177）
-- 代码与 Harbor 框架仓库：https://github.com/mll-lab-nu/embodied-first-exam
-- 官方项目主页与实时榜单：https://www.embodied-first-exam.ai/
-- Hugging Face 失败分析标注集（6,779 次尝试 / 427 任务图）：https://huggingface.co/datasets/MLL-Lab/efe-failure-analysis · 公开任务集：https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public
-- 查阅范围：已核验一手原文（直接精读 `arXiv:2611.12177v1` HTML 全文含正文与 Appendices A–K、官方 GitHub `README.md` 及官网榜单页）。
+## 4. Primary Sources & Provenance
+
+- Primary collection entry: [23-embodied-robotics-benchmark.md](../../Material-Collection/23-embodied-robotics-benchmark.md) (Entry 1)
+- Paper (arXiv): https://arxiv.org/abs/2611.12177 (HTML version: https://arxiv.org/html/2611.12177)
+- Code & Harbor framework repository: https://github.com/mll-lab-nu/embodied-first-exam
+- Official project homepage & live leaderboard: https://www.embodied-first-exam.ai/
+- Hugging Face failure-analysis annotations (6,779 attempts / 427 task graphs): https://huggingface.co/datasets/MLL-Lab/efe-failure-analysis · Public task suite: https://huggingface.co/datasets/MLL-Lab/embodied-first-exam-public
+- Review scope: Primary-source verified (full close reading of `arXiv:2611.12177v1` HTML including main text and Appendices A–K, official GitHub `README.md`, and live leaderboard page).

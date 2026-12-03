@@ -4,10 +4,10 @@ short_name: DeepSearchQA
 year: 2026
 authors: Nikita Gupta, Riju Chatterjee, Lukas Haas, Connie Tao, Dipanjan Das et al. (Google DeepMind, Google Search, Kaggle, Google Research)
 tags:
-- Rubric 设计
-- 反作弊与隔离
-category: 12-知识检索-Benchmark
-one_liner: 900 题多步查全基准，用集合 F1 与独立“多余答案”状态识别模型撒大网对冲行为。
+- Rubric Design
+- Anti-Cheating & Isolation
+category: 12-knowledge-retrieval-benchmark
+one_liner: 900-task multi-step recall benchmark pairing set F1 with an explicit "extraneous answers" state to expose hedging.
 links:
   paper: https://arxiv.org/abs/2601.20975
   code: https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md
@@ -17,78 +17,80 @@ links:
 
 # DeepSearchQA: Bridging the Comprehensiveness Gap for Deep Research Agents
 
-> **论文总览**：现有深度搜索基准（SimpleQA、HLE、BrowseComp）普遍采用“单答案（needle-in-a-haystack）”形式以换取低成本客观判分，造成严重的**完备性盲区（Comprehensiveness Gap）**。DeepSearchQA 由 Google DeepMind 构建，包含 **900 道覆盖 17 个领域的专家手写多步因果链检索题**，其中 **65% 要求输出完整答案集合（Set Answer）**（且推理时严禁向模型泄露题型），强制检验系统性跨源汇集、实体消歧去重与开放空间停止准则（Stopping Criteria）三大高阶能力。采用 **Gemini 2.5 Flash 结构化 JSON 语义匹配 + 确定性集合 F1 与四分类诊断**（尤其独立拆分 `Correct with Extraneous Answers` 捕捉“撒大网对冲”作弊行为）；即便最强的 Gemini Deep Research Agent 集合 F1 达 81.90%，严格全对率（Fully Correct）仍仅 **66.09%**，暴露出约 13–15 个百分点的“最后一英里”鸿沟。
+**English** | [中文](./deepsearchqa.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Existing deep-search benchmarks (SimpleQA, HLE, BrowseComp) overwhelmingly rely on single-answer ("needle-in-a-haystack") questions to enable low-cost objective scoring, creating a severe **Comprehensiveness Gap**. Constructed by Google DeepMind, DeepSearchQA comprises **900 expert-authored multi-step causal-chain retrieval tasks across 17 domains**, **65% of which require outputting an exhaustive answer set** (with task type strictly hidden from models at inference time). It explicitly tests three advanced capabilities: systematic cross-source collation, entity resolution and de-duplication, and stopping-criteria reasoning in open search spaces. Evaluation pairs **structured JSON semantic matching via Gemini 2.5 Flash with deterministic set F1 and four-way diagnostics** (notably isolating `Correct with Extraneous Answers` to catch "wide-net hedging"). Even the top-performing Gemini Deep Research Agent achieves 81.90% set F1 yet only **66.09%** strict Fully Correct accuracy, revealing a ~13–15 percentage-point "last-mile" gap.
 
-传统事实性与深搜基准存在明显范式失衡：单点短答案基准（SimpleQA、GAIA、HLE、BrowseComp）虽易于自动判分，却只激励“精度优先、找到即停”的搜寻路径；而长报告评估（FActScore、LongFact、VERISCORE、DeepResearch Bench）则面临高昂人工核验或主观 LLM Judge 成本。
+## 1. Overview
 
-DeepSearchQA 在两者之间开辟了**“客观可验证的完备集合答案（Exhaustive Answer Set）”**中间范式，专攻三大被现有基准忽略的核心能力：
-1. **系统性跨源汇集（Systematic Collation）**：需访问大量异构网页并组装主清单，没有任何单一页面包含完整答案。
-2. **实体消歧与去重（Entity Resolution / De-duplication）**：识别不同表面形式指向同一实体的候选答案，避免重复计数拖垮 Precision。
-3. **认知不确定性下的停止准则推理（Stopping Criteria）**：在开放检索空间无显式终止信号时，区分“尚未搜到（absence of evidence）”与“确实不存在（evidence of absence）”。
+Factuality and deep-search benchmarks suffer from a clear paradigm imbalance: single-point short-answer benchmarks (SimpleQA, GAIA, HLE, BrowseComp) are easy to score automatically but reward precision-first, stop-at-first-hit search strategies, whereas long-form report evaluations (FActScore, LongFact, VERISCORE, DeepResearch Bench) incur high manual verification cost or subjective LLM-judge noise.
 
-所有题目被构造为**因果依赖链（Causal Chain）**：下一步搜索依赖上一步筛选得到的实体集合（例如先按 2023 房价筛城市 → 再按绿地率取 Top 5 → 再按就业率取 Top 3 → 再剔除清洁空气区），同时通过**严格结果导向（Outcome-based）**评估，不限定 Agent 内部架构与搜索轨迹。
+DeepSearchQA establishes an intermediate paradigm—**objectively verifiable exhaustive answer sets**—targeting three core capabilities neglected by prior benchmarks:
+1. **Systematic Collation**: Visiting many heterogeneous web pages to assemble a master list when no single page contains the complete answer.
+2. **Entity Resolution / De-duplication**: Recognizing distinct surface forms referring to the same entity so duplicate entries do not degrade Precision.
+3. **Stopping Criteria under Epistemic Uncertainty**: Distinguishing "absence of evidence" (not yet found) from "evidence of absence" (genuinely nonexistent) in an open retrieval space lacking explicit termination signals.
 
-### 核心实验结论（Table 4，Kaggle 独立评测）
-1. **迭代型深研 Agent 显著领先单体推理模型，但“最后一英里”鸿沟普遍存在**：
-   - **Gemini Deep Research Agent**：Fully Correct **66.09% ± 3.16**，Fully Incorrect **9.95% ± 2.00**，Extraneous 10.30%，集合 **F1 = 81.90%**；
-   - **GPT-5 Pro High Reasoning**：Fully Correct **65.18% ± 3.11**，Fully Incorrect 14.13%，Extraneous 8.12%，**F1 = 78.98%**；
-   - **GPT-5 High Reasoning**：Fully Correct 59.41%，F1 = 73.24%；**Gemini 3 Pro Preview**：Fully Correct 56.56%，F1 = 76.86%；
-   - 中坚梯队明显滑坡：**o3 Deep Research**（44.24% / F1 66.45%）、**o4 Mini Deep Research**（40.36% / F1 61.76%）；
-   - Claude 4.5 系列与轻量模型断崖下跌：**Gemini 2.5 Flash**（25.92% / Fully Incorrect 45.27% / F1 42.99%）、**Claude 4.5 Opus**（24.01% / F1 40.20%）、**Claude 4.5 Sonnet**（16.04% / F1 27.85%）、**Claude 4.5 Haiku**（12.78% / F1 22.24%）。
-   - **13–15 分“最后一英里”差距**：顶尖系统 F1 与严格全对率之间存在 13–15 个百分点落差，根因正是长尾漏检（under-retrieval）与停止失灵导致的过度输出（over-retrieval / hedging，如 Gemini Deep Research 与 o3 Deep Research 的 Extraneous 率高达 10.30% 与 11.74%）。
-2. **硬推理阈值（Step-Function Drop）与测试时扩展收益**：
-   - 降级到更小/更便宜模型并非线性折损，而是**阶跃式崩溃**（轨迹发散导致 Fully Incorrect 飙升近 5 倍至 45%+）。
-   - 相反，对 Gemini Deep Research 增大测试时采样次数 $n$，Fully Correct 率可从 $n=1$ 的 **67.18%** 单调提升至 $n=2$ 的 **74.51%**、$n=4$ 的 **81.72%**、$n=8$ 的 **85.71%**。
-3. **典型顶尖模型失效模式（Table 5）**：
-   - **定量估算幻觉**：筛出正确国家集合却查不到精确吨位，靠“保守估计”瞎排序；
-   - **工具能力受限早停**：发现关键数据仅以 Excel 下载形式提供，GPT-5 Pro 因无法打开 Excel 直接停搜，而 Gemini 尝试寻找替代来源；
-   - **约束过滤与停止准则失效**：找齐基础列表后未能按否定约束（“never held the position...”）逐条过滤。
+Every task is structured as a **causal dependency chain**, where each retrieval step depends on the entity set filtered in the previous step (e.g., filter cities by 2023 housing prices → take the Top 5 by green-space ratio → take the Top 3 by employment rate → exclude clean-air zones). Evaluation is strictly **outcome-based**, imposing no constraints on internal agent architecture or search trajectories.
 
-### 局限与边界
-- **纯结果黑盒评估**：不记录也不评估中间搜索轨迹，难以区分“严谨推理”与“侥幸蒙对/低效瞎搜”；也无法细粒度归因检索失败 vs 推理失败 vs 汇总失败。
-- **实时网页静态假设脆弱性**：虽采用时间锚定，但源网站下线、改版或搬迁仍会导致真值腐化，需持续人工维护；同时也无法评估“突发实时新闻”类动态列表任务。
-- **等权集合假设**：当前对集合中所有元素等权计分，未区分“核心项”与“边缘项”分级相关性。
-- **跨 Harness 不可比风险**：`gbench` 明确披露，搜索工具后端（原生 Google Search vs Gemini Grounded Search）、Judge 模型版本与采样温度差异都会显著改变分数，缺乏像 BrowseComp-Plus 那样的固定离线语料隔离。
+### Key Experimental Findings (Table 4, Independent Kaggle Evaluation)
+1. **Iterative deep-research agents substantially outperform standalone reasoning models, yet the "last-mile" gap is pervasive**:
+   - **Gemini Deep Research Agent**: Fully Correct **66.09% ± 3.16**, Fully Incorrect **9.95% ± 2.00**, Extraneous 10.30%, set **F1 = 81.90%**.
+   - **GPT-5 Pro High Reasoning**: Fully Correct **65.18% ± 3.11**, Fully Incorrect 14.13%, Extraneous 8.12%, **F1 = 78.98%**.
+   - **GPT-5 High Reasoning**: Fully Correct 59.41%, F1 = 73.24%; **Gemini 3 Pro Preview**: Fully Correct 56.56%, F1 = 76.86%.
+   - Mid-tier agents drop off sharply: **o3 Deep Research** (44.24% / F1 66.45%) and **o4 Mini Deep Research** (40.36% / F1 61.76%).
+   - The Claude 4.5 family and lightweight models suffer a steep cliff: **Gemini 2.5 Flash** (25.92% / Fully Incorrect 45.27% / F1 42.99%), **Claude 4.5 Opus** (24.01% / F1 40.20%), **Claude 4.5 Sonnet** (16.04% / F1 27.85%), and **Claude 4.5 Haiku** (12.78% / F1 22.24%).
+   - **13–15 pp "last-mile" gap**: Top systems exhibit a 13–15 percentage-point gap between set F1 and strict Fully Correct accuracy, driven by long-tail under-retrieval and stopping-criterion failures that induce over-retrieval/hedging (e.g., Extraneous rates reach 10.30% for Gemini Deep Research and 11.74% for o3 Deep Research).
+2. **Hard reasoning threshold (step-function drop) and test-time scaling gains**:
+   - Stepping down to smaller or cheaper models does not degrade accuracy linearly; instead, it triggers a **step-function collapse** (trajectory divergence drives Fully Incorrect up nearly 5× to 45%+).
+   - Conversely, increasing test-time sampling count $n$ for Gemini Deep Research monotonically improves Fully Correct accuracy from **67.18%** at $n=1$ to **74.51%** ($n=2$), **81.72%** ($n=4$), and **85.71%** ($n=8$).
+3. **Representative frontier failure modes (Table 5)**:
+   - **Quantitative estimation hallucination**: Filtering the right set of countries but failing to retrieve exact tonnage, then ranking them via fabricated "conservative estimates."
+   - **Premature stopping from tool limitations**: When key data is only available as a downloadable Excel file, GPT-5 Pro halts because it cannot open Excel spreadsheets, whereas Gemini attempts to locate alternative sources.
+   - **Constraint-filtering and stopping failures**: Assembling the base candidate list but failing to filter each item against negative constraints (e.g., "never held the position...").
 
-## 2. 评测与验证机制
+### Limitations & Boundaries
+- **Pure black-box outcome evaluation**: Intermediate search trajectories are neither logged nor evaluated, making it hard to distinguish rigorous reasoning from lucky guesses or inefficient thrashing, or to attribute failures finely across retrieval, reasoning, and aggregation.
+- **Fragility of static assumptions on the live web**: Despite temporal anchoring, source websites going offline, redesigning, or migrating can still cause ground-truth decay requiring ongoing manual maintenance; live breaking-news lists cannot be evaluated under this scheme.
+- **Equal-weight set assumption**: All elements in an answer set carry equal weight, without graded relevance between core and peripheral entries.
+- **Cross-harness incomparability risks**: `gbench` explicitly discloses that differences in search backend (native Google Search vs. Gemini Grounded Search), judge model version, and sampling temperature materially alter scores, lacking the fixed offline corpus isolation of benchmarks like BrowseComp-Plus.
 
-DeepSearchQA 将评判拆解为**“LLM 语义原子对齐 + 确定性集合代数聚合”**两步，并配合极严苛的 Harness 工程规范（参见论文 §3 与 Google `gbench/docs/evals/deepsearch_qa.md`）：
+## 2. Evaluation & Verification Mechanisms
 
-1. **结构化 JSON 语义对齐（LLM-as-a-Judge）**：
-   - 官方强制规定使用 **`gemini-2.5-flash`** 零样本评测（无额外 `generation_config`，采用默认采样；数据集卡明确警告更换评判模型或 Prompt 会导致统计显著偏差）。
-   - Judge Prompt（Appendix A）接收 `User Prompt`、`Prompt Type`（`Single Answer` 或 `Set Answer`）、`Correct Answer` 与 `AI Response`，强制输出嵌套 JSON `Answer Correctness`：
-     - `Explanation`：引用回答与真值片段说明理由；
-     - `Correctness Details`：字典，键为每个标准答案元素，值为布尔量（语义等价即可，不要求逐字匹配）；
-     - `Excessive Answers`：字符串列表，列出回答中包含但不在标准答案集合中的多余/幻觉项。
-2. **双层聚合指标：连续 F1 + 四类互斥集合诊断**：
-   - 设模型提交去重答案集为 $S_i$，真值集为 $G_i$：
-     - 连续指标：$P_i = \frac{|S_i \cap G_i|}{|S_i|} = \frac{\text{found}}{\text{found}+\text{excessive}}$，$R_i = \frac{|S_i \cap G_i|}{|G_i|} = \frac{\text{found}}{\text{expected}}$，$F_{1,i} = \frac{2 P_i R_i}{P_i + R_i}$（论文将全集平均 $F_1$ 作为核心排序指标，Kaggle 榜单主指标为 `Fully Correct` 率及 95% CI）。对单答案题，F1 退化为 0/1 精确匹配。
-     - **四类互斥诊断状态（防刷分关键设计）**：
-       1. **Fully Correct（$S_i = G_i$）**：$R_i=1.0$ 且 $P_i=1.0$，零遗漏且零幻觉；
-       2. **Fully Incorrect（$S_i \cap G_i = \emptyset$）**：未命中任何一项，反映搜索链路彻底跑偏；
-       3. **Partially Correct（$\emptyset \neq (S_i \cap G_i) \subset G_i$）**：仅存在集合题，反映长尾实体漏召回（under-retrieval）；
-       4. **Correct with Extraneous Answers（$G_i \subset S_i$）**：全召回（$R_i=1.0$）但掺入多余错误项（$P_i < 1.0$），精准捕获两类 **Hedging（对冲）失败模式**：单答案题中的“冲突回避/热门偏置”（如问澳洲首都答“Canberra or Sydney”直接判错），以及集合题中的“分类漂移/邻近联想”（如列太阳系行星顺手带入冥王星）。
-3. **防信息泄漏与边界工程防护（`gbench` 规范）**：
-   - **推理期隐藏 `answer_type`**：官方明确禁止在推理 Prompt 中告知模型本题是单答案还是集合答案，防止模型据此投机切换停止策略。
-   - **空集合与 `None` 解析陷阱**：数据集中有 4 道集合题的字面标准答案是 `"None"`（无任何满足条件的对象），`gbench` 特别强调必须用 Python 原生 `csv` 模块读取，避免 `pandas` 将 `"None"` 静默解析为 `NaN` 导致判分崩溃。
-   - **评测基建异常与模型失败严格分离**：`gbench` 明确区分“模型返回空文本”（直接记 Fully Incorrect、F1=0）与“Judge 输出非法 JSON / Judge 宕机 / 搜索后端故障 / 工具循环中途接口报错”（标为 `HARNESS_ERROR` 或 `unparsed` 并从指标分母剔除，标记 `leaderboard_comparable: false` 并逐项写明不可比原因，例如使用 Gemini grounded search 替代原生 Google Search 会混入辅助模型自身的研究能力）。
+DeepSearchQA decomposes grading into **atomic LLM semantic alignment followed by deterministic set-algebra aggregation**, backed by stringent harness engineering protocols (see Section 3 of the paper and Google's `gbench/docs/evals/deepsearch_qa.md`):
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+1. **Structured JSON Semantic Alignment (LLM-as-a-Judge)**:
+   - The official protocol mandates zero-shot grading with **`gemini-2.5-flash`** (no extra `generation_config`, default sampling; the dataset card explicitly warns that changing the judge model or prompt causes statistically significant score drift).
+   - The judge prompt (Appendix A) takes `User Prompt`, `Prompt Type` (`Single Answer` or `Set Answer`), `Correct Answer`, and `AI Response`, and mandates a nested JSON object `Answer Correctness`:
+     - `Explanation`: Rationale citing excerpts from the response and ground truth.
+     - `Correctness Details`: Dictionary mapping each gold answer element to a boolean (semantic equivalence suffices; verbatim string match is not required).
+     - `Excessive Answers`: List of strings enumerating extra or hallucinated items present in the response but absent from the gold set.
+2. **Two-Tier Aggregation Metrics: Continuous F1 + Four Mutually Exclusive Diagnostic States**:
+   - Let $S_i$ be the deduplicated submitted answer set and $G_i$ the ground-truth set:
+     - Continuous metrics: $P_i = \frac{|S_i \cap G_i|}{|S_i|} = \frac{\text{found}}{\text{found}+\text{excessive}}$, $R_i = \frac{|S_i \cap G_i|}{|G_i|} = \frac{\text{found}}{\text{expected}}$, $F_{1,i} = \frac{2 P_i R_i}{P_i + R_i}$ (the paper uses dataset-average $F_1$ as its primary ranking metric, while the Kaggle leaderboard reports `Fully Correct` rate with 95% CIs). For single-answer items, F1 reduces to 0/1 exact semantic match.
+     - **Four mutually exclusive diagnostic states (key anti-gaming design)**:
+       1. **Fully Correct ($S_i = G_i$)**: $R_i=1.0$ and $P_i=1.0$; zero omissions and zero hallucinations.
+       2. **Fully Incorrect ($S_i \cap G_i = \emptyset$)**: Zero hits, indicating complete search-chain derailment.
+       3. **Partially Correct ($\emptyset \neq (S_i \cap G_i) \subset G_i$)**: Set-answer items only, capturing long-tail under-retrieval.
+       4. **Correct with Extraneous Answers ($G_i \subset S_i$)**: Full recall ($R_i=1.0$) polluted by extra incorrect items ($P_i < 1.0$), cleanly capturing two **hedging failure modes**: conflict avoidance / popularity bias on single-answer tasks (e.g., answering "Canberra or Sydney" for Australia's capital is marked wrong) and taxonomic drift / associative spillover on set-answer tasks (e.g., adding Pluto when listing solar-system planets).
+3. **Anti-Leakage & Boundary Engineering Safeguards (`gbench` Protocol)**:
+   - **Hiding `answer_type` at inference**: Official rules forbid disclosing in the inference prompt whether an item is `Single Answer` or `Set Answer`, preventing agents from opportunistically altering their stopping strategy.
+   - **Empty-set and `"None"` parsing trap**: Four set-answer tasks have the literal gold string `"None"` (no qualifying entity exists). `gbench` explicitly mandates reading the CSV with Python's native `csv` module so `pandas` does not silently parse `"None"` as `NaN` and break grading.
+   - **Strict separation of harness infrastructure failures from model failures**: `gbench` separates an empty model response (scored directly as Fully Incorrect, F1 = 0) from judge JSON parse errors, judge outages, search-backend failures, or mid-loop tool API errors (tagged `HARNESS_ERROR` or `unparsed`, excluded from the metric denominator, flagged `leaderboard_comparable: false`, and annotated with specific non-comparability reasons—e.g., substituting Gemini grounded search for native Google Search injects an auxiliary model's research capability).
 
-- **四分类集合诊断专治“撒大网对冲（Hedging）”作弊**：对集合型或列表型交付任务，绝不能只测 Recall 或笼统 LLM 打分；必须拆解为 `Correctness Details`（逐项布尔核验）+ `Excessive Answers`（多余项列表），联合报告连续 F1 与 `Correct with Extraneous Answers` 率，同时把“单答案给多候选”直接判为未消歧失败。
-- **隐藏题型元信息防策略投机**：评测协议中严禁向被测 Agent 泄露 `answer_type`（单选/多选/是否空集），否则模型可直接依据元信息作弊调整停止阈值。
-- **边界值与基础设施故障隔离清单**：(1) 警惕 `"None"` / 空集作为合法标准答案被 `pandas` 误转 `NaN` 的静默评分 Bug；(2) 严格分离“模型空输出（计 0 分）”与“搜索后端/裁判 API 故障（移出分母并标 `HARNESS_ERROR`）”；(3) 固定 Judge 模型版本并记录 `leaderboard_comparable_reason` 审计差异。
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-### 对闭环与校准的延伸启示
+- **Four-way set diagnostics neutralize "wide-net hedging"**: For set- or list-valued deliverables, never rely solely on Recall or holistic LLM scores. Decompose grading into `Correctness Details` (per-item boolean checks) plus `Excessive Answers` (extra-item enumeration), jointly report continuous F1 and `Correct with Extraneous Answers`, and mark multi-candidate hedges on single-answer items as disambiguation failures.
+- **Hide task-type metadata to prevent strategic gaming**: Never leak `answer_type` (single vs. set vs. empty set) to the evaluated agent at inference time, lest models game their stopping thresholds using prompt metadata.
+- **Boundary-value and infrastructure-fault isolation checklist**: (1) Guard against literal `"None"` / empty-set gold answers silently turning into `NaN` under `pandas`; (2) strictly separate empty model outputs (score 0) from search-backend or judge API failures (exclude from denominator and tag `HARNESS_ERROR`); (3) pin the judge model version and log `leaderboard_comparable_reason` for auditability.
 
-- **测试时采样与多源验证闭环的量化杠杆**：DeepSearchQA 的 $n=1 \to 8$ 扩展曲线（67.18% → 85.71%）与“最后一英里”精度-召回张力表明，在 Auto-Research 的自动检索/调研子系统中，单次线性搜索难以逼近完备边界；引入多路径采样聚合 + 显式“停止准则/否定约束复核器”是突破 ~66% 全对率瓶颈的高回报研究假设。
+### Implications for Closed Loops & Calibration
 
-## 4. 原始资料与溯源
+- **Quantified leverage of test-time sampling and multi-source verification loops**: DeepSearchQA's $n=1 \to 8$ scaling curve (67.18% → 85.71%) and "last-mile" precision–recall tension show that single-pass linear search struggles to reach exhaustive recall in automated research subsystems; combining multi-path sampling aggregation with an explicit stopping-criterion and negative-constraint verifier is a high-leverage hypothesis for breaking the ~66% Fully Correct ceiling.
 
-- 原始调研汇总条目：[12-知识检索-Benchmark.md](../../Material-Collection/12-知识检索-Benchmark.md)（序号 2，DeepSearchQA）
-- 论文（arXiv 2026）：<https://arxiv.org/abs/2601.20975>
-- Google 官方发布博客：<https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/>
-- 官方数据集与 Kaggle 榜单：<https://huggingface.co/datasets/google/deepsearchqa> · <https://www.kaggle.com/benchmarks/google/dsqa/leaderboard>
-- Google `gbench` 评分与协议工程文档：<https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md>
+## 4. Primary Sources & Provenance
+
+- Primary collection entry: [12-knowledge-retrieval-benchmark.md](../../Material-Collection/12-knowledge-retrieval-benchmark.md) (Entry 2, DeepSearchQA)
+- Paper (arXiv 2026): <https://arxiv.org/abs/2601.20975>
+- Google official launch blog: <https://blog.google/innovation-and-ai/technology/developers-tools/deep-research-agent-gemini-api/>
+- Official dataset & Kaggle leaderboard: <https://huggingface.co/datasets/google/deepsearchqa> · <https://www.kaggle.com/benchmarks/google/dsqa/leaderboard>
+- Google `gbench` scoring & protocol documentation: <https://github.com/google-deepmind/gbench/blob/main/docs/evals/deepsearch_qa.md>

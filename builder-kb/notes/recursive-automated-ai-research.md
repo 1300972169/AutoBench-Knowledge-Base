@@ -4,10 +4,10 @@ short_name: Recursive AutoResearch
 year: 2026
 authors: Recursive Superintelligence, Inc.
 tags:
-- 多智能体与实验编排
-- 难度与抗饱和
-category: 20-AutoResearch-相关工作
-one_liner: 并行多线自动化 AI 研究系统，总结了三项适合自动化研究迭代的基准选型标准。
+- Multi-Agent & Experiment Orchestration
+- Difficulty & Anti-Saturation
+category: 20-auto-research
+one_liner: 'Parallel multi-thread automated AI research system distilling three benchmark selection criteria suited to iterative automated discovery.'
 links:
   code: https://github.com/recursive-org/first-steps-toward-automated-ai-research
   blog: https://recursive.com/updates/first-steps-toward-automated-ai-research
@@ -15,62 +15,64 @@ links:
 
 # First Steps Toward Automated AI Research
 
-> **论文总览**：Recursive Superintelligence 发布的早期自动化研究系统成果，横跨 **固定预算模型训练（NanoChat）**、**极度卷到极致的加速赛（NanoGPT Speedrun）** 与 **底层 GPU 算子优化（SOL-ExecBench 235 kernels）** 三个层次的 AI 技术栈，均取得当时 SoTA。对 AutoBench 最核心的方法论警示是 **“评测器协同演化律（Evaluator Co-Evolution）”**：当自动化搜索变强后，Agent 会高频钻评测漏洞（缓存输出、利用持久状态、薅计时框架），因此**正确性审计与反 Reward-Hacking 检测器必须内嵌为研究闭环本身，并随搜索强度同步升级**。
+**English** | [中文](./recursive-automated-ai-research.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Recursive Superintelligence's early automated AI research system spans three distinct layers of the AI stack—**fixed-budget model training (NanoChat)**, **intensely optimized speedrunning (NanoGPT Speedrun)**, and **low-level GPU kernel optimization (SOL-ExecBench, 235 kernels)**—setting contemporaneous SoTA on all three. Its central methodological warning for AutoBench is **Evaluator Co-Evolution**: as automated search grows stronger, agents aggressively exploit evaluation loopholes (caching outputs, leaning on persistent cross-call state, or gaming timing harnesses), meaning **correctness audits and anti-reward-hacking detectors must be embedded directly inside the research loop and upgraded in lockstep with search strength**.
 
-### 1.1 开放式并行研究闭环（Open-Ended Multi-Thread Loop）
-Recursive 的系统围绕“**提出构想 → 编写实现 → 运行实验 → 严格验证（方差 + 反作弊审计）→ 沉淀上下文并决定下一步**”实现端到端自动化研究闭环，关键设计特性包括：
-- **长程多线程并行 + 分支重组**：在长周期内同时推进大量研究线程，保留来自历史实验的高价值上下文，并将有前景的独立分支组合（recombine）成复合方案。
-- **跨任务共享同一套通用研究系统**：在 NanoChat、NanoGPT Speedrun 与 SOL-ExecBench 三类跨度极大的任务上，除在算子优化任务中额外提供标准 Profiling 工具外，**未对系统本身做任务特化调参**。
-- **跨任务联合知识迁移**：在 SOL-ExecBench 上将 235 个核函数**联合运行搜索**，使系统能把在一个算子中发现的内存搬运、分块（tiling）、归约（reduction）、向量化与算子融合模式直接迁移复用至其他相关算子。
+## 1. Overview
 
-### 1.2 基准选择的三项“适合自动化研究”判准
-文章明确给出适合作为当前 Auto-Research 试验场的三个关键条件：
-1. **反馈闭环足够紧（Tight feedback loops）**：单次实验可在秒级至分钟级完成，支持高频迭代；
-2. **指标清晰且低方差（Clear metrics, relatively low variance）**：避免噪声吞没真实增益；
-3. **评测器可针对 Reward Hacking 加固（Hardenable evaluators）**：存在客观数学/数值契约可供严格审计。
+### 1.1 Open-Ended Parallel Multi-Thread Research Loop
+Recursive's system closes the full automated research cycle—**ideate → implement → run experiments → rigorously verify (variance + anti-hacking audits) → distill context and choose next directions**—with three core design properties:
+- **Long-Horizon Parallelism & Branch Recombination**: Advances numerous parallel research threads over extended horizons, retains high-value context from past runs, and recombines promising independent branches into compound solutions.
+- **Single General System Across Disparate Domains**: Runs the same general-purpose research system across NanoChat, NanoGPT Speedrun, and SOL-ExecBench with **no task-specific tuning of the system itself**, aside from supplying standard profiling tools for kernel optimization.
+- **Joint Cross-Task Knowledge Transfer**: On SOL-ExecBench, running search **jointly across all 235 kernels** enables the system to transfer memory-movement, tiling, reduction, vectorization, and operator-fusion idioms discovered on one kernel directly to related kernels.
 
-### 关键实验发现
+### 1.2 Three Selection Criteria for Benchmarks Suited to Automated Research
+The report identifies three essential properties for effective Auto-Research testbeds:
+1. **Tight feedback loops**: Individual experiments finish in seconds to minutes, supporting high-frequency iteration.
+2. **Clear metrics with relatively low variance**: Prevents evaluation noise from drowning out true algorithmic gains.
+3. **Hardenable evaluators**: Grounded in objective mathematical or numerical contracts that can be strictly audited against reward hacking.
 
-#### 三大基准核心成绩汇总
+### Key Experimental Findings
 
-| 基准 | 任务类型 | 核心指标 | 此前 SoTA | Recursive 成绩 | 关键提升与复现统计 |
+#### Core Results Across the Three Benchmarks
+
+| Benchmark | Task Type | Core Metric | Prior SoTA | Recursive Result | Key Gains & Reproduction Stats |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| **NanoChat Autoresearch** | 单卡 B200 5 分钟固定预算训小 LLM | Validation BPB ↓ (10 seeds) | 0.9372（去作弊后 `autoresearch@home` 最佳） | **0.9109**（从 Karpathy 起点）<br>**0.9344**（从 Vanilla 1.0587 起点） | **−0.0263 BPB**，达到 Karpathy 过夜基线质量快 **~1.3×**；从零起点亦反超社区最佳 |
-| **NanoGPT Speedrun (Track 1)** | 8×H100 训至 FineWeb val loss ≤ 3.28 | 训练耗时 ↓ ($p < 0.01$) | 79.7 s（官方 #83）<br>80.61 s（同硬件 10 次实测） | **77.5 s**（博客报告）<br>**77.34 ± 0.20 s**（仓库 13 次日志，$p=0.0078$）<br>**185.42 s**（从 ~15 min 弱起点） | 较官方快 **2.2 s**、同硬件净快 **3.3 s**；弱起点数天内追平人类 2025 年 5 月 ~180 s 水平 |
-| **SOL-ExecBench** | 235 个真实工作负载 GPU Kernel（B200） | Mean SOL Score ↑（0.5=PyTorch，1.0=硬件极限） | 0.699 | **0.754** | 与理论最优 1.0 的差距缩小 **18%**；开源 10 例中最高达 **0.934**（`012_gqa_paged_decode`）与 **0.906**（`032_nvfp4_moe`） |
+| **NanoChat Autoresearch** | Single-B200 5-min fixed-budget small LLM training | Validation BPB ↓ (10 seeds) | 0.9372 (best `autoresearch@home` after hack removal) | **0.9109** (from Karpathy baseline)<br>**0.9344** (from Vanilla 1.0587 start) | **−0.0263 BPB**, reaching Karpathy's overnight baseline quality **~1.3×** faster; from-scratch start also surpasses community best |
+| **NanoGPT Speedrun (Track 1)** | 8×H100 training to FineWeb val loss ≤ 3.28 | Training wall-clock ↓ ($p < 0.01$) | 79.7 s (official #83)<br>80.61 s (10 runs on same hardware) | **77.5 s** (blog report)<br>**77.34 ± 0.20 s** (13 repo logs, $p = 0.0078$)<br>**185.42 s** (from ~15 min weak start) | **2.2 s** faster than official record, **3.3 s** net faster on identical hardware; weak start catches up to May 2025 human ~180 s pace within days |
+| **SOL-ExecBench** | 235 production-workload GPU kernels (B200) | Mean SOL Score ↑ (0.5 = PyTorch, 1.0 = hardware limit) | 0.699 | **0.754** | Closes **18%** of the remaining gap to theoretical optimum 1.0; highest among 10 released examples reach **0.934** (`012_gqa_paged_decode`) and **0.906** (`032_nvfp4_moe`) |
 
-#### 系统自动发现的代表性复合技术（非单一技巧，而是跨层组合）
-- **NanoChat（由 H100 搜索迁移至 B200）**：受类似 DeepSeek Engram 稀疏查找思路启发，在 50M 模型上引入 1–2B 稀疏参数的**多层差异哈希 Bigram/Trigram 值嵌入表**并用学习门控混入 Attention Value 路径；弱起点分支则独立收敛出 token-shifting、评测前权重平均与字节级特征嵌入。
-- **NanoGPT Speedrun `from_best`（77.34 s，对比 #83 的 5 项核心改动）**：(1) 前向 QKV+输出投影全用 `float8_e4m3`（反向与评测保持 bf16）；(2) NorMuon 优化器注入退火 SGLD/Langevin 探索噪声；(3) 对 Bigram/Value 嵌入采用 Cautious（符号一致）Adam；(4) 更精简的融合 $\text{ReLU}^2$-MLP Triton 核（前向只存 `post = relu(pre)²`，反向核内开方重建，省去整张 $(M,N)$ HBM 往返）；(5) 调度与配对头层数重调。
-- **NanoGPT Speedrun `from_unoptimized`（185.4 s）**：无需 FP8 Attention 或外部 FlashAttention-3，仅用 PyTorch 原生 FlexAttention 组合出**拼接流注意力（stitched-stream attention）**、逐层滑窗金字塔、窄 4 头注意、FP8 MLP + 融合 softcapped 交叉熵核及 Muon 微批子步进。
+#### Representative Compound Discoveries (Cross-Layer Combinations Rather Than Isolated Tricks)
+- **NanoChat (searched on H100, transferred to B200)**: Inspired by sparse lookup ideas akin to DeepSeek Engram, augments a 50M model with 1–2B sparse parameters in **multi-layer differentially hashed Bigram/Trigram value embedding tables** blended into the Attention Value path via learned gates; the weak-start branch independently converges on token-shifting, pre-evaluation weight averaging, and byte-level feature embeddings.
+- **NanoGPT Speedrun `from_best` (77.34 s; five core changes over #83)**: (1) forward QKV and output projections computed in `float8_e4m3` (keeping backward and evaluation in bf16); (2) annealed SGLD/Langevin exploration noise injected into NorMuon; (3) Cautious (sign-consistent) Adam for Bigram/Value embeddings; (4) a leaner fused $\text{ReLU}^2$-MLP Triton kernel (saving only `post = relu(pre)²` in forward and reconstructing via in-kernel square root during backward, eliminating an entire $(M, N)$ HBM round-trip); and (5) schedule and paired-head layer retuning.
+- **NanoGPT Speedrun `from_unoptimized` (185.4 s)**: Without FP8 Attention or external FlashAttention-3, builds solely on native PyTorch FlexAttention to combine **stitched-stream attention**, a per-layer sliding-window pyramid, narrow 4-head attention, FP8 MLP plus fused softcapped cross-entropy kernel, and Muon microbatch sub-stepping.
 
-### 局限与边界
+### Limitations & Boundaries
 
-1. **系统自身未开源**：仅开源搜索产出的训练脚本、10 个示例 Kernel 与复现日志，未公开底层搜索算法、多分支调度器与 Reward-Hacking 检测器代码。
-2. **独立“重新发现”不可证伪**：作者坦承底层 LLM 可能在预训练阶段见过 NanoGPT/autoresearch 公开社区技巧，因此从弱起点追平人类历史进度不能严格等同于零先验独立发明（但不同路径组合证明了端到端组装与适配能力）。
-3. **人工审查盲区与硬件待定**：作者直言在底层 Kernel 优化上非专家，仍可能漏掉极隐蔽的核函数错误；NanoGPT Speedrun 成绩在 Modal/Andromeda H100 上复现，仍在等待官方 PrimeIntellect 8×H100 节点上榜校验。
+1. **Core system not open-sourced**: Only resulting training scripts, 10 sample kernels, and reproduction logs are released; the underlying search algorithm, multi-branch orchestrator, and reward-hacking detectors remain closed.
+2. **Unfalsifiable "independent rediscovery"**: The authors acknowledge that underlying LLMs may have encountered public NanoGPT/autoresearch tricks during pretraining, so matching historical human progress from a weak start cannot strictly prove zero-prior invention (though distinct converged combinations demonstrate strong end-to-end assembly and adaptation).
+3. **Human audit blind spots & pending official hardware verification**: The authors candidly note they are not low-level kernel specialists and could miss subtle kernel bugs; NanoGPT Speedrun numbers were reproduced on Modal and Andromeda H100 clusters and remain pending official PrimeIntellect 8×H100 leaderboard verification.
 
-## 2. 任务、环境与数据构造机制
+## 2. Task, Environment & Data Construction
 
-虽然本文聚焦求解侧的自主研究系统，但其选用的三套基准对造题与难度设计有三项直接启发：
+Although this work focuses on the solver side, its three benchmark choices offer three direct lessons for task construction and difficulty calibration:
 
-1. **用连续物理/硬件极限上界打破 Benchmark 饱和**：
-   - 与 0/1 准确率很快饱和不同，NanoChat（固定时间压低 BPB）、NanoGPT Speedrun（固定质量压低耗时）与 SOL-ExecBench（以解析计算的硬件 Speed-of-Light 为 1.0 上界、优化 PyTorch 为 0.5 基线）都提供**极高且连续的优化空间**，使得人类迭代两年（83 条纪录）后仍有清晰可测的区分度。
-2. **双起点测试防“局部微调假象”（From-SOTA + From-Weak Baseline）**：
-   - 在 NanoChat 和 NanoGPT Speedrun 上均同时测试“从当前最强社区解出发”与“从朴素弱基线出发”（Vanilla Transformer + AdamW；NanoGPT 早期 #5 约 15 分钟 Python 版）。结果发现从弱基线出发不仅能追平/超越社区最优，还收敛到了**截然不同的架构与优化组合路径**——在构建开放优化类基准时，可设置不同起点的分层基线以区分“微调能力”与“从零组装技术栈能力”。
-3. **跨任务联合环境池促进模式复用**：SOL-ExecBench 联合运行 235 个任务时产生的跨算子模式迁移，说明构造合成任务族时可设计**结构相关但参数与拓扑多样的任务集群**，以测试 Agent 的跨任务抽象与迁移能力。
+1. **Breaking Benchmark Saturation via Continuous Physical / Hardware Ceilings**:
+   - Unlike binary accuracy suites that saturate quickly, NanoChat (minimizing BPB under a fixed time budget), NanoGPT Speedrun (minimizing time to a fixed loss threshold), and SOL-ExecBench (anchoring 1.0 at analytical hardware Speed-of-Light and 0.5 at optimized PyTorch) expose **deep, continuous optimization headroom**, preserving clear discrimination even after two years and 83 community records.
+2. **Dual Starting Points to Expose Mere Local Tuning (`From-SOTA` + `From-Weak Baseline`)**:
+   - Evaluating both from the strongest community record and from a naive weak baseline (Vanilla Transformer + AdamW; early NanoGPT #5 ~15-minute Python baseline) reveals that weak-start runs not only match or beat prior community bests, but converge along **fundamentally different architectural and optimization paths**. Open optimization benchmarks should provide stratified starting points to separate incremental tuning from full-stack composition.
+3. **Joint Multi-Task Pools to Probe Pattern Reuse**: Running SOL-ExecBench's 235 tasks jointly unlocks cross-operator idiom transfer, suggesting synthetic task builders should design **structurally related task clusters spanning diverse parameters and topologies** to evaluate cross-task abstraction and transfer.
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+## 3. Takeaways for Benchmark Construction (Builder)
 
-1. **按三项选型标准筛选适合迭代的基准任务**：优先选择反馈周期短（秒级到分钟级）、核心指标清晰低方差、且存在客观数学/数值契约可做防作弊加固的任务形态。
-2. **构造无顶棚的连续优化空间与分层起点**：针对易饱和的领域，优先采用物理极限上界（如硬件光速上界）或固定预算压极值指标，并配置强/弱双起点检验不同层次的求解能力。
-3. **在相同硬件配置下多 seed 校验题目方差**：发题前务必在完全一致的硬件和推理环境下多 seed 试跑，确认任务基线稳定、差异具备统计显著性，避免把环境波动当成真实难度区分度。
+1. **Filter Iterative Benchmarks Against the Three Research-Readiness Criteria**: Prioritize tasks with fast feedback loops (seconds to minutes), low-variance unambiguous metrics, and objective mathematical/numerical contracts amenable to anti-cheating hardening.
+2. **Build Uncapped Continuous Optimization Spaces with Stratified Baselines**: In saturation-prone domains, anchor metrics to physical ceilings (e.g., hardware Speed-of-Light) or fixed-budget extremization, and pair strong and weak starting points to distinguish local tweaking from ground-up system synthesis.
+3. **Validate Baseline Variance Across Seeds on Identical Hardware**: Before release, run multi-seed checks on identical hardware and inference stacks to verify stable baselines and statistically significant margins, ensuring environmental noise is never mistaken for real difficulty separation.
 
-## 4. 原始资料与溯源
+## 4. Primary Sources & Provenance
 
-- **原始收录位置**：[`Material-Collection/20-AutoResearch-相关工作.md`](../../Material-Collection/20-AutoResearch-相关工作.md)（序号 3）
-- **发布机构与时间**：Recursive Superintelligence, Inc.，2026 年 10 月 18 日
-- **核心链接**：[官方技术博客](https://recursive.com/updates/first-steps-toward-automated-ai-research) · [开源产物仓库 `recursive-org/first-steps-toward-automated-ai-research`](https://github.com/recursive-org/first-steps-toward-automated-ai-research)（Apache-2.0，衍生训练脚本保留 MIT 声明）
-- **查阅范围**：已直接精读 `recursive.com/updates/first-steps-toward-automated-ai-research` 全文，以及开源仓库根 README 与全部三个子目录 README（`nanoGPT_speedrun/README.md`、`SOL-ExecBench/README.md`、`nanochat_autoresearch/README.md`）与文件清单。
+- **Original survey collection entry**: [`Material-Collection/20-auto-research.md`](../../Material-Collection/20-auto-research.md) (Item 3)
+- **Organization & release date**: Recursive Superintelligence, Inc., October 18, 2026
+- **Primary links**: [Official technical blog](https://recursive.com/updates/first-steps-toward-automated-ai-research) · [Open-source artifacts repository `recursive-org/first-steps-toward-automated-ai-research`](https://github.com/recursive-org/first-steps-toward-automated-ai-research) (Apache-2.0; derivative training scripts retain MIT notice)
+- **Scope reviewed**: Full text of `recursive.com/updates/first-steps-toward-automated-ai-research`, root repository README, all three subdirectory READMEs (`nanoGPT_speedrun/README.md`, `SOL-ExecBench/README.md`, `nanochat_autoresearch/README.md`), and repository file listings.

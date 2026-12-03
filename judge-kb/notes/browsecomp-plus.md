@@ -1,13 +1,13 @@
 ---
-title: 'BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents'
+title: "BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents"
 short_name: BrowseComp-Plus
 year: 2026
 authors: Zijian Chen, Xueguang Ma, Shengyao Zhuang, Jimmy Lin et al. (University of Waterloo, CSIRO, UQ, CMU)
 tags:
-- 题目真实性与去泄漏
-- Judge 校准与对齐
-category: 12-知识检索-Benchmark
-one_liner: 将 BrowseComp 锚定到 10 万篇人工核验固定语料，用开源 Judge 解耦推理与检索贡献。
+  - Task Authenticity & Anti-Leakage
+  - Judge Calibration & Alignment
+category: 12-knowledge-retrieval-benchmark
+one_liner: "Anchors BrowseComp to 100K human-verified static documents and uses an open-weight judge to disentangle reasoning from retrieval."
 links:
   paper: https://aclanthology.org/2026.acl-long.1023/
   code: https://github.com/texttron/BrowseComp-Plus
@@ -17,68 +17,72 @@ links:
 
 # BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents
 
-> **论文总览**：针对实网搜索评测存在的“网页动态漂移 + 检索期数据污染 + 黑盒商业搜索 API 不可控”三大痛点，BrowseComp-Plus 对 OpenAI BrowseComp（1,266 题）执行反向证据挖掘、人工文本跨度（text span）核验与子查询困难负例挖掘，筛选出 **830 道可解多跳深搜题** 与 **100,195 篇固定离线语料**。支持端到端 Agent 评测（Accuracy / Evidence Recall / Search Calls / Calibration Error / Citation Recall）与纯检索器 Cranfield/TREC 评测（Evidence & Gold `qrels`）双轨解耦；证明强检索器（BM25 → Qwen3-Embedding-8B）不仅可将 GPT-5 准确率从 55.90% 推升至 70.12%（Sonnet 4 / Opus 4 准确率翻倍以上），还能同步减少搜索轮次与 API 成本。
+**English** | [中文](./browsecomp-plus.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: Addressing three core failures of live-web search evaluation—dynamic web drift, search-time data contamination, and uncontrollable black-box commercial search APIs—BrowseComp-Plus applies reverse-engineered evidence mining, human text-span verification, and sub-query hard-negative mining to OpenAI BrowseComp (1,266 tasks), distilling **830 solvable multi-hop deep-search tasks** over a **fixed offline corpus of 100,195 documents**. It supports disentangled dual-track evaluation for both end-to-end agents (Accuracy, Evidence Recall, Search Calls, Calibration Error, Citation Recall) and standalone retrievers under the Cranfield/TREC paradigm (Evidence & Gold `qrels`). Experiments prove that stronger retrievers (upgrading BM25 to Qwen3-Embedding-8B) not only lift GPT-5 accuracy from 55.90% to 70.12% (and more than double Sonnet 4 / Opus 4 accuracy), but simultaneously reduce search rounds and API cost.
 
-传统深度搜索 Agent 基准（如原版 BrowseComp、BrowseComp-ZH、MedBrowseComp）直接调用实时黑盒 Web Search API，导致两个根本性评测失效：
-1. **公平性与可复现性缺失（Fairness）**：
-   - **语料动态漂移与检索期污染（Search-time Data Contamination）**：网页随时间增删改，且难题答案本身可能被公开索引泄露（论文引用 Han et al., 2025 指出 Humanity's Last Exam 仅在 HuggingFace 上就存在 3% 答案泄露）。
-   - **检索算法不透明**：不同厂商 API 的检索排序策略不同且静默更新，端到端分数混淆了“模型推理力”与“搜索引擎质量”。
-2. **检索贡献不可归因（Disentanglement）**：在 LLM 能力飙升背景下，社区质疑强检索器是否已边际递减；但在黑盒 Web API 下无法固定 Agent 控制检索器变量，也无法固定检索器公平对比不同 Agent。
+## 1. Overview
 
-**方法定位**：将经典信息检索的 **Cranfield 范式** 扩展至多轮 Agentic Deep Search，把实时互联网替换为**固定、人工核验、含困难负例的 100K 离线文档库**，并以统一函数调用接口（默认返回 `top_k=5`、每篇截断前 512 tokens；消融支持 `get-document` 全文阅读工具）对外提供局部检索环境。
+Conventional deep-search agent benchmarks (such as original BrowseComp, BrowseComp-ZH, and MedBrowseComp) call live black-box Web Search APIs, causing two foundational evaluation failures:
+1. **Loss of Fairness and Reproducibility**:
+   - **Dynamic corpus drift and search-time data contamination**: Web pages are added, modified, or deleted over time, and answers to benchmark problems leak onto publicly indexed pages (the authors cite Han et al., 2025 showing 3% answer leakage for Humanity's Last Exam on HuggingFace alone).
+   - **Opaque retrieval algorithms**: Commercial APIs employ distinct ranking pipelines that update silently, confounding "model reasoning ability" with "search engine quality" inside end-to-end scores.
+2. **Non-Attributable Retrieval Contributions (Disentanglement)**: As LLM capabilities surge, the community debates whether strong retrievers still yield meaningful gains; under black-box Web APIs, researchers can neither hold the agent fixed to compare retrievers nor hold the retriever fixed to compare agents fairly.
 
-### 核心实验结论
-1. **检索器仍是现代深搜 Agent 的关键瓶颈，且“提准又省钱”**：
-   - Table 1 显示，所有测试模型从 BM25 换用 Qwen3-Embed-8B 均大幅跃升：GPT-5 从 55.90% → **70.12%**（搜索次数 23.23 → 21.74，API 成本 \$400.36 → \$360.71）；o3 从 49.28% → 63.49%（\$836.35 → \$740.79）；Sonnet 4 从 14.34% → 36.75%；Opus 4 从 15.54% → 36.14%（单次全量跑批成本达 \$1,842–\$2,044）；开源最强 gpt-oss-120B-high 从 28.67% → **42.89%**（超越 Opus 4），而 Qwen3-32B 与 SearchR1-32B 仅 3.49%/3.86% → 10.36%（平均搜索仅 0.9–1.7 次）。
-   - **对比实网参照**：GPT-5 接入 Google Search API 准确率为 59.9%（Figure 1），低于搭配 Qwen3-Embed-8B 的离线语料（70.12%）。
-2. **Agent 靠搜索步数与推理深度换效果，检索器/Reranker/阅读工具叠加增益显著**：
-   - **推理预算缩放（Table 4）**：`gpt-oss-20B`（配 Qwen3-Embed-8B）从 low → medium → high，准确率从 13.37% → 29.88% → 34.58%，证据召回从 17.37% → 41.31% → 49.29%，搜索次数从 1.87 → 13.64 → 23.87，且校准误差从 36.34% 降至 27.81%。
-   - **Reranking 收益（Appendix C, Tables 5–6）**：在 Qwen3-Embed-8B 基础上叠加 Qwen3-8B 对 Top-20 重排，GPT-4.1 端到端准确率从 35.42% 跃升至 **47.11%**，gpt-oss-20B-high 从 34.58% 升至 **40.24%**；纯检索 Top-100 重排下 Qwen3-32B 可将 Evidence Recall@5 提升 +20.5 个百分点。
-   - **全文阅读工具（Table 3）**：新增 `get-document` 后，GPT-4.1 准确率从 35.42% → **43.61%**（平均调用 1.85 次读全文），而 Qwen3-32B 仅 10.36% → 11.69%（仅调用 0.27 次），说明弱工具使用能力会制约工具增益。
-3. **检索到 ≠ 会引用**：所有模型的 Citation Recall 均明显低于 Search Recall（如 gpt-oss-120B-high 召回 52.63%，但 Cited Ratio 仅 55.73%；Opus 4 召回 50.84% 但 Cited Ratio 达 72.13%）。
-4. **生态广泛复用**：被 NVIDIA Nemotron 3.5 发布评测、Databricks KARL 及 HarnessOpt-Bench 复用（HarnessOpt-Bench 在固定模型下测得起始与最佳现成流程分别为 46.2% 与 70.1%）。
+**Methodological Positioning**: Extends the classical Information Retrieval **Cranfield paradigm** to multi-turn agentic deep search by replacing the live web with a **fixed, human-verified, hard-negative-enriched 100K offline document collection**, exposed through a standardized function-calling interface (defaulting to `top_k=5` truncated to the first 512 tokens per document, with an ablation adding a `get-document` full-text reading tool).
 
-### 局限与边界
-- **False Negatives（假阴性）不可避免**：无法对 100K 语料穷举标注，可能存在未标注但含有效证据的网页。
-- **采集模型偏差（o3 Selection Bias）**：初始线索 URL 由 OpenAI o3 提出，可能隐含偏向该模型易检索的网页分布（尽管经人工修改补搜）。
-- **纯文本静态边界**：仅处理 Trafilatura 抽取的静态文本，未覆盖动态交互网页、多模态图表与未解析 PDF；也排除了需实时 API（如地图测距）的任务。
-- **短答案评测局限**：虽引入引用召回，仍以短答案核验为主，尚未解决开放式长报告的综合评判问题。
+### Key Empirical Findings
 
-## 2. 评测与验证机制
+1. **Retrievers Remain a Primary Bottleneck for Modern Deep-Search Agents—Improving Both Accuracy and Cost**:
+   - Table 1 shows large gains for every model when upgrading from BM25 to Qwen3-Embed-8B: GPT-5 climbs from 55.90% → **70.12%** (search calls 23.23 → 21.74; API cost \$400.36 → \$360.71); o3 rises from 49.28% → 63.49% (\$836.35 → \$740.79); Sonnet 4 jumps from 14.34% → 36.75%; Opus 4 rises from 15.54% → 36.14% (a single full benchmark pass costs \$1,842–\$2,044); the strongest open model `gpt-oss-120B-high` improves from 28.67% → **42.89%** (outperforming Opus 4); meanwhile `Qwen3-32B` and `SearchR1-32B` reach only 3.49%/3.86% → 10.36% (averaging just 0.9–1.7 search calls).
+   - **Live-web reference comparison**: GPT-5 paired with the Google Search API scores 59.9% (Figure 1), below its 70.12% on the offline corpus paired with Qwen3-Embed-8B.
+2. **Agents Trade Search Steps and Reasoning Depth for Accuracy, While Retrievers, Rerankers, and Reading Tools Stack Additively**:
+   - **Reasoning-budget scaling (Table 4)**: With Qwen3-Embed-8B, scaling `gpt-oss-20B` from low → medium → high lifts accuracy from 13.37% → 29.88% → 34.58%, evidence recall from 17.37% → 41.31% → 49.29%, and search calls from 1.87 → 13.64 → 23.87, while lowering calibration error from 36.34% to 27.81%.
+   - **Reranking gains (Appendix C, Tables 5–6)**: Stacking Qwen3-8B Top-20 reranking on top of Qwen3-Embed-8B boosts GPT-4.1 end-to-end accuracy from 35.42% to **47.11%** and `gpt-oss-20B-high` from 34.58% to **40.24%**; in standalone retrieval, Top-100 reranking with Qwen3-32B increases Evidence Recall@5 by +20.5 percentage points.
+   - **Full-text reading tool (Table 3)**: Adding `get-document` lifts GPT-4.1 accuracy from 35.42% → **43.61%** (averaging 1.85 full-doc reads), whereas `Qwen3-32B` inches from 10.36% → 11.69% (averaging only 0.27 calls), showing weak tool-use competence caps tool gains.
+3. **Retrieving ≠ Citing**: Across all models, Citation Recall lags markedly behind Search Recall (e.g., `gpt-oss-120B-high` achieves 52.63% recall but only a 55.73% Cited Ratio; Opus 4 achieves 50.84% recall with a 72.13% Cited Ratio).
+4. **Broad Ecosystem Reuse**: Adopted by NVIDIA Nemotron 3.5 release evaluations, Databricks KARL, and HarnessOpt-Bench (where HarnessOpt-Bench reports baseline vs. best off-the-shelf harness accuracy of 46.2% vs. 70.1% under a fixed model).
 
-BrowseComp-Plus 构建了**端到端 Agent + 纯检索器 + 引用归因 + 置信度校准 + 无检索参数记忆基线**的五维立体评估体系：
+### Limitations & Boundaries
 
-1. **端到端短答案准确率（Accuracy）与 Judge 可复现迁移**：
-   - 论文主表沿用原版 BrowseComp 协议，采用 **GPT-4.1** 作为 LLM-as-a-Judge（Prompt 见论文 Figure 8），要求先抽取 `extracted_final_answer`、对比 `[correct_answer]` 给出 `reasoning`，再输出二元 `correct`（允许数值微小误差，拒绝任何歧义/不等价）与抽取 `confidence`。
-   - **关键工程防漂移改进（Appendix G & `docs/llm_as_judge.md`）**：由于闭源 GPT-4.1 存在版本漂移或下线风险，官方在仓库与榜单中正式切换为开源固定的 **Qwen3-32B** 作为默认 Judge。Table 10 对比了 Substring Match、GPT-4.1 Judge 与 Qwen3-32B Judge：两者排序高度一致，平均分差 **< 1%**（例如 GPT-5 + Qwen3-Embed-8B 在 GPT-4.1 / Qwen3-32B / Substring 下分别为 70.12% / 71.69% / 65.18%），而 LLM Judge 显著优于简单子串匹配处理格式变体。
-2. **过程与证据级指标（解耦“蒙对”与“搜到”）**：
-   - **Evidence Recall**：Agent 整个多轮交互轨迹检索过的所有文档并集（`retrieved_docids`）对人工标注证据文档（evidence docs）的召回率。
-   - **Citation Recall 与 Cited Ratio**：强制 Prompt 输出行内引用 `[docid]`，衡量最终解释中**实际引用**的证据文档比例（Citation Recall）及“已搜到证据中被正确识别并引用”的比例（`Cited Ratio = Citation Recall / Recall`）。
-   - **Search Calls 与 API 成本**：记录平均搜索调用次数与实测美元开销（Table 9），捕捉“以更多搜索步数换精度”与“以更强检索器省步数省钱”的本质差异。
-   - **Calibration Error（C.E.）**：沿用 HLE 与 BrowseComp 口径，基于模型输出的 0%–100% 置信度计算校准误差。
-3. **参数记忆对照（Parametric-Only “None” Retriever）**：
-   - 每款 LLM 均加测无检索工具的闭卷基线，量化题目泄露/参数记忆贡献。实验发现绝大多数模型闭卷仅 0.48%–7.47%，唯独 o3（19.52%）与 GPT-5（26.18%）显著偏高，提示原版 BrowseComp 可能已存在训练期污染风险。
-4. **纯检索器 TREC 评测与双层相关性标注**：
-   - 区分两类标准 `qrels`：`qrel_evidence.txt`（回答问题必需的推理链支撑文档）与 `qrel_gold.txt`（不仅必需，且语义上直接包含最终答案的文档，不局限于精确子串匹配，涵盖计数/改写/日期格式变换），用 `pyserini.eval.trec_eval` 计算 `Recall@{5,100,1000}` 与 `nDCG@10`。
-5. **统计显著性与数据防泄漏**：
-   - Appendix F 对所有 Agent×Retriever 组合执行两两 **McNemar's test**（$p \le 0.05$）；HuggingFace 公开的查询与文档字段采用混淆（obfuscated）存储，需通过脚本解密防爬虫直接入库预训练。
+- **Unavoidable False Negatives**: Exhaustively annotating all 100K documents is infeasible, so unlabeled pages containing valid evidence may exist.
+- **Collection Model Bias (o3 Selection Bias)**: Initial clue URLs are proposed by OpenAI o3, potentially skewing toward pages easily surfaced by o3 (despite human edits and supplementary search).
+- **Static Plain-Text Boundary**: Includes only static text extracted by Trafilatura—excluding interactive web apps, multimodal charts, unparsed PDFs, and tasks requiring live APIs (such as map distance measurement).
+- **Short-Answer Scope**: Although citation recall is introduced, evaluation centers on short-answer verification and does not yet cover holistic grading of open-ended long-form reports.
 
-## 3. 对评价数据集（Judge）的可借鉴经验
+## 2. Evaluation & Verification Mechanisms
 
-- **固定开源 Judge 替代闭源漂移 Judge**：评测流水线绝不能长期强绑定易静默更新/下线的闭源 API Judge；应像 BrowseComp-Plus 那样做闭源 vs 固定权重开源 Judge（GPT-4.1 vs Qwen3-32B）的一致性对标（误差 < 1%），并将确定性开源权重锁为官方评分器。
-- **双轨解耦 + 闭卷基线审计**：对检索/工具类 Benchmark，Judge 审计必须要求：(1) 报告无工具闭卷基线以排查参数记忆与泄露污染；(2) 将“外部环境/检索器质量”与“Agent 决策能力”解耦；(3) 除最终答案外引入过程证据召回与引用忠实度（Cited Ratio），防止 Agent 蒙对答案却无真实证据支撑。
-- **Oracle 上界校验作为题目可解性硬门槛**：将所有标注正例文档直接输入非推理基线模型（如 GPT-4.1）测得 93.49% 并对剩余 6.51% 人工全量复核——这是验证“静态环境内证据是否真正自洽完备、无断链”的黄金验收协议。
-- **强制 Span 标注与原题排雷清单**：审核员不能仅勾选“有效”，必须标出支撑每个子条件的精确原文 Span；明确排查“实体同名混淆”“隐性依赖实时动态 API（如地图）”“多有效答案未收全”三类高发脏题。
+BrowseComp-Plus establishes a five-dimensional evaluation suite combining **end-to-end agent accuracy, standalone retrieval metrics, citation attribution, confidence calibration, and a parametric-memory closed-book baseline**:
 
-### 对闭环与校准的延伸启示
+1. **End-to-End Short-Answer Accuracy and Reproducible Judge Migration**:
+   - The main paper tables retain the original BrowseComp protocol using **GPT-4.1** as LLM-as-a-Judge (prompt in Figure 8), extracting `extracted_final_answer`, comparing it against `[correct_answer]` with explicit `reasoning`, and outputting a binary `correct` verdict (tolerating minor numerical rounding while rejecting ambiguity or non-equivalence) alongside extracted `confidence`.
+   - **Critical anti-drift engineering upgrade (Appendix G & `docs/llm_as_judge.md`)**: Because proprietary GPT-4.1 risks silent version drift or deprecation, the official repository and leaderboard formally migrate to the fixed open-weight **Qwen3-32B** as the default judge. Table 10 compares Substring Match, GPT-4.1 Judge, and Qwen3-32B Judge: GPT-4.1 and Qwen3-32B preserve rankings tightly with an average score gap **< 1%** (e.g., GPT-5 + Qwen3-Embed-8B scores 70.12% / 71.69% / 65.18% under GPT-4.1 / Qwen3-32B / Substring Match), while LLM judges clearly outperform naive substring matching on format variants.
+2. **Process- and Evidence-Level Metrics (Separating Lucky Guesses from Grounded Retrieval)**:
+   - **Evidence Recall**: Recall of human-annotated evidence documents across the union of all documents retrieved throughout the agent's multi-turn trajectory (`retrieved_docids`).
+   - **Citation Recall and Cited Ratio**: Prompts enforce inline `[docid]` citations, measuring the fraction of evidence docs **actually cited** in the final explanation (Citation Recall) and the fraction of retrieved evidence docs correctly recognized and cited (`Cited Ratio = Citation Recall / Recall`).
+   - **Search Calls and API Cost**: Logs average search invocations alongside realized US-dollar API spend (Table 9), separating "buying accuracy with extra search turns" from "saving turns and spend via stronger retrieval."
+   - **Calibration Error (C.E.)**: Adopts the HLE and BrowseComp protocol, computing calibration error from model-reported 0%–100% confidence scores.
+3. **Parametric-Memory Control ("None" Retriever Baseline)**:
+   - Every LLM is additionally tested closed-book without retrieval tools to quantify leakage or parametric memorization. Most models score only 0.48%–7.47% closed-book, whereas o3 (19.52%) and GPT-5 (26.18%) score markedly higher—signaling potential pretraining contamination of original BrowseComp.
+4. **Standalone TREC Retrieval Evaluation and Two-Tier Relevance Labels**:
+   - Separates two standard `qrels` files: `qrel_evidence.txt` (documents required along the reasoning chain) and `qrel_gold.txt` (documents that are both required and semantically contain the final answer—going beyond exact substring matching to cover counting, paraphrases, and date-format variants), evaluated via `pyserini.eval.trec_eval` on `Recall@{5,100,1000}` and `nDCG@10`.
+5. **Statistical Significance and Anti-Leakage Obfuscation**:
+   - Appendix F runs pairwise **McNemar's tests** ($p \le 0.05$) across all Agent × Retriever combinations; HuggingFace releases obfuscate query and document fields and require a decryption script to deter automated pretraining ingestion.
 
-- **环境解耦是 Agent 自动化优化的前提**：BrowseComp-Plus 为 `HarnessOpt-Bench`、检索器-Agent 联合优化（RL / 联邦检索编排）提供了确定性、低成本的本地反馈闭环（避免每次迭代花费巨额 Web Search API 与引入不可复现的环境噪声），印证了 Auto-Research 闭环必须先“冻结并本地化环境”才能可靠驱动棘轮进化。
+## 3. Takeaways for Benchmark Evaluation (Judge)
 
-## 4. 原始资料与溯源
+- **Replace Drifting Closed-API Judges with Frozen Open-Weight Judges**: Evaluation pipelines must not bind long-term scoring to proprietary APIs subject to silent updates or retirement; follow BrowseComp-Plus by calibrating a closed judge against a frozen open-weight judge (GPT-4.1 vs. Qwen3-32B, < 1% gap) and locking the deterministic open weights as the official grader.
+- **Dual-Track Disentanglement + Closed-Book Auditing**: For retrieval and tool-use benchmarks, Judge audits should mandate: (1) reporting a tool-free closed-book baseline to flag memorization and leakage; (2) disentangling external environment/retriever quality from agent decision quality; and (3) tracking process-level Evidence Recall and citation faithfulness (`Cited Ratio`) alongside final-answer accuracy so lucky guesses without grounding are exposed.
+- **Oracle Upper-Bound Verification as a Hard Solvability Gate**: Feeding all labeled positive documents directly to a non-reasoning baseline (GPT-4.1 reaching 93.49%) and manually auditing every remaining 6.51% failure establishes a gold-standard acceptance protocol certifying that static environments are genuinely self-contained and free of broken chains.
+- **Mandatory Span Grounding and Defect Checklist**: Reviewers must highlight exact supporting spans for every sub-condition rather than merely ticking "valid," while explicitly screening for three high-frequency failure modes: entity-name conflation, hidden dependence on live dynamic APIs (e.g., maps), and incomplete enumeration of multiple valid answers.
 
-- 原始调研汇总条目：[12-知识检索-Benchmark.md](../../Material-Collection/12-知识检索-Benchmark.md)（序号 1，BrowseComp-Plus）
-- 正式论文（ACL 2026 Long Papers）：<https://aclanthology.org/2026.acl-long.1023/>（预印本：`arXiv:2508.06600`）
-- 官方代码与评测规范：<https://github.com/texttron/BrowseComp-Plus>（含 `docs/llm_as_judge.md`）
-- 项目主页与数据集：<https://texttron.github.io/BrowseComp-Plus/> · <https://huggingface.co/datasets/Tevatron/browsecomp-plus>
+### Implications for Closed-Loop Calibration
+
+- **Environment Decoupling Is a Prerequisite for Automated Agent Optimization**: BrowseComp-Plus supplies `HarnessOpt-Bench` and joint retriever–agent optimization (RL / federated search orchestration) with a deterministic, low-cost local feedback loop—avoiding huge Web Search API bills and non-reproducible web drift—confirming that Auto-Research loops must first freeze and localize environments to sustain reliable evolutionary ratchets.
+
+## 4. Primary Sources & Provenance
+
+- Collection Provenance: [12-knowledge-retrieval-benchmark.md](../../Material-Collection/12-knowledge-retrieval-benchmark.md) (Entry 1, BrowseComp-Plus)
+- Published Paper (ACL 2026 Long Papers): <https://aclanthology.org/2026.acl-long.1023/> (preprint: `arXiv:2508.06600`)
+- Official Code & Evaluation Specification: <https://github.com/texttron/BrowseComp-Plus> (including `docs/llm_as_judge.md`)
+- Project Page & Dataset: <https://texttron.github.io/BrowseComp-Plus/> · <https://huggingface.co/datasets/Tevatron/browsecomp-plus>

@@ -2,12 +2,12 @@
 title: 'MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera''s Log Curve?'
 short_name: MediaStormBench-CameraLog
 year: 2026
-authors: MediaStorm (影视飓风), NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)
+authors: MediaStorm, NTU, SJTU, FDU, NJU, UCAS (Ming Ma, Wenhao Hu, Rui Gong et al.)
 tags:
-- 真值与参考解
-- 难度与抗饱和
-category: 22-多模态与影视媒体-Benchmark
-one_liner: 影视飓风实战基准，由单一厂商公式代码库同步派生正负样本、合成色卡与解析基线。
+- Ground Truth & Reference Solutions
+- Difficulty & Anti-Saturation
+category: 22-multimodal-media-benchmark
+one_liner: MediaStorm's production benchmark deriving positives, graded negatives, synthetic charts, and analytical baselines from one vendor-formula codebase.
 links:
   paper: https://arxiv.org/abs/2611.32172
   code: https://github.com/MediaStorm-Tech/MediaStormBench
@@ -18,60 +18,62 @@ links:
 
 # MediaStormBench-CameraLog: Can Multimodal Models Identify a Camera's Log Curve?
 
-> **论文总览**：影视飓风（MediaStorm）联手高校发布的真实影视制作工作流多模态基准首期子集（CameraLogBench），直击素材入库与初调色环节的高频痛点——**在文件元数据丢失后，仅凭画面帧反推拍摄所用的相机 Log 编码曲线与原生色域**。评测架构堪称**反先验捷径（Anti-Shortcut）与因果解耦实验设计教科书**：以 **330 段真实专业 Log 片段**（20 款机身、12 条官方曲线 / 13 种真实编码）为主测集，并基于**同一份厂商白皮书公式代码库**派生出 4 组严格对照（77 段调色负例、3 类公式合成图、分级文本规范摘要、零训练解析公式基线）以及**移除正确答案的 `curve_absent` 拒答探针**与**品牌–曲线自然解耦子集**（尼康机身内录 RED Log3G10）。实测 11 个前沿多模态模型纯看画面最高仅 **0.20**（全猜众数 D-Log 已有 0.16），移走正确答案后 9 个模型拒答率 ≤0.03（80–100% 改猜错误曲线），提供厂商规范虽能把标准色卡准确率拉至 **0.82**，但对无光度锚点的自然画面几乎无效（≤0.19），精准定位了“读懂文档规范”与“定量测量像素”之间的鸿沟。
+**English** | [中文](./mediastormbench-cameralog.zh.md)
 
-## 1. 论文 / 工作总览
+> **Overview**: MediaStormBench-CameraLog (CameraLogBench), released by MediaStorm in collaboration with university researchers, is the inaugural subset of a multimodal benchmark grounded in real film-production workflows. It targets a recurring pain point in footage ingest and primary color grading: **identifying the camera Log transfer curve and native color gamut solely from video frames once file metadata has been stripped**. Its evaluation design is a textbook study in **anti-shortcut verification and causal disentanglement**: anchored on **330 real professional Log clips** (20 camera bodies, 12 official curves / 13 real encodings), it derives four tightly controlled companions from a **single vendor-whitepaper formula codebase**—77 graded negative clips, three classes of formula-synthesized images, tiered textual specification digests, and a zero-training analytical formula baseline—alongside a **`curve_absent` abstention probe** (removing the true answer) and a **naturally decoupled brand–curve subset** (Nikon bodies recording RED Log3G10 internally). Across 11 frontier multimodal models, raw-frame accuracy peaks at just **0.20** (always guessing the majority class D-Log already scores 0.16); removing the true option leaves 9 models abstaining at ≤0.03 (switching to wrong curves 80–100% of the time); and supplying vendor specs raises synthetic color-chart accuracy to **0.82** while leaving anchorless natural scenes flat (≤0.19)—pinpointing the gap between reading technical specifications and quantitatively measuring raw pixels.
 
-现有主流多模态基准（MMMU、MMBench、ChartQA、CameraBench、ColorBench 等）均依赖高层场景语义或几何视觉推理，无法衡量模型在真实工业生产管线中的**底层定量像素感知能力**。在专业影视后期中，Log 曲线记录仅存于文件元数据，极易在代理转码与跨团队交接中丢失；套错逆变换曲线软件不会报错，却会导致全片影调色彩系统性畸变（例如中位 10-bit 码值 429 按 Apple Log 与 ARRI LogC4 解码相差达 **3.2 档曝光**）。仅凭像素判断难度极高，原因有二：（1）12 条主流厂商曲线在码值空间高度拥挤（9 条黑电平落在相邻的 94–95，7 条 18% 灰落在 392–420）；（2）真实拍摄曝光未知，整体亮度与切换曲线强耦合。
+## 1. Overview
 
-CameraLogBench 在每个视频样本上绑定 **3 个联动多选题**（真实片段抽取 25%/50%/75% 处 3 帧、1920px 8-bit 无损 WebP、零色彩转换，同时公开 3840×2160 10-bit ProRes 原片约 276 GB）：
-1. **`curve`（17 选 1 曲线识别）**：15 种“曲线/色域”编码（基于 12 条公开公式派生的 14 种正式编码 + 无公开公式的干扰项 `DJI D-Log M`）+ `Not a Log encoding` + `Cannot be determined`，要求 JSON 输出开放预判 `open_answer`、定量证据 `evidence`、`top2` 与最终 `choice`。
-2. **`camera`（11 选 1 品牌识别）**：10 个相机品牌 + 无法确定，用于把“认出相机品牌/航拍场景”与“认出 Log 曲线”解耦。
-3. **`curve_absent`（16 选 1 缺答案反捷径探针）**：保持帧与提示词完全不变，**仅从选项中删除正确答案**，此时唯一正确答案恒为 `Cannot be determined`——若模型转而改选另一条曲线，则直接暴露其依赖先验硬猜而非像素核验。
+Mainstream multimodal benchmarks (MMMU, MMBench, ChartQA, CameraBench, ColorBench, etc.) emphasize high-level scene semantics or geometric reasoning, leaving **low-level quantitative pixel perception** in real industrial pipelines unmeasured. In professional post-production, Log curve identity lives only in container metadata and is routinely lost during proxy transcoding or cross-team handoffs; applying the wrong inverse LUT throws no software error yet systematically warps tone and color across an entire edit (for instance, a mid-range 10-bit code value of 429 differs by **3.2 stops of exposure** when decoded as Apple Log versus ARRI LogC4). Pixel-only identification is intrinsically difficult for two reasons: (1) the 12 major vendor curves pack tightly in code-value space (9 black levels sit within 94–95, and 7 middle-gray 18% reflectance anchors fall within 392–420); and (2) unknown real-world shooting exposure strongly confounds overall brightness with curve choice.
 
-### 关键实验结论与局限
+CameraLogBench attaches **three linked multiple-choice questions** to every clip (extracting 3 frames at 25%/50%/75% duration as 1920px 8-bit lossless WebP with zero color conversion, alongside ~276 GB of public 3840×2160 10-bit ProRes originals):
+1. **`curve` (17-way curve identification)**: 15 curve/gamut encodings (14 formal encodings derived from 12 published formulas plus the undocumented distractor `DJI D-Log M`), plus `Not a Log encoding` and `Cannot be determined`, requiring structured JSON output (`open_answer`, quantitative `evidence`, `top2`, and final `choice`).
+2. **`camera` (11-way brand identification)**: 10 camera brands plus `Cannot be determined`, disentangling camera-brand or aerial-scene recognition from genuine Log-curve perception.
+3. **`curve_absent` (16-way answer-removed anti-shortcut probe)**: Keeps frames and prompt identical while **removing the ground-truth option**, making `Cannot be determined` the sole correct answer—any model that switches to another curve exposes prior-driven guessing rather than pixel verification.
 
-- **11 个主流多模态模型主测结果（论文 Table 3，330 真实 Log 片段；注：GitHub README 榜单后续新增了 `Gemini 4 Carbon` 0.259 与 `Qwen4-Max` 0.192）**：
-  - **纯画面表现近乎失效**：`frames_only` 准确率仅 **0.06–0.20**（最高 `Gemini 3.8 Flash` 与 `Kimi K3.1 Pro` 均为 **0.20**），而**无脑全答众数 D-Log 已有 0.16**，11 个模型中有 **7 个低于众数基线**；品牌识别亦仅 0.14–0.22（全答 DJI 为 0.16）。除 DJI（0.71）与 Sony（0.58）外，其余 8 品牌合并识别率 ≤0.07；在 8 种低频编码（188 段）上单编码准确率全部 ≤0.11（30 段 Apple Log 2 全部 11 模型合计仅答对 1 次）。
-  - **强频率先验与几乎零拒答（Table 4 诊断实证）**：
-    - 10/11 个模型最常猜 `S-Log3`（占比 27–60%，实际仅占 9%）；
-    - 在 `curve_absent` 探针中，除 `GPT-6 Astra`（0.46）和 `GPT-6.1 Sol`（0.33）外，其余 **9 个模型拒答率 ≤0.03**（多数为 **0.00**）；更致命的是，对于原题答对的样本，移走正确答案后 **GPT 系列有 80–83%、其余 9 模型有 95–100% 直接改选另一个错误曲线**（最常转向同品牌高反差干扰项 `D-Log M`）；
-    - 在 **35 段尼康拍 RED Log3G10 解耦子集**上，11 模型合并曲线准确率暴跌至 **0.03**、品牌准确率 **0.01**；
-    - 在 **`reencode` 同内容异曲线重编码集**上，11 模型准确率仅 **0.02–0.08**，而“不同曲线给同一答案”的 Same-Answer Share 高达 **0.55–0.89**（对比轻量分类器 Acc 0.45 / Same 0.36）。
-  - **规范摘要 vs 光度参考的精准剥离（Table 5）**：
-    - **调色负例可被较好区分**：强模型识别 `not_log` 达 **0.97**（GPT-6 Astra）与 **0.94**（GPT-6.1 Sol），小分类器亦达 **0.96**；
-    - **有校准色卡时规范立竿见影**：公式基线在合成色卡达 **1.00**、真实色卡达 **0.83**（28/30，跨 ALEXA 35 全部 15 档 EI 稳定）；加 `spec + guide` 后，`GPT-6 Astra` 在合成色卡从 0.39 飙升至 **0.82**、真实色卡从 0.30 升至 **0.56**，在真实片段也从 0.14 提至 **0.27**（唯一显著受益的两模型为 GPT-6 Astra 0.27 与 GPT-6.1 Sol 0.25）；
-    - **无光度参考的自然图几乎无解**：在消除场景先验且曝光固定于 18% 灰的 `synth_scene` 上，盲解析公式基线达 **0.71**，但全部 11 个多模态模型纯画面仅 **0.03–0.12**，即使附带完整公式与 6 步测量指南最高也仅 **0.19**（GPT-6.1 Sol），坐实“能读懂白皮书公式，却无法从自然像素中定量读数”。
-  - **纯合成视觉模型难泛化真实域**：轻量 CNN+直方图分类器从验证全景 0.46 → 合成自然图 0.26 → 真实片段 **0.14**（扩数据或 4× 训练步数仍锁死 0.14–0.15）。
-- **局限与边界**：
-  1. **样本分布不均衡与单机型覆盖局限**：其中 6 条官方曲线的真实素材来自单次专项拍摄的单一机身，且主测集各曲线数量不均（D-Log 54 段 vs KineLOG3 5 段）。
-  2. **无工具纯感知基线设定**：当前评测禁止模型调用外部吸管、波形图、矢量示波器或 Python 脚本，测的是模型纯视觉感知底线；真实后期调色师依赖工具辅助（作者明确将 Agentic Tool-Use 评测列为下一阶段方向）。
-  3. **输入位深妥协**：API 评测输入为 8-bit 帧（且仅测未调色 Log），暂未评测原生 10-bit 与从已调色片反推原始 Log。
+### Key Findings & Limitations
 
-## 2. 任务、环境与数据构造机制
+- **Main Results Across 11 Frontier Multimodal Models (Paper Table 3, 330 Real Log Clips; note: the GitHub README leaderboard later added `Gemini 4 Carbon` at 0.259 and `Qwen4-Max` at 0.192)**:
+  - **Raw-frame performance nears floor**: `frames_only` accuracy spans just **0.06–0.20** (co-leaders `Gemini 3.8 Flash` and `Kimi K3.1 Pro` tie at **0.20**), while **blindly guessing the majority class D-Log achieves 0.16**—putting **7 of 11 models below the majority baseline**. Brand identification sits at only 0.14–0.22 (always DJI = 0.16). Aside from DJI (0.71) and Sony (0.58), the remaining 8 brands combine for ≤0.07 accuracy; across the 8 lower-frequency encodings (188 clips), per-encoding accuracy never exceeds 0.11 (across 30 Apple Log 2 clips, all 11 models combined answered correctly exactly once).
+  - **Strong frequency priors and near-zero abstention (Table 4 diagnostics)**:
+    - 10 of 11 models predict `S-Log3` most frequently (27–60% of predictions vs. 9% actual share).
+    - On `curve_absent`, aside from `GPT-6 Astra` (0.46) and `GPT-6.1 Sol` (0.33), the remaining **9 models abstain at ≤0.03** (most at **0.00**). Worse, on samples each model got right originally, removing the true answer causes **80–83% of GPT-family predictions and 95–100% of the other 9 models' predictions to switch to another incorrect curve** (most often pivoting to the same-brand high-contrast distractor `D-Log M`).
+    - On the **35-clip Nikon-recording-RED-Log3G10 decoupled subset**, combined accuracy across all 11 models plunges to **0.03** for curves and **0.01** for camera brand.
+    - On the **`reencode` content-invariant re-encoding set**, accuracy drops to **0.02–0.08** while Same-Answer Share across different curves reaches **0.55–0.89** (compared to 0.45 accuracy / 0.36 Same-Answer Share for a lightweight classifier).
+  - **Cleanly separating specification reading from photometric anchoring (Table 5)**:
+    - **Graded negatives are well separated**: Strong models identify `not_log` at **0.97** (GPT-6 Astra) and **0.94** (GPT-6.1 Sol), matching the small classifier at **0.96**.
+    - **Specifications unlock large gains when a calibrated chart is present**: The analytical formula baseline achieves **1.00** on synthetic charts and **0.83** on real charts (28/30, stable across all 15 EI stops on the ALEXA 35). Adding `spec + guide` boosts `GPT-6 Astra` from 0.39 to **0.82** on synthetic charts, from 0.30 to **0.56** on real charts, and from 0.14 to **0.27** on real clips (the only two models gaining meaningfully are GPT-6 Astra at 0.27 and GPT-6.1 Sol at 0.25).
+    - **Natural scenes without photometric anchors remain nearly unsolved**: On `synth_scene` (scene priors removed and exposure pinned to 18% gray), the blind analytical formula baseline hits **0.71**, whereas all 11 multimodal models score just **0.03–0.12** on raw frames and peak at **0.19** (`GPT-6.1 Sol`) even with full formulas and a 6-step measurement guide—proving models can parse whitepaper math yet cannot extract quantitative pixel readings from natural imagery.
+  - **Synthetic-trained vision models fail to transfer to real footage**: A lightweight CNN + histogram classifier drops from 0.46 on validation panoramas to 0.26 on synthetic natural scenes to **0.14** on real clips (scaling data or 4× training steps remains stuck at 0.14–0.15).
+- **Limitations & Scope**:
+  1. **Class imbalance and single-body coverage**: Six official curves rely on footage from a single camera body recorded in a dedicated shoot, and clip counts vary across curves (D-Log has 54 clips vs. KineLOG3 with 5).
+  2. **Tool-free pure-perception setting**: Models are barred from invoking eyedroppers, waveform monitors, vectorscopes, or Python scripts, isolating raw visual perception; real colorists rely on measurement tools (the authors explicitly designate agentic tool-use evaluation as the next phase).
+  3. **Input bit-depth compromise**: API evaluation feeds 8-bit frames of ungraded Log footage only, deferring native 10-bit inputs and reverse-identifying Log curves from already-graded video.
 
-- **真实业务管线采样 + 双重元数据交叉确权**：
-  - 330 段真实 Log 片段中，170 段来自 12 个真实影视制作项目（覆盖 D-Log、Log3G10、S-Log3、N-Log、Film Gen5、KineLOG3），160 段来自专项实拍（覆盖 LogC3/C4、C-Log2/3、Apple Log/Log 2、F-Log2 C），全部为 4K 10-bit ProRes（时长 0.67–52.4s，中位数 6.2s）；标签经项目拍摄记录与原始文件头/Sidecar 交叉核验。
-  - **巧妙利用跨品牌内录构造自然解耦子集**：真实项目中包含 **35 段尼康机身（ZR 17 段 / Z8 18 段）内录 RED Log3G10** 以及 12 段尼康机身录自家 N-Log，无需合成即在真实视频上自然打破“机身品牌 ↔ Log 曲线”的强绑定。
-- **Single Source of Truth（单一公式代码库派生全链路）**：
-  - 核心工程架构亮眼：将 12 条厂商白皮书的精确数学公式与色域矩阵统一实现在 `cameralogbench/curves.py` 单一代码真值源中，同时自动派生出：**调色负例生成（`graded.py`）**、**合成自然图/色卡/重编码图（`synth/`）**、**In-Context 规范摘要文档（`reference/digest_*.md`）**与**解析公式基线（`evidence.py`）**，从根源消除数据、文档与基线之间的公式口径漂移。
-- **输入保真度量化审计（Appendix B & F）**：逐像素验证 10-bit 4K 原片 2×2 区域平均下采样为 8-bit 无损 WebP 后 RMS 误差仅 1.4（≤1 个 8-bit 量化步长），且公式基线在 16-bit 原图（0.71）与 8-bit 无损图（0.71）上零掉点；三帧联合输入显著比单帧更稳（单帧三位置一致率仅 0.17–0.62）。
+## 2. Task, Environment & Data Construction
 
-## 3. 对建造数据集（Builder）的可借鉴经验
+- **Real Production-Pipeline Sampling + Dual Metadata Cross-Verification**:
+  - Of the 330 real Log clips, 170 come from 12 authentic film productions (covering D-Log, Log3G10, S-Log3, N-Log, Film Gen5, and KineLOG3) and 160 from dedicated reference shoots (covering LogC3/C4, C-Log2/3, Apple Log/Log 2, and F-Log2 C)—all 4K 10-bit ProRes (durations 0.67–52.4 s, median 6.2 s). Ground-truth labels are cross-verified between production camera logs and raw container headers/sidecars.
+  - **Natural Decoupling via Cross-Brand Internal Recording**: Real production footage includes **35 Nikon-body clips (17 ZR, 18 Z8) recording RED Log3G10 internally** alongside 12 Nikon clips recording native N-Log, naturally breaking the tight "camera brand ↔ Log curve" correlation in real video without synthetic artifacts.
+- **Single Source of Truth (One Formula Codebase Deriving the Entire Pipeline)**:
+  - A standout engineering choice: exact mathematical transfer functions and gamut matrices from all 12 vendor whitepapers live in one canonical implementation (`cameralogbench/curves.py`), which programmatically generates **graded negatives (`graded.py`)**, **synthetic scenes/charts/re-encodings (`synth/`)**, **in-context specification digests (`reference/digest_*.md`)**, and the **analytical formula baseline (`evidence.py`)**—eliminating any possibility of formula drift across datasets, prompts, and reference baselines.
+- **Quantitative Input-Fidelity Audit (Appendices B & F)**: Pixel-level auditing verifies that 2×2 area-average downsampling from 10-bit 4K ProRes to 8-bit lossless WebP introduces an RMS error of only 1.4 (≤1 8-bit quantization step), causing zero drop for the formula baseline between 16-bit originals (0.71) and 8-bit lossless frames (0.71); combining three frames is markedly more stable than single-frame evaluation (where agreement across the three frame timestamps ranges only 0.17–0.62).
 
-- **Single-Formula-Codebase 单一真值源多路派生**：将行业规范/物理数学公式固化为单一可执行代码库，从中同步生成**正例合成数据、高仿真难负例（如低反差仿 Log 调色）、In-Context 规范文档、以及零训练解析上限基线**，彻底保证真值、对照实验与能力上界的一致性。
-- **自然解耦子集 + 渐进支架诊断矩阵**：利用真实世界中的“跨品牌/跨范式特例”（如尼康机身录 RED Log）构建零合成成本的去相关难子集；通过 `Frames → +Spec → +Guide` 与 `Synthetic Chart → Real Chart → Natural Scene` 二维控制矩阵，精准解耦“缺知识 / 缺参考锚点 / 缺底层测量能力”三类瓶颈，避免单一总分掩盖失败根因。
-- **传统解析/轻量模型上限锚定**：引入无训练公式程序与纯合成小分类器作为对照基线，量化任务本身的信息理论可解性（如真实色卡 28/30 证明像素信息充分，而自然图 0.09 揭示无曝光参考时的物理病态边界）。
+## 3. Takeaways for Benchmark Construction (Builder)
 
-### 对闭环与演化的延伸启示
+- **Single-Formula-Codebase Multi-Artifact Derivation**: Encode domain specifications or physical laws into one executable reference codebase and derive **positive synthetic sets, hard adversarial negatives (e.g., low-contrast fake-Log grades), in-context spec documents, and zero-training analytical upper-bound baselines** simultaneously—guaranteeing exact consistency across ground truth, controlled ablations, and capability ceilings.
+- **Natural Decoupled Subsets + Progressive Scaffolding Diagnostic Matrices**: Exploit real-world cross-brand or cross-paradigm exceptions (like Nikon bodies shooting RED Log) to construct zero-synthesis decorrelated challenge subsets; pair a 2D control matrix (`Frames → +Spec → +Guide` × `Synthetic Chart → Real Chart → Natural Scene`) to cleanly separate knowledge gaps, missing reference anchors, and raw perceptual measurement deficits instead of obscuring root causes behind a single scalar score.
+- **Anchor Theoretical Solvability with Analytical & Lightweight Baselines**: Pairing a training-free formula solver and a synthetic-only compact classifier establishes the information-theoretic solvability envelope of the task (e.g., 28/30 on real charts proves pixel information is sufficient, whereas 0.09 on natural scenes demarcates the physically ill-posed boundary without exposure references).
 
-- **从“单维打分榜单”升级为“因果诊断实验台”**：AutoBench 自动构建新领域 Benchmark 时，不应只生成主测试集，而应像 CameraLogBench 一样基于同一套领域形式化规则自动派生**负例、反事实重编码、缺答案探针与分级知识上下文**，使评测输出直接告诉研究 Agent “该补知识、该接工具还是该改感知架构”。
+### Extended Implications for Closed Loops & Evolution
 
-## 4. 原始资料与溯源
+- **Upgrade from Single-Score Leaderboards to Causal Diagnostic Testbeds**: When an AutoBench pipeline constructs a benchmark in a new domain, it should not emit only a headline test split. Mirroring CameraLogBench, it should auto-derive **graded/hard negatives, counterfactual re-encodings, answer-absent probes, and tiered knowledge contexts** from the same formal domain rules so evaluation outputs directly tell downstream research agents whether to add knowledge, attach tools, or redesign perception.
 
-- 原始收集表：[22-多模态与影视媒体-Benchmark.md](../../Material-Collection/22-多模态与影视媒体-Benchmark.md)（序号 1）
-- 论文（arXiv v3）：https://arxiv.org/abs/2611.32172
-- 代码与公式/对照生成库：https://github.com/MediaStorm-Tech/MediaStormBench
-- 官方项目页与实时榜单：https://tech.ysjf.com/mediastormbench
-- Hugging Face 数据集（含 3 GB 帧与 276 GB ProRes 原片）：https://huggingface.co/datasets/mediatech-tech/MediaStormBench
-- 微信公众号发布文（原始收集链接）：https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw
+## 4. Primary Sources & Provenance
+
+- Collection entry: [22-multimodal-media-benchmark.md](../../Material-Collection/22-multimodal-media-benchmark.md) (Item 1)
+- Paper (arXiv v3): https://arxiv.org/abs/2611.32172
+- Code, formula library & control generators: https://github.com/MediaStorm-Tech/MediaStormBench
+- Official project page & live leaderboard: https://tech.ysjf.com/mediastormbench
+- Hugging Face dataset (3 GB frames + 276 GB ProRes originals): https://huggingface.co/datasets/mediatech-tech/MediaStormBench
+- Original WeChat announcement (collection source link): https://mp.weixin.qq.com/s/3fAUBxGm5vzOoKY-fMD4Lw
